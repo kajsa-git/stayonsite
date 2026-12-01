@@ -2,7 +2,9 @@
 
 import { hasMoveInContractSent, hasSignedMoveInContract } from "@/lib/crm/move-checklists";
 import { normalizePhoneE164 } from "@/lib/crm/phone-links";
-import type { Request } from "@/lib/crm/schema";
+import type { CompanyDetail } from "@/lib/crm/company-detail";
+import type { TranslationKey } from "@/data/translations";
+import { useTranslation } from "@/hooks/use-translation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ArrowUp, Check, Phone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -11,7 +13,7 @@ const STEPS = ["Förfrågan", "Matchning", "Avtal", "Signerat", "Fakturerat"] as
 const OPEN = ["incoming", "matching", "won"];
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-type Req = Pick<Request, "id" | "requestNumber" | "city" | "status" | "moveInChecklist">;
+type Req = Pick<CompanyDetail["requests"][number], "id" | "requestNumber" | "city" | "status" | "moveInChecklist" | "sentMatchCount">;
 
 /** Index i STEPS, eller null för stängda (Nej tack/Arkiverad). */
 export function dealStepIndex(r: Req): number | null {
@@ -22,8 +24,13 @@ export function dealStepIndex(r: Req): number | null {
   return null;
 }
 
-export function dealNextStep(r: Req): string {
+function isAwaitingCustomerReply(r: Req): boolean {
+  return r.status === "matching" && r.sentMatchCount > 0;
+}
+
+export function dealNextStep(r: Req, t: (key: TranslationKey) => string): string {
   if (r.status === "incoming") return "Kvalificera förfrågan och börja leta boende";
+  if (isAwaitingCustomerReply(r)) return t("crm.company.awaitingCustomerReply");
   if (r.status === "matching") return "Hitta boende och skicka förslag till kunden";
   if (r.status === "won") {
     if (hasSignedMoveInContract(r.moveInChecklist)) return "Fakturera";
@@ -50,6 +57,7 @@ export function DealProgress({
   onMatch: (requestId: string) => void;
   onShowRequest: () => void;
 }) {
+  const { t } = useTranslation();
   const rows = dealRequests(requests, selectedId).slice(0, 3);
   const focus = rows[0];
 
@@ -75,14 +83,15 @@ export function DealProgress({
           <p className="flex items-center gap-1.5 text-sm font-medium text-nordic-900">
             <ArrowRight className="h-4 w-4 shrink-0 text-[#ff6300]" />
             {rows.length > 1 && focus.requestNumber ? `#${focus.requestNumber}: ` : ""}
-            {dealNextStep(focus)}
+            {dealNextStep(focus, t)}
           </p>
           {(focus.status === "incoming" || focus.status === "matching") ? (
             <button
               onClick={() => onMatch(focus.id)}
               className="inline-flex h-8 items-center gap-1.5 rounded-md bg-nordic-700 px-3 text-xs font-semibold text-white transition-all hover:bg-nordic-800 active:scale-[0.97]"
             >
-              Leta boenden <ArrowRight className="h-3.5 w-3.5" />
+              {isAwaitingCustomerReply(focus) ? t("crm.company.viewOffers") : "Leta boenden"}
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
           ) : (
             <button

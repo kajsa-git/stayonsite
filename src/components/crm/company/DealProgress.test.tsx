@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { translations, type TranslationKey } from "@/data/translations";
 import { dealNextStep, dealRequests, dealStepIndex } from "./DealProgress";
 
-const req = (id: string, status: string, moveInChecklist: string[] | null = null) =>
-  ({ id, requestNumber: 1, city: "Boden", status, moveInChecklist }) as Parameters<typeof dealStepIndex>[0];
+const req = (id: string, status: string, moveInChecklist: string[] | null = null, sentMatchCount = 0) =>
+  ({ id, requestNumber: 1, city: "Boden", status, moveInChecklist, sentMatchCount });
+const t = (key: TranslationKey) => translations.sv[key];
 
 describe("stegraden på företagskortet", () => {
   it("placerar varje status på rätt steg", () => {
@@ -14,8 +16,11 @@ describe("stegraden på företagskortet", () => {
   });
 
   it("säger vad som är nästa steg", () => {
-    expect(dealNextStep(req("a", "matching"))).toMatch(/Hitta boende/);
-    expect(dealNextStep(req("a", "won", []))).toBe("Skicka avtalet");
+    const sent = req("a", "matching", null, 1);
+    expect(dealStepIndex(sent)).toBe(1);
+    expect(dealNextStep(sent, t)).toBe("Inväntar svar från kunden");
+    expect(dealNextStep(req("a", "matching"), t)).toMatch(/Hitta boende/);
+    expect(dealNextStep(req("a", "won", [], 1), t)).toBe("Skicka avtalet");
   });
 
   it("visar öppna förfrågningar med den valda först och döljer stängda", () => {

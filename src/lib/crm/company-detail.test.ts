@@ -19,6 +19,8 @@ beforeEach(async () => {
   await db.insert(matches).values([
     { id: "m1", requestId: "r1", propertyId: "p1", status: "suggested" },
     { id: "m2", requestId: "r1", propertyId: "p1", status: "sent" },
+    { id: "m3", requestId: "r1", propertyId: "p1", status: "sent", sentAt: "2026-11-30T09:00:00Z" },
+    { id: "m4", requestId: "r1", propertyId: "p1", status: "rejected", sentAt: "2026-11-30T09:00:00Z" },
   ]);
   await db.insert(notes).values([{ id: "n1", companyId: "c1", channel: "samtal", content: "Ringde" }]);
 });
@@ -32,8 +34,11 @@ describe("getCompanyDetail", () => {
     expect(d!.name).toBe("Acme Bygg");
     expect(d!.contacts).toHaveLength(1);
     expect(d!.notes).toHaveLength(1);
-    const byId = Object.fromEntries(d!.requests.map((r) => [r.id, r.matchCount]));
-    expect(byId).toEqual({ r1: 2, r2: 0 });
+    const byId = Object.fromEntries(d!.requests.map(({ id, matchCount, sentMatchCount }) => [id, { matchCount, sentMatchCount }]));
+    expect(byId).toEqual({
+      r1: { matchCount: 4, sentMatchCount: 2 },
+      r2: { matchCount: 0, sentMatchCount: 0 },
+    });
   });
 
   it("returnerar null för okänt id", async () => {

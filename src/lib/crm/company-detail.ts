@@ -1,7 +1,7 @@
 // Företagskortet: företaget + kontakter + förfrågningar (med förslagsräknare) +
 // anteckningar i ett svar. Delas av /api/crm/companies/[id] GET och MCP-verktyget
 // crm_get_company — en implementation.
-import { eq, inArray } from "drizzle-orm";
+import { count, eq, inArray, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { db as defaultDb } from "./db";
 import * as schema from "./schema";
@@ -11,7 +11,7 @@ type DB = LibSQLDatabase<typeof schema>;
 
 export type CompanyDetail = Company & {
   contacts: Contact[];
-  requests: (Request & { matchCount: number })[];
+  requests: (Request & { matchCount: number; sentMatchCount: number })[];
   notes: Note[];
 };
 
@@ -27,20 +27,28 @@ export async function getCompanyDetail(id: string, opts?: { db?: DB }): Promise<
     db.select().from(notes).where(eq(notes.companyId, id)),
   ]);
 
-  // Attach proposal (match) counts per request
+  // Both CRM sends and recorded external sends have status "sent".
   const requestIds = companyRequests.map((r) => r.id);
-  let matchCounts: Record<string, number> = {};
-  if (requestIds.length) {
-    const rows = await db
-      .select({ requestId: matches.requestId })
-      .from(matches)
-      .where(inArray(matches.requestId, requestIds));
-    matchCounts = rows.reduce((acc, r) => {
-      acc[r.requestId] = (acc[r.requestId] ?? 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-  }
-  const requestsWithCounts = companyRequests.map((r) => ({ ...r, matchCount: matchCounts[r.id] ?? 0 }));
+  const counts = requestIds.length
+    ? await db
+        .select({
+          requestId: matches.requestId,
+          matchCount: count(),
+          sentMatchCount: count(sql`case when ${matches.status} = 'sent' then 1 end`),
+        })
+        .from(matches)
+        .where(inArray(matches.requestId, requestIds))
+        .groupBy(matches.requestId)
+    : [];
+  const countsByRequest = new Map(counts.map((row) => [row.requestId, row]));
+  const requestsWithCounts = companyRequests.map((request) => {
+    const counts = countsByRequest.get(request.id);
+    return {
+      ...request,
+      matchCount: counts?.matchCount ?? 0,
+      sentMatchCount: counts?.sentMatchCount ?? 0,
+    };
+  });
 
   return { ...company, contacts: companyContacts, requests: requestsWithCounts, notes: companyNotes };
 }

@@ -14,6 +14,8 @@ export type TranslationKey =
   | "crm.companyTable.beds"
   | "crm.companyTable.bedrooms"
   | "crm.companyTable.notSpecified"
+  | "crm.company.awaitingCustomerReply"
+  | "crm.company.viewOffers"
   | "crm.matching.markSentExternally"
   | "crm.matching.sentExternally"
   | "crm.matching.undoExternalSend"
@@ -498,6 +500,8 @@ export const translations: Record<
     "crm.companyTable.beds": "Bäddar",
     "crm.companyTable.bedrooms": "Sovrum",
     "crm.companyTable.notSpecified": "Ej angivet",
+    "crm.company.awaitingCustomerReply": "Inväntar svar från kunden",
+    "crm.company.viewOffers": "Se förslag",
     "crm.matching.markSentExternally": "Markera som skickat utanför CRM",
     "crm.matching.sentExternally": "Skickat utanför CRM",
     "crm.matching.undoExternalSend": "Ångra markering",
@@ -1067,6 +1071,8 @@ export const translations: Record<
     "crm.companyTable.beds": "Beds",
     "crm.companyTable.bedrooms": "Bedrooms",
     "crm.companyTable.notSpecified": "Not specified",
+    "crm.company.awaitingCustomerReply": "Waiting for customer reply",
+    "crm.company.viewOffers": "View offers",
     "crm.matching.markSentExternally": "Mark as sent outside CRM",
     "crm.matching.sentExternally": "Sent outside CRM",
     "crm.matching.undoExternalSend": "Undo marking as sent",
@@ -1640,6 +1646,8 @@ export const translations: Record<
     "crm.companyTable.beds": "Łóżka",
     "crm.companyTable.bedrooms": "Sypialnie",
     "crm.companyTable.notSpecified": "Nie podano",
+    "crm.company.awaitingCustomerReply": "Oczekiwanie na odpowiedź klienta",
+    "crm.company.viewOffers": "Zobacz oferty",
     "crm.matching.markSentExternally": "Oznacz jako wysłane poza CRM",
     "crm.matching.sentExternally": "Wysłano poza CRM",
     "crm.matching.undoExternalSend": "Cofnij oznaczenie wysłania",

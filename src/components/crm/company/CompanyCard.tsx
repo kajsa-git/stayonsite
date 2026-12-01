@@ -10,7 +10,9 @@ import { NotesPanel } from "./NotesPanel";
 import { RequestsList } from "./RequestsList";
 import { RequestForm, type RequestFormData } from "./RequestForm";
 import { EmailThread } from "@/components/crm/email/EmailThread";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 import { useCompany } from "@/hooks/crm/useCompany";
+import { useTranslation } from "@/hooks/use-translation";
 import { usePageTrail } from "@/components/crm/layout/PageTrail";
 import { useQueue } from "@/contexts/crm/QueueContext";
 import { RatingControl } from "../RatingControl";
@@ -47,7 +49,12 @@ interface CompanyCardProps {
   workMode?: boolean;
 }
 
-export function CompanyCard({ companyId, activeRequestId, workMode }: CompanyCardProps) {
+export function CompanyCard(props: CompanyCardProps) {
+  return <LanguageProvider><CompanyCardContent {...props} /></LanguageProvider>;
+}
+
+function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCardProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const { company, mutate } = useCompany(companyId);
   const queue = useQueue();
@@ -410,7 +417,7 @@ export function CompanyCard({ companyId, activeRequestId, workMode }: CompanyCar
     });
 
   const focusRequest = dealRequests(company.requests ?? [], selectedRequestId)[0];
-  const focusNextStep = focusRequest && ["incoming", "matching", "won"].includes(focusRequest.status) ? dealNextStep(focusRequest) : null;
+  const focusNextStep = focusRequest && ["incoming", "matching", "won"].includes(focusRequest.status) ? dealNextStep(focusRequest, t) : null;
 
   return (
     // pb på mobil: den fasta beslutsraden längst ner får inte täcka sista innehållet.
