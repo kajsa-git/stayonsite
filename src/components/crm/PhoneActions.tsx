@@ -5,11 +5,21 @@ import { useState } from "react";
 import { smsHref, whatsappHref } from "@/lib/crm/phone-links";
 import { SendMessageDialog } from "./SendMessageDialog";
 
-// Snabbknappar bredvid ett telefonnummer: öppnar WhatsApp (grön) resp. SMS direkt,
-// samt köar iMessage/SMS via CRM:ts utkorg (orange) — skickas av Mac-agenten.
+// Snabbknappar för WhatsApp, direktlänk för SMS och iMessage/SMS via CRM:s utkorg.
+// Mac-agenten skickar meddelandena som köas i utkorgen.
 // Renderar inget om numret inte går att tolka. stopPropagation så klick inte triggar
 // en ev. klickbar rad runtomkring.
-export function PhoneActions({ phone, ownerId, className = "" }: { phone?: string | null; ownerId?: string; className?: string }) {
+export function PhoneActions({
+  phone,
+  ownerId,
+  className = "",
+  showDirectSmsLink = true,
+}: {
+  phone?: string | null;
+  ownerId?: string;
+  className?: string;
+  showDirectSmsLink?: boolean;
+}) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const wa = whatsappHref(phone);
   const sms = smsHref(phone);
@@ -30,7 +40,7 @@ export function PhoneActions({ phone, ownerId, className = "" }: { phone?: strin
           <MessageCircle className="h-3 w-3" />
         </a>
       )}
-      {sms && (
+      {showDirectSmsLink && sms && (
         <a
           href={sms}
           onClick={(e) => e.stopPropagation()}

@@ -543,7 +543,9 @@ export function MatchingView({ request, companyName, companyInvoiceEmail }: Prop
                             {p?.ownerName ?? "Uthyrare"}
                             {p?.ownerPhone ? ` · ${formatPhoneSv(p.ownerPhone)}` : ""}
                           </span>
-                          {p?.ownerPhone && <PhoneActions phone={p.ownerPhone} ownerId={p.ownerId ?? undefined} />}
+                          {p?.ownerPhone && (
+                            <PhoneActions phone={p.ownerPhone} ownerId={p.ownerId ?? undefined} showDirectSmsLink={false} />
+                          )}
                         </div>
                       );
                     })()}
