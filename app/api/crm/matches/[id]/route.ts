@@ -4,7 +4,7 @@ import { db } from "@/lib/crm/db";
 import { sanitizeKalkyl } from "@/lib/crm/kalkyl";
 import { loadMediationAcceptance } from "@/lib/crm/mediation-acceptance";
 import { companies, matches, matchEvents, properties, requests } from "@/lib/crm/schema";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -13,12 +13,52 @@ const PROMISE_KEYS = ["promisedRentIn", "promisedStartDate", "promisedEndDate", 
 
 const VALID = ["suggested", "sent", "accepted", "rejected"];
 
+const EXTERNAL_SEND_TRANSITIONS = {
+  record: { from: "suggested", to: "sent", event: "offer_external_sent" },
+  undo: { from: "sent", to: "suggested", event: "offer_external_unmarked" },
+  restore: { from: "rejected", to: "sent", event: "offer_external_sent" },
+} as const;
+
+async function updateExternalSend(id: string, action: keyof typeof EXTERNAL_SEND_TRANSITIONS) {
+  const { from, to, event } = EXTERNAL_SEND_TRANSITIONS[action];
+  return db.transaction(async (tx) => {
+    // sentAt styr synligheten på kundlänken. Ett redan gjort utskick loggas internt.
+    const [saved] = await tx.update(matches).set({ status: to })
+      .where(and(eq(matches.id, id), eq(matches.status, from), isNull(matches.sentAt)))
+      .returning();
+    if (saved) {
+      await tx.insert(matchEvents).values({
+        id: nanoid(),
+        matchId: id,
+        requestId: saved.requestId,
+        actor: "internal",
+        type: event,
+        createdAt: new Date().toISOString(),
+      });
+      return NextResponse.json(saved);
+    }
+
+    const [current] = await tx.select().from(matches).where(eq(matches.id, id)).limit(1);
+    if (!current) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    if (current.status === to && current.sentAt == null) return NextResponse.json(current);
+    return NextResponse.json({ error: "Förslagets status har ändrats. Ladda om och försök igen." }, { status: 409 });
+  });
+}
+
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await requireApprovedSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
   const body = await req.json();
+
+  if ("externalSend" in body) {
+    const { externalSend } = body;
+    if (externalSend !== "record" && externalSend !== "undo" && externalSend !== "restore") {
+      return NextResponse.json({ error: "Invalid external send action" }, { status: 400 });
+    }
+    return updateExternalSend(id, externalSend);
+  }
 
   if (body.status && !VALID.includes(body.status)) {
     return NextResponse.json({ error: "Invalid status" }, { status: 400 });

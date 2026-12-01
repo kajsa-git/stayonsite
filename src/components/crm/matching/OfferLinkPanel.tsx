@@ -9,6 +9,7 @@
 import { EmailComposeModal } from "@/components/crm/email/EmailComposeModal";
 import { ShareLinkButton } from "@/components/crm/property/ShareLinkButton";
 import { toast } from "@/components/ui/use-toast";
+import { useTranslation } from "@/hooks/use-translation";
 import { swrFetcher } from "@/lib/crm/fetcher";
 import type { Contact, ShareLink } from "@/lib/crm/schema";
 import { offerEmailHtml, offerLinkSms, tenantAvtalSms } from "@/lib/crm/sms-templates";
@@ -48,6 +49,7 @@ export function OfferLinkPanel({
   // Något förslag accepterat (eller förfrågan vunnen) — sista milstolpen.
   hasAccepted?: boolean;
 }) {
+  const { t } = useTranslation();
   const { data, mutate } = useSWR<PanelData>(`/api/crm/share-links?requestId=${requestId}`, swrFetcher);
   // Kontakter för mejlutskicket — mottagare + kontaktväljare i mejlmodalen.
   const { data: company } = useSWR<{ contacts: Contact[] }>(`/api/crm/companies/${companyId}`, swrFetcher);
@@ -87,9 +89,9 @@ export function OfferLinkPanel({
           : "Kunden godkänner uppdragsbekräftelsen första gången länken öppnas",
     },
     {
-      label: "Erbjudande ute",
+      label: t("crm.matching.onTenantLink"),
       done: sentCount > 0,
-      title: sentCount > 0 ? `${sentCount} skickade erbjudanden syns i länken` : "Inget erbjudande skickat ännu",
+      title: sentCount > 0 ? `${sentCount} skickade erbjudanden syns i länken` : t("crm.matching.noTenantOffers"),
     },
     {
       label: "Accept",

@@ -1,4 +1,5 @@
 import { MatchingView } from "@/components/crm/matching/MatchingView";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 import { db } from "@/lib/crm/db";
 import { companies, requests } from "@/lib/crm/schema";
 import { eq } from "drizzle-orm";
@@ -13,10 +14,12 @@ export default async function MatchingPage({ params }: { params: Promise<{ reque
   const [company] = await db.select().from(companies).where(eq(companies.id, request.companyId));
 
   return (
-    <MatchingView
-      request={request}
-      companyName={company?.name ?? ""}
-      companyInvoiceEmail={company?.invoiceEmail ?? null}
-    />
+    <LanguageProvider>
+      <MatchingView
+        request={request}
+        companyName={company?.name ?? ""}
+        companyInvoiceEmail={company?.invoiceEmail ?? null}
+      />
+    </LanguageProvider>
   );
 }

@@ -2,7 +2,7 @@ import { requireApprovedSession } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
 import { loadHistoricalMediationAcceptance, loadMediationAcceptances } from "@/lib/crm/mediation-acceptance";
 import { matchEvents, matches, properties } from "@/lib/crm/schema";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -63,18 +63,25 @@ export async function GET(req: NextRequest) {
   // Senaste tillbakadragningen per match — kortet visar "skickat X → tillbaka-
   // draget Y" när erbjudandet dragits tillbaka. Händelsens data bär originalets
   // sentAt (nollas på matchen vid tillbakadragandet), createdAt är själva draget.
-  const withdrawnRows = await db
-    .select({ matchId: matchEvents.matchId, data: matchEvents.data, createdAt: matchEvents.createdAt })
+  const offerEvents = await db
+    .select({ matchId: matchEvents.matchId, type: matchEvents.type, data: matchEvents.data, createdAt: matchEvents.createdAt })
     .from(matchEvents)
-    .where(and(eq(matchEvents.requestId, requestId), eq(matchEvents.type, "offer_withdrawn")))
-    .orderBy(desc(matchEvents.createdAt));
+    .where(and(
+      eq(matchEvents.requestId, requestId),
+      inArray(matchEvents.type, ["offer_withdrawn", "offer_external_sent", "offer_external_unmarked"]),
+    ))
+    .orderBy(desc(matchEvents.createdAt), desc(sql`rowid`));
   const withdrawnByMatch = new Map<string, { withdrawnAt: string | null; withdrawnSentAt: string | null }>();
-  for (const w of withdrawnRows) {
-    if (!withdrawnByMatch.has(w.matchId)) {
-      withdrawnByMatch.set(w.matchId, {
-        withdrawnAt: w.createdAt,
-        withdrawnSentAt: typeof w.data?.sentAt === "string" ? w.data.sentAt : null,
+  const externalByMatch = new Map<string, boolean>();
+  for (const event of offerEvents) {
+    if (event.type === "offer_withdrawn") {
+      if (withdrawnByMatch.has(event.matchId)) continue;
+      withdrawnByMatch.set(event.matchId, {
+        withdrawnAt: event.createdAt,
+        withdrawnSentAt: typeof event.data?.sentAt === "string" ? event.data.sentAt : null,
       });
+    } else if (!externalByMatch.has(event.matchId)) {
+      externalByMatch.set(event.matchId, event.type === "offer_external_sent");
     }
   }
 
@@ -85,6 +92,7 @@ export async function GET(req: NextRequest) {
       landlordSignedAt: signedByMatch.get(r.id)?.acceptedAt ?? null,
       withdrawnAt: withdrawnByMatch.get(r.id)?.withdrawnAt ?? null,
       withdrawnSentAt: withdrawnByMatch.get(r.id)?.withdrawnSentAt ?? null,
+      sentExternally: externalByMatch.get(r.id) ?? false,
     }))
   );
 }

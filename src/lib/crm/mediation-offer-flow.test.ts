@@ -12,7 +12,7 @@ vi.mock("./auth", () => ({ requireApprovedSession: vi.fn(async () => ({ user: { 
 import { PATCH as patchMatch } from "../../../app/api/crm/matches/[id]/route";
 import { GET as listMatches } from "../../../app/api/crm/matches/route";
 import { POST as approve } from "../../../app/api/share/[token]/agreement/route";
-import { loadLandlordDeal } from "./deal-projection";
+import { loadLandlordDeal, loadTenantOffer } from "./deal-projection";
 import { ensureShareLink, isCurrentLandlordMatchLink } from "./share-links";
 
 let cleanup: () => void;
@@ -43,14 +43,58 @@ beforeEach(async () => {
 });
 afterEach(() => cleanup());
 
-const send = (id: string) => patchMatch(new NextRequest(`http://localhost/api/crm/matches/${id}`, {
-  method: "PATCH", body: JSON.stringify({ status: "sent", offerRentOut: 15000 }),
+const patch = (id: string, body: Record<string, unknown>) => patchMatch(new NextRequest(`http://localhost/api/crm/matches/${id}`, {
+  method: "PATCH", body: JSON.stringify(body),
 }), { params: Promise.resolve({ id }) });
+const send = (id: string) => patch(id, { status: "sent", offerRentOut: 15000 });
 const sign = (token = "deal-one") => approve(new NextRequest(`http://localhost/api/share/${token}/agreement`, {
   method: "POST", body: JSON.stringify({ name: "Anna Andersson", version: UTHYRNINGSUPPDRAG.version }),
 }), { params: Promise.resolve({ token }) });
 
 describe("separata förmedlingsvillkor före kundförslag", () => {
+  it("registrerar ett externt utskick internt och kräver godkännande före publicering", async () => {
+    const recorded = await patch("m1", { externalSend: "record" });
+    expect(recorded.status).toBe(200);
+    expect(await recorded.json()).toMatchObject({ status: "sent", sentAt: null, offerRentOut: null });
+    const response = await listMatches(new NextRequest("http://localhost/api/crm/matches?requestId=r1"));
+    const rows = await response.json();
+    expect(rows.find((row: { id: string }) => row.id === "m1")).toMatchObject({
+      status: "sent",
+      sentExternally: true,
+      landlordSignedAt: null,
+    });
+    expect((await loadTenantOffer("r1"))?.offers).toEqual([]);
+    expect((await send("m1")).status).toBe(409);
+
+    expect((await sign()).status).toBe(201);
+    expect((await send("m1")).status).toBe(200);
+    expect((await loadTenantOffer("r1"))?.offers).toMatchObject([{ matchId: "m1", offerRentOut: 15000 }]);
+    expect((await patch("m1", { externalSend: "undo" })).status).toBe(409);
+  });
+
+  it("kan återställa och ångra ett externt utskick med idempotenta ändringar", async () => {
+    expect((await patch("m1", { externalSend: "record" })).status).toBe(200);
+    expect((await patch("m1", { externalSend: "record" })).status).toBe(200);
+    expect((await patch("m1", { status: "rejected" })).status).toBe(200);
+    const restored = await patch("m1", { externalSend: "restore" });
+    expect(restored.status).toBe(200);
+    expect(await restored.json()).toMatchObject({ status: "sent", sentAt: null });
+
+    const undone = await patch("m1", { externalSend: "undo" });
+    expect(undone.status).toBe(200);
+    expect(await undone.json()).toMatchObject({ status: "suggested", sentAt: null });
+    expect((await patch("m1", { externalSend: "undo" })).status).toBe(200);
+    const events = await state.db.select().from(schema.matchEvents).where(eq(schema.matchEvents.matchId, "m1"));
+    expect(events.map((event) => event.type)).toEqual([
+      "offer_external_sent",
+      "offer_external_sent",
+      "offer_external_unmarked",
+    ]);
+    const response = await listMatches(new NextRequest("http://localhost/api/crm/matches?requestId=r1"));
+    const rows = await response.json();
+    expect(rows.find((row: { id: string }) => row.id === "m1").sentExternally).toBe(false);
+  });
+
   it("kräver godkännande för just den bostaden och förfrågan före nytt erbjudande", async () => {
     expect((await send("m1")).status).toBe(409);
     expect((await state.db.select().from(schema.matches).where(eq(schema.matches.id, "m1")))[0]).toMatchObject({ sentAt: null, offerRentOut: null });

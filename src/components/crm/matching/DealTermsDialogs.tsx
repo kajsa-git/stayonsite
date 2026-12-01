@@ -31,6 +31,7 @@ export interface DealTermsMatch {
   id: string;
   propertyId: string;
   status: string;
+  sentAt: string | null;
   propertyAddress: string | null;
   propertyCity: string | null;
   propertyRentIn: number | null;
@@ -58,7 +59,7 @@ export function formatPeriod(start: string | null, end: string | null, ongoing: 
   return ongoing ? `${from} → tills vidare` : `${from} → ${end ?? "?"}`;
 }
 
-async function patchMatch(id: string, body: Record<string, unknown>): Promise<void> {
+export async function patchMatch(id: string, body: Record<string, unknown>): Promise<void> {
   const res = await fetch(`/api/crm/matches/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -151,7 +152,8 @@ function SendOfferForm({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const isUpdate = match.status !== "suggested" && match.offerRentOut != null;
+  const publishOffer = match.status === "suggested" || (match.status === "sent" && !match.sentAt);
+  const isUpdate = !publishOffer && match.offerRentOut != null;
   // Kalkylens Bas-scenario vinner över objektets listpris — samma regel som vinn-flödet.
   const [rentOut, setRentOut] = useState(
     (match.offerRentOut ?? match.kalkyl?.[0]?.rentOut ?? match.propertyRentOut)?.toString() ?? ""
@@ -170,7 +172,7 @@ function SendOfferForm({
     setSaving(true);
     try {
       await patchMatch(match.id, {
-        ...(match.status === "suggested" ? { status: "sent" } : {}),
+        ...(publishOffer ? { status: "sent" } : {}),
         offerRentOut: parsed,
         offerStartDate: startDate || null,
         offerEndDate: ongoing ? null : endDate || null,

@@ -18,6 +18,7 @@ import type { PropertyWithOwner } from "@/lib/crm/owners";
 import { toast } from "@/components/ui/use-toast";
 import { ArrowUpRight, Loader2, Navigation, Pencil, Search, Trash2, X } from "lucide-react";
 import { useDistances } from "@/hooks/use-distances";
+import { useTranslation } from "@/hooks/use-translation";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useSWR from "swr";
@@ -26,6 +27,7 @@ import { KalkylScenarioChips, MatchKalkyl } from "./MatchKalkyl";
 import {
   formatKr,
   formatPeriod,
+  patchMatch,
   SendOfferDialog,
   type DealTermsMatch,
 } from "./DealTermsDialogs";
@@ -54,7 +56,7 @@ interface MatchRow extends DealTermsMatch {
   propertyId: string;
   status: string;
   matchScore: number | null;
-  sentAt: string | null;
+  sentExternally: boolean;
   followUpDate: string | null;
   followUpReason: string | null;
   kalkyl: KalkylScenario[] | null;
@@ -104,6 +106,7 @@ const DEFAULT_MATCH_RADIUS_KM = "30";
 
 export function MatchingView({ request, companyName, companyInvoiceEmail }: Props) {
   const router = useRouter();
+  const { t } = useTranslation();
   const matchLabel = `Matchning #${request.requestNumber ?? ""}`.trim();
   usePageTrail(
     [{ label: companyName || "Företag", href: `/crm/company/${request.companyId}` }, { label: matchLabel }],
@@ -112,6 +115,7 @@ export function MatchingView({ request, companyName, companyInvoiceEmail }: Prop
   const [detailProperty, setDetailProperty] = useState<PropertyWithOwner | null>(null);
   const [confirmAccept, setConfirmAccept] = useState<MatchRow | null>(null);
   const [sendOffer, setSendOffer] = useState<MatchRow | null>(null);
+  const [savingExternalSend, setSavingExternalSend] = useState(false);
   // Redigeringsmodalen härleds via id ur SWR-listan (inte en snapshot) — så
   // formuläret resynkas när mutate() hämtat om objektet efter sparning.
   const [editPropertyId, setEditPropertyId] = useState<string | null>(null);
@@ -301,6 +305,23 @@ export function MatchingView({ request, companyName, companyInvoiceEmail }: Prop
       });
     } catch {
       toast({ title: "Kunde inte uppdatera förslaget", variant: "destructive" });
+    }
+  }
+
+  async function updateExternalSend(id: string, action: "record" | "undo" | "restore") {
+    setSavingExternalSend(true);
+    try {
+      await patchMatch(id, { externalSend: action });
+      await mutateMatches();
+      toast({ title: t(action === "undo" ? "crm.matching.externalSendUndone" : "crm.matching.sentExternally") });
+    } catch (error) {
+      toast({
+        title: t("crm.matching.externalSendError"),
+        description: error instanceof Error ? error.message : undefined,
+        variant: "destructive",
+      });
+    } finally {
+      setSavingExternalSend(false);
     }
   }
 
@@ -503,9 +524,11 @@ export function MatchingView({ request, companyName, companyInvoiceEmail }: Prop
                       </span>
                     </div>
                     <div className="text-xs text-muted-foreground mb-2">
-                      {[m.propertyCity, m.sentAt && `skickad ${m.sentAt.slice(0, 10)}`]
-                        .filter(Boolean)
-                        .join(" · ")}
+                      {[
+                        m.propertyCity,
+                        m.sentAt && `skickad ${m.sentAt.slice(0, 10)}`,
+                        m.sentExternally && !m.sentAt && t("crm.matching.sentExternally"),
+                      ].filter(Boolean).join(" · ")}
                     </div>
                     <PropertyRents rentIn={m.propertyRentIn} rentOut={m.propertyRentOut} />
                     {matchNeedsReview(m.propertyId) && (
@@ -660,7 +683,27 @@ export function MatchingView({ request, companyName, companyInvoiceEmail }: Prop
                           );
                         })()}
                         <span className="ml-auto inline-flex items-center gap-1">
-                          {m.status === "sent" && (
+                          {m.status === "suggested" && !m.sentAt && (
+                            <button
+                              type="button"
+                              onClick={() => updateExternalSend(m.id, "record")}
+                              disabled={savingExternalSend}
+                              className="text-xs px-2 py-1 rounded border border-input bg-white hover:bg-muted disabled:opacity-50"
+                            >
+                              {t("crm.matching.markSentExternally")}
+                            </button>
+                          )}
+                          {m.status === "sent" && m.sentExternally && !m.sentAt && (
+                            <button
+                              type="button"
+                              onClick={() => updateExternalSend(m.id, "undo")}
+                              disabled={savingExternalSend}
+                              className="text-xs px-2 py-1 rounded border border-input bg-white hover:bg-muted disabled:opacity-50"
+                            >
+                              {t("crm.matching.undoExternalSend")}
+                            </button>
+                          )}
+                          {m.status === "sent" && (m.sentAt || !m.sentExternally) && (
                             <button
                               onClick={() => {
                                 if (!window.confirm("Dra tillbaka erbjudandet? Objektet försvinner från kundens sida tills du skickar ett nytt erbjudande. Pris och period sparas som utgångsläge."))
@@ -683,7 +726,11 @@ export function MatchingView({ request, companyName, companyInvoiceEmail }: Prop
                       </div>
                     ) : (
                       <div className="flex flex-wrap gap-1">
-                        <button onClick={() => setMatchStatus(m.id, "sent")} disabled={matchNeedsReview(m.propertyId)} className="text-xs px-2 py-1 rounded border border-input bg-white text-muted-foreground hover:bg-muted flex items-center gap-1 disabled:opacity-50">
+                        <button
+                          onClick={() => m.sentExternally && !m.sentAt ? updateExternalSend(m.id, "restore") : setMatchStatus(m.id, "sent")}
+                          disabled={m.sentExternally && !m.sentAt ? savingExternalSend : matchNeedsReview(m.propertyId)}
+                          className="text-xs px-2 py-1 rounded border border-input bg-white text-muted-foreground hover:bg-muted flex items-center gap-1 disabled:opacity-50"
+                        >
                           <Pencil className="h-3 w-3" /> Ändra
                         </button>
                         <button onClick={() => removeMatch(m.id)} className="text-xs px-1.5 py-1 rounded hover:bg-muted text-muted-foreground ml-auto" title="Ta bort förslag">

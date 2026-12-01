@@ -14,6 +14,13 @@ export type TranslationKey =
   | "crm.companyTable.beds"
   | "crm.companyTable.bedrooms"
   | "crm.companyTable.notSpecified"
+  | "crm.matching.markSentExternally"
+  | "crm.matching.sentExternally"
+  | "crm.matching.undoExternalSend"
+  | "crm.matching.externalSendUndone"
+  | "crm.matching.externalSendError"
+  | "crm.matching.onTenantLink"
+  | "crm.matching.noTenantOffers"
   | "projectChecklist.title"
   | "projectChecklist.description"
   | "projectChecklist.download"
@@ -491,6 +498,13 @@ export const translations: Record<
     "crm.companyTable.beds": "Bäddar",
     "crm.companyTable.bedrooms": "Sovrum",
     "crm.companyTable.notSpecified": "Ej angivet",
+    "crm.matching.markSentExternally": "Markera som skickat utanför CRM",
+    "crm.matching.sentExternally": "Skickat utanför CRM",
+    "crm.matching.undoExternalSend": "Ångra markering",
+    "crm.matching.externalSendUndone": "Markeringen är borttagen",
+    "crm.matching.externalSendError": "Kunde inte uppdatera markeringen",
+    "crm.matching.onTenantLink": "På kundlänken",
+    "crm.matching.noTenantOffers": "Kundlänken har inga förslag ännu",
     "projectChecklist.title": "Fri checklista för personalboende",
     "projectChecklist.description": "Samla boendekrav, jämför offerter och stäm av inflyttningen med vår ifyllbara PDF-mall.",
     "projectChecklist.download": "Ladda ned checklistan (PDF)",
@@ -1053,6 +1067,13 @@ export const translations: Record<
     "crm.companyTable.beds": "Beds",
     "crm.companyTable.bedrooms": "Bedrooms",
     "crm.companyTable.notSpecified": "Not specified",
+    "crm.matching.markSentExternally": "Mark as sent outside CRM",
+    "crm.matching.sentExternally": "Sent outside CRM",
+    "crm.matching.undoExternalSend": "Undo marking as sent",
+    "crm.matching.externalSendUndone": "Sent marking removed",
+    "crm.matching.externalSendError": "Could not update the sent marking",
+    "crm.matching.onTenantLink": "On the customer page",
+    "crm.matching.noTenantOffers": "There are no offers on the customer page yet",
     "projectChecklist.title": "Free worker accommodation checklist",
     "projectChecklist.description": "Record housing needs, compare quotes and check move-in arrangements with our fillable PDF template.",
     "projectChecklist.download": "Download the checklist (PDF)",
@@ -1619,6 +1640,13 @@ export const translations: Record<
     "crm.companyTable.beds": "Łóżka",
     "crm.companyTable.bedrooms": "Sypialnie",
     "crm.companyTable.notSpecified": "Nie podano",
+    "crm.matching.markSentExternally": "Oznacz jako wysłane poza CRM",
+    "crm.matching.sentExternally": "Wysłano poza CRM",
+    "crm.matching.undoExternalSend": "Cofnij oznaczenie wysłania",
+    "crm.matching.externalSendUndone": "Usunięto oznaczenie wysłania",
+    "crm.matching.externalSendError": "Nie udało się zmienić oznaczenia wysłania",
+    "crm.matching.onTenantLink": "Na stronie klienta",
+    "crm.matching.noTenantOffers": "Na stronie klienta nie ma jeszcze ofert",
     "projectChecklist.title": "Bezpłatna lista kontrolna zakwaterowania pracowników",
     "projectChecklist.description": "Zbierz wymagania, porównaj oferty i sprawdź przygotowania do przyjazdu dzięki formularzowi PDF.",
     "projectChecklist.download": "Pobierz listę kontrolną (PDF)",
