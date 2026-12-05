@@ -172,6 +172,22 @@ async function findCompanyByContact(email: string | null, phone: string | null) 
   return row ?? null;
 }
 
+// En återkommande kund matchas på mejl eller telefon. Uppgifter som saknas på
+// den befintliga kontakten fylls i från den nya förfrågan; ifyllda värden skrivs
+// aldrig över (de kan vara rättade för hand i CRM:et).
+async function fillMissingContactFields(
+  contact: Contact,
+  submitted: { email: string | null; phone: string | null; name?: string | null },
+): Promise<Contact> {
+  const patch: Partial<Pick<Contact, "email" | "phone" | "name">> = {};
+  if (!contact.email && submitted.email) patch.email = submitted.email;
+  if (!contact.phone && submitted.phone) patch.phone = submitted.phone;
+  if (!contact.name && submitted.name) patch.name = submitted.name;
+  if (Object.keys(patch).length === 0) return contact;
+  const [updated] = await db.update(contacts).set(patch).where(eq(contacts.id, contact.id)).returning();
+  return updated ?? contact;
+}
+
 async function ensureCompanyAndContact({
   email,
   phone: rawPhone,
@@ -190,7 +206,7 @@ async function ensureCompanyAndContact({
   const phone = normalizePhoneForStorage(rawPhone);
   const existing = await findCompanyByContact(email, phone);
   if (existing) {
-    return { company: existing.company, contact: existing.contact };
+    return { company: existing.company, contact: await fillMissingContactFields(existing.contact, { email, phone, name }) };
   }
 
   const companyId = nanoid();
