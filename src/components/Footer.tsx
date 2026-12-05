@@ -26,6 +26,10 @@ const cityColumn = {
   pl: { heading: 'Zakwaterowanie według miasta', label: (name: string) => `Zakwaterowanie ${name}`, href: (slug: string) => `/pl/zakwaterowanie/${slug}` },
 };
 
+const CITIES_LABEL = { sv: 'Städer', en: 'Cities', pl: 'Miasta' } as const;
+const CONTACT_LABEL = { sv: 'Kontakt', en: 'Contact', pl: 'Kontakt' } as const;
+const PROJECT_LABEL = { sv: 'Projektboende', en: 'Project housing', pl: 'Zakwaterowanie projektowe' } as const;
+
 const Footer = () => {
   const { t, language } = useLanguage();
   const currentYear = new Date().getFullYear();
@@ -99,7 +103,7 @@ const Footer = () => {
               <li>
                 <a href="/#cities" className="font-light flex items-center hover:text-white transition-colors duration-300">
                   <div className="h-px w-6 bg-white/40 mr-3"></div>
-                  {t('nav.services')} – Städer
+                  {CITIES_LABEL[language]}
                 </a>
               </li>
               <li>
@@ -117,7 +121,7 @@ const Footer = () => {
               <li>
                 <a href="/projektboende" className="font-light flex items-center hover:text-white transition-colors duration-300">
                   <div className="h-px w-6 bg-white/40 mr-3"></div>
-                  Projektboende
+                  {PROJECT_LABEL[language]}
                 </a>
               </li>
               <li>
@@ -141,7 +145,7 @@ const Footer = () => {
               <li>
                 <a href="/kontakt" className="font-light flex items-center hover:text-white transition-colors duration-300">
                   <div className="h-px w-6 bg-white/40 mr-3"></div>
-                  Kontakt
+                  {CONTACT_LABEL[language]}
                 </a>
               </li>
               <li>

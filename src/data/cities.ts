@@ -172,7 +172,7 @@ export const cities: City[] = [
       },
       {
         question: ls('Tar ni hand om städning mellan passen?', 'Do you handle cleaning between shifts?', 'Czy zajmujecie się sprzątaniem między zmianami?'),
-        answer: ls('Ja, slutstädning och regelbunden genomgång ingår i våra Stockholmsboenden.', 'Yes, final cleaning and regular inspections are included in our Stockholm housing.', 'Tak, sprzątanie końcowe i regularne przeglądy są wliczone w nasze noclegi w Sztokholmie.')
+        answer: ls('Slutstädning och regelbunden genomgång kan ingå i Stockholmsboendena; exakt omfattning avtalas per projekt och står i offerten.', 'Final cleaning and regular inspections can be included in our Stockholm housing; the exact scope is agreed per project and stated in the quote.', 'Sprzątanie końcowe i regularne przeglądy mogą być wliczone w noclegi w Sztokholmie; dokładny zakres ustalamy dla każdego projektu.')
       },
       {
         question: ls('Vilka företagslägenheter finns uthyres i Stockholm just nu?', 'Which corporate apartments are currently available for rent in Stockholm?', 'Jakie mieszkania firmowe są obecnie dostępne w Sztokholmie?'),
@@ -356,7 +356,7 @@ export const cities: City[] = [
       },
       {
         question: ls('Ingår städ och tvätt?', 'Is cleaning and laundry included?', 'Czy sprzątanie i pranie są w cenie?'),
-        answer: ls('Veckostäd och textilservice ingår eftersom teamen ofta arbetar skift.', 'Weekly cleaning and linen service are included because teams work shifts.', 'Cotygodniowe sprzątanie i serwis pościeli są w pakiecie, bo zespoły pracują zmianowo.')
+        answer: ls('Veckostäd och textilservice kan ingå, vilket många skiftlag väljer. Omfattningen avtalas per projekt.', 'Weekly cleaning and linen service can be included, which many shift teams choose. The scope is agreed per project.', 'Cotygodniowe sprzątanie i serwis pościeli mogą być wliczone, co wybiera wiele zespołów zmianowych. Zakres ustalamy dla każdego projektu.')
       },
       {
         question: ls('Hur funkar pendling till Danmark?', 'How do you handle commuting to Denmark?', 'Jak wygląda dojazd do Danii?'),
@@ -962,7 +962,7 @@ export const cities: City[] = [
       },
       {
         question: ls('Ingår slutstädning när team roterar varje vecka?', 'Is final cleaning included when crews rotate weekly?', 'Czy sprzątanie końcowe jest w cenie przy cotygodniowych rotacjach?'),
-        answer: ls('Ja, vi städar mellan varje teamrotation så nästa lag kan flytta in i ett rent boende.', 'Yes, we clean between each crew rotation so the next team moves into fresh housing.', 'Tak, sprzątamy między zmianami, by kolejna ekipa wprowadzała się do czystego mieszkania.')
+        answer: ls('Ja, städning mellan teamrotationer kan avtalas så att nästa lag flyttar in i ett rent boende.', 'Yes, cleaning between crew rotations can be agreed so the next team moves into fresh housing.', 'Tak, sprzątanie między zmianami można uzgodnić, by kolejna ekipa wprowadzała się do czystego mieszkania.')
       }
     ],
     nearby: ['linkoping', 'stockholm']
@@ -1095,9 +1095,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included in the housing?', 'Co jest wliczone w nocleg?'),
         answer: ls(
-          'Fullt möblerat med kök, sängkläder, städ varje vecka och el/värme/wifi.',
-          'Fully furnished with kitchen, bed linens, weekly cleaning and electricity/heating/wifi.',
-          'W pełni umeblowane z kuchnią, pościelą, cotygodniowym sprzątaniem i prądem/ogrzewaniem/wifi.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -1205,9 +1205,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included in the housing?', 'Co jest wliczone w nocleg?'),
         answer: ls(
-          'Fullt möblerat med kök, sängkläder, städ och el/värme/wifi.',
-          'Fully furnished with kitchen, bed linens, cleaning and electricity/heating/wifi.',
-          'W pełni umeblowane z kuchnią, pościelą, sprzątaniem i prądem/ogrzewaniem/wifi.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -1315,9 +1315,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included in the housing?', 'Co jest wliczone w nocleg?'),
         answer: ls(
-          'Fullt möblerat med kök, sängkläder, städ och el/värme/wifi.',
-          'Fully furnished with kitchen, bed linens, cleaning and electricity/heating/wifi.',
-          'W pełni umeblowane z kuchnią, pościelą, sprzątaniem i prądem/ogrzewaniem/wifi.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -1425,9 +1425,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included in the housing?', 'Co jest wliczone w nocleg?'),
         answer: ls(
-          'Fullt möblerat med kök, sängkläder, städ och el/värme/wifi.',
-          'Fully furnished with kitchen, bed linens, cleaning and electricity/heating/wifi.',
-          'W pełni umeblowane z kuchnią, pościelą, sprzątaniem i prądem/ogrzewaniem/wifi.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -1590,9 +1590,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår?', 'What is included?', 'Co jest wliczone?'),
         answer: ls(
-          'Möblerat, kök, sängkläder, wifi, el, värme och slutstädning.',
-          'Furnished, kitchen, linens, wifi, electricity, heating and final cleaning.',
-          'Umeblowane, kuchnia, pościel, wifi, prąd, ogrzewanie i sprzątanie końcowe.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -1700,9 +1700,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included?', 'Co jest wliczone?'),
         answer: ls(
-          'Möblerat, kök, sängkläder, wifi, el, värme och slutstädning.',
-          'Furnished, kitchen, linens, wifi, electricity, heating and final cleaning.',
-          'Umeblowane, kuchnia, pościel, wifi, prąd, ogrzewanie i sprzątanie końcowe.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -1810,9 +1810,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included?', 'Co jest wliczone?'),
         answer: ls(
-          'Möblerat, kök, sängkläder, wifi, el, värme och slutstädning.',
-          'Furnished, kitchen, linens, wifi, electricity, heating and final cleaning.',
-          'Umeblowane, kuchnia, pościel, wifi, prąd, ogrzewanie i sprzątanie końcowe.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -1911,9 +1911,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included?', 'Co jest wliczone?'),
         answer: ls(
-          'Möblerat, kök, sängkläder, wifi, el, värme och slutstädning.',
-          'Furnished, kitchen, linens, wifi, electricity, heating and final cleaning.',
-          'Umeblowane, kuchnia, pościel, wifi, prąd, ogrzewanie i sprzątanie końcowe.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -2021,9 +2021,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included?', 'Co jest wliczone?'),
         answer: ls(
-          'Möblerat, kök, sängkläder, wifi, el, värme och slutstädning.',
-          'Furnished, kitchen, linens, wifi, electricity, heating and final cleaning.',
-          'Umeblowane, kuchnia, pościel, wifi, prąd, ogrzewanie i sprzątanie końcowe.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -2131,9 +2131,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included?', 'Co jest wliczone?'),
         answer: ls(
-          'Möblerat, kök, sängkläder, wifi, el, värme och slutstädning.',
-          'Furnished, kitchen, linens, wifi, electricity, heating and final cleaning.',
-          'Umeblowane, kuchnia, pościel, wifi, prąd, ogrzewanie i sprzątanie końcowe.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -2241,9 +2241,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included?', 'Co jest wliczone?'),
         answer: ls(
-          'Möblerat, kök, sängkläder, wifi, el, värme och slutstädning.',
-          'Furnished, kitchen, linens, wifi, electricity, heating and final cleaning.',
-          'Umeblowane, kuchnia, pościel, wifi, prąd, ogrzewanie i sprzątanie końcowe.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -2342,9 +2342,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included?', 'Co jest wliczone?'),
         answer: ls(
-          'Möblerat, kök, sängkläder, wifi, el, värme och slutstädning.',
-          'Furnished, kitchen, linens, wifi, electricity, heating and final cleaning.',
-          'Umeblowane, kuchnia, pościel, wifi, prąd, ogrzewanie i sprzątanie końcowe.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -2452,9 +2452,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included?', 'Co jest wliczone?'),
         answer: ls(
-          'Möblerat, kök, sängkläder, wifi, el, värme och slutstädning.',
-          'Furnished, kitchen, linens, wifi, electricity, heating and final cleaning.',
-          'Umeblowane, kuchnia, pościel, wifi, prąd, ogrzewanie i sprzątanie końcowe.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -2562,9 +2562,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included?', 'Co jest wliczone?'),
         answer: ls(
-          'Möblerat, kök, sängkläder, wifi, el, värme och slutstädning.',
-          'Furnished, kitchen, linens, wifi, electricity, heating and final cleaning.',
-          'Umeblowane, kuchnia, pościel, wifi, prąd, ogrzewanie i sprzątanie końcowe.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -2672,9 +2672,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included?', 'Co jest wliczone?'),
         answer: ls(
-          'Möblerat, kök, sängkläder, wifi, el, värme och slutstädning.',
-          'Furnished, kitchen, linens, wifi, electricity, heating and final cleaning.',
-          'Umeblowane, kuchnia, pościel, wifi, prąd, ogrzewanie i sprzątanie końcowe.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -2782,9 +2782,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included?', 'Co jest wliczone?'),
         answer: ls(
-          'Möblerat, kök, sängkläder, wifi, el, värme och slutstädning.',
-          'Furnished, kitchen, linens, wifi, electricity, heating and final cleaning.',
-          'Umeblowane, kuchnia, pościel, wifi, prąd, ogrzewanie i sprzątanie końcowe.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],
@@ -2892,9 +2892,9 @@ export const cities: City[] = [
       {
         question: ls('Vad ingår i boendet?', 'What is included?', 'Co jest wliczone?'),
         answer: ls(
-          'Möblerat, kök, sängkläder, wifi, el, värme och slutstädning.',
-          'Furnished, kitchen, linens, wifi, electricity, heating and final cleaning.',
-          'Umeblowane, kuchnia, pościel, wifi, prąd, ogrzewanie i sprzątanie końcowe.'
+          'Boendena är möblerade med kök och har vanligtvis sängkläder, wifi, el och värme. Städning kan ingå eller läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten.',
+          'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
+          'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
       }
     ],

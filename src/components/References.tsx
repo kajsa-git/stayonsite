@@ -35,8 +35,12 @@ const StarRating = () => (
   </div>
 );
 
+// Samma betyg som i strukturerade data (RATING_VALUE) – tidigare stod det 5.0 här och 4.8 i heron.
+const ON_GOOGLE = { sv: 'på Google', en: 'on Google', pl: 'w Google' } as const;
+const TRACK_RECORD = { sv: 'Vårt track record', en: 'Our track record', pl: 'Nasze doświadczenie' } as const;
+
 const References = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const reviews = REVIEW_KEYS.map((n) => ({
     quote: t(`references.testimonial${n}.quote` as any),
@@ -137,7 +141,7 @@ const References = () => {
               className="inline-flex items-center gap-2 text-sm text-nordic-600 hover:text-nordic-900 transition-colors font-light"
             >
               <GoogleIcon />
-              <span>5.0 på Google</span>
+              <span>{RATING_VALUE} {ON_GOOGLE[language]}</span>
               <span className="flex gap-0.5">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} size={12} className="fill-yellow-400 text-yellow-400" />
@@ -149,7 +153,7 @@ const References = () => {
 
         <div className="mt-20">
           <div className="text-center mb-12">
-            <h3 className="text-2xl md:text-3xl font-semibold text-nordic-900 mb-2">VÅRT TRACK RECORD</h3>
+            <h3 className="text-2xl md:text-3xl font-semibold uppercase text-nordic-900 mb-2">{TRACK_RECORD[language]}</h3>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
             <div className="text-center">
