@@ -1,1 +1,14 @@
-{}
+{
+  "osthammar": {
+    "motif": "Öregrunds hamn sedd från kajen: röda och ockragula trähus och sjöbodar mot Öregrundsgrepen med Gräsö i bakgrunden (AI-illustration)",
+    "reference": "https://wikiwand.com/sv/articles/Öregrund"
+  },
+  "varberg": {
+    "motif": "Varbergs fästning med Kallbadhuset på pålar i förgrunden, sett från havet söderut (AI-illustration)",
+    "reference": "https://www.naturkartan.se/en/hallands-lan/kallbadhuset-varberg"
+  },
+  "smedjebacken": {
+    "motif": "Smedjebackens hamn vid Norra Barken där Strömsholms kanal börjar, med gästbryggor och restaurang Bryggan (AI-illustration)",
+    "reference": "https://www.naturkartan.se/sv/smedjebacken/smedjebackens-hamn"
+  }
+}
