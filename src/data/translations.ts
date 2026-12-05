@@ -880,7 +880,7 @@ export const translations: Record<
     "homeowner.guarantee.protection.title": "I trygga händer",
     "homeowner.guarantee.protection.description": "Noggrann besiktning med fotodokumentation vid in- och utflytt. Vi har hanterat 100+ uthyrningar utan en enda tvist med våra husägare.",
     "homeowner.guarantee.support.title": "Personlig support dygnet runt",
-    "homeowner.guarantee.support.description": "Kajsa ringer dig inom 24 timmar efter registrering. Därefter har du alltid en direkt linje till teamet – samma person varje gång. Inga telefonköer, inga mellanhänder.",
+    "homeowner.guarantee.support.description": "Kajsa ringer dig, oftast samma dag som du anmält din bostad. Därefter har du alltid en direkt linje till teamet – samma person varje gång. Inga telefonköer, inga mellanhänder.",
     "homeowner.guarantee.badge": "100+ nöjda husägare",
     "homeowner.guarantee.badgeDescription": "Vi har hjälpt 100+ husägare att tjäna passiv inkomst med trygghet – utan en enda tvist. 4,8 av 5 i kundbetyg.",
 
@@ -892,7 +892,7 @@ export const translations: Record<
       "Fyll i vårt enkla formulär – det tar bara 2 minuter. Helt utan förpliktelse.",
     "homeowner.process.step2.title": "Kajsa ringer dig",
     "homeowner.process.step2.description":
-      "Inom 24 timmar får du ett personligt samtal för att diskutera din bostad och få en kostnadsfri intäktsbedömning.",
+      "Oftast samma dag får du ett personligt samtal för att diskutera din bostad och få en kostnadsfri intäktsbedömning.",
     "homeowner.process.step3.title": "Besiktning & avtal",
     "homeowner.process.step3.description":
       "Vi kommer till dig för en kostnadsfri besiktning med fotodokumentation. Avtal från 3 månader, 1 månads uppsägningstid.",
@@ -902,7 +902,7 @@ export const translations: Record<
     "homeowner.process.step5.title": "Du får betalt varje månad",
     "homeowner.process.step5.description": "Fast hyra direkt till ditt konto, alltid i förskott. Inga avdrag, inga dolda avgifter – vi sköter resten.",
     "homeowner.process.step1.time": "2 min",
-    "homeowner.process.step2.time": "Inom 24h",
+    "homeowner.process.step2.time": "Samma dag",
     "homeowner.process.step3.time": "Vi kommer till dig",
     "homeowner.process.step4.time": "",
     "homeowner.process.step5.time": "Varje månad",
@@ -972,7 +972,7 @@ export const translations: Record<
 
     "homeowner.form.title": "Hur mycket kan du tjäna?",
     "homeowner.form.subtitle":
-      "Lämna ditt nummer så ringer Kajsa dig inom 24 timmar med en kostnadsfri bedömning",
+      "Lämna ditt nummer så ringer Kajsa dig, oftast samma dag, med en kostnadsfri bedömning",
     "homeowner.form.promise": "Helt utan förpliktelse",
     "homeowner.form.promiseDescription":
       "Vi berättar exakt vad du kan tjäna på din bostad. Du bestämmer själv om du vill gå vidare – ingen press, inga bindningstider.",
@@ -998,7 +998,7 @@ export const translations: Record<
     "homeowner.form.submitLine2": "Säkra din passiva inkomst idag",
     "homeowner.form.submitting": "Registrerar...",
     "homeowner.form.success":
-      "Tack för din registrering! Vi kontaktar dig inom 24 timmar.",
+      "Tack! Vi har tagit emot din anmälan och hör av oss, oftast samma dag.",
     "homeowner.form.error":
       "Det uppstod ett fel. Försök igen eller ring oss direkt.",
     "homeowner.form.disclaimer": "eller ring oss direkt",
@@ -1021,8 +1021,8 @@ export const translations: Record<
     "homeowner.conversion.trustFeeLabel": "extra per månad",
     "homeowner.conversion.trustGoogle": "4.8",
     "homeowner.conversion.trustGoogleLabel": "Google Reviews",
-    "homeowner.conversion.trustResponse": "24h",
-    "homeowner.conversion.trustResponseLabel": "Till samtal från Kajsa",
+    "homeowner.conversion.trustResponse": "Samma dag",
+    "homeowner.conversion.trustResponseLabel": "Samtal från Kajsa",
     "homeowner.conversion.successTitle": "Tack!",
     "homeowner.conversion.successText": "Vi kontaktar dig inom kort med ett konkret hyreserbjudande. Välkommen till StayOnSite.",
     "homeowner.publicationConsent.intro": "Tack! Din bostad är registrerad. Läs igenom publiceringsmedgivandet nedan och godkänn med ditt namn. Det är kostnadsfritt och innebär ingen skyldighet att hyra ut.",
@@ -1049,7 +1049,7 @@ export const translations: Record<
     "seo.notFound.description":
       "Sidan du letar efter verkar inte finnas. Gå tillbaka till startsidan för att hitta boende för ditt företags personal.",
     "lp.husagare.formTitle": "Få en gratis intäktsbedömning",
-    "lp.husagare.formSubtitle": "Lämna ditt nummer – Kajsa ringer dig inom 24h",
+    "lp.husagare.formSubtitle": "Lämna ditt nummer – Kajsa ringer dig, oftast samma dag",
     "lp.husagare.submitButton": "Skicka – helt gratis & utan förpliktelse",
     "lp.husagare.bottomCta.title": "Redo att börja tjäna på din bostad?",
     "lp.husagare.bottomCta.button": "Registrera din bostad nu",
@@ -1466,7 +1466,7 @@ export const translations: Record<
     "homeowner.guarantee.protection.title": "Full damage protection",
     "homeowner.guarantee.protection.description": "Thorough inspection with photo documentation at move-in and move-out. Insurance included. We handle all damage claims.",
     "homeowner.guarantee.support.title": "Personal support around the clock",
-    "homeowner.guarantee.support.description": "Kajsa calls you within 24 hours of registration. After that, you always have a direct line to the team – no queues, no middlemen.",
+    "homeowner.guarantee.support.description": "Kajsa calls you, usually the same day you sign up. After that, you always have a direct line to the team – no queues, no middlemen.",
     "homeowner.guarantee.badge": "100+ satisfied homeowners",
     "homeowner.guarantee.badgeDescription": "We have helped 100+ homeowners earn passive income with security – without a single dispute.",
 
@@ -1478,7 +1478,7 @@ export const translations: Record<
       "Fill out our simple form – it takes just 2 minutes. No obligation.",
     "homeowner.process.step2.title": "Kajsa calls you",
     "homeowner.process.step2.description":
-      "Within 24 hours you get a personal call to discuss your property and receive a free income estimate.",
+      "Usually the same day, you get a personal call to discuss your property and receive a free income estimate.",
     "homeowner.process.step3.title": "Inspection & contract",
     "homeowner.process.step3.description":
       "We come to you for a free inspection with photo documentation. Contracts from 3 months, 1 month notice period.",
@@ -1488,7 +1488,7 @@ export const translations: Record<
     "homeowner.process.step5.title": "You get paid every month",
     "homeowner.process.step5.description": "Fixed rent directly to your account, always upfront. No deductions, no hidden fees – we handle the rest.",
     "homeowner.process.step1.time": "2 min",
-    "homeowner.process.step2.time": "Within 24h",
+    "homeowner.process.step2.time": "Same day",
     "homeowner.process.step3.time": "We come to you",
     "homeowner.process.step4.time": "",
     "homeowner.process.step5.time": "Every month",
@@ -1559,7 +1559,7 @@ export const translations: Record<
 
     "homeowner.form.title": "How much can you earn?",
     "homeowner.form.subtitle":
-      "Leave your number and Kajsa will call you within 24 hours with a free estimate",
+      "Leave your number and Kajsa will call you, usually the same day, with a free estimate",
     "homeowner.form.promise": "No obligation whatsoever",
     "homeowner.form.promiseDescription":
       "We'll tell you exactly what you can earn from your property. You decide if you want to proceed – no pressure, no commitments.",
@@ -1585,7 +1585,7 @@ export const translations: Record<
     "homeowner.form.submitLine2": "Secure your passive income today",
     "homeowner.form.submitting": "Registering...",
     "homeowner.form.success":
-      "Thank you for your registration! We will contact you within 24 hours.",
+      "Thank you! We have received your details and will be in touch, usually the same day.",
     "homeowner.form.error":
       "An error occurred. Please try again or call us directly.",
     "homeowner.form.disclaimer": "or call us directly",
@@ -1608,8 +1608,8 @@ export const translations: Record<
     "homeowner.conversion.trustFeeLabel": "extra per month",
     "homeowner.conversion.trustGoogle": "4.8",
     "homeowner.conversion.trustGoogleLabel": "Happy homeowners",
-    "homeowner.conversion.trustResponse": "24h",
-    "homeowner.conversion.trustResponseLabel": "To a call from Kajsa",
+    "homeowner.conversion.trustResponse": "Same day",
+    "homeowner.conversion.trustResponseLabel": "Call from Kajsa",
     "homeowner.conversion.successTitle": "Thank you!",
     "homeowner.conversion.successText": "We'll be in touch shortly with a concrete rental offer. Welcome to StayOnSite.",
     "homeowner.publicationConsent.intro": "Thank you! Your property is registered. Read the publication consent below and approve with your name. This is free of charge and does not oblige you to let your property.",
@@ -1636,7 +1636,7 @@ export const translations: Record<
     "seo.notFound.description":
       "The page you are looking for does not seem to exist. Go back to the homepage to find housing for your company's staff.",
     "lp.husagare.formTitle": "Get a free income estimate",
-    "lp.husagare.formSubtitle": "Leave your number – Kajsa will call you within 24h",
+    "lp.husagare.formSubtitle": "Leave your number – Kajsa will call you, usually the same day",
     "lp.husagare.submitButton": "Send – completely free & no obligation",
     "lp.husagare.bottomCta.title": "Ready to start earning from your property?",
     "lp.husagare.bottomCta.button": "Register your property now",
@@ -2056,7 +2056,7 @@ export const translations: Record<
     "homeowner.guarantee.protection.title": "Pełna ochrona przed szkodami",
     "homeowner.guarantee.protection.description": "Dokładna inspekcja z dokumentacją fotograficzną przy wprowadzce i wyprowadzce. Ubezpieczenie w cenie.",
     "homeowner.guarantee.support.title": "Osobiste wsparcie całodobowe",
-    "homeowner.guarantee.support.description": "Kajsa dzwoni do Ciebie w ciągu 24 godzin od rejestracji. Potem zawsze masz bezpośredni kontakt z zespołem – bez kolejek, bez pośredników.",
+    "homeowner.guarantee.support.description": "Kajsa dzwoni do Ciebie zwykle tego samego dnia, w którym zgłosisz nieruchomość. Potem zawsze masz bezpośredni kontakt z zespołem – bez kolejek, bez pośredników.",
     "homeowner.guarantee.badge": "100+ zadowolonych właścicieli",
     "homeowner.guarantee.badgeDescription": "Pomogliśmy ponad 100 właścicielom bezpiecznie zarabiać pasywny dochód.",
 
@@ -2068,7 +2068,7 @@ export const translations: Record<
       "Wypełnij nasz prosty formularz – zajmie to tylko 2 minuty. Bez zobowiązań.",
     "homeowner.process.step2.title": "Kajsa do Ciebie dzwoni",
     "homeowner.process.step2.description":
-      "W ciągu 24 godzin otrzymasz osobisty telefon, aby omówić Twoją nieruchomość i otrzymać bezpłatną wycenę dochodu.",
+      "Zwykle tego samego dnia otrzymasz osobisty telefon, aby omówić Twoją nieruchomość i otrzymać bezpłatną wycenę dochodu.",
     "homeowner.process.step3.title": "Inspekcja i umowa",
     "homeowner.process.step3.description":
       "Przyjedziemy do Ciebie na bezpłatną inspekcję z dokumentacją fotograficzną. Umowy od 3 miesięcy, 1 miesiąc wypowiedzenia.",
@@ -2078,7 +2078,7 @@ export const translations: Record<
     "homeowner.process.step5.title": "Otrzymujesz płatność co miesiąc",
     "homeowner.process.step5.description": "Stały czynsz bezpośrednio na Twoje konto, zawsze z góry. Bez potrąceń, bez ukrytych opłat.",
     "homeowner.process.step1.time": "2 min",
-    "homeowner.process.step2.time": "W ciągu 24h",
+    "homeowner.process.step2.time": "Tego samego dnia",
     "homeowner.process.step3.time": "Przyjedziemy do Ciebie",
     "homeowner.process.step4.time": "",
     "homeowner.process.step5.time": "Co miesiąc",
@@ -2150,7 +2150,7 @@ export const translations: Record<
 
     "homeowner.form.title": "Ile możesz zarobić?",
     "homeowner.form.subtitle":
-      "Zostaw numer – Kajsa oddzwoni w ciągu 24 godzin z bezpłatną wyceną",
+      "Zostaw numer – Kajsa oddzwoni, zwykle tego samego dnia, z bezpłatną wyceną",
     "homeowner.form.promise": "Całkowicie bez zobowiązań",
     "homeowner.form.promiseDescription":
       "Powiemy Ci dokładnie, ile możesz zarobić na swojej nieruchomości. Ty decydujesz, czy chcesz kontynuować – bez presji, bez zobowiązań.",
@@ -2176,7 +2176,7 @@ export const translations: Record<
     "homeowner.form.submitLine2": "Pomożemy Ci znaleźć odpowiedniego najemcę",
     "homeowner.form.submitting": "Rejestrowanie...",
     "homeowner.form.success":
-      "Dziękujemy za rejestrację! Skontaktujemy się z Tobą w ciągu 24 godzin.",
+      "Dziękujemy! Otrzymaliśmy zgłoszenie i odezwiemy się, zwykle tego samego dnia.",
     "homeowner.form.error":
       "Wystąpił błąd. Spróbuj ponownie lub zadzwoń do nas bezpośrednio.",
     "homeowner.form.disclaimer": "lub zadzwoń bezpośrednio",
@@ -2185,7 +2185,7 @@ export const translations: Record<
     "homeowner.conversion.title": "Pozwól nam ocenić Twoją nieruchomość",
     "homeowner.conversion.subtitle": "Skontaktujemy się z Tobą osobiście, aby omówić potencjał wynajmu firmowego.",
     "homeowner.conversion.formTitle": "Sprawdź, ile może zarobić Twoja nieruchomość",
-    "homeowner.conversion.formSubtitle": "Skontaktujemy się w ciągu 24 godzin",
+    "homeowner.conversion.formSubtitle": "Odezwiemy się, zwykle tego samego dnia",
     "homeowner.conversion.cta": "Otrzymaj ofertę najmu",
     "homeowner.conversion.name": "Imię",
     "homeowner.conversion.namePlaceholder": "Twoje imię",
@@ -2199,10 +2199,10 @@ export const translations: Record<
     "homeowner.conversion.trustFeeLabel": "extra miesięcznie",
     "homeowner.conversion.trustGoogle": "4.8",
     "homeowner.conversion.trustGoogleLabel": "Zadowoleni właściciele",
-    "homeowner.conversion.trustResponse": "24h",
-    "homeowner.conversion.trustResponseLabel": "Do telefonu od Kajsy",
+    "homeowner.conversion.trustResponse": "Tego samego dnia",
+    "homeowner.conversion.trustResponseLabel": "Telefon od Kajsy",
     "homeowner.conversion.successTitle": "Dziękujemy!",
-    "homeowner.conversion.successText": "Skontaktujemy się w ciągu 24 godzin z ofertą najmu.",
+    "homeowner.conversion.successText": "Odezwiemy się, zwykle tego samego dnia, z ofertą najmu.",
     "homeowner.publicationConsent.intro": "Dziękujemy! Twoja nieruchomość została zarejestrowana. Przeczytaj poniższą zgodę na publikację i zatwierdź ją swoim imieniem i nazwiskiem. Jest to bezpłatne i nie zobowiązuje do wynajmu.",
     "homeowner.publicationConsent.accepted": "Zgoda na publikację została zatwierdzona. Skontaktujemy się, gdy otrzymamy zapytanie pasujące do Twojej nieruchomości.",
     "homeowner.publicationConsent.laterPrefix": "Zgodę na publikację możesz zatwierdzić w dowolnym momencie przez",
@@ -2227,7 +2227,7 @@ export const translations: Record<
     "seo.notFound.description":
       "Strona, której szukasz, nie istnieje. Wróć na stronę główną, aby znaleźć zakwaterowanie dla personelu Twojej firmy.",
     "lp.husagare.formTitle": "Uzyskaj bezpłatną wycenę dochodu",
-    "lp.husagare.formSubtitle": "Zostaw swój numer – Kajsa zadzwoni w ciągu 24h",
+    "lp.husagare.formSubtitle": "Zostaw swój numer – Kajsa zadzwoni, zwykle tego samego dnia",
     "lp.husagare.submitButton": "Wyślij – całkowicie za darmo i bez zobowiązań",
     "lp.husagare.bottomCta.title": "Gotowy, aby zacząć zarabiać na swoim mieszkaniu?",
     "lp.husagare.bottomCta.button": "Zarejestruj swoją nieruchomość teraz",

@@ -58,7 +58,7 @@ const SaFungerarDetHusagare2026 = () => {
       <h3>Steg 2: Vi ringer dig</h3>
 
       <p>
-        Inom 24 timmar på vardagar ringer Kajsa, som ansvarar för uthyrningarna, upp dig.
+        Oftast samma dag ringer Kajsa, som ansvarar för uthyrningarna, upp dig.
         Det är ett kort samtal - ofta inte mer än 10 minuter - där vi ställer några
         frågor om bostaden och berättar vad vi kan erbjuda.
       </p>
@@ -283,7 +283,7 @@ const SaFungerarDetHusagare2026 = () => {
       <p>
         Är du nyfiken på vad just din bostad kan ge i fast månadshyra?{' '}
         <Link href="/for-husagare">Gå till husägarsidan</Link> och fyll i ett kort
-        formulär. Det binder inte, och du får svar inom 24 timmar på vardag.
+        formulär. Det binder inte, och du får återkoppling oftast samma dag.
       </p>
 
       <p>
