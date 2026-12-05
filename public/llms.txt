@@ -203,6 +203,9 @@ Swedish (primary), English, Polish
 - Data centre accommodation (SV): https://www.stayonsite.se/datacenter-boende
 - Data centre accommodation (EN): https://www.stayonsite.se/en/data-centre-accommodation-sweden
 - Data centre accommodation (PL): https://www.stayonsite.se/pl/zakwaterowanie-centra-danych-szwecja
+- Corporate apartments / företagslägenheter (SV): https://www.stayonsite.se/foretagslagenheter
+- Corporate apartments in Sweden (EN): https://www.stayonsite.se/en/corporate-apartments-sweden
+- Corporate apartments / mieszkania firmowe (PL): https://www.stayonsite.se/pl/mieszkania-firmowe-szwecja
 - Housing for researchers, engineers and relocation (SV): https://www.stayonsite.se/relocation-boende
 - Housing for researchers, engineers and relocation (EN): https://www.stayonsite.se/en/relocation-housing-sweden
 - Homepage (SV): https://www.stayonsite.se

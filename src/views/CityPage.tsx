@@ -50,6 +50,7 @@ import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
 import { trackPhoneClick, trackWhatsAppClick } from '@/lib/gtag';
 import CityGuideSections, { CityGuideNavigation } from '@/components/CityGuideSections';
 import { RELOCATION_PATHS, relocationCopy } from '@/data/relocation';
+import { CORPORATE_APARTMENT_PATHS, corporateApartmentCopy } from '@/data/corporate-apartments';
 
 // Publicerade boenden i staden (samma lista på sv/en/pl).
 // Typen dupliceras medvetet — importeras den från crm/city-listings dras
@@ -942,6 +943,11 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                   </AccordionItem>
                 ))}
               </Accordion>
+              <p className="mt-6 text-gray-700">
+                <Link href={CORPORATE_APARTMENT_PATHS[locale]} className="font-semibold text-nordic-900 underline decoration-[#ff6300] underline-offset-4">
+                  {corporateApartmentCopy[locale].cityPageLink}
+                </Link>
+              </p>
               {locale !== 'pl' && relocationCopy[locale].cities.some((item) => item.slug === city.slug) && (
                 <p className="mt-6 text-gray-700">
                   <Link href={RELOCATION_PATHS[locale]} className="font-semibold text-nordic-900 underline decoration-[#ff6300] underline-offset-4">

@@ -10,6 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { DATACENTER_PATHS } from '@/data/datacenter';
 import { RELOCATION_PATHS, relocationCopy, toRelocationLocale } from '@/data/relocation';
+import { CORPORATE_APARTMENT_PATHS } from '@/data/corporate-apartments';
 import LanguageSwitcher from './LanguageSwitcher';
 import { cn } from '@/lib/utils';
 import { trackPhoneClick } from '@/lib/gtag';
@@ -33,6 +34,7 @@ const Header = () => {
     Object.values(HOME_PATHS).some((path) => pathname === path) ||
     Object.values(DATACENTER_PATHS).some((path) => pathname === path) ||
     Object.values(RELOCATION_PATHS).some((path) => pathname === path) ||
+    Object.values(CORPORATE_APARTMENT_PATHS).some((path) => pathname === path) ||
     /^\/(stad|en\/corporate-housing|pl\/zakwaterowanie)\/[^/]+\/?$/.test(pathname);
   const inquiryHref = isHomeownerPage
     ? '#homeowner-inquiry'

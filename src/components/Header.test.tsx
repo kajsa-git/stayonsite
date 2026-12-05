@@ -28,6 +28,8 @@ describe('public navigation', () => {
     ['/pl/zakwaterowanie/boden', 'Wyślij zapytanie', '#hero-inquiry'],
     ['/datacenter-boende', 'Skicka förfrågan', '#hero-inquiry'],
     ['/relocation-boende', 'Skicka förfrågan', '#hero-inquiry'],
+    ['/foretagslagenheter', 'Skicka förfrågan', '#hero-inquiry'],
+    ['/pl/mieszkania-firmowe-szwecja', 'Wyślij zapytanie', '#hero-inquiry'],
     ['/en/relocation-housing-sweden', 'Send inquiry', '#hero-inquiry'],
     ['/for-husagare/boden', 'Hyr ut din bostad', '#homeowner-inquiry'],
     ['/blogg/example', 'Skicka förfrågan', '/#hero-inquiry'],
