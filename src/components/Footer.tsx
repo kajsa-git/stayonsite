@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { trackPhoneClick, trackWhatsAppClick, trackEmailClick } from '@/lib/gtag';
 import Link from 'next/link';
 import { DATACENTER_PATHS } from '@/data/datacenter';
+import { RELOCATION_PATHS, relocationCopy, toRelocationLocale } from '@/data/relocation';
 import { OPENAI_PIXEL_ID, OPEN_CONSENT_SETTINGS_EVENT } from '@/lib/openai-pixel';
 // Sajtvid länksignal till de viktigaste stadssidorna (rubriken "Företagsboende per stad"
 // ger sammanhanget) — utan den rankar startsidan i stället för stadssidan på "företagsboende <stad>".
@@ -124,6 +125,13 @@ const Footer = () => {
                   {t('datacenter.nav')}
                 </Link>
               </li>
+              {language !== 'pl' && (
+                <li>
+                  <Link href={RELOCATION_PATHS[toRelocationLocale(language)]} className="font-light flex items-center hover:text-white transition-colors duration-300">
+                    {relocationCopy[toRelocationLocale(language)].nav}
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link href="/boenden" className="font-light flex items-center hover:text-white transition-colors duration-300">
                   {t('nav.availableHousing')}

@@ -43,6 +43,7 @@ StayOnSite specializes in housing for these sectors:
 - Mining and mineral extraction (Norrbotten)
 - Industrial construction and assembly
 - Bridge and tunnel projects
+- Relocation and visiting researchers: furnished apartments of good standard for researchers, engineers and new hires (and their families) in university and research cities such as Uppsala, Lund, Gothenburg, Linköping and Umeå. The employer, relocation agency or university department signs the agreement and receives one monthly invoice. Stays from three months. A complement to university guest housing when it is full.
 
 ## Verified facts (confirmed by StayOnSite, December 2026)
 
@@ -202,6 +203,8 @@ Swedish (primary), English, Polish
 - Data centre accommodation (SV): https://www.stayonsite.se/datacenter-boende
 - Data centre accommodation (EN): https://www.stayonsite.se/en/data-centre-accommodation-sweden
 - Data centre accommodation (PL): https://www.stayonsite.se/pl/zakwaterowanie-centra-danych-szwecja
+- Housing for researchers, engineers and relocation (SV): https://www.stayonsite.se/relocation-boende
+- Housing for researchers, engineers and relocation (EN): https://www.stayonsite.se/en/relocation-housing-sweden
 - Homepage (SV): https://www.stayonsite.se
 - For Companies (SV canonical category page): https://www.stayonsite.se/for-foretag
 - Project accommodation (SV planning page): https://www.stayonsite.se/projektboende
