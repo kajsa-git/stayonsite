@@ -1,10 +1,9 @@
+import { createRequest } from "@/lib/crm/entity-write";
 import { notifyAgentNewRequest } from "@/lib/crm/agent-notify";
 import { requireApprovedSession } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
-import { indexRequest } from "@/lib/crm/search-index";
 import { requests } from "@/lib/crm/schema";
 import { eq } from "drizzle-orm";
-import { nanoid } from "nanoid";
 import { after, NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {
@@ -25,32 +24,9 @@ export async function POST(req: NextRequest) {
   const session = await requireApprovedSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = await req.json();
-  const id = nanoid();
-
-  const now = new Date().toISOString();
-
-  // Auto-increment request number via transaction
-  const result = await db.transaction(async (tx) => {
-    const existing = await tx.select().from(requests);
-    const maxNum = existing.reduce((max, r) => Math.max(max, r.requestNumber ?? 0), 0);
-    const requestNumber = maxNum + 1;
-    // Server-genererade fält (id/requestNumber/statusChangedAt) sätts EFTER spreaden
-    // så att klienten inte kan skriva över dem.
-    const [row] = await tx
-      .insert(requests)
-      .values({
-        ...body,
-        id,
-        requestNumber,
-        statusChangedAt: now,
-        billingProjectId: body.billingProjectId ?? String(requestNumber),
-      })
-      .returning();
-    return row;
-  });
-
-  await indexRequest(id).catch((e) => console.error("search-index request:", e));
+  const result = await createRequest(await req.json(), { trustedBody: true });
+  if (result.ok === false) return NextResponse.json({ error: result.error }, { status: result.status });
+  const id = result.row.id;
   after(() => notifyAgentNewRequest(id, "crm"));
-  return NextResponse.json(result, { status: 201 });
+  return NextResponse.json(result.row, { status: 201 });
 }

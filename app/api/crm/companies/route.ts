@@ -1,10 +1,8 @@
+import { createCompany } from "@/lib/crm/entity-write";
 import { requireApprovedSession } from "@/lib/crm/auth";
-import { normalizeCompanyFields } from "@/lib/crm/company-name";
 import { db } from "@/lib/crm/db";
-import { indexCompany } from "@/lib/crm/search-index";
 import { companies, contacts, requests } from "@/lib/crm/schema";
 import { asc, desc, inArray, like, or } from "drizzle-orm";
-import { nanoid } from "nanoid";
 import { NextRequest, NextResponse } from "next/server";
 
 const OPEN_STATUSES = ["incoming", "matching", "won"];
@@ -79,15 +77,7 @@ export async function POST(req: NextRequest) {
   const session = await requireApprovedSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = normalizeCompanyFields(await req.json());
-  const name = String(body.name ?? "").trim();
-  if (!name) return NextResponse.json({ error: "name required" }, { status: 400 });
-
-  const id = body.id ?? nanoid();
-  const [row] = await db
-    .insert(companies)
-    .values({ ...body, id, name })
-    .returning();
-  await indexCompany(id).catch((e) => console.error("search-index company:", e));
-  return NextResponse.json(row, { status: 201 });
+  const result = await createCompany(await req.json(), { allowClientId: true });
+  if (result.ok === false) return NextResponse.json({ error: result.error }, { status: result.status });
+  return NextResponse.json(result.row, { status: 201 });
 }

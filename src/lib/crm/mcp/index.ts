@@ -3,6 +3,7 @@
 // Raderingar exponeras aldrig via MCP — de görs av en människa i CRM-UI:t.
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerDashboardTools } from "./tools-dashboards";
+import { registerEditTools } from "./tools-edit";
 import { registerConversationContextTool, registerEntityTools } from "./tools-entities";
 import { registerSearchTools } from "./tools-search";
 import { registerEmailReadTools, registerEmailWriteTools } from "./tools-email";
@@ -32,5 +33,6 @@ export function registerCrmTools(server: McpServer, opts?: RegisterCrmToolsOpts)
     registerEmailWriteTools(server, opts);
     registerOwnerWriteTools(server, opts);
     registerMessengerWriteTools(server, opts);
+    registerEditTools(server, opts);
   }
 }

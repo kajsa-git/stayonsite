@@ -37,7 +37,9 @@ const READ_TOOLS = [
   "qasa_search_for_request",
   "crm_email_history",
 ];
-const WRITE_TOOLS = ["crm_add_note", "crm_add_property_note", "crm_set_follow_up", "crm_update_request_status", "crm_draft_message", "crm_send_email", "crm_create_owner", "crm_messenger_log", "crm_messenger_link"];
+const WRITE_TOOLS = ["crm_add_note", "crm_add_property_note", "crm_set_follow_up", "crm_update_request_status", "crm_draft_message", "crm_send_email", "crm_create_owner", "crm_messenger_log", "crm_messenger_link",
+  "crm_create_company", "crm_update_company", "crm_create_contact", "crm_update_contact", "crm_update_owner",
+  "crm_create_request", "crm_update_request", "crm_create_property", "crm_update_property", "crm_create_match", "crm_update_match"];
 
 type ToolRegistry = Record<string, { handler: (args: unknown, extra: unknown) => Promise<{ content: { text: string }[]; isError?: boolean }> }>;
 
@@ -159,3 +161,44 @@ describe("skrivhandlers (direkta, med stubbar)", () => {
     expect(await db.select().from(outboxMessages)).toHaveLength(0);
   });
 });
+
+describe("redigeringsverktygen", () => {
+  it("ändrar bara de fält som skickas, och crm_update_request byter aldrig status", async () => {
+    await db.insert(companies).values({ id: "c1", name: "Bygg AB", city: "Gävle" });
+    const { requests } = await import("../schema");
+    await db.insert(requests).values({ id: "r1", companyId: "c1", requestNumber: 7, status: "matching", persons: 2 });
+    const { tools } = makeServer({ db, includeWrites: true });
+
+    const bolag = await tools.crm_update_company.handler({ id: "c1", orgNr: "556677-8899" }, {});
+    expect(bolag.isError).toBeFalsy();
+    const [c] = await db.select().from(companies).where(eq(companies.id, "c1"));
+    expect(c).toMatchObject({ name: "Bygg AB", city: "Gävle", orgNr: "556677-8899" });
+
+    const fraga = await tools.crm_update_request.handler({ id: "r1", persons: 5, status: "won" }, {});
+    expect(fraga.isError).toBeFalsy();
+    const [r] = await db.select().from(requests).where(eq(requests.id, "r1"));
+    expect(r).toMatchObject({ persons: 5, status: "matching" });
+
+    const saknas = await tools.crm_update_owner.handler({ id: "saknas", name: "X" }, {});
+    expect(saknas.isError).toBe(true);
+    expect(saknas.content[0].text).toContain("404");
+  });
+
+  it("sätter inte kundpris på ett oskickat förslag (det skulle visas som tillbakadraget)", async () => {
+    const { owners, properties, requests, matches } = await import("../schema");
+    await db.insert(companies).values({ id: "c1", name: "Bygg AB" });
+    await db.insert(requests).values({ id: "r1", companyId: "c1", requestNumber: 7 });
+    await db.insert(owners).values({ id: "o1", name: "Anna" });
+    await db.insert(properties).values({ id: "p1", ownerId: "o1", address: "Gatan 1", city: "Gävle", postalCode: "80250" });
+    await db.insert(matches).values({ id: "m1", requestId: "r1", propertyId: "p1", status: "suggested" });
+    const { tools } = makeServer({ db, includeWrites: true });
+
+    const pris = await tools.crm_update_match.handler({ id: "m1", offerRentOut: 12000 }, {});
+    expect(pris.isError).toBe(true);
+    const anteckning = await tools.crm_update_match.handler({ id: "m1", notes: "Tänkt pris 12 000" }, {});
+    expect(anteckning.isError).toBeFalsy();
+    const [m] = await db.select().from(matches).where(eq(matches.id, "m1"));
+    expect(m).toMatchObject({ offerRentOut: null, notes: "Tänkt pris 12 000", status: "suggested" });
+  });
+});
+

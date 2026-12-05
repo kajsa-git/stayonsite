@@ -1,11 +1,10 @@
+import { updateOwner } from "@/lib/crm/entity-write";
 import { requireApprovedSession } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
-import { normalizePhoneForStorage } from "@/lib/crm/phone-links";
 import { deleteOwnerDeep } from "@/lib/crm/cascade-delete";
-import { indexOwner, indexProperty, removeFromIndex } from "@/lib/crm/search-index";
+import { indexProperty, removeFromIndex } from "@/lib/crm/search-index";
 import { getOwnerDetail } from "@/lib/crm/owner-detail";
-import { reindexLinkedProperties } from "@/lib/crm/owners";
-import { owners, properties } from "@/lib/crm/schema";
+import { properties } from "@/lib/crm/schema";
 import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -25,40 +24,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  const body = await req.json();
-
-  // Whitelist redigerbara fält — klienten får aldrig skriva över id/createdAt.
-  const ALLOWED = [
-    "ownerType", "ownerArrangement", "name", "orgNr", "contactPerson", "phone", "email",
-    "rating", "followUpDate", "followUpTime", "followUpReason", "followUpNote", "notes",
-  ] as const;
-  const data: Record<string, unknown> = {};
-  for (const key of ALLOWED) if (key in body) data[key] = body[key];
-  if (data.followUpTime != null && (typeof data.followUpTime !== "string" || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(data.followUpTime))) {
-    return NextResponse.json({ error: "Ogiltigt klockslag" }, { status: 400 });
-  }
-  if ("followUpDate" in data && !data.followUpDate) data.followUpTime = null;
-  // name är NOT NULL — tillåt aldrig att tömma den (annars constraint-fel → 500).
-  if ("name" in data) {
-    const nm = String(data.name ?? "").trim();
-    if (nm) data.name = nm;
-    else delete data.name;
-  }
-  // Telefonnummer lagras kanoniskt som E.164 (+46…).
-  if ("phone" in data) data.phone = normalizePhoneForStorage(data.phone as string | null);
-
-  const [row] = await db
-    .update(owners)
-    .set({ ...data, updatedAt: new Date().toISOString() })
-    .where(eq(owners.id, id))
-    .returning();
-  if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
-
-  await Promise.all([
-    indexOwner(id).catch((e) => console.error("search-index owner:", e)),
-    reindexLinkedProperties(id, indexProperty).catch((e) => console.error("search-index owner properties:", e)),
-  ]);
-  return NextResponse.json(row);
+  // Whitelist, klockslag, telefonnormalisering och sökindex bor i src/lib/crm/entity-write.ts.
+  const result = await updateOwner(id, await req.json());
+  if (result.ok === false) return NextResponse.json({ error: result.error }, { status: result.status });
+  return NextResponse.json(result.row);
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
