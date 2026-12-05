@@ -195,7 +195,7 @@ const Footer = () => {
         </div>
         
         <div className="mt-16 pt-8 text-center border-t border-white/10">
-          <p className="font-light text-white/50">&copy; {currentYear} StayOnSite. {t('footer.rights')}.</p>
+          <p className="font-light text-white/50">&copy; {currentYear} StayOnSite AB · Org.nr 559213-7102. {t('footer.rights')}.</p>
           <p className="font-light text-white/40 mt-2">{t('footer.care')}</p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
             <a href="/integritetspolicy" className="inline-flex min-h-11 items-center text-white/70 underline hover:text-white">

@@ -27,6 +27,8 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
   const [people, setPeople] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [moveIn, setMoveIn] = useState('');
+  const [budget, setBudget] = useState('');
   const [emailError, setEmailError] = useState('');
   const [phoneError, setPhoneError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -49,6 +51,8 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
     const peopleValue = String(formData.get('antal_personer') ?? people).trim();
     const emailValue = String(formData.get('email') ?? email).trim();
     const phoneValue = String(formData.get('phone') ?? phone).trim();
+    const moveInValue = String(formData.get('fran') ?? moveIn).trim();
+    const budgetValue = String(formData.get('budget') ?? budget).replace(/[^\d]/g, '').slice(0, 9);
 
     let hasError = false;
     if (!isValidEmail(emailValue)) {
@@ -82,6 +86,8 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
           antal_personer: peopleValue,
           email: emailValue,
           phone: phoneValue,
+          ...(moveInValue ? { fran: moveInValue } : {}),
+          ...(budgetValue ? { budget: budgetValue, budget_valuta: language === 'sv' ? 'SEK' : 'EUR' } : {}),
         },
         utmParams,
       });
@@ -94,6 +100,8 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
         setPeople('');
         setEmail('');
         setPhone('');
+        setMoveIn('');
+        setBudget('');
       }, 5000);
     } catch (error) {
       toast({
@@ -223,6 +231,38 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
                 {phoneError}
               </p>
             )}
+          </div>
+
+          {/* Inflytt (valfritt) */}
+          <div className="sm:col-span-6">
+            <label htmlFor="hero-move-in" className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5 ml-1">
+              {t('heroForm.moveIn')}
+            </label>
+            <Input
+              id="hero-move-in"
+              name="fran"
+              type="date"
+              value={moveIn}
+              onChange={(e) => setMoveIn(e.target.value)}
+              className="h-12 w-full bg-white/90 text-primary border-0 rounded-xl font-medium"
+            />
+          </div>
+
+          {/* Budget (valfritt) */}
+          <div className="sm:col-span-6">
+            <label htmlFor="hero-budget" className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5 ml-1">
+              {t('heroForm.budget')}
+            </label>
+            <Input
+              id="hero-budget"
+              name="budget"
+              type="text"
+              inputMode="numeric"
+              value={budget}
+              onChange={(e) => setBudget(e.target.value)}
+              placeholder={t('heroForm.budgetPlaceholder')}
+              className="h-12 w-full bg-white/90 text-primary border-0 rounded-xl placeholder:text-primary/40 font-medium"
+            />
           </div>
         </div>
 

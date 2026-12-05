@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isFreemailDomain } from "./contact-intake";
+import { isFreemailDomain, quickBriefExtras } from "./contact-intake";
 
 // Freemail-spärren: privata mejlleverantörer ska aldrig skrapas som
 // företagsnamn — hela mejladressen används som fallback i stället.
@@ -19,5 +19,21 @@ describe("isFreemailDomain", () => {
     for (const d of ["victorenergy.se", "nordarmering.se", "sonarp-rental.se", "gmail.se.example.com"]) {
       expect(isFreemailDomain(d), d).toBe(false);
     }
+  });
+});
+
+describe("quickBriefExtras", () => {
+  it("läser inflytt och budget i SEK", () => {
+    expect(quickBriefExtras({ fran: "2027-01-15", budget: "40000", budget_valuta: "SEK" }))
+      .toEqual({ startDate: "2027-01-15", budgetAmount: 40000, budgetCurrency: "SEK" });
+  });
+
+  it("behåller EUR som valuta och ignorerar felaktiga datum", () => {
+    expect(quickBriefExtras({ fran: "15/1", budget: "3500", budget_valuta: "EUR" }))
+      .toEqual({ startDate: null, budgetAmount: 3500, budgetCurrency: "EUR" });
+  });
+
+  it("lämnar allt tomt när fälten saknas", () => {
+    expect(quickBriefExtras({})).toEqual({ startDate: null, budgetAmount: null, budgetCurrency: "SEK" });
   });
 });

@@ -54,6 +54,7 @@ interface CityListingItem {
   postalCode: string | null;
   bedrooms: number | null;
   beds: number | null;
+  travel?: { minutes: number; label: string } | null;
   imageUrl: string | null;
 }
 
@@ -724,6 +725,11 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                             {l.bedrooms != null && <Badge variant="secondary">{l.bedrooms} {translate('sovrum', l.bedrooms === 1 ? 'bedroom' : 'bedrooms', plPlural(l.bedrooms, 'sypialnia', 'sypialnie', 'sypialni'))}</Badge>}
                             {l.beds != null && <Badge variant="secondary">{l.beds} {translate(l.beds === 1 ? 'bädd' : 'bäddar', l.beds === 1 ? 'bed' : 'beds', plPlural(l.beds, 'łóżko', 'łóżka', 'łóżek'))}</Badge>}
                           </div>
+                          {l.travel && (
+                            <p className="mt-3 text-sm font-medium text-nordic-900">
+                              {translate(`${l.travel.minutes} min till ${l.travel.label}`, `${l.travel.minutes} min to ${l.travel.label}`, `${l.travel.minutes} min do ${l.travel.label}`)}
+                            </p>
+                          )}
                           <p className="text-sm text-[#ff6300] font-medium mt-4 inline-flex items-center gap-1">
                             {translate('Se boendet', 'View property', 'Zobacz obiekt')}
                             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -748,6 +754,14 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
               <Button asChild>
                 <a href="#inquiry">{t('cityGuide.enquire')}</a>
               </Button>
+              {locale === 'sv' && (
+                <p className="text-sm text-muted-foreground">
+                  Äger du ett hus eller en lägenhet i {city.name}?{' '}
+                  <Link href={`/for-husagare/${citySlug}`} className="font-semibold text-nordic-900 underline decoration-[#ff6300] underline-offset-4">
+                    Hyr ut den till företag
+                  </Link>
+                </p>
+              )}
             </div>
           </section>
         )}

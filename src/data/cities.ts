@@ -1475,6 +1475,20 @@ export const cities: City[] = [
     ...cityGuideContent.monsteras
   },
   {
+    slug: 'horndal',
+    name: 'Horndal',
+    region: 'Dalarnas län',
+    population: '1 100',
+    coordinates: [60.2985, 16.4155],
+    keywords: lk(
+      ['boende horndal', 'personalboende horndal', 'företagsboende horndal', 'boende google datacenter horndal', 'boende avesta', 'personalboende avesta', 'företagsboende avesta', 'boende byggarbetare horndal', 'montörboende avesta', 'tillfälligt boende företag avesta', 'boende hedemora'],
+      ['corporate housing horndal', 'google data center horndal accommodation', 'worker accommodation avesta sweden', 'contractor housing horndal', 'temporary housing avesta'],
+      ['zakwaterowanie pracownicze horndal', 'noclegi google horndal', 'kwatery pracownicze avesta', 'noclegi dla budowlańców avesta szwecja']
+    ),
+    listingLocalities: ['Avesta', 'Krylbo', 'By', 'Folkärna', 'Fors', 'Hedemora'],
+    ...cityGuideContent.horndal
+  },
+  {
     slug: 'umea',
     name: 'Umeå',
     region: 'Västerbottens län',

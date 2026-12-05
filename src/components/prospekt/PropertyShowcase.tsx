@@ -43,6 +43,17 @@ export function PropertyShowcase({
       : base.map((sv, i) => localInclusions?.[i]?.trim() || translateInclusion(sv, lang));
   const distances = (p.distances ?? []).filter((d) => d.label?.trim());
 
+  // Utrustning från granskade CRM-fält (ingår i innehållskontrollens hash). Bara ja-svar
+  // visas – okänt eller nej utelämnas. Poster som redan står i "Vad ingår" hoppas över.
+  const inclusionText = inclusions.join(" ").toLowerCase();
+  const equipment = [
+    p.kitchen && !/kök|kitchen|kuchni/.test(inclusionText) && tr.eq.kitchen,
+    p.broadband && !/wifi|wi-fi|bredband|internet/.test(inclusionText) && tr.eq.wifi,
+    p.garage && !/garage|garaż/.test(inclusionText) && tr.eq.garage,
+    p.linensIncluded && !/sängkläder|linen|pościel/.test(inclusionText) && tr.eq.linens,
+    p.heatWaterIncluded && !/värme|heat|ogrzew/.test(inclusionText) && tr.eq.heatWater,
+  ].filter(Boolean) as string[];
+
   const highlights = [
     p.furnished && { label: tr.hl.furnished, Icon: Sofa },
     p.egetBoende && { label: tr.hl.eget, Icon: DoorClosed },
@@ -127,6 +138,23 @@ export function PropertyShowcase({
           <ul className="divide-y rounded-xl border bg-white">
             {inclusions.map((item, i) => (
               <li key={i} className="flex items-center gap-3 px-4 py-3 text-[15px] text-nordic-800">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#fff1e8] text-[#ff6300]">
+                  <Check className="h-3.5 w-3.5" />
+                </span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Utrustning */}
+      {equipment.length > 0 && (
+        <div>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{tr.equipment}</h2>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {equipment.map((item) => (
+              <li key={item} className="flex items-center gap-3 rounded-xl border bg-white px-4 py-3 text-[15px] text-nordic-800">
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#fff1e8] text-[#ff6300]">
                   <Check className="h-3.5 w-3.5" />
                 </span>

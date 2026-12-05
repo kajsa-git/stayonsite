@@ -61,15 +61,36 @@ export function truncateSeoDescription(text: string, maxLength = 160): string {
 // Sidtitel för en objektsida: namnet plus sovrum/bäddar när namnet inte redan
 // säger det ("Personalanläggning i Oskarshamn – 11 sovrum, 20 bäddar").
 // Lägger till ort när namnet saknar den, så att titeln matchar "boende <ort>".
-export function publicPropertyTitle(facts: Pick<PublicSeoFacts, "name" | "city" | "bedrooms" | "beds">): string {
+export type PublicDistance = { label: string; km: number; minutes: number };
+
+// Kortaste angivna restid ("12 min till Hitachi Energy"). Köparen väljer boende efter
+// restid till arbetsplatsen, så den hör hemma i titeln när CRM:et har avståndet.
+export function nearestTravel(distances: PublicDistance[] | null | undefined): { minutes: number; label: string } | null {
+  const nearest = (distances ?? [])
+    .filter((d) => d.label?.trim() && d.minutes > 0)
+    .sort((a, b) => a.minutes - b.minutes)[0];
+  return nearest ? { minutes: Math.round(nearest.minutes), label: nearest.label.trim() } : null;
+}
+
+export function nearestTravelText(distances: PublicDistance[] | null | undefined): string | null {
+  const nearest = nearestTravel(distances);
+  return nearest ? `${nearest.minutes} min till ${nearest.label}` : null;
+}
+
+export function publicPropertyTitle(
+  facts: Pick<PublicSeoFacts, "name" | "city" | "bedrooms" | "beds"> & { distances?: PublicDistance[] | null },
+): string {
   const name = facts.name.trim();
   const lower = name.toLowerCase();
   const city = facts.city?.trim();
   const withCity = city && !lower.includes(city.toLowerCase()) ? `${name}, ${city}` : name;
-  if (/\bsovrum\b|\bbädd(ar)?\b/.test(lower)) return withCity;
-  const counts = [
-    facts.bedrooms != null && facts.bedrooms > 0 && `${facts.bedrooms} sovrum`,
-    facts.beds != null && facts.beds > 0 && `${facts.beds} ${facts.beds === 1 ? "bädd" : "bäddar"}`,
-  ].filter(Boolean) as string[];
-  return counts.length ? `${withCity} – ${counts.join(", ")}` : withCity;
+  const travel = /\bmin\b/.test(lower) ? null : nearestTravelText(facts.distances);
+  const counts = /\bsovrum\b|\bbädd(ar)?\b/.test(lower)
+    ? []
+    : ([
+        facts.bedrooms != null && facts.bedrooms > 0 && `${facts.bedrooms} sovrum`,
+        facts.beds != null && facts.beds > 0 && `${facts.beds} ${facts.beds === 1 ? "bädd" : "bäddar"}`,
+      ].filter(Boolean) as string[]);
+  const extras = [...counts, travel].filter(Boolean) as string[];
+  return extras.length ? `${withCity} – ${extras.join(", ")}` : withCity;
 }

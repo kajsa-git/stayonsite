@@ -12,6 +12,7 @@ import { db } from "./db";
 import { publicPropertyImagePath, publicPropertyImageUrl } from "./public-images";
 import { properties, propertyImages } from "./schema";
 import { publicDisplayName } from "./slug";
+import { nearestTravel } from "./public-seo";
 import { websiteStatusWhere } from "./website-status-query";
 
 export interface CityListing {
@@ -22,6 +23,8 @@ export interface CityListing {
   postalCode: string | null;
   bedrooms: number | null;
   beds: number | null;
+  /** Kortaste restid från CRM:ets avstånd, t.ex. 4 min till Hitachi Energy. */
+  travel: { minutes: number; label: string } | null;
   imageUrl: string | null;
 }
 
@@ -50,6 +53,7 @@ export async function getCityListings(cityName: string, localities: string[] = [
         postalCode: properties.postalCode,
         bedrooms: properties.bedrooms,
         beds: properties.beds,
+        distances: properties.distances,
       })
       .from(properties)
       .where(and(eq(properties.published, true), eq(properties.status, "available"), isNotNull(properties.slug), websiteStatusWhere()));
@@ -83,6 +87,7 @@ export async function getCityListings(cityName: string, localities: string[] = [
         postalCode: r.postalCode,
         bedrooms: r.bedrooms,
         beds: r.beds,
+        travel: nearestTravel(r.distances),
         imageUrl: withImages.has(r.id) ? publicPropertyImagePath(r.slug as string, 1, "thumb") : null,
       };
     });

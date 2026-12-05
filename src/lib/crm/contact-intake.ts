@@ -225,6 +225,16 @@ async function ensureCompanyAndContact({
   return { company, contact };
 }
 
+// Valfria fält i snabbformuläret: önskad inflytt (ÅÅÅÅ-MM-DD) och budget per månad.
+// Bara SEK-budget sparas i budgetMax; EUR hamnar i anteckningen med valutan.
+export function quickBriefExtras(f: Record<string, string | undefined>) {
+  const moveIn = clean(f.fran);
+  const startDate = moveIn && /^\d{4}-\d{2}-\d{2}$/.test(moveIn) ? moveIn : null;
+  const budgetAmount = int(clean(f.budget)?.replace(/[^\d]/g, "")) || null;
+  const budgetCurrency: "SEK" | "EUR" = clean(f.budget_valuta) === "EUR" ? "EUR" : "SEK";
+  return { startDate, budgetAmount, budgetCurrency };
+}
+
 async function nextRequestNumber() {
   const [latest] = await db.select({ requestNumber: requests.requestNumber }).from(requests).orderBy(desc(requests.requestNumber)).limit(1);
   return (latest?.requestNumber ?? 0) + 1;
@@ -241,6 +251,7 @@ async function createCompanyRequest(
   const contactName = clean(f.contactName) ?? clean(f.name);
   const companyName = clean(f.company);
   const message = clean(f.message);
+  const { startDate, budgetAmount, budgetCurrency } = quickBriefExtras(f);
 
   const { company, contact } = await ensureCompanyAndContact({
     email,
@@ -260,6 +271,8 @@ async function createCompanyRequest(
       contactId: contact?.id ?? null,
       city,
       persons,
+      startDate,
+      budgetMax: budgetCurrency === "SEK" ? budgetAmount : null,
       gclid: submission.adsConsent === "granted" ? clean(submission.utmParams?.gclid) : null,
       gclidCapturedAt: submission.adsConsent === "granted" && submission.utmParams?.gclid
         ? new Date().toISOString() : null,
@@ -270,6 +283,8 @@ async function createCompanyRequest(
       notes: sourceNotes(submission, [
         projectBriefNote(submission),
         companyName && !normalizeCompanyName(companyName) ? `Angivet i fältet Företag: ${companyName}` : null,
+        startDate ? `Önskad inflytt: ${startDate}` : null,
+        budgetAmount ? `Budget per månad: ${budgetAmount.toLocaleString("sv-SE")} ${budgetCurrency}` : null,
         message ? `Meddelande:\n${message}` : null,
         email ? `E-post: ${email}` : null,
         phone ? `Telefon: ${phone}` : null,

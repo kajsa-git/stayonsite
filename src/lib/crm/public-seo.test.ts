@@ -52,6 +52,17 @@ describe("objektsidans titel", () => {
       .toBe("Brämhult – 144 m², 6 sovrum, 10 bäddar");
   });
 
+  it("lägger till kortaste restiden när CRM:et har avstånd", () => {
+    expect(publicPropertyTitle({
+      name: "Villa i Ludvika", city: "Ludvika", bedrooms: 4, beds: 6,
+      distances: [{ label: "Centrum", km: 3, minutes: 6 }, { label: "Hitachi Energy", km: 2, minutes: 4 }],
+    })).toBe("Villa i Ludvika – 4 sovrum, 6 bäddar, 4 min till Hitachi Energy");
+    expect(publicPropertyTitle({
+      name: "Hus – 5 min från datacentret", city: "Horndal", bedrooms: null, beds: null,
+      distances: [{ label: "Datacentret", km: 4, minutes: 5 }],
+    })).toBe("Hus – 5 min från datacentret, Horndal");
+  });
+
   it("lägger till orten när namnet saknar den", () => {
     expect(publicPropertyTitle({ name: "Tegelhus", city: "Blomstermåla", bedrooms: 7, beds: 1 }))
       .toBe("Tegelhus, Blomstermåla – 7 sovrum, 1 bädd");

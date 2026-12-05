@@ -37,6 +37,7 @@ async function lookupForMeta(idOrSlug: string) {
     squareMeters: properties.squareMeters,
     bedrooms: properties.bedrooms,
     beds: properties.beds,
+    distances: properties.distances,
     postalCode: properties.postalCode,
     publicDescription: properties.publicDescription,
     notes: properties.notes,
@@ -80,7 +81,7 @@ export async function generateMetadata(
     ? await db.select({ id: propertyImages.id }).from(propertyImages).where(eq(propertyImages.propertyId, p.id)).limit(1)
     : []
   return buildMetadata({
-    title: `${publicPropertyTitle({ name, city: p.city, bedrooms: p.bedrooms, beds: p.beds })} | StayOnSite`,
+    title: `${publicPropertyTitle({ name, city: p.city, bedrooms: p.bedrooms, beds: p.beds, distances: p.distances })} | StayOnSite`,
     description,
     ...(firstImage && p.slug ? { ogImage: publicPropertyImageUrl(p.slug, 1) } : {}),
     canonical,

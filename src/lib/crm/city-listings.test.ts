@@ -47,7 +47,7 @@ describe("city listings", () => {
 
     expect(await getCityListings("Gavle")).toEqual([{
       slug: "boende-gavle", name: "Boende i Gävle", city: "Gävle", postalCode: "802 86",
-      bedrooms: 5, beds: 8, imageUrl: "/boenden/boende-gavle/bilder/1?w=800",
+      bedrooms: 5, beds: 8, travel: null, imageUrl: "/boenden/boende-gavle/bilder/1?w=800",
     }]);
   });
 
@@ -139,7 +139,7 @@ describe("public property images", () => {
 });
 
 describe("city listings og image", () => {
-  const base = { name: "x", city: null, postalCode: null, bedrooms: null, beds: null };
+  const base = { name: "x", city: null, postalCode: null, bedrooms: null, beds: null, travel: null };
 
   it("uses the first listing that has an image, in full size and absolute", () => {
     expect(cityListingsOgImage([

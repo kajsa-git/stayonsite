@@ -172,6 +172,9 @@ export type TranslationKey =
   | "heroForm.emailError"
   | "heroForm.phone"
   | "heroForm.phonePlaceholder"
+  | "heroForm.moveIn"
+  | "heroForm.budget"
+  | "heroForm.budgetPlaceholder"
   | "heroForm.submit"
   | "heroForm.success"
   | "companyForm.durationNote"
@@ -682,6 +685,9 @@ export const translations: Record<
     "heroForm.emailError": "Ange giltig e-postadress",
     "heroForm.phone": "Telefon",
     "heroForm.phonePlaceholder": "070-123 45 67",
+    "heroForm.moveIn": "Inflytt (valfritt)",
+    "heroForm.budget": "Budget/mån, kr (valfritt)",
+    "heroForm.budgetPlaceholder": "t.ex. 40 000",
     "heroForm.submit": "Få boendeförslag",
     "heroForm.success": "Tack! Vi återkommer inom 24 timmar.",
     "companyForm.durationNote":
@@ -1256,6 +1262,9 @@ export const translations: Record<
     "heroForm.emailError": "Enter a valid email address",
     "heroForm.phone": "Phone",
     "heroForm.phonePlaceholder": "070-123 45 67",
+    "heroForm.moveIn": "Move-in (optional)",
+    "heroForm.budget": "Budget/month, EUR (optional)",
+    "heroForm.budgetPlaceholder": "e.g. 3,500",
     "heroForm.submit": "Get housing proposal",
     "heroForm.success": "Thanks! We'll get back within 24 hours.",
     "companyForm.durationNote":
@@ -1831,6 +1840,9 @@ export const translations: Record<
     "heroForm.emailError": "Podaj prawidłowy adres e-mail",
     "heroForm.phone": "Telefon",
     "heroForm.phonePlaceholder": "070-123 45 67",
+    "heroForm.moveIn": "Wprowadzenie (opcjonalnie)",
+    "heroForm.budget": "Budżet/mies., EUR (opcjonalnie)",
+    "heroForm.budgetPlaceholder": "np. 3 500",
     "heroForm.submit": "Uzyskaj propozycję",
     "heroForm.success": "Dziękujemy! Odezwiemy się w ciągu 24 godzin.",
     "companyForm.durationNote":

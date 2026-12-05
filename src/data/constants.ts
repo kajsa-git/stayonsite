@@ -2,6 +2,8 @@
 export const COMPANY_FACTS = {
   name: 'StayOnSite',
   legalName: 'StayOnSite AB',
+  orgNr: '559213-7102',
+  vatNumber: 'SE559213710201',
   url: 'https://www.stayonsite.se',
   logoUrl: 'https://www.stayonsite.se/stayonsite-logo.png',
   phoneDisplay: '+46 76-249 84 86',

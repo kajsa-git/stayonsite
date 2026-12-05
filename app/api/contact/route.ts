@@ -63,6 +63,10 @@ const submissionSchema = z.discriminatedUnion("formType", [
       antal_personer: z.string().regex(/^\d{1,4}$/),
       email: z.string().min(3).max(200).refine(isValidEmail),
       phone: z.string().min(6).max(50).refine(isValidPhone),
+      // Valfritt: önskad inflytt och budget per månad.
+      fran: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      budget: z.string().regex(/^\d{1,9}$/).optional(),
+      budget_valuta: z.enum(["SEK", "EUR"]).optional(),
     }),
     // Foretag conversion form. Company is required to qualify business leads
     // and filter out private housing requests.

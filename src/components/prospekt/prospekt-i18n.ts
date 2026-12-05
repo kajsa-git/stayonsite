@@ -25,6 +25,8 @@ export const T: Record<Lang, {
   footer: string;
   metaDesc: (place: string) => string;
   hl: { furnished: string; eget: string };
+  equipment: string;
+  eq: { kitchen: string; wifi: string; garage: string; linens: string; heatWater: string };
   f: { area: string; bedrooms: string; beds: string; bathrooms: string; washer: string; dryer: string; dishwasher: string; parking: string; from: string; to: string };
   parkingUnit: string;
 }> = {
@@ -45,6 +47,8 @@ export const T: Record<Lang, {
     footer: "StayOnSite · Corporate housing i hela Sverige",
     metaDesc: (place) => `Möblerat boende i ${place} via StayOnSite — corporate housing i hela Sverige.`,
     hl: { furnished: "Möblerat", eget: "Eget boende" },
+    equipment: "Utrustning",
+    eq: { kitchen: "Eget kök", wifi: "Wifi", garage: "Garage", linens: "Sängkläder och handdukar ingår", heatWater: "Värme och varmvatten ingår" },
     f: { area: "Yta", bedrooms: "Sovrum", beds: "Separata bäddar", bathrooms: "Badrum", washer: "Tvättmaskin", dryer: "Tumlare", dishwasher: "Diskmaskin", parking: "Parkering", from: "Tillgänglig från", to: "Tillgänglig till" },
     parkingUnit: "pl.",
   },
@@ -65,6 +69,8 @@ export const T: Record<Lang, {
     footer: "StayOnSite · Corporate housing across Sweden",
     metaDesc: (place) => `Furnished accommodation in ${place} via StayOnSite — corporate housing across Sweden.`,
     hl: { furnished: "Furnished", eget: "Private accommodation" },
+    equipment: "Amenities",
+    eq: { kitchen: "Own kitchen", wifi: "Wifi", garage: "Garage", linens: "Bed linen and towels included", heatWater: "Heating and hot water included" },
     f: { area: "Area", bedrooms: "Bedrooms", beds: "Separate beds", bathrooms: "Bathrooms", washer: "Washing machine", dryer: "Dryer", dishwasher: "Dishwasher", parking: "Parking", from: "Available from", to: "Available until" },
     parkingUnit: "spots",
   },
@@ -85,6 +91,8 @@ export const T: Record<Lang, {
     footer: "StayOnSite · Zakwaterowanie firmowe w całej Szwecji",
     metaDesc: (place) => `Umeblowane zakwaterowanie w ${place} przez StayOnSite — zakwaterowanie firmowe w całej Szwecji.`,
     hl: { furnished: "Umeblowane", eget: "Własne zakwaterowanie" },
+    equipment: "Wyposażenie",
+    eq: { kitchen: "Własna kuchnia", wifi: "Wifi", garage: "Garaż", linens: "Pościel i ręczniki w cenie", heatWater: "Ogrzewanie i ciepła woda w cenie" },
     f: { area: "Powierzchnia", bedrooms: "Sypialnie", beds: "Oddzielne łóżka", bathrooms: "Łazienki", washer: "Pralka", dryer: "Suszarka", dishwasher: "Zmywarka", parking: "Parking", from: "Dostępne od", to: "Dostępne do" },
     parkingUnit: "miejsc",
   },

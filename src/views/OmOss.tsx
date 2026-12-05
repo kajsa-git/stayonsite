@@ -58,6 +58,8 @@ const OmOss = () => {
         jobTitle: 'Grundare & VD',
         sameAs: ['https://www.linkedin.com/in/kajsa-sihl%C3%A9n-4b16b657/'],
       },
+      taxID: COMPANY_FACTS.orgNr,
+      vatID: COMPANY_FACTS.vatNumber,
       foundingDate: '2016',
       priceRange: '$$',
       address: {

@@ -19,7 +19,7 @@ const requirements = [
   { key: 'phases', icon: CalendarDays },
 ] as const;
 const regions = [
-  { key: 'horndal', city: null },
+  { key: 'horndal', city: 'horndal' },
   { key: 'borlange', city: 'falun' },
   { key: 'gavle', city: 'gavle' },
 ] as const;

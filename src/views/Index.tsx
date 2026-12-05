@@ -16,6 +16,7 @@ import SEO from '@/components/SEO';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTranslation } from '@/hooks/use-translation';
 import { COMPANY_FACTS } from '@/data/constants';
+import { cities } from '@/data/cities';
 import { usePathname } from 'next/navigation';
 
 const Index = () => {
@@ -43,7 +44,9 @@ const Index = () => {
     '@context': 'https://schema.org',
     '@type': 'LodgingBusiness',
     'name': 'StayOnSite',
-    'legalName': 'StayOnSite AB',
+    'legalName': COMPANY_FACTS.legalName,
+    'taxID': COMPANY_FACTS.orgNr,
+    'vatID': COMPANY_FACTS.vatNumber,
     'image': 'https://www.stayonsite.se/images/og-image.jpg',
     '@id': `${COMPANY_FACTS.url}/#organization`,
     'url': 'https://www.stayonsite.se',
@@ -63,12 +66,7 @@ const Index = () => {
     },
     'sameAs': [COMPANY_FACTS.googleBusinessProfile, COMPANY_FACTS.linkedIn],
     'areaServed': [
-      { '@type': 'City', 'name': 'Stockholm' },
-      { '@type': 'City', 'name': 'Göteborg' },
-      { '@type': 'City', 'name': 'Malmö' },
-      { '@type': 'City', 'name': 'Uppsala' },
-      { '@type': 'City', 'name': 'Luleå' },
-      { '@type': 'City', 'name': 'Umeå' },
+      ...cities.map((city) => ({ '@type': 'City', 'name': city.name })),
       { '@type': 'Country', 'name': 'Sweden' }
     ],
     'description': language === 'sv'
