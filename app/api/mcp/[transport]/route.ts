@@ -3,6 +3,7 @@
 // som Mac-agenten): CRM_MCP_TOKEN ger läsverktygen, CRM_MCP_WRITE_TOKEN ger
 // läs + icke-destruktiva skrivverktyg (CRM_MCP_AGENT_TOKEN likadant, för Kajsas agent). Fail-closed: utan tokens i miljön är
 // endpointen avstängd (Vercel preview saknar dem med flit).
+// CRM_MCP_DOTTIE_TOKEN ger samma ordinarie skrivverktyg, med separat återkallning.
 //
 // Middleware täcker inte /api/mcp — den här grinden är hela auth-lagret.
 // 401 skickas MEDVETET utan WWW-Authenticate: vissa MCP-klienter tolkar den
@@ -48,7 +49,8 @@ const agentHandler = createMcpHandler(
 const guarded = (req: Request): Promise<Response> | Response =>
   bearerAuthorized(req, process.env.CRM_MCP_AGENT_TOKEN)
     ? agentHandler(req)
-    : bearerAuthorized(req, process.env.CRM_MCP_WRITE_TOKEN)
+    : bearerAuthorized(req, process.env.CRM_MCP_WRITE_TOKEN) ||
+        bearerAuthorized(req, process.env.CRM_MCP_DOTTIE_TOKEN)
       ? writeHandler(req)
       : bearerAuthorized(req, process.env.CRM_MCP_TOKEN)
         ? readHandler(req)
