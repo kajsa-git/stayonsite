@@ -28,13 +28,16 @@ export const customerCases: CustomerCase[] = [
     id: 'oskarshamn-okg',
     citySlug: 'oskarshamn',
     image: {
-      src: '/images/homeowner-cities/oskarshamn.webp',
+      src: '/images/case-okg-oskarshamn-1200.webp',
+      srcSet:
+        '/images/case-okg-oskarshamn-768.webp 768w, /images/case-okg-oskarshamn-1200.webp 1200w, /images/case-okg-oskarshamn.webp 1672w',
       alt: {
-        sv: 'Trähus vid vattnet i Oskarshamn i kvällsljus.',
-        en: 'Wooden houses by the water in Oskarshamn in the evening light.',
-        pl: 'Drewniane domy nad wodą w Oskarshamn w wieczornym świetle.',
+        sv: 'Rött trähus vid kusten med arbetsbilar parkerade på gårdsplanen i morgonljus.',
+        en: 'Red wooden house on the coast with work vans parked in the yard in the morning light.',
+        pl: 'Czerwony drewniany dom na wybrzeżu z samochodami firmowymi zaparkowanymi na podwórzu w porannym świetle.',
       },
-      position: 'center',
+      // Huset + arbetsbilarna till höger i bilden ska synas, texten ligger till vänster.
+      position: '75% center',
     },
     title: {
       sv: '10 sängplatser vid OKG, och 6 till samma dag när laget växte',
