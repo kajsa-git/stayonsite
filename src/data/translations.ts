@@ -726,7 +726,7 @@ export const translations: Record<
       "Över 40 städer i hela Sverige – från Malmö i söder till Luleå i norr. Vi täcker alla de 19 största byggmarknaderna plus specialorter som Boden, Oskarshamn och Säffle där stora energi- och infrastrukturprojekt pågår. Enligt Boverkets byggprognos (december 2025) beräknas 35 000 bostäder påbörjas under 2026, vilket driver behovet av tillfälligt personalboende i hela landet.",
     "faq.question3": "Vad kostar det att hyra boende genom er?",
     "faq.answer3":
-      "Ni får en tydlig all-inclusive-offert. Priset beror på antal personer, ort och typ av boende (delat eller enskilt). Allt ingår: hyra, el, internet, städning och sänglinne. Inga dolda avgifter. Våra kunder sparar i snitt 20–30 % jämfört med hotellboende för samma period.",
+      "Ni får en offert med ett pris per månad. Priset beror på antal personer, ort, period och typ av boende (delat eller enskilt). Vanligtvis ingår hyra, el, internet och sänglinne, och städning kan läggas till. Exakt vad som ingår avtalas utifrån projektets förutsättningar och står i offerten. Våra kunder sparar i snitt 20–30 % jämfört med hotellboende för samma period.",
     "faq.question4": "Är boendet möblerat?",
     "faq.answer4":
       "Ja, alltid fullt möblerat och inflyttningsklart. Varje boende har säng, kök, badrum, tvättmaskin, Wi-Fi och arbetsyta. Vi har möblerat över 500 boenden sedan 2016 och anpassar vid behov – exempelvis extra sängar, kontorsstolar eller parkeringsplatser för servicefordon.",
@@ -776,7 +776,7 @@ export const translations: Record<
     "why.steps.plan.cta": "Skicka förfrågan →",
     "why.steps.contracts.title": "Kontrakt & inflytt",
     "why.steps.contracts.description":
-      "Välj alternativ som passar er. Vi hanterar hyresavtal, nycklar och inventeringar med tydliga 3–36 mån villkor. Allt ingår: möbler, el, internet, sänglinne och städning. Era arbetare får komplett inflyttningsinformation på svenska, engelska eller polska.",
+      "Välj alternativ som passar er. Vi hanterar hyresavtal, nycklar och inventeringar med tydliga 3–36 mån villkor. Boendena är möblerade och har vanligtvis el, internet och sänglinne; städning och övrigt avtalas per projekt. Era arbetare får komplett inflyttningsinformation på svenska, engelska eller polska.",
     "why.steps.contracts.cta": "Ring oss nu →",
     "why.steps.operations.title": "Drift & rapportering",
     "why.steps.operations.description":
@@ -1302,7 +1302,7 @@ export const translations: Record<
       "Over 40 cities across Sweden – from Malmö in the south to Luleå in the north. We cover all 19 major construction markets plus specialized locations like Boden, Oskarshamn and Säffle where large energy and infrastructure projects are underway. According to Boverket's building forecast (December 2025), 35,000 homes are expected to start in 2026, driving demand for temporary worker housing nationwide.",
     "faq.question3": "What does it cost to rent accommodation through you?",
     "faq.answer3":
-      "You get a clear all-inclusive quote. Price depends on number of people, location, and accommodation type (shared or individual). Everything is included: rent, electricity, internet, cleaning, and bed linen. No hidden fees. Our clients typically save 20–30% compared to hotel accommodation for the same period.",
+      "You receive a quote with a monthly price. It depends on headcount, location, period and accommodation type (shared or individual). Rent, electricity, internet and bed linen are usually included, and cleaning can be added. Exactly what is included is agreed per project and stated in the quote. Our clients typically save 20–30% compared to hotel accommodation for the same period.",
     "faq.question4": "Is the accommodation furnished?",
     "faq.answer4":
       "Yes, always fully furnished and move-in ready. Every accommodation has beds, kitchen, bathroom, washing machine, Wi-Fi, and workspace. We have furnished over 500 accommodations since 2016 and customize when needed – for example extra beds, office chairs, or parking for service vehicles.",
@@ -1353,7 +1353,7 @@ export const translations: Record<
     "why.steps.plan.cta": "Send inquiry →",
     "why.steps.contracts.title": "Contracts & move-ins",
     "why.steps.contracts.description":
-      "Choose the option that fits you. We handle leases, keys, and inspections with transparent 3–36 month terms. Everything included: furniture, electricity, internet, bed linen, and cleaning. Your workers receive complete move-in info in Swedish, English, or Polish.",
+      "Choose the option that fits you. We handle leases, keys, and inspections with transparent 3–36 month terms. Homes are furnished and usually include electricity, internet and bed linen; cleaning and other services are agreed per project. Your workers receive complete move-in info in Swedish, English, or Polish.",
     "why.steps.contracts.cta": "Call us now →",
     "why.steps.operations.title": "Operations & reporting",
     "why.steps.operations.description":
@@ -1881,7 +1881,7 @@ export const translations: Record<
     "faq.question3":
       "Ile kosztuje wynajem zakwaterowania za Waszym pośrednictwem?",
     "faq.answer3":
-      "Otrzymujecie jasną ofertę all-inclusive. Cena zależy od liczby osób, lokalizacji i typu zakwaterowania. Wszystko w cenie: czynsz, prąd, internet, sprzątanie i pościel. Bez ukrytych kosztów. Nasi klienci oszczędzają średnio 20–30% w porównaniu z zakwaterowaniem hotelowym.",
+      "Otrzymujecie ofertę z ceną miesięczną. Cena zależy od liczby osób, lokalizacji, okresu i typu zakwaterowania. Zwykle obejmuje czynsz, prąd, internet i pościel, a sprzątanie można dodać. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie. Nasi klienci oszczędzają średnio 20–30% w porównaniu z zakwaterowaniem hotelowym.",
     "faq.question4": "Czy zakwaterowanie jest umeblowane?",
     "faq.answer4":
       "Tak, zawsze w pełni umeblowane i gotowe do zamieszkania. Każde zakwaterowanie posiada łóżka, kuchnię, łazienkę, pralkę, Wi-Fi i miejsce do pracy. Od 2016 roku wyposażyliśmy ponad 500 zakwaterowań i dostosowujemy się do potrzeb – dodatkowe łóżka, krzesła biurowe czy parkingi dla pojazdów służbowych.",
@@ -1934,7 +1934,7 @@ export const translations: Record<
     "why.steps.plan.cta": "Wyślij zapytanie →",
     "why.steps.contracts.title": "Umowy i wprowadzki",
     "why.steps.contracts.description":
-      "Wybierz opcję, która pasuje. Zajmujemy się umowami, kluczami i protokołami z jasnymi warunkami na 3–36 miesięcy. Wszystko w cenie: meble, prąd, internet, pościel i sprzątanie. Informacje dla pracowników po szwedzku, angielsku lub polsku.",
+      "Wybierz opcję, która pasuje. Zajmujemy się umowami, kluczami i protokołami z jasnymi warunkami na 3–36 miesięcy. Mieszkania są umeblowane i zwykle obejmują prąd, internet i pościel; sprzątanie i inne usługi ustalamy dla każdego projektu. Informacje dla pracowników po szwedzku, angielsku lub polsku.",
     "why.steps.contracts.cta": "Zadzwoń teraz →",
     "why.steps.operations.title": "Bieżąca obsługa i raportowanie",
     "why.steps.operations.description":

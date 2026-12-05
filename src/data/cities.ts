@@ -2805,9 +2805,9 @@ export const cities: City[] = [
       'Zakwaterowanie Pracownicze w Örnsköldsvik – Blisko Domsjö, Kolei Wschodniej i Leśnictwa'
     ),
     intro: ls(
-      'Domsjö bioraffinaderi, Nya Ostkustbanans utbyggnad och den starka skogsindustrin gör Örnsköldsvik till en viktig ort för personalbostäder och företagsboende. Vi erbjuder möblerade företagslägenheter och hus nära arbetsplatserna — flexibla avtal, allt inklusive.',
-      'The Domsjö biorefinery, expansion of the New East Coast Line and the strong forestry industry make Örnsköldsvik a key location for worker housing. We offer furnished apartments and houses near the worksites — flexible contracts, all-inclusive.',
-      'Biorafineria Domsjö, rozbudowa Nowej Kolei Wschodniej i silny przemysł leśny czynią Örnsköldsvik kluczową lokalizacją dla zakwaterowania pracowniczego. Oferujemy umeblowane mieszkania i domy blisko miejsc pracy — elastyczne umowy, all-inclusive.'
+      'Domsjö bioraffinaderi, Nya Ostkustbanans utbyggnad och den starka skogsindustrin gör Örnsköldsvik till en viktig ort för personalbostäder och företagsboende. Vi erbjuder möblerade företagslägenheter och hus nära arbetsplatserna — med flexibla avtal och villkor anpassade efter projektet.',
+      'The Domsjö biorefinery, expansion of the New East Coast Line and the strong forestry industry make Örnsköldsvik a key location for worker housing. We offer furnished apartments and houses near the worksites — flexible contracts with terms set per project.',
+      'Biorafineria Domsjö, rozbudowa Nowej Kolei Wschodniej i silny przemysł leśny czynią Örnsköldsvik kluczową lokalizacją dla zakwaterowania pracowniczego. Oferujemy umeblowane mieszkania i domy blisko miejsc pracy — elastyczne umowy i warunki dopasowane do projektu.'
     ),
     keywords: lk(
       ['personalboende örnsköldsvik', 'företagsboende örnsköldsvik', 'boende örnsköldsvik', 'montörboende örnsköldsvik', 'tillfälligt boende örnsköldsvik', 'lägenheter örnsköldsvik', 'byggboende norrland', 'korttidsboende örnsköldsvik'],
