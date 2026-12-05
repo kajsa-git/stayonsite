@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { publicPropertyDescription, publicPropertyTitle, truncateSeoDescription } from "./public-seo";
+import { fitPropertyTitle, publicPropertyDescription, publicPropertyTitle, truncateSeoDescription } from "./public-seo";
 import { getCityForLocality } from "@/data/cities";
 
 const base = {
@@ -64,6 +64,25 @@ describe("objektsidans titel", () => {
       .toBe("Tegelhus, Blomstermåla – 7 sovrum, 1 bädd");
     expect(publicPropertyTitle({ name: "Villa i Figeholm", city: "Figeholm", bedrooms: null, beds: null }))
       .toBe("Villa i Figeholm");
+  });
+});
+
+describe("objektsidans <title> inom Googles längd", () => {
+  it("behåller varumärket när allt ryms", () => {
+    expect(fitPropertyTitle({ name: "Villa i Kil", city: "Kil", bedrooms: 4, beds: 6, travel: "ca 5 min till ABB" }))
+      .toBe("Villa i Kil – 4 sovrum, 6 bäddar, ca 5 min till ABB | StayOnSite");
+  });
+
+  it("kortar stegvis och prioriterar restiden före varumärke och bäddar", () => {
+    const facts = { name: "Möblerad bostad med 10 sovrum i Gävle", city: "Gävle", bedrooms: 10, beds: 14, travel: "ca 10 min till Microsofts datacenter i Gävle" };
+    expect(fitPropertyTitle(facts)).toBe("Möblerad bostad med 10 sovrum i Gävle | StayOnSite");
+    const short = { name: "Villa i Boden", city: "Boden", bedrooms: 6, beds: 12, travel: "ca 15 min till Stegra" };
+    expect(fitPropertyTitle(short)).toBe("Villa i Boden – 6 sovrum, 12 bäddar, ca 15 min till Stegra");
+  });
+
+  it("håller sig alltid inom gränsen när det går", () => {
+    const t = fitPropertyTitle({ name: "Hus", city: "Oskarshamn", bedrooms: 3, beds: 5, travel: "ca 30 min till OKG Simpevarp kärnkraftverk" });
+    expect(t.length).toBeLessThanOrEqual(65);
   });
 });
 

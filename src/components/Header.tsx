@@ -73,7 +73,7 @@ const Header = () => {
       )}
     >
       <div className="container mx-auto flex min-h-20 items-center justify-between gap-6 px-4 sm:px-6 xl:px-8">
-        <Link href={homeHref} className="shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link href={homeHref} aria-label="StayOnSite" className="shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <span className="relative block h-8 md:h-9">
             <img
               src="/stayonsite-logo.png"

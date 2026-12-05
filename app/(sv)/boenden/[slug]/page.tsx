@@ -12,7 +12,7 @@ import { properties, propertyImages } from "@/lib/crm/schema"
 import { eq } from "drizzle-orm"
 import { loadPublicProperty } from "@/lib/crm/public-property"
 import { publicDisplayName } from "@/lib/crm/slug"
-import { publicPropertyDescription, publicPropertyTitle, truncateSeoDescription } from "@/lib/crm/public-seo"
+import { fitPropertyTitle, publicPropertyDescription, truncateSeoDescription } from "@/lib/crm/public-seo"
 import { publicTravel, travelText } from "@/lib/crm/property-travel"
 import { getCityForLocality } from "@/data/cities"
 import { publicPropertyImageUrl } from "@/lib/crm/public-images"
@@ -88,7 +88,7 @@ export async function generateMetadata(
     ? await db.select({ id: propertyImages.id }).from(propertyImages).where(eq(propertyImages.propertyId, p.id)).limit(1)
     : []
   return buildMetadata({
-    title: `${publicPropertyTitle({ name, city: p.city, bedrooms: p.bedrooms, beds: p.beds, travel: travelOf(p.slug, p.distances) })} | StayOnSite`,
+    title: fitPropertyTitle({ name, city: p.city, bedrooms: p.bedrooms, beds: p.beds, travel: travelOf(p.slug, p.distances) }),
     description,
     ...(firstImage && p.slug ? { ogImage: publicPropertyImageUrl(p.slug, 1) } : {}),
     canonical,

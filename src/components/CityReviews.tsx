@@ -9,10 +9,10 @@ import type { AvailableLanguages, TranslationKey } from '@/data/translations';
 const POOL = [1, 3, 5, 11, 10, 2, 13] as const;
 export const GOOGLE_PROFILE_URL = 'https://www.google.com/search?q=Stayonsite+AB';
 
-const COPY: Record<AvailableLanguages, { eyebrow: string; title: string; more: string }> = {
+const COPY: Record<AvailableLanguages, { eyebrow: string; title: string; more: string; translated?: string }> = {
   sv: { eyebrow: 'Omdömen på Google', title: 'Vad kunderna säger om samarbetet', more: 'Läs alla omdömen på Google' },
-  en: { eyebrow: 'Reviews on Google', title: 'What clients say about working with us', more: 'Read all reviews on Google' },
-  pl: { eyebrow: 'Opinie w Google', title: 'Co klienci mówią o współpracy', more: 'Zobacz wszystkie opinie w Google' },
+  en: { eyebrow: 'Reviews on Google', title: 'What clients say about working with us', more: 'Read all reviews on Google', translated: 'Translated from Swedish.' },
+  pl: { eyebrow: 'Opinie w Google', title: 'Co klienci mówią o współpracy', more: 'Zobacz wszystkie opinie w Google', translated: 'Przetłumaczone ze szwedzkiego.' },
 };
 
 export function pickReviews(slug: string, count = 3): number[] {
@@ -36,6 +36,7 @@ export default function CityReviews({ slug }: { slug: string }) {
         <div className="mx-auto max-w-5xl">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">{c.eyebrow}</p>
           <h2 id="city-reviews-title" className="mt-2 text-2xl font-semibold text-nordic-900 md:text-3xl">{c.title}</h2>
+          {c.translated && <p className="mt-1 text-xs text-nordic-500">{c.translated}</p>}
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {reviews.map((review) => (
               <figure key={review.author} className="flex flex-col rounded-2xl border border-nordic-200 bg-white p-6 shadow-sm">

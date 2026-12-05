@@ -8,10 +8,11 @@ import { motion } from 'framer-motion';
 import { trackPhoneClick, trackWhatsAppClick } from '@/lib/gtag';
 import { useFormInView } from '@/hooks/use-form-in-view';
 
+const CLOSE_LABEL = { sv: 'Stäng', en: 'Close', pl: 'Zamknij' } as const;
 const DISMISS_KEY = 'sticky-contact-dismissed';
 
 const StickyContact = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
   // Ett stängt kort förblir stängt resten av besöket, även på nästa sida. Kortet
   // renderas inte före scroll, så server och klient visar samma sak oavsett värdet.
@@ -65,7 +66,7 @@ const StickyContact = () => {
         <button
           onClick={dismiss}
           className="absolute top-4 right-4 text-primary/30 hover:text-primary/60 transition-colors z-20"
-          aria-label="Stäng"
+          aria-label={CLOSE_LABEL[language]}
         >
           <X size={18} />
         </button>

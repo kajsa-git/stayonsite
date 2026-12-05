@@ -73,23 +73,49 @@ export function nearestTravel(distances: PublicDistance[] | null | undefined): {
 }
 
 
-export function publicPropertyTitle(
-  facts: Pick<PublicSeoFacts, "name" | "city" | "bedrooms" | "beds"> & {
-    /** Färdig restidstext, t.ex. "ca 30 min till OKG Simpevarp" (se property-travel.ts). */
-    travel?: string | null;
-  },
-): string {
+type TitleFacts = Pick<PublicSeoFacts, "name" | "city" | "bedrooms" | "beds"> & {
+  /** Färdig restidstext, t.ex. "ca 30 min till OKG Simpevarp" (se property-travel.ts). */
+  travel?: string | null;
+};
+
+function titleParts(facts: TitleFacts) {
   const name = facts.name.trim();
   const lower = name.toLowerCase();
   const city = facts.city?.trim();
   const withCity = city && !lower.includes(city.toLowerCase()) ? `${name}, ${city}` : name;
   const travel = /\bmin\b/.test(lower) ? null : facts.travel ?? null;
-  const counts = /\bsovrum\b|\bbädd(ar)?\b/.test(lower)
-    ? []
-    : ([
-        facts.bedrooms != null && facts.bedrooms > 0 && `${facts.bedrooms} sovrum`,
-        facts.beds != null && facts.beds > 0 && `${facts.beds} ${facts.beds === 1 ? "bädd" : "bäddar"}`,
-      ].filter(Boolean) as string[]);
-  const extras = [...counts, travel].filter(Boolean) as string[];
-  return extras.length ? `${withCity} – ${extras.join(", ")}` : withCity;
+  const hasCounts = /\bsovrum\b|\bbädd(ar)?\b/.test(lower);
+  const bedrooms = !hasCounts && facts.bedrooms != null && facts.bedrooms > 0 ? `${facts.bedrooms} sovrum` : null;
+  const beds = !hasCounts && facts.beds != null && facts.beds > 0 ? `${facts.beds} ${facts.beds === 1 ? "bädd" : "bäddar"}` : null;
+  return { withCity, travel, bedrooms, beds };
+}
+
+const join = (head: string, extras: (string | null)[]) => {
+  const rest = extras.filter(Boolean);
+  return rest.length ? `${head} – ${rest.join(", ")}` : head;
+};
+
+export function publicPropertyTitle(facts: TitleFacts): string {
+  const { withCity, travel, bedrooms, beds } = titleParts(facts);
+  return join(withCity, [bedrooms, beds, travel]);
+}
+
+/** Längsta titel som Google brukar visa utan att kapa. */
+export const SEO_TITLE_MAX = 65;
+
+/**
+ * Objektsidans <title>: hela titeln med varumärke om den ryms, annars kortas den
+ * stegvis (varumärket, bäddantalet, restiden) tills den håller sig inom SEO_TITLE_MAX.
+ */
+export function fitPropertyTitle(facts: TitleFacts, brand = " | StayOnSite", max = SEO_TITLE_MAX): string {
+  const { withCity, travel, bedrooms, beds } = titleParts(facts);
+  const candidates = [
+    join(withCity, [bedrooms, beds, travel]) + brand,
+    join(withCity, [bedrooms, beds, travel]),
+    join(withCity, [bedrooms, travel]),
+    join(withCity, [bedrooms, beds]) + brand,
+    join(withCity, [bedrooms, beds]),
+    withCity + brand,
+  ];
+  return candidates.find((c) => c.length <= max) ?? withCity;
 }

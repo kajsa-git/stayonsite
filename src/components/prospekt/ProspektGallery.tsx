@@ -60,7 +60,7 @@ export function ProspektGallery({
           }`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={hero} alt={altFor(0)} className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+          <img src={hero} alt={altFor(0)} fetchPriority="high" className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
           <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">
             <Expand className="h-3.5 w-3.5" />
             {imagesLabel ?? `${images.length} bilder`}
@@ -80,6 +80,8 @@ export function ProspektGallery({
                 <img
                   src={url}
                   alt={altFor(i + 1)}
+                  loading="lazy"
+                  decoding="async"
                   className="aspect-square w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               </button>

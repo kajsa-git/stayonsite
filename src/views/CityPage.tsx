@@ -379,8 +379,9 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
            {/* Ortens foto bakom en mörk toning så att texten och formuläret läses bra. */}
            {heroImage ? (
              <>
-               <Image src={heroImage} alt="" fill priority sizes="100vw" className="object-cover z-0" />
-               <div className="absolute inset-0 bg-gradient-to-r from-primary/90 via-primary/70 to-primary/35 z-0" />
+               {/* Mobilens hero är hög och smal: bilden beskärs på höjden, så den behöver full bredd från källan. */}
+               <Image src={heroImage} alt="" fill priority fetchPriority="high" sizes="(max-width: 1023px) 1400px, 100vw" className="object-cover z-0" />
+               <div className="absolute inset-0 bg-primary/70 lg:bg-transparent lg:bg-gradient-to-r lg:from-primary/90 lg:via-primary/70 lg:to-primary/35 z-0" />
                <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent z-0" />
              </>
            ) : (

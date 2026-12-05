@@ -7,6 +7,9 @@ vi.mock('@/lib/meta-pixel', () => ({ META_PIXEL_ID: '' }))
 
 import CookieConsent from './CookieConsent'
 
+// Frågan visas först när besökaren börjar använda sidan.
+const interact = () => act(() => { window.dispatchEvent(new Event('scroll')) })
+
 describe('OpenAI-specific consent notice', () => {
   beforeEach(() => localStorage.clear())
   afterEach(() => cleanup())
@@ -14,6 +17,8 @@ describe('OpenAI-specific consent notice', () => {
   it('asks again before enabling the new provider for an existing advertising opt-in', () => {
     localStorage.setItem('cookie-consent', 'granted')
     render(<CookieConsent />)
+    expect(screen.queryByText('cookie.openaiText')).not.toBeInTheDocument()
+    interact()
     expect(screen.getByText('cookie.openaiText')).toBeInTheDocument()
     expect(localStorage.getItem('stayonsite_openai_ads_consent_v1')).toBeNull()
     fireEvent.click(screen.getByText('cookie.accept'))
@@ -24,6 +29,7 @@ describe('OpenAI-specific consent notice', () => {
   it('preserves an existing refusal without prompting again', () => {
     localStorage.setItem('cookie-consent', 'denied')
     render(<CookieConsent />)
+    interact()
     expect(screen.queryByText('cookie.openaiText')).not.toBeInTheDocument()
     expect(localStorage.getItem('stayonsite_openai_ads_consent_v1')).toBeNull()
   })
@@ -42,9 +48,22 @@ describe('OpenAI-specific consent notice', () => {
 
   it('publishes its height while shown so bottom-fixed CTAs can lift above it', () => {
     render(<CookieConsent />)
+    interact()
     const root = document.documentElement
     expect(root.style.getPropertyValue('--consent-offset')).toMatch(/px$/)
     fireEvent.click(screen.getByText('cookie.deny'))
     expect(root.style.getPropertyValue('--consent-offset')).toBe('')
+  })
+
+  it('shows the question on its own after a short delay', () => {
+    vi.useFakeTimers()
+    try {
+      render(<CookieConsent />)
+      expect(screen.queryByText('cookie.openaiText')).not.toBeInTheDocument()
+      act(() => { vi.advanceTimersByTime(4000) })
+      expect(screen.getByText('cookie.openaiText')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

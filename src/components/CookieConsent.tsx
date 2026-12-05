@@ -13,6 +13,13 @@ import { OPENAI_PIXEL_ID, OPEN_CONSENT_SETTINGS_EVENT, getStoredOpenAIConsent, s
  */
 export const CONSENT_OFFSET_VAR = '--consent-offset'
 
+/**
+ * Frågan visas först när besökaren börjar använda sidan (skroll, tryck, tangent)
+ * eller efter en stund, så att den inte täcker startsidans formulär vid första
+ * anblick. Inget spåras före ett ja, så fördröjningen påverkar inte samtycket.
+ */
+export const CONSENT_DELAY_MS = 4000
+
 function subscribeToConsent(callback: () => void) {
   window.addEventListener(CONSENT_CHANGE_EVENT, callback)
   window.addEventListener('storage', callback)
@@ -39,8 +46,21 @@ export default function CookieConsent() {
   const showNotice = useSyncExternalStore(subscribeToConsent, shouldShowConsent, () => false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
+  const [armed, setArmed] = useState(false)
   const bannerRef = useRef<HTMLDivElement>(null)
-  const visible = showNotice || settingsOpen
+  const visible = (showNotice && armed) || settingsOpen
+
+  useEffect(() => {
+    if (!showNotice || armed) return
+    const arm = () => setArmed(true)
+    const events = ['scroll', 'pointerdown', 'keydown'] as const
+    events.forEach((e) => window.addEventListener(e, arm, { passive: true, once: true }))
+    const timer = window.setTimeout(arm, CONSENT_DELAY_MS)
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, arm))
+      window.clearTimeout(timer)
+    }
+  }, [showNotice, armed])
 
   useEffect(() => {
     const stored = getStoredConsent()
@@ -86,7 +106,7 @@ export default function CookieConsent() {
       <div
         role="region"
         aria-label="Cookies"
-        className="border-t border-nordic-200 bg-white px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)]"
+        className="border-t border-nordic-200 bg-white px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:pt-2.5 md:pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)]"
       >
         <div className="mx-auto flex max-w-5xl items-center gap-3">
           <div className="min-w-0 flex-1 text-[13px] leading-snug text-nordic-800 md:text-sm">
@@ -115,14 +135,14 @@ export default function CookieConsent() {
             <button
               type="button"
               onClick={handleAccept}
-              className="touch-manipulation min-h-11 rounded-full bg-[#ff6300] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#e25200] md:px-5 md:text-sm"
+              className="touch-manipulation min-h-10 min-w-14 rounded-full bg-[#ff6300] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#e25200] md:px-5 md:text-sm"
             >
               {t('cookie.accept')}
             </button>
             <button
               type="button"
               onClick={handleDeny}
-              className="touch-manipulation min-h-11 rounded-full border border-nordic-300 px-3.5 text-[13px] font-semibold text-nordic-800 transition-colors hover:bg-nordic-50 md:px-5 md:text-sm"
+              className="touch-manipulation min-h-10 min-w-14 rounded-full border border-nordic-300 px-4 text-[13px] font-semibold text-nordic-800 transition-colors hover:bg-nordic-50 md:px-5 md:text-sm"
             >
               {t('cookie.deny')}
             </button>
