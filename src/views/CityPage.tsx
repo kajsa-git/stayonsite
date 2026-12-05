@@ -38,6 +38,7 @@ import {
 import { getLocalizedKeywords, getLocalizedText } from '@/lib/utils';
 import { AvailableLanguages } from '@/data/translations';
 import HeroIntentForm from '@/components/HeroIntentForm';
+import CityReviews from '@/components/CityReviews';
 import Image from 'next/image';
 import { cityImage } from '@/data/city-images';
 import InquiryForm from '@/components/InquiryForm';
@@ -774,6 +775,9 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
             </div>
           </section>
         )}
+
+        {/* Google-omdömen: socialt bevis även på stadssidor utan eget kundcitat */}
+        {!city.testimonial && <CityReviews slug={city.slug} />}
 
         {/* Process */}
         <section className="section-spacing bg-white border-t border-nordic-100">
