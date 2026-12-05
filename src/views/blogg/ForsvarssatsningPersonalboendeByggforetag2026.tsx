@@ -213,7 +213,7 @@ när stat, kommuner och privata beställare nu ska investera samtidigt och i sto
       </p>
 
       <p>
-        Försvarssatsningen 2026 skapar en unik möjlighet för byggföretag &ndash; men bara för de som har boendelogistiken klar innan anbudet lämnas. StayOnSite (grundat 2016, betyg 5,0 på Google) hjälper byggföretag att snabbt säkra kvalitetsboende för montörer och yrkesarbetare inför försvars- och infrastrukturprojekt över hela landet, med garanterad hyra och professionella hyresgäster för husägare, och 0&nbsp;% avgift för husägare som hyr ut via oss. Priser för företag börjar från 5&nbsp;900 kr per person och månad; vanligtvis ingår grundutrustning och löpande skötsel, men exakt omfattning avtalas alltid per projekt. Ring oss på{' '}
+        Försvarssatsningen 2026 skapar en unik möjlighet för byggföretag &ndash; men bara för de som har boendelogistiken klar innan anbudet lämnas. StayOnSite (grundat 2016, betyg 4,8 på Google) hjälper byggföretag att snabbt säkra kvalitetsboende för montörer och yrkesarbetare inför försvars- och infrastrukturprojekt över hela landet, med garanterad hyra och professionella hyresgäster för husägare, och 0&nbsp;% avgift för husägare som hyr ut via oss. Priser för företag börjar från 5&nbsp;900 kr per person och månad; vanligtvis ingår grundutrustning och löpande skötsel, men exakt omfattning avtalas alltid per projekt. Ring oss på{' '}
         <strong>076-249 84 86</strong>{' '}
         för att diskutera ert kommande försvarsprojekt, eller läs mer om vårt erbjudande för{' '}
         <Link href="/for-foretag">företag</Link>{' '}

@@ -58,7 +58,7 @@ const CorporateHousingSweden = () => {
     },
     {
       question: "What's included in the price?",
-      answer: "Typically a fully furnished apartment, utilities (electricity, water, heating), high-speed internet, cleaning, bed linens, kitchen equipment and a dedicated contact person – the exact scope is agreed per project. No hidden fees, no broker commissions. We have arranged over 500 accommodations since 2016 with a 5.0/5 customer rating."
+      answer: "Typically a fully furnished apartment, utilities (electricity, water, heating), high-speed internet, cleaning, bed linens, kitchen equipment and a dedicated contact person – the exact scope is agreed per project. No hidden fees, no broker commissions. We have arranged over 500 accommodations since 2016 with a 4.8/5 rating on Google."
     },
     {
       question: "How quickly can you arrange accommodation?",

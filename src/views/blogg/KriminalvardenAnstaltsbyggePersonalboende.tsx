@@ -217,7 +217,7 @@ Anstalter är komplexa projekt som kräver en speciell kompetens, och storleken 
         <strong>0% avgift för husägare</strong>, <strong>garanterad hyra</strong> oavsett beläggning och enbart <strong>professionella hyresgäster</strong> från etablerade byggföretag. Vi återkommer alltid inom en arbetsdag &ndash; ofta inom några timmar &ndash; med en boendeplan, och priser för husägare som hyr ut via oss börjar från <strong>5 900 kr per person och månad</strong>. Läs mer om hur processen går till i{' '}
         <Link href="/blogg/sa-fungerar-det-fran-intresse-till-forsta-hyran">vår guide från intresse till första hyran</Link>{' '}
         eller se svar på vanliga frågor i{' '}
-        <Link href="/blogg/personalboende-vanliga-fragor-byggforetag">vår FAQ för byggföretag</Link>. StayOnSite har betyget 5,0 på Google.
+        <Link href="/blogg/personalboende-vanliga-fragor-byggforetag">vår FAQ för byggföretag</Link>. StayOnSite har betyget 4,8 på Google.
       </p>
       <p>
         Planerar ni ett kriminalvårdsprojekt eller ett annat storskaligt bygge och behöver säkra personalboende inför byggstart? Kontakta StayOnSite på{' '}

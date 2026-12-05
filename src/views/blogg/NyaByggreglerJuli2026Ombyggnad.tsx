@@ -256,7 +256,7 @@ Enda undantaget är energikraven, som ligger kvar i BBR till den 1 oktober 2026.
       <p>
         Att navigera de nya byggreglerna samtidigt som ni ska få fastigheten uthyrd och lönsam kan kännas
         tungt &ndash; särskilt när energikrav, brandskydd och ventilation ska stämma med rätt regelverk vid
-        rätt tidpunkt. StayOnSite (grundat 2016, betyg 5,0 på Google) hjälper husägare och byggföretag att
+        rätt tidpunkt. StayOnSite (grundat 2016, betyg 4,8 på Google) hjälper husägare och byggföretag att
         komma igenom hela processen: vi tar 0&nbsp;% avgift för husägare, erbjuder garanterad hyra och
         professionella hyresgäster, och återkommer alltid inom en arbetsdag &ndash; ofta inom några timmar
         &ndash; med en boendeplan. Vanligtvis ingår rådgivning kring regelkrav och matchning med hyresgäst;

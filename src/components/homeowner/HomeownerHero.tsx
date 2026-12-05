@@ -464,7 +464,7 @@ const HomeownerHero = ({ cityName, heroImage, subtitle, extraFaqItems, hideFaq }
                     className="flex items-center justify-center gap-2 mt-3 text-xs text-nordic-700 hover:text-nordic-900 transition-colors"
                   >
                     <GoogleIcon />
-                    <span>5.0 på Google</span>
+                    <span>{RATING_VALUE} på Google</span>
                     <span className="flex gap-0.5">
                       {[...Array(5)].map((_, i) => (
                         <Star key={i} size={10} className="fill-yellow-400 text-yellow-400" />

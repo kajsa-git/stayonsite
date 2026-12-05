@@ -244,7 +244,7 @@ Vi paketerar våra byggprojekt i större kontrakt via ramavtal med avrop över e
       <h2>StayOnSite &ndash; din boendepartner för kraftledningsprojekten</h2>
       <p>
         StayOnSite grundades 2016 och har sedan dess hjälpt bygg- och infrastrukturentreprenörer att lösa
-        personalboende snabbt och tryggt, med ett snittbetyg på 5,0 på Google. Vi erbjuder professionella
+        personalboende snabbt och tryggt, med ett snittbetyg på 4,8 på Google. Vi erbjuder professionella
         hyresgäster, garanterad hyra och 0&nbsp;procent avgift för husägare som ansluter sina fastigheter till
         blockhyra &ndash; en modell som passar väl för de långa, geografiskt rörliga projekt som präglar
         NordSyd och övriga stamnätssatsningar. Vårt eget personalboende erbjuds från 5 900 kr per person och
