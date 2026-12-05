@@ -31,6 +31,7 @@ const COPY: Record<AvailableLanguages, {
   moveIn: string;
   submit: string;
   emailError: string;
+  peopleError: string;
   phoneError: string;
   success: string;
   successNext: string;
@@ -52,6 +53,7 @@ const COPY: Record<AvailableLanguages, {
     moveIn: 'Inflytt (valfritt)',
     submit: 'Skicka förfrågan',
     emailError: 'Ange en giltig e-postadress.',
+    peopleError: 'Ange antal personer med siffror.',
     phoneError: 'Ange ett telefonnummer, gärna med landsnummer (+46, +48, +49 …).',
     success: 'Tack! Vi har fått er förfrågan.',
     successNext: 'Vi hör av oss om det här boendet, oftast samma arbetsdag. Brådskande? Ring 076-249 84 86.',
@@ -73,6 +75,7 @@ const COPY: Record<AvailableLanguages, {
     moveIn: 'Move-in (optional)',
     submit: 'Send request',
     emailError: 'Enter a valid email address.',
+    peopleError: 'Enter the number of people in digits.',
     phoneError: 'Enter a phone number, ideally with country code (+46, +48, +49 …).',
     success: 'Thank you! We have received your request.',
     successNext: 'We will get back to you about this home, usually the same working day. Urgent? Call +46 76 249 84 86.',
@@ -91,9 +94,10 @@ const COPY: Record<AvailableLanguages, {
     people: 'Liczba osób',
     email: 'E-mail',
     phone: 'Telefon',
-    moveIn: 'Wprowadzenie (opcjonalnie)',
+    moveIn: 'Data przyjazdu (opcjonalnie)',
     submit: 'Wyślij zapytanie',
     emailError: 'Podaj prawidłowy adres e-mail.',
+    peopleError: 'Podaj liczbę osób cyframi.',
     phoneError: 'Podaj numer telefonu, najlepiej z kierunkowym kraju (+48, +46, +49 …).',
     success: 'Dziękujemy! Otrzymaliśmy zapytanie.',
     successNext: 'Odezwiemy się w sprawie tego mieszkania, zwykle tego samego dnia roboczego. Pilne? Zadzwoń +46 76 249 84 86.',
@@ -120,8 +124,10 @@ export function PropertyInquiry({ name, place, slug }: { name: string; place: st
   const c = COPY[language];
   const { toast } = useToast();
   const utmParams = useUtmCapture();
-  const [emailError, setEmailError] = useState('');
-  const [phoneError, setPhoneError] = useState('');
+  // Felen sparas som flaggor, så att texten följer språkväxlaren.
+  const [peopleError, setPeopleError] = useState(false);
+  const [emailError, setEmailError] = useState(false);
+  const [phoneError, setPhoneError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const started = useRef(false);
@@ -133,18 +139,21 @@ export function PropertyInquiry({ name, place, slug }: { name: string; place: st
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const people = String(form.get('antal_personer') ?? '').replace(/[^\d]/g, '').slice(0, 4);
+    const peopleRaw = String(form.get('antal_personer') ?? '').trim();
+    const people = /^\d{1,4}$/.test(peopleRaw) && Number(peopleRaw) > 0 ? peopleRaw : '';
     const email = String(form.get('email') ?? '').trim();
     const phone = String(form.get('phone') ?? '').trim();
     const moveIn = String(form.get('fran') ?? '').trim();
 
+    const badPeople = !people;
     const badEmail = !isValidEmail(email);
     const badPhone = !isValidPhoneNumber(phone);
-    setEmailError(badEmail ? c.emailError : '');
-    setPhoneError(badPhone ? c.phoneError : '');
+    setPeopleError(badPeople);
+    setEmailError(badEmail);
+    setPhoneError(badPhone);
     if (badPhone) trackFormPhoneError();
-    if (badEmail || badPhone) {
-      const el = e.currentTarget.elements.namedItem(badEmail ? 'email' : 'phone');
+    if (badPeople || badEmail || badPhone) {
+      const el = e.currentTarget.elements.namedItem(badPeople ? 'antal_personer' : badEmail ? 'email' : 'phone');
       if (el instanceof HTMLInputElement) el.focus();
       return;
     }
@@ -158,7 +167,7 @@ export function PropertyInquiry({ name, place, slug }: { name: string; place: st
         source: 'property-inquiry',
         fields: {
           ort: place,
-          antal_personer: people || '1',
+          antal_personer: people,
           email,
           phone,
           ...(moveIn ? { fran: moveIn } : {}),
@@ -208,7 +217,13 @@ export function PropertyInquiry({ name, place, slug }: { name: string; place: st
             >
               <div>
                 <label htmlFor="pi-people" className={labelClass}>{c.people}</label>
-                <Input id="pi-people" name="antal_personer" type="text" inputMode="numeric" required className={fieldClass} />
+                <Input
+                  id="pi-people" name="antal_personer" type="text" inputMode="numeric" required
+                  aria-invalid={peopleError} aria-describedby={peopleError ? 'pi-people-error' : undefined}
+                  onChange={() => peopleError && setPeopleError(false)}
+                  className={`${fieldClass} ${peopleError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                />
+                {peopleError && <p id="pi-people-error" role="alert" className="mt-1 text-xs text-red-600">{c.peopleError}</p>}
               </div>
               <div>
                 <label htmlFor="pi-move-in" className={labelClass}>{c.moveIn}</label>
@@ -218,21 +233,21 @@ export function PropertyInquiry({ name, place, slug }: { name: string; place: st
                 <label htmlFor="pi-email" className={labelClass}>{c.email}</label>
                 <Input
                   id="pi-email" name="email" type="email" required autoComplete="email" inputMode="email"
-                  aria-invalid={Boolean(emailError)} aria-describedby={emailError ? 'pi-email-error' : undefined}
-                  onChange={() => emailError && setEmailError('')}
+                  aria-invalid={emailError} aria-describedby={emailError ? 'pi-email-error' : undefined}
+                  onChange={() => emailError && setEmailError(false)}
                   className={`${fieldClass} ${emailError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
                 />
-                {emailError && <p id="pi-email-error" role="alert" className="mt-1 text-xs text-red-600">{emailError}</p>}
+                {emailError && <p id="pi-email-error" role="alert" className="mt-1 text-xs text-red-600">{c.emailError}</p>}
               </div>
               <div>
                 <label htmlFor="pi-phone" className={labelClass}>{c.phone}</label>
                 <Input
                   id="pi-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel"
-                  aria-invalid={Boolean(phoneError)} aria-describedby={phoneError ? 'pi-phone-error' : undefined}
-                  onChange={() => phoneError && setPhoneError('')}
+                  aria-invalid={phoneError} aria-describedby={phoneError ? 'pi-phone-error' : undefined}
+                  onChange={() => phoneError && setPhoneError(false)}
                   className={`${fieldClass} ${phoneError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
                 />
-                {phoneError && <p id="pi-phone-error" role="alert" className="mt-1 text-xs text-red-600">{phoneError}</p>}
+                {phoneError && <p id="pi-phone-error" role="alert" className="mt-1 text-xs text-red-600">{c.phoneError}</p>}
               </div>
               <Button
                 type="submit"
