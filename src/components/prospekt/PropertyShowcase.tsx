@@ -19,12 +19,15 @@ export function PropertyShowcase({
   title,
   descriptionOverride,
   showAvailabilityStatus = false,
+  siteHeading = false,
 }: {
   data: PublicProperty;
   lang: Lang;
   title: string;
   descriptionOverride?: string;
   showAvailabilityStatus?: boolean;
+  /** På sajten: samma rubriktypsnitt som resten av sidan i stället för prospektets serif. */
+  siteHeading?: boolean;
 }) {
   const { row: p, images, mapCoords, mapArea } = data;
   const tr = T[lang];
@@ -86,7 +89,7 @@ export function PropertyShowcase({
           <MapPin className="h-3.5 w-3.5 text-[#ff6300]" />
           {[p.postalCode, p.city].filter(Boolean).join(" ") || "Sverige"}
         </div>
-        <h1 className="text-[2.1rem] leading-[1.1] tracking-tight text-nordic-900" style={editorial}>
+        <h1 className={`text-[2.1rem] leading-[1.1] tracking-tight text-nordic-900${siteHeading ? " font-heading font-bold" : ""}`} style={siteHeading ? undefined : editorial}>
           {title}
         </h1>
       </div>

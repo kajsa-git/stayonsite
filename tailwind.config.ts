@@ -90,7 +90,9 @@ export default {
 			fontFamily: {
 				sans: ['Inter', 'sans-serif'],
 				heading: ['Montserrat', 'sans-serif'],
-				display: ['Playfair Display', 'serif'],
+				// Samma rubriktypsnitt överallt (Montserrat). Playfair blandades förr in via font-display
+				// och gav två olika rubrikstilar på sajten; dokumentvyerna (prospekt/erbjudande) har egen stil.
+				display: ['var(--font-montserrat)', 'Montserrat', 'sans-serif'],
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

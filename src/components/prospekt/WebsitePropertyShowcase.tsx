@@ -8,5 +8,5 @@ import { PropertyShowcase } from "./PropertyShowcase";
 // offers continue to use their explicit ?lang= selection.
 export function WebsitePropertyShowcase({ data, title, description }: { data: PublicProperty; title: string; description: string }) {
   const { language } = useLanguage();
-  return <PropertyShowcase data={data} lang={language} title={title} descriptionOverride={language === "sv" ? description : undefined} />;
+  return <PropertyShowcase data={data} lang={language} title={title} descriptionOverride={language === "sv" ? description : undefined} siteHeading />;
 }

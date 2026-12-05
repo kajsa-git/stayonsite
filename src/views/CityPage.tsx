@@ -426,7 +426,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
 
                 {/* På mobil kortas ingressen så att formuläret syns tidigt; hela texten finns kvar i HTML:en. */}
                 <p
-                  className="text-lg md:text-xl text-white/85 font-light leading-relaxed max-w-3xl line-clamp-3 md:line-clamp-none"
+                  className="text-lg md:text-xl text-white md:text-white/85 font-light leading-relaxed max-w-3xl line-clamp-3 md:line-clamp-none"
                 >
                   {heroDescription}
                 </p>
