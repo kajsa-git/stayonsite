@@ -283,6 +283,7 @@ async function createCompanyRequest(
       notes: sourceNotes(submission, [
         projectBriefNote(submission),
         companyName && !normalizeCompanyName(companyName) ? `Angivet i fältet Företag: ${companyName}` : null,
+        clean(f.objekt) ? `Gäller boende: ${clean(f.objekt)}` : null,
         startDate ? `Önskad inflytt: ${startDate}` : null,
         budgetAmount ? `Budget per månad: ${budgetAmount.toLocaleString("sv-SE")} ${budgetCurrency}` : null,
         message ? `Meddelande:\n${message}` : null,

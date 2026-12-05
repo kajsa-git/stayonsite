@@ -2,7 +2,7 @@ import { approvedPropertyIds } from "@/lib/crm/approved-property-content"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, permanentRedirect } from "next/navigation"
-import { ArrowLeft, ArrowRight, Mail, MessageSquare, Phone } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "lucide-react"
 import Header from "@/components/Header"
 import Footer from "@/components/Footer"
 import SEO from "@/components/SEO"
@@ -17,6 +17,7 @@ import { publicTravel, travelText } from "@/lib/crm/property-travel"
 import { getCityForLocality } from "@/data/cities"
 import { publicPropertyImageUrl } from "@/lib/crm/public-images"
 import { WebsitePropertyShowcase } from "@/components/prospekt/WebsitePropertyShowcase"
+import { PropertyInquiry } from "@/components/prospekt/PropertyInquiry"
 import { hasCurrentPublicAvailability, hasWebsitePropertyStatus } from "@/lib/crm/publication"
 import { isHusTestProperty } from "@/lib/crm/test-property"
 
@@ -130,10 +131,6 @@ export default async function BoendeDetailPage(
 
   const cityPage = getCityForLocality(p.city)
 
-  const contactMsg = `Hej Kajsa! Jag är intresserad av "${name}" i ${place}. Kan ni berätta mer om tillgänglighet?`
-  const mailHref = `mailto:kajsa@stayonsite.se?subject=${encodeURIComponent(`Intresseanmälan: ${name}`)}&body=${encodeURIComponent(contactMsg)}`
-  const smsHref = `sms:+46762498486?body=${encodeURIComponent(contactMsg)}`
-
   // JSON-LD: Accommodation (områdesnivå — aldrig gatuadress).
   const structuredData = {
     "@context": "https://schema.org",
@@ -221,36 +218,7 @@ export default async function BoendeDetailPage(
             description={description}
           />
 
-          {/* Intresse-CTA */}
-          {!testOnly && <div className="rounded-2xl border bg-white p-6 sm:p-8">
-            <h2 className="text-lg font-bold text-nordic-900">Intresserad av {place}?</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Hör av dig så bekräftar vi tillgänglighet och skickar detaljer — ofta med svar inom 24 timmar.
-            </p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              <a
-                href="tel:+46762498486"
-                className="flex items-center justify-center gap-2 rounded-xl bg-[#ff6300] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#e55a00]"
-              >
-                <Phone className="h-4 w-4" /> Ring oss
-              </a>
-              <a
-                href={mailHref}
-                className="flex items-center justify-center gap-2 rounded-xl border border-nordic-200 px-4 py-3 text-sm font-semibold text-nordic-900 transition-colors hover:bg-nordic-50"
-              >
-                <Mail className="h-4 w-4" /> Mejla
-              </a>
-              <a
-                href={smsHref}
-                className="flex items-center justify-center gap-2 rounded-xl border border-nordic-200 px-4 py-3 text-sm font-semibold text-nordic-900 transition-colors hover:bg-nordic-50"
-              >
-                <MessageSquare className="h-4 w-4" /> Skicka SMS
-              </a>
-            </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              Telefon 076-249 84 86 · kajsa@stayonsite.se
-            </p>
-          </div>}
+          {!testOnly && <PropertyInquiry name={name} place={place} slug={p.slug} />}
 
           {/* Sekundär CTA till listan + stadssidan (intern länkkraft till "företagsboende <stad>") */}
           <div className="flex flex-col items-center gap-3 text-center">

@@ -67,6 +67,8 @@ const submissionSchema = z.discriminatedUnion("formType", [
       fran: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       budget: z.string().regex(/^\d{1,9}$/).optional(),
       budget_valuta: z.enum(["SEK", "EUR"]).optional(),
+      // Objektsidans formulär: vilket boende förfrågan gäller.
+      objekt: z.string().max(300).optional(),
     }),
     // Foretag conversion form. Company is required to qualify business leads
     // and filter out private housing requests.
@@ -148,6 +150,7 @@ function getSubject(s: Submission): string {
     const city = f.ort || f.city || "";
     const people = f.antal_personer || f.people || "";
     if (f.company) return `Snabbförfrågan: ${f.company} – ${city} – ${people} pers`;
+    if (f.objekt) return `Förfrågan om boende: ${f.objekt.replace(/\s*\(.*\)$/, "")} – ${people} pers`;
     return `Snabbförfrågan: ${city} – ${people} pers`;
   }
   if (s.formType === "inquiry") return "Ny förfrågan från StayOnSite";

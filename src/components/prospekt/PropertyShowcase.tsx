@@ -211,7 +211,8 @@ export function PropertyShowcase({
       {mapCoords && (
         <div>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{tr.mapTitle}</h2>
-          <div className="overflow-hidden rounded-xl border bg-white">
+          {/* isolate: Leaflets lager (z-index 400+) får inte lägga sig över det fasta sidhuvudet. */}
+          <div className="isolate overflow-hidden rounded-xl border bg-white">
             <ProspektMap lat={mapCoords.lat} lng={mapCoords.lng} />
             <div className="flex items-center gap-2 px-4 py-3 text-sm text-nordic-800">
               <MapPin className="h-4 w-4 shrink-0 text-[#ff6300]" />

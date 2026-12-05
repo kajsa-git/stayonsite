@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Phone } from 'lucide-react';
 import { trackPhoneClick } from '@/lib/gtag';
@@ -17,9 +18,21 @@ const MobileStickyFormCTA = ({
   phoneLabel,
   phoneHref = 'tel:+46762498486',
 }: MobileStickyFormCTAProps) => {
+  // Döljs medan formuläret syns, så att knappen inte täcker fälten den leder till.
+  const [targetVisible, setTargetVisible] = useState(false);
+  useEffect(() => {
+    const target = document.getElementById(targetId);
+    if (!target || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setTargetVisible(entry.isIntersecting), { threshold: 0.15 });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [targetId]);
+
   const scrollToForm = () => {
     document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
+  if (targetVisible) return null;
 
   return (
     // Lyfts ovanför cookie-bannern medan den visas (variabeln sätts av CookieConsent).

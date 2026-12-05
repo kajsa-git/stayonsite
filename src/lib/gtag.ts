@@ -90,6 +90,12 @@ export function trackEmailClick() {
   clarityEvent('email_click')
 }
 
+// SMS-länkar räknas som telefonkontakt i Google Ads men får en egen Clarity-händelse.
+export function trackSmsClick() {
+  fireConversion(GA_ADS_CALL_LABEL)
+  clarityEvent('sms_click')
+}
+
 export function trackWhatsAppClick() {
   fireConversion(GA_ADS_WHATSAPP_LABEL)
   clarityEvent('whatsapp_click')
