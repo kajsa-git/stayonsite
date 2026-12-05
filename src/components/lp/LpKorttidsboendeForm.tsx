@@ -234,7 +234,7 @@ export default function LpKorttidsboendeForm({
             onClick={trackPhoneClick}
             className="inline-flex items-center gap-2 text-sm font-bold text-primary/70 transition-colors hover:text-accent"
           >
-            <Phone size={15} className="text-accent" aria-hidden="true" />
+            <Phone size={15} className="text-orange-700" aria-hidden="true" />
             Ring 076-249 84 86
           </a>
           <a
@@ -244,7 +244,7 @@ export default function LpKorttidsboendeForm({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-sm font-bold text-primary/70 transition-colors hover:text-accent"
           >
-            <MessageCircle size={15} className="text-accent" aria-hidden="true" />
+            <MessageCircle size={15} className="text-orange-700" aria-hidden="true" />
             {t('lp.projectHousing.whatsapp')}
           </a>
         </div>

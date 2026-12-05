@@ -227,20 +227,20 @@ const BlogLayout = ({ post, children }: BlogLayoutProps) => {
                 <ul className="space-y-3">
                   {keyTakeaways.map((item) => (
                     <li key={item} className="flex items-start gap-3 text-nordic-700 leading-relaxed">
-                      <CheckCircle2 className="w-5 h-5 text-accent shrink-0 mt-1" />
+                      <CheckCircle2 className="w-5 h-5 text-orange-700 shrink-0 mt-1" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             )}
-            <article className="prose prose-lg prose-nordic max-w-none prose-headings:font-display prose-headings:text-nordic-900 prose-a:text-accent prose-blockquote:border-accent prose-blockquote:bg-nordic-50 prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:rounded-xl">
+            <article className="prose prose-lg prose-nordic max-w-none prose-headings:font-display prose-headings:text-nordic-900 prose-a:text-orange-700 prose-blockquote:border-accent prose-blockquote:bg-nordic-50 prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:rounded-xl">
               {children}
 
               {sources && sources.length > 0 && (
                 <section aria-labelledby="article-sources" className="not-prose mt-14 border-t border-nordic-200 pt-10">
                   <div className="mb-5 flex items-center gap-3">
-                    <ShieldCheck className="h-6 w-6 text-accent" aria-hidden="true" />
+                    <ShieldCheck className="h-6 w-6 text-orange-700" aria-hidden="true" />
                     <h2 id="article-sources" className="font-display text-2xl font-semibold text-nordic-900">
                       {language === 'sv' ? 'Primärkällor' : language === 'en' ? 'Primary sources' : 'Źródła pierwotne'}
                     </h2>
@@ -287,7 +287,7 @@ const BlogLayout = ({ post, children }: BlogLayoutProps) => {
                     className="h-24 w-24 shrink-0 rounded-full object-cover"
                   />
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">
                       {language === 'sv' ? 'Om författaren' : language === 'en' ? 'About the author' : 'O autorce'}
                     </p>
                     <h2 className="mt-2 font-display text-xl font-semibold text-nordic-900">
@@ -304,10 +304,10 @@ const BlogLayout = ({ post, children }: BlogLayoutProps) => {
                           : 'Kajsa założyła StayOnSite w 2016 roku i pracuje nad zakwaterowaniem dla projektów budowlanych, przemysłowych i infrastrukturalnych w Szwecji.'}
                     </p>
                     <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-                      <Link href={authorUrl} className="text-accent hover:underline">
+                      <Link href={authorUrl} className="text-orange-700 hover:underline">
                         {language === 'sv' ? 'Om Kajsa och StayOnSite' : language === 'en' ? 'About Kajsa and StayOnSite' : 'O Kajsa i StayOnSite'}
                       </Link>
-                      <Link href={editorialUrl} className="text-accent hover:underline">
+                      <Link href={editorialUrl} className="text-orange-700 hover:underline">
                         {language === 'sv' ? 'Så arbetar vi med innehåll' : language === 'en' ? 'Editorial principles (Swedish)' : 'Zasady redakcyjne (po szwedzku)'}
                       </Link>
                     </div>
@@ -332,7 +332,7 @@ const BlogLayout = ({ post, children }: BlogLayoutProps) => {
                     href={language === 'en' && related.en ? `/en/blog/${related.en.slug}` : `/blogg/${related.slug}`}
                     className="group flex flex-col bg-white rounded-2xl border border-nordic-200 p-6 hover:border-accent transition-colors"
                   >
-                    <span className="text-xs font-bold uppercase tracking-wider text-accent mb-3">
+                    <span className="text-xs font-bold uppercase tracking-wider text-orange-700 mb-3">
                       {related.category}
                     </span>
                     <h3 className="font-display font-semibold text-nordic-900 leading-snug mb-3 group-hover:text-accent transition-colors">
@@ -341,7 +341,7 @@ const BlogLayout = ({ post, children }: BlogLayoutProps) => {
                     <p className="text-sm text-nordic-600 leading-relaxed line-clamp-3 flex-grow">
                       {related.description[language] || related.description.sv}
                     </p>
-                    <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-accent">
+                    <span className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-orange-700">
                       {language === 'sv' ? 'Läs artikeln' : language === 'en' ? 'Read article' : 'Czytaj artykuł'}
                       <ArrowRight size={14} />
                     </span>

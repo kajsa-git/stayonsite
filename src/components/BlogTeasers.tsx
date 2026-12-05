@@ -32,7 +32,7 @@ const BlogTeasers = () => {
             </h2>
             <Link
               href="/blogg"
-              className="hidden sm:flex items-center gap-2 text-sm font-medium text-accent hover:underline"
+              className="hidden sm:flex items-center gap-2 text-sm font-medium text-orange-700 hover:underline"
             >
               {readMore} <ArrowRight size={14} />
             </Link>
@@ -48,7 +48,7 @@ const BlogTeasers = () => {
                   href={`/blogg/${post.slug}`}
                   className="group bg-nordic-50 rounded-2xl border border-nordic-100 p-6 hover:shadow-md hover:border-accent/30 transition-all duration-300 flex flex-col"
                 >
-                  <span className="inline-block self-start bg-accent/10 text-accent px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider mb-3">
+                  <span className="inline-block self-start bg-accent/10 text-orange-700 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider mb-3">
                     {post.category}
                   </span>
                   <h3 className="font-display text-lg font-bold text-nordic-900 mb-2 group-hover:text-accent transition-colors leading-snug">
@@ -69,7 +69,7 @@ const BlogTeasers = () => {
           <div className="sm:hidden text-center mt-6">
             <Link
               href="/blogg"
-              className="inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline"
+              className="inline-flex items-center gap-2 text-sm font-medium text-orange-700 hover:underline"
             >
               {readMore} <ArrowRight size={14} />
             </Link>

@@ -7,8 +7,8 @@ import { trackPhoneClick, trackWhatsAppClick, trackEmailClick } from '@/lib/gtag
 import Link from 'next/link';
 import { DATACENTER_PATHS } from '@/data/datacenter';
 import { OPENAI_PIXEL_ID, OPEN_CONSENT_SETTINGS_EVENT } from '@/lib/openai-pixel';
-// Sajtvid länksignal till de viktigaste stadssidorna med beskrivande ankartext —
-// utan den rankar startsidan i stället för stadssidan på "företagsboende <stad>".
+// Sajtvid länksignal till de viktigaste stadssidorna (rubriken "Företagsboende per stad"
+// ger sammanhanget) — utan den rankar startsidan i stället för stadssidan på "företagsboende <stad>".
 const popularCities: { slug: string; name: string }[] = [
   { slug: 'stockholm', name: 'Stockholm' },
   { slug: 'goteborg', name: 'Göteborg' },
@@ -21,9 +21,9 @@ const popularCities: { slug: string; name: string }[] = [
 ];
 
 const cityColumn = {
-  sv: { heading: 'Företagsboende per stad', label: (name: string) => `Företagsboende ${name}`, href: (slug: string) => `/stad/${slug}` },
-  en: { heading: 'Corporate housing by city', label: (name: string) => `Corporate housing ${name}`, href: (slug: string) => `/en/corporate-housing/${slug}` },
-  pl: { heading: 'Zakwaterowanie według miasta', label: (name: string) => `Zakwaterowanie ${name}`, href: (slug: string) => `/pl/zakwaterowanie/${slug}` },
+  sv: { heading: 'Företagsboende per stad', label: (name: string) => name, href: (slug: string) => `/stad/${slug}` },
+  en: { heading: 'Corporate housing by city', label: (name: string) => name, href: (slug: string) => `/en/corporate-housing/${slug}` },
+  pl: { heading: 'Zakwaterowanie według miasta', label: (name: string) => name, href: (slug: string) => `/pl/zakwaterowanie/${slug}` },
 };
 
 const CITIES_LABEL = { sv: 'Städer', en: 'Cities', pl: 'Miasta' } as const;
@@ -68,7 +68,7 @@ const Footer = () => {
             <address className="not-italic space-y-6">
               <div className="flex items-center">
                 <div className="mr-4 w-10 h-10 rounded-full flex items-center justify-center border border-white/40">
-                  <Phone size={18} className="text-[#ff6300]" />
+                  <Phone size={18} className="text-orange-700" />
                 </div>
                 <a href="tel:+46762498486" onClick={trackPhoneClick} className="font-medium hover:text-[#ff6300] transition-colors duration-300">
                   +46 76-249 84 86
@@ -76,7 +76,7 @@ const Footer = () => {
               </div>
               <div className="flex items-center">
                 <div className="mr-4 w-10 h-10 rounded-full flex items-center justify-center border border-white/40">
-                  <Mail size={18} className="text-[#ff6300]" />
+                  <Mail size={18} className="text-orange-700" />
                 </div>
                 <a href="mailto:info@stayonsite.se" onClick={trackEmailClick} className="font-medium hover:text-[#ff6300] transition-colors duration-300">
                   info@stayonsite.se
@@ -84,7 +84,7 @@ const Footer = () => {
               </div>
               <div className="flex items-center">
                 <div className="mr-4 w-10 h-10 rounded-full flex items-center justify-center border border-white/40">
-                  <MapPin size={18} className="text-[#ff6300]" />
+                  <MapPin size={18} className="text-orange-700" />
                 </div>
                 <span className="font-light text-white/80">{t('footer.location')}</span>
               </div>
@@ -96,87 +96,73 @@ const Footer = () => {
             <ul className="grid grid-cols-1 gap-4">
               <li>
                 <a href="/#references" className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  <div className="h-px w-6 bg-white/40 mr-3"></div>
                   {t('nav.references')}
                 </a>
               </li>
               <li>
                 <a href="/#cities" className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  <div className="h-px w-6 bg-white/40 mr-3"></div>
                   {CITIES_LABEL[language]}
                 </a>
               </li>
               <li>
                 <a href="/for-husagare" className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  <div className="h-px w-6 bg-white/40 mr-3"></div>
                   {t('nav.homeowner')}
                 </a>
               </li>
               <li>
                 <a href="/for-foretag" className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  <div className="h-px w-6 bg-white/40 mr-3"></div>
                   {t('nav.forCompanies')}
                 </a>
               </li>
               <li>
                 <a href="/projektboende" className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  <div className="h-px w-6 bg-white/40 mr-3"></div>
                   {PROJECT_LABEL[language]}
                 </a>
               </li>
               <li>
                 <Link href={DATACENTER_PATHS[language]} className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  <div className="h-px w-6 bg-white/40 mr-3"></div>
                   {t('datacenter.nav')}
                 </Link>
               </li>
               <li>
                 <Link href="/boenden" className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  <div className="h-px w-6 bg-white/40 mr-3"></div>
                   {t('nav.availableHousing')}
                 </Link>
               </li>
               <li>
                 <a href="/om-oss" className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  <div className="h-px w-6 bg-white/40 mr-3"></div>
                   {t('nav.about') || 'Om oss'}
                 </a>
               </li>
               <li>
                 <a href="/kontakt" className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  <div className="h-px w-6 bg-white/40 mr-3"></div>
                   {CONTACT_LABEL[language]}
                 </a>
               </li>
               <li>
                 <a href="/press" className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  <div className="h-px w-6 bg-white/40 mr-3"></div>
                   Press
                 </a>
               </li>
               <li>
                 <Link href={language === 'en' ? '/en/blog' : '/blogg'} className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  <div className="h-px w-6 bg-white/40 mr-3"></div>
                   {t('blog.nav')}
                 </Link>
               </li>
               {language === 'sv' && (
                 <li>
                   <Link href="/blogg/redaktionella-riktlinjer" className="font-light flex items-center hover:text-white transition-colors duration-300">
-                    <div className="h-px w-6 bg-white/40 mr-3"></div>
                     Redaktionella riktlinjer
                   </Link>
                 </li>
               )}
               <li>
                 <a href="/en/corporate-housing-sweden" className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  <div className="h-px w-6 bg-white/40 mr-3"></div>
                   Corporate Housing (EN)
                 </a>
               </li>
               <li>
                 <a href="/pl/zakwaterowanie-firmowe" className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  <div className="h-px w-6 bg-white/40 mr-3"></div>
                   Zakwaterowanie Firmowe (PL)
                 </a>
               </li>
@@ -189,7 +175,6 @@ const Footer = () => {
               {popularCities.map((city) => (
                 <li key={city.slug}>
                   <a href={cityCol.href(city.slug)} className="font-light flex items-center hover:text-white transition-colors duration-300">
-                    <div className="h-px w-6 bg-white/40 mr-3"></div>
                     {cityCol.label(city.name)}
                   </a>
                 </li>

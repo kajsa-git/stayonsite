@@ -144,7 +144,7 @@ const CityLinks = () => {
                           href={cityLink(city.slug)}
                           className="flex items-center gap-3 px-4 py-3 text-sm text-nordic-900 hover:bg-nordic-50 focus:bg-nordic-50 focus:outline-none"
                         >
-                          <MapPin className="h-4 w-4 shrink-0 text-[#ff6300]" />
+                          <MapPin className="h-4 w-4 shrink-0 text-orange-700" />
                           <span className="font-medium">{via ?? city.name}</span>
                           <span className="text-nordic-500">{via ? t.nearby(city.name) : city.region}</span>
                         </Link>

@@ -441,7 +441,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                 <div className="flex flex-wrap items-center gap-3 mb-6 text-white/70 text-sm">
                   <div className="flex items-center gap-1">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-[#ff6300] text-[#ff6300]" />
+                      <Star key={i} className="h-4 w-4 fill-[#ff6300] text-orange-700" />
                     ))}
                   </div>
                   <span className="font-semibold text-white">{displayRating(language)}</span>
@@ -500,7 +500,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
           <div className="container mx-auto px-6 md:px-8">
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-12">
-                <span className="inline-block text-[#ff6300] text-sm uppercase tracking-[0.35em] font-heading">
+                <span className="inline-block text-orange-700 text-sm uppercase tracking-[0.35em] font-heading">
                   {city.pageContent ? getLocalizedText(city.pageContent.projectsLabel, language) : translate('Pågående projekt', 'Active projects', 'Aktywne projekty')}
                 </span>
                 <h2 className="text-3xl md:text-4xl font-semibold text-nordic-900 mt-3">
@@ -570,7 +570,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
           <section className="border-t border-nordic-100 bg-white py-12">
             <div className="container mx-auto px-6 md:px-8">
               <div className="mx-auto max-w-5xl">
-                <p className="text-sm font-semibold uppercase tracking-[0.25em] text-accent">
+                <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-700">
                   Lokal projektguide
                 </p>
                 <div className="mt-4 grid gap-4">
@@ -586,7 +586,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                         </h2>
                         <p className="mt-2 text-gray-600">{guide.description}</p>
                       </div>
-                      <span className="inline-flex shrink-0 items-center gap-2 font-semibold text-accent">
+                      <span className="inline-flex shrink-0 items-center gap-2 font-semibold text-orange-700">
                         Läs guiden
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </span>
@@ -649,7 +649,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                   <Card key={area.name.sv} className="h-full">
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2 text-lg">
-                        <MapPin className="h-5 w-5 text-[#ff6300]" />
+                        <MapPin className="h-5 w-5 text-orange-700" />
                         {getLocalizedText(area.name, language)}
                       </CardTitle>
                     </CardHeader>
@@ -693,7 +693,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                   </div>
                   <Link
                     href="/boenden"
-                    className="inline-flex items-center gap-1.5 text-[#ff6300] font-medium mt-4 md:mt-0 hover:underline shrink-0"
+                    className="inline-flex items-center gap-1.5 text-orange-700 font-medium mt-4 md:mt-0 hover:underline shrink-0"
                   >
                     {city.pageContent ? translate('Se alla boenden', 'View all properties', 'Zobacz wszystkie obiekty') : translate('Se alla lediga boenden', 'View all available properties', 'Zobacz wszystkie dostępne obiekty')}
                     <ArrowRight className="h-4 w-4" />
@@ -723,7 +723,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                         </div>
                         <CardHeader>
                           <CardTitle className="flex items-start gap-2 text-lg leading-snug">
-                            <Building className="h-5 w-5 text-[#ff6300] shrink-0 mt-0.5" />
+                            <Building className="h-5 w-5 text-orange-700 shrink-0 mt-0.5" />
                             {l.name}
                           </CardTitle>
                         </CardHeader>
@@ -743,7 +743,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                               {translate(`${l.travel.approximate ? 'ca ' : ''}${l.travel.minutes} min till ${l.travel.label}`, `${l.travel.approximate ? 'approx. ' : ''}${l.travel.minutes} min to ${l.travel.label}`, `${l.travel.approximate ? 'ok. ' : ''}${l.travel.minutes} min do ${l.travel.label}`)}
                             </p>
                           )}
-                          <p className="text-sm text-[#ff6300] font-medium mt-4 inline-flex items-center gap-1">
+                          <p className="text-sm text-orange-700 font-medium mt-4 inline-flex items-center gap-1">
                             {translate('Se boendet', 'View property', 'Zobacz obiekt')}
                             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                           </p>
@@ -787,7 +787,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
           <div className="container mx-auto px-6 md:px-8">
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-12">
-                <span className="inline-block text-[#ff6300] text-sm uppercase tracking-[0.35em] font-heading">
+                <span className="inline-block text-orange-700 text-sm uppercase tracking-[0.35em] font-heading">
                   {translate('Så löser vi det', 'How we solve it', 'Jak to organizujemy')}
                 </span>
                 <h2 className="text-3xl md:text-4xl font-semibold text-nordic-900 mt-3">
@@ -824,7 +824,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                   <Card key={title} className="h-full min-w-0">
                     <CardHeader>
                       <div className="flex items-center gap-3">
-                        <div className="size-10 shrink-0 rounded-full bg-[#ff6300]/10 text-[#ff6300] flex items-center justify-center font-semibold">
+                        <div className="size-10 shrink-0 rounded-full bg-[#ff6300]/10 text-orange-700 flex items-center justify-center font-semibold">
                           {index + 1}
                         </div>
                         <CardTitle className="min-w-0 break-words">{title}</CardTitle>
@@ -946,13 +946,13 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                         <p className="text-lg font-semibold text-nordic-900">{nearCity.name}</p>
                         <p className="text-sm text-gray-500">{nearCity.region}</p>
                       </div>
-                      <ArrowRight className="h-5 w-5 text-[#ff6300]" />
+                      <ArrowRight className="h-5 w-5 text-orange-700" />
                     </Link>
                   ))}
                 </div>
                 <p className="mt-6 text-sm text-gray-600">
                   {translate('Gäller projektet flera orter? Läs om ', 'Does the project span several locations? Read about ', 'Projekt obejmuje kilka miejscowości? Zobacz ')}
-                  <Link href={translate('/for-foretag', '/en/corporate-housing-sweden', '/pl/zakwaterowanie-firmowe')} className="font-medium text-[#ff6300] hover:underline">
+                  <Link href={translate('/for-foretag', '/en/corporate-housing-sweden', '/pl/zakwaterowanie-firmowe')} className="font-medium text-orange-700 hover:underline">
                     {translate('företagsbostäder och personalboende i hela Sverige', 'corporate housing across Sweden', 'zakwaterowanie firmowe w całej Szwecji')}
                   </Link>
                   .

@@ -25,7 +25,7 @@ const LpCorporateHousing = () => {
       {/* Simple logo bar — NOT clickable */}
       <div className="flex items-center justify-center h-14 border-b border-primary/5 bg-white">
         <span className="text-xl font-heading font-bold text-primary tracking-tight">
-          Stay<span className="text-accent">On</span>Site
+          Stay<span className="text-orange-700">On</span>Site
         </span>
       </div>
 
@@ -37,7 +37,7 @@ const LpCorporateHousing = () => {
           <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {BADGES.map(({ icon: Icon, title, text }) => (
               <div key={title} className="text-center sm:text-left">
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/10 text-accent mb-3">
+                <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/10 text-orange-700 mb-3">
                   <Icon size={20} />
                 </div>
                 <h3 className="text-base font-bold text-primary mb-1">{title}</h3>

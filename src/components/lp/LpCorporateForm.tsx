@@ -76,7 +76,7 @@ const LpCorporateForm = ({ utmParams }: LpCorporateFormProps) => {
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
           {/* Copy side */}
           <div className="text-center md:text-left">
-            <div className="inline-flex items-center gap-2 text-accent font-bold uppercase tracking-widest text-xs mb-4">
+            <div className="inline-flex items-center gap-2 text-orange-700 font-bold uppercase tracking-widest text-xs mb-4">
               <span className="h-px w-6 bg-accent" />
               Corporate Housing · Sweden
             </div>
@@ -244,7 +244,7 @@ const LpCorporateForm = ({ utmParams }: LpCorporateFormProps) => {
                       onClick={trackPhoneClick}
                       className="inline-flex items-center gap-2 text-primary/60 hover:text-accent font-bold transition-colors"
                     >
-                      <div className="w-8 h-8 bg-accent/10 rounded-full flex items-center justify-center text-accent">
+                      <div className="w-8 h-8 bg-accent/10 rounded-full flex items-center justify-center text-orange-700">
                         <Phone size={14} />
                       </div>
                       <span className="text-base">+46 76-249 84 86</span>

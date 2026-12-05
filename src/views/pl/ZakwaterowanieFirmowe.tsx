@@ -145,7 +145,7 @@ const ZakwaterowanieFirmowe = () => {
               >
                 {['Od 3 miesięcy', 'Stała cena miesięczna', 'Odpowiedź w ciągu kilku godzin'].map((item, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <CheckCircle2 size={18} className="text-accent" />
+                    <CheckCircle2 size={18} className="text-orange-700" />
                     <span className="text-sm font-medium">{item}</span>
                   </div>
                 ))}
@@ -189,7 +189,7 @@ const ZakwaterowanieFirmowe = () => {
                   transition={{ delay: i * 0.1 }}
                   className="text-center"
                 >
-                  <div className="text-4xl font-bold text-accent mb-2">{stat.value}</div>
+                  <div className="text-4xl font-bold text-orange-700 mb-2">{stat.value}</div>
                   <p className="text-sm text-nordic-600 uppercase tracking-wide">{stat.label}</p>
                 </motion.div>
               ))}
@@ -236,7 +236,7 @@ const ZakwaterowanieFirmowe = () => {
                   className="bg-nordic-50 rounded-2xl p-8 hover:shadow-lg transition-shadow"
                 >
                   <div className="w-14 h-14 bg-accent/10 rounded-xl flex items-center justify-center mb-6">
-                    <service.icon className="w-7 h-7 text-accent" />
+                    <service.icon className="w-7 h-7 text-orange-700" />
                   </div>
                   <h3 className="text-xl font-semibold text-nordic-900 mb-3">{service.title}</h3>
                   <p className="text-nordic-600 leading-relaxed">{service.description}</p>
@@ -252,7 +252,7 @@ const ZakwaterowanieFirmowe = () => {
             <div className="max-w-3xl mx-auto text-center">
               <div className="flex justify-center gap-1 mb-6">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-6 h-6 fill-accent text-accent" />
+                  <Star key={i} className="w-6 h-6 fill-accent text-orange-700" />
                 ))}
               </div>
               <blockquote className="text-2xl md:text-3xl text-nordic-800 font-light italic mb-8 leading-relaxed">

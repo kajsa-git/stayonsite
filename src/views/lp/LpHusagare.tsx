@@ -18,7 +18,7 @@ import {
 const proofPoints = [
   { value: 'Företag som hyresgäster', label: 'inte privatpersoner', icon: Building2 },
   { value: 'Aktiv matchning', label: 'mot aktuella bostadsbehov', icon: KeyRound },
-  { value: 'Personlig kontakt', label: 'från registrering till uthyrning', icon: ShieldCheck },
+  { value: 'Personlig kontakt', label: 'från anmälan till uthyrning', icon: ShieldCheck },
   { value: 'Du bestämmer', label: 'hyra, period och tillgänglighet', icon: BadgeCheck },
 ];
 
@@ -69,7 +69,7 @@ const testimonials = [
 const steps = [
   {
     number: '01',
-    title: 'Registrera bostaden',
+    title: 'Anmäl din bostad',
     description: 'Fyll i uppgifter om boendet, önskad hyra och tillgänglighet. Bilder är bra men kan kompletteras senare.',
   },
   {
@@ -125,7 +125,7 @@ const LpHusagare = () => {
                 Vi hjälper dig hitta företag som vill hyra din bostad
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-8 text-nordic-700 sm:text-xl">
-                Registrera din bostad så matchar vi den mot företag som söker möblerade boenden för sina medarbetare.
+                Anmäl din bostad så matchar vi den mot företag som söker möblerade boenden för sina medarbetare.
               </p>
 
               <ul className="mt-7 grid gap-3 text-sm font-semibold text-nordic-900 sm:grid-cols-2">
@@ -149,11 +149,11 @@ const LpHusagare = () => {
                   href="#registrera-bostad"
                   className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#ff6300] px-7 text-base font-bold text-[#182331] shadow-[0_14px_30px_-14px_rgba(255,99,0,0.9)] transition-all hover:bg-[#ff8133] hover:shadow-[0_18px_34px_-14px_rgba(255,99,0,0.95)]"
                 >
-                  Registrera din bostad
+                  Anmäl din bostad
                   <ArrowRight className="h-5 w-5" />
                 </a>
                 <p className="text-sm leading-5 text-nordic-800">
-                  Kostnadsfritt att registrera<br />och inte bindande
+                  Kostnadsfritt att anmäla<br />och inte bindande
                 </p>
               </div>
             </div>
@@ -214,7 +214,7 @@ const LpHusagare = () => {
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {propertyTypes.map((property) => (
                 <article key={property.title} className="rounded-2xl border border-nordic-200 bg-[#fbfaf7] p-5">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#ff6300] shadow-sm">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-orange-700 shadow-sm">
                     <property.icon className="h-5 w-5" />
                   </div>
                   <h3 className="mt-5 text-lg font-bold text-nordic-900">{property.title}</h3>
@@ -226,7 +226,7 @@ const LpHusagare = () => {
             <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
               <p>
-                <strong>Bostadsrätt?</strong> Registrera den gärna om du redan har föreningens godkännande eller annars har rätt att hyra ut bostaden.
+                <strong>Bostadsrätt?</strong> Anmäl den gärna om du redan har föreningens godkännande eller annars har rätt att hyra ut bostaden.
               </p>
             </div>
           </div>
@@ -236,7 +236,7 @@ const LpHusagare = () => {
           <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
             <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#0f766e]">Nästa steg</p>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-nordic-900 sm:text-4xl">
-              Registrera bostaden
+              Anmäl din bostad
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-nordic-700">
               Fyll i det du vet nu. Du kan hoppa över osäkra uppgifter och skicka in utan bilder. Vi går igenom allt innan bostaden presenteras för ett företag.
@@ -288,7 +288,7 @@ const LpHusagare = () => {
             <div className="max-w-3xl">
               <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#ff8a3d]">Så fungerar det</p>
               <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-                Från registrerad bostad till företagsuthyrning
+                Från anmäld bostad till företagsuthyrning
               </h2>
             </div>
             <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
@@ -307,12 +307,12 @@ const LpHusagare = () => {
           <div className="mx-auto max-w-3xl">
             <p className="text-center text-sm font-bold uppercase tracking-[0.16em] text-[#0f766e]">Vanliga frågor</p>
             <h2 className="mt-3 text-center font-display text-3xl font-bold tracking-tight text-nordic-900 sm:text-4xl">
-              Innan du registrerar bostaden
+              Innan du anmäler bostaden
             </h2>
             <div className="mt-9 divide-y divide-nordic-200 rounded-2xl border border-nordic-200 bg-white px-5 sm:px-7">
               {[
                 ['Vem kommer att bo i bostaden?', 'StayOnSite arbetar med företag som behöver boende för sina medarbetare. Bostaden hyrs alltså inte ut till privatpersoner via vår tjänst.'],
-                ['Kostar det något att registrera bostaden?', 'Nej. Registreringen är kostnadsfri och innebär inte att du måste tacka ja till en uthyrning.'],
+                ['Kostar det något att anmäla bostaden?', 'Nej. Anmälan är kostnadsfri och innebär inte att du måste tacka ja till en uthyrning.'],
                 ['Hur bestäms hyran?', 'Du anger din önskade hyra. Därefter bedömer vi den tillsammans utifrån bostaden, orten, perioden och företagets aktuella behov.'],
                 ['När får jag betalt?', 'Betalningsvillkoren står alltid i avtalet för den aktuella uthyrningen. Vid våra tidigare upplägg har månadshyran betalats i förskott enligt avtal.'],
               ].map(([question, answer]) => (
@@ -329,13 +329,13 @@ const LpHusagare = () => {
           <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
             <div>
               <h2 className="font-display text-2xl font-bold sm:text-3xl">Har du en bostad som kan passa?</h2>
-              <p className="mt-2 text-sm text-white/80 sm:text-base">Registrera den nu, så återkommer vi när den matchar ett företags behov. Hyresperioden är minst tre månader.</p>
+              <p className="mt-2 text-sm text-white/80 sm:text-base">Anmäl den nu, så återkommer vi när den matchar ett företags behov. Hyresperioden är minst tre månader.</p>
             </div>
             <a
               href="#registrera-bostad"
-              className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-7 text-base font-bold text-[#d95400] shadow-lg transition-transform hover:-translate-y-0.5"
+              className="inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-7 text-base font-bold text-orange-700 shadow-lg transition-transform hover:-translate-y-0.5"
             >
-              Registrera bostaden
+              Anmäl din bostad
               <ArrowRight className="h-5 w-5" />
             </a>
           </div>

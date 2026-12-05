@@ -98,7 +98,7 @@ export default function DatacenterBoende() {
           <div className="mt-8 grid gap-6 md:grid-cols-3">
             {requirements.map(({ key, icon: Icon }) => (
               <div key={key} className="rounded-2xl border border-nordic-100 bg-nordic-50 p-6">
-                <Icon className="mb-4 text-[#ff6300]" aria-hidden="true" />
+                <Icon className="mb-4 text-orange-700" aria-hidden="true" />
                 <h3 className="text-xl font-semibold">{t(`datacenter.${key}.title`)}</h3>
                 <p className="mt-3 leading-relaxed text-nordic-700">{t(`datacenter.${key}.text`)}</p>
               </div>

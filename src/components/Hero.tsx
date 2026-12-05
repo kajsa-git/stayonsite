@@ -78,7 +78,7 @@ const Hero = () => {
               className="inline-flex items-center gap-2 text-sm text-white md:text-white/70 hover:text-white underline underline-offset-4 decoration-white/30 hover:decoration-accent transition-colors mb-4 lg:mb-10"
             >
               {t('hero.homeownerLink')}
-              <ArrowRight size={14} className="text-accent" />
+              <ArrowRight size={14} className="text-orange-700" />
             </Link>
 
             {/* CTA-knappar: endast desktop */}

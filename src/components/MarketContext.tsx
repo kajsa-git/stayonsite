@@ -55,7 +55,7 @@ const MarketContext = () => {
     <section className="py-20 bg-white border-t border-nordic-100">
       <div className="container mx-auto px-6 md:px-12">
         <div className="text-center mb-14">
-          <span className="inline-flex items-center gap-2 text-[#ff6300] mb-3 text-sm uppercase tracking-[0.3em] font-heading">
+          <span className="inline-flex items-center gap-2 text-orange-700 mb-3 text-sm uppercase tracking-[0.3em] font-heading">
             <BarChart3 size={16} />
             {t('Marknadsdata', 'Market data', 'Dane rynkowe')}
           </span>

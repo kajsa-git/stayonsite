@@ -34,7 +34,7 @@ export default function CityReviews({ slug }: { slug: string }) {
     <section aria-labelledby="city-reviews-title" className="border-t border-nordic-100 bg-nordic-50 py-12 md:py-16">
       <div className="container mx-auto px-6 md:px-8">
         <div className="mx-auto max-w-5xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">{c.eyebrow}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-orange-700">{c.eyebrow}</p>
           <h2 id="city-reviews-title" className="mt-2 text-2xl font-semibold text-nordic-900 md:text-3xl">{c.title}</h2>
           {c.translated && <p className="mt-1 text-xs text-nordic-500">{c.translated}</p>}
           <div className="mt-8 grid gap-4 md:grid-cols-3">

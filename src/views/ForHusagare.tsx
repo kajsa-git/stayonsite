@@ -76,7 +76,7 @@ const ForHusagare = () => {
           <div className="container mx-auto px-6 md:px-8">
             <div className="max-w-5xl mx-auto">
               <div className="mb-12">
-                <span className="text-[#ff6300] text-xs uppercase tracking-[0.2em] font-semibold">Fördelar</span>
+                <span className="text-orange-700 text-xs uppercase tracking-[0.2em] font-semibold">Fördelar</span>
                 <h2 className="text-3xl md:text-4xl font-heading font-bold text-nordic-900 mt-2 mb-3">
                   Varför husägare väljer StayOnSite
                 </h2>
@@ -119,7 +119,7 @@ const ForHusagare = () => {
                   },
                 ].map(({ n, title, body }) => (
                   <div key={n} className="bg-white p-7 flex gap-5 min-h-40">
-                    <span className="text-[#ff6300] font-bold text-sm font-heading shrink-0 pt-0.5">{n}</span>
+                    <span className="text-orange-700 font-bold text-sm font-heading shrink-0 pt-0.5">{n}</span>
                     <div className="border-l-2 border-nordic-200 pl-5">
                       <h3 className="font-heading font-semibold text-nordic-900 text-base mb-1.5">{title}</h3>
                       <p className="text-nordic-800 text-sm leading-relaxed">{body}</p>
@@ -135,7 +135,7 @@ const ForHusagare = () => {
           <div className="container mx-auto px-6 md:px-8">
             <div className="max-w-5xl mx-auto">
               <div className="mb-10">
-                <span className="text-[#ff6300] text-xs uppercase tracking-[0.2em] font-semibold">Recensioner</span>
+                <span className="text-orange-700 text-xs uppercase tracking-[0.2em] font-semibold">Recensioner</span>
                 <h2 className="text-3xl md:text-4xl font-heading font-bold text-nordic-900 mt-2">
                   Vad våra husägare säger
                 </h2>
@@ -171,7 +171,7 @@ const ForHusagare = () => {
                     <div className="border-t border-nordic-100 pt-4">
                       <p className="font-heading font-semibold text-nordic-900 text-sm">{author}</p>
                       <p className="text-nordic-500 text-xs mb-2">{location}</p>
-                      <span className="inline-block bg-[#ff6300]/10 text-[#ff6300] text-xs font-semibold px-2.5 py-1 rounded-full">{income}</span>
+                      <span className="inline-block bg-[#ff6300]/10 text-orange-700 text-xs font-semibold px-2.5 py-1 rounded-full">{income}</span>
                     </div>
                   </div>
                 ))}
@@ -193,7 +193,7 @@ const ForHusagare = () => {
                   Just nu har vi fler förfrågningar från företag än vi hinner fylla. Välj din stad nedan.
                 </p>
               </div>
-              <span className="shrink-0 text-xs font-semibold text-[#ff6300] bg-[#ff6300]/10 px-3 py-1.5 rounded-full self-start sm:self-auto">
+              <span className="shrink-0 text-xs font-semibold text-orange-700 bg-[#ff6300]/10 px-3 py-1.5 rounded-full self-start sm:self-auto">
                 40+ städer · aktiva uppdrag
               </span>
             </div>
@@ -298,7 +298,7 @@ function FaqSection() {
     <section className="py-20 bg-white border-t border-nordic-100">
       <div className="container mx-auto px-6 md:px-8 max-w-3xl">
         <div className="mb-10">
-          <span className="text-[#ff6300] text-xs uppercase tracking-[0.2em] font-semibold">Vanliga frågor</span>
+          <span className="text-orange-700 text-xs uppercase tracking-[0.2em] font-semibold">Vanliga frågor</span>
           <h2 className="text-3xl md:text-4xl font-heading font-bold text-nordic-900 mt-2">
             Allt du behöver veta
           </h2>
@@ -313,7 +313,7 @@ function FaqSection() {
               >
                 <span className="font-heading font-semibold text-nordic-900 text-base">{item.q}</span>
                 <ChevronDown
-                  className={`h-5 w-5 text-[#ff6300] shrink-0 transition-transform duration-200 ${open === i ? 'rotate-180' : ''}`}
+                  className={`h-5 w-5 text-orange-700 shrink-0 transition-transform duration-200 ${open === i ? 'rotate-180' : ''}`}
                 />
               </button>
               {open === i && (

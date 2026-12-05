@@ -86,7 +86,7 @@ export function PropertyShowcase({
       {/* Title */}
       <div>
         <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-nordic-100 px-3 py-1 text-xs font-medium text-nordic-700">
-          <MapPin className="h-3.5 w-3.5 text-[#ff6300]" />
+          <MapPin className="h-3.5 w-3.5 text-orange-700" />
           {[p.postalCode, p.city].filter(Boolean).join(" ") || "Sverige"}
         </div>
         <h1 className={`text-[2.1rem] leading-[1.1] tracking-tight text-nordic-900${siteHeading ? " font-heading font-bold" : ""}`} style={siteHeading ? undefined : editorial}>
@@ -105,7 +105,7 @@ export function PropertyShowcase({
         <div className="grid grid-cols-2 gap-3">
           {highlights.map(({ label, Icon }) => (
             <div key={label} className="flex items-center gap-3 rounded-xl border bg-white px-4 py-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fff1e8] text-[#ff6300]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fff1e8] text-orange-700">
                 <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </span>
               <span className="text-sm font-medium text-nordic-900">{label}</span>
@@ -144,7 +144,7 @@ export function PropertyShowcase({
           <ul className="divide-y rounded-xl border bg-white">
             {inclusions.map((item, i) => (
               <li key={i} className="flex items-center gap-3 px-4 py-3 text-[15px] text-nordic-800">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#fff1e8] text-[#ff6300]">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#fff1e8] text-orange-700">
                   <Check className="h-3.5 w-3.5" />
                 </span>
                 {item}
@@ -161,7 +161,7 @@ export function PropertyShowcase({
           <ul className="grid gap-2 sm:grid-cols-2">
             {equipment.map((item) => (
               <li key={item} className="flex items-center gap-3 rounded-xl border bg-white px-4 py-3 text-[15px] text-nordic-800">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#fff1e8] text-[#ff6300]">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#fff1e8] text-orange-700">
                   <Check className="h-3.5 w-3.5" />
                 </span>
                 {item}
@@ -189,7 +189,7 @@ export function PropertyShowcase({
                 <span>{d.label}</span>
                 <span className="flex items-center gap-2 tabular-nums">
                   {d.km > 0 && <span className="text-sm text-muted-foreground">{d.km} km</span>}
-                  {d.minutes > 0 && <span className="font-semibold text-[#ff6300]">{d.minutes} min</span>}
+                  {d.minutes > 0 && <span className="font-semibold text-orange-700">{d.minutes} min</span>}
                 </span>
               </li>
             ))}
@@ -203,7 +203,7 @@ export function PropertyShowcase({
           <ul className="divide-y rounded-xl border bg-white">
             <li className="flex items-center justify-between gap-3 px-4 py-2.5 text-[15px] text-nordic-900">
               <span>{approxTravel.label}</span>
-              <span className="font-semibold tabular-nums text-[#ff6300]">{tr.approx} {approxTravel.minutes} min</span>
+              <span className="font-semibold tabular-nums text-orange-700">{tr.approx} {approxTravel.minutes} min</span>
             </li>
           </ul>
           <p className="mt-2 text-xs text-muted-foreground">{tr.approxTravelNote}</p>
@@ -218,7 +218,7 @@ export function PropertyShowcase({
           <div className="isolate overflow-hidden rounded-xl border bg-white">
             <ProspektMap lat={mapCoords.lat} lng={mapCoords.lng} />
             <div className="flex items-center gap-2 px-4 py-3 text-sm text-nordic-800">
-              <MapPin className="h-4 w-4 shrink-0 text-[#ff6300]" />
+              <MapPin className="h-4 w-4 shrink-0 text-orange-700" />
               {mapArea}
             </div>
           </div>

@@ -164,7 +164,7 @@ const OmOss = () => {
         <section id="kajsa-sihlen" className="scroll-mt-24 py-20 bg-white">
           <div className="container mx-auto px-6 md:px-12">
             <div className="max-w-3xl mx-auto">
-              <p className="text-sm uppercase tracking-[0.3em] text-accent mb-4">
+              <p className="text-sm uppercase tracking-[0.3em] text-orange-700 mb-4">
                 {t('Vår historia', 'Our story', 'Nasza historia')}
               </p>
               <h2 className="text-2xl md:text-3xl font-semibold text-nordic-900 mb-8">
@@ -248,7 +248,7 @@ const OmOss = () => {
               ].map((item) => (
                 <div key={item.label} className="bg-white rounded-2xl p-6 shadow-sm">
                   <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-4">
-                    <item.icon className="w-6 h-6 text-accent" />
+                    <item.icon className="w-6 h-6 text-orange-700" />
                   </div>
                   <h3 className="font-semibold text-nordic-900 mb-2">{item.label}</h3>
                   <p className="text-sm text-nordic-600">{item.desc}</p>
@@ -301,7 +301,7 @@ const OmOss = () => {
                 <figure key={item.author} className="bg-white rounded-2xl p-6 shadow-sm flex flex-col">
                   <div className="flex gap-1 mb-4" aria-label={`${RATING_VALUE} / 5`}>
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className="w-4 h-4 text-accent fill-accent" />
+                      <Star key={i} className="w-4 h-4 text-orange-700 fill-accent" />
                     ))}
                   </div>
                   <blockquote className="text-nordic-700 leading-relaxed flex-grow">
@@ -363,7 +363,7 @@ const OmOss = () => {
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-5xl mx-auto">
               <a href="tel:+46762498486" onClick={trackPhoneClick} className="flex items-center gap-4 p-5 rounded-2xl bg-white shadow-sm hover:bg-accent/5 transition-colors group">
                 <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
-                  <Phone className="w-5 h-5 text-accent" />
+                  <Phone className="w-5 h-5 text-orange-700" />
                 </div>
                 <div>
                   <p className="text-sm text-nordic-500">{t('Telefon', 'Phone', 'Telefon')}</p>
@@ -372,7 +372,7 @@ const OmOss = () => {
               </a>
               <a href="mailto:info@stayonsite.se" onClick={trackEmailClick} className="flex items-center gap-4 p-5 rounded-2xl bg-white shadow-sm hover:bg-accent/5 transition-colors group">
                 <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
-                  <Mail className="w-5 h-5 text-accent" />
+                  <Mail className="w-5 h-5 text-orange-700" />
                 </div>
                 <div>
                   <p className="text-sm text-nordic-500">E-post</p>
@@ -381,7 +381,7 @@ const OmOss = () => {
               </a>
               <a href="https://wa.me/46762498486" onClick={trackWhatsAppClick} target="_blank" rel="noreferrer" className="flex items-center gap-4 p-5 rounded-2xl bg-white shadow-sm hover:bg-accent/5 transition-colors group">
                 <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
-                  <MessageCircle className="w-5 h-5 text-accent" />
+                  <MessageCircle className="w-5 h-5 text-orange-700" />
                 </div>
                 <div>
                   <p className="text-sm text-nordic-500">WhatsApp</p>
@@ -390,7 +390,7 @@ const OmOss = () => {
               </a>
               <div className="flex items-center gap-4 p-5 rounded-2xl bg-white shadow-sm">
                 <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5 text-accent" />
+                  <MapPin className="w-5 h-5 text-orange-700" />
                 </div>
                 <div>
                   <p className="text-sm text-nordic-500">{t('Verksam i', 'Operating in', 'Działamy w')}</p>

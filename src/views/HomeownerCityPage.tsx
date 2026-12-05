@@ -92,7 +92,7 @@ const HomeownerCityPage = ({ citySlug, locale }: HomeownerCityPageProps) => {
         `Jak wynająć nieruchomość firmie w ${city.name}?`
       ),
       a: tr(
-        `Registrera bostaden med adress, antal sovrum, bilder och tillgängliga datum. Vi jämför den med aktuella företagsförfrågningar i ${city.name}. En registrering är inte en garanti för uthyrning; pris och villkor bekräftas alltid före avtal.`,
+        `Anmäl bostaden med adress, antal sovrum, bilder och tillgängliga datum. Vi jämför den med aktuella företagsförfrågningar i ${city.name}. En anmälan är inte en garanti för uthyrning; pris och villkor bekräftas alltid före avtal.`,
         `Register the property with its address, bedrooms, photos and available dates. We compare it with current company enquiries in ${city.name}. Registration does not guarantee a tenancy; price and terms are always confirmed before an agreement.`,
         `Zarejestruj nieruchomość, podając adres, liczbę sypialni, zdjęcia i dostępne terminy. Porównamy ją z aktualnymi zapytaniami firm w ${city.name}. Rejestracja nie gwarantuje wynajmu; cena i warunki są zawsze potwierdzane przed umową.`
       ),
@@ -179,7 +179,7 @@ const HomeownerCityPage = ({ citySlug, locale }: HomeownerCityPageProps) => {
           <section className="py-20 bg-nordic-50 border-t border-nordic-100">
             <div className="container mx-auto px-6 md:px-8 max-w-5xl">
               <div className="mb-10">
-                <span className="text-[#ff6300] text-xs uppercase tracking-[0.2em] font-semibold">Recensioner</span>
+                <span className="text-orange-700 text-xs uppercase tracking-[0.2em] font-semibold">Recensioner</span>
                 <h2 className="text-3xl md:text-4xl font-heading font-bold text-nordic-900 mt-2">
                   Husägare i {city.name} berättar
                 </h2>
@@ -196,7 +196,7 @@ const HomeownerCityPage = ({ citySlug, locale }: HomeownerCityPageProps) => {
                     <div className="border-t border-nordic-100 pt-4">
                       <p className="font-heading font-semibold text-nordic-900 text-sm">{author}</p>
                       <p className="text-nordic-500 text-xs mb-2">{location}</p>
-                      <span className="inline-block bg-[#ff6300]/10 text-[#ff6300] text-xs font-semibold px-2.5 py-1 rounded-full">{income}</span>
+                      <span className="inline-block bg-[#ff6300]/10 text-orange-700 text-xs font-semibold px-2.5 py-1 rounded-full">{income}</span>
                     </div>
                   </div>
                 ))}

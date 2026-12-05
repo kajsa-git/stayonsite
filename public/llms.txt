@@ -2,7 +2,7 @@
 
 > Personalboende och företagsbostäder i hela Sverige. Vi hjälper byggbolag och industriföretag att hitta möblerade boenden för sina team.
 
-Last updated: 2026-08-27
+Last updated: 2026-12-05
 
 ## What we do
 
@@ -35,14 +35,14 @@ StayOnSite provides furnished worker accommodation for construction companies an
 ## Industry expertise
 
 StayOnSite specializes in housing for these sectors:
-- Nuclear energy (Oskarshamn, Boden, Säffle)
-- Wind power and renewable energy projects
-- Data center construction (Luleå, Boden)
+- Nuclear power (OKG and Clab in Simpevarp, Oskarshamn)
+- Wind power, solar parks and other renewable energy projects
+- Data center construction (Horndal/Avesta, Borlänge, Gävle–Sandviken, Luleå)
+- Grid expansion and power transmission
 - Road and railway infrastructure (Trafikverket projects)
 - Mining and mineral extraction (Norrbotten)
 - Industrial construction and assembly
 - Bridge and tunnel projects
-- Solar park installations
 
 ## Verified facts (confirmed by StayOnSite, December 2026)
 
@@ -57,7 +57,7 @@ Not to be used as fixed promises without confirmation from StayOnSite: price-fro
 
 ## Market context
 
-According to Boverket's building forecast (December 2025), approximately 35,000 homes will be started in 2026, while the annual need is 52,300 – creating a significant housing deficit that drives demand for temporary worker accommodation. Byggföretagen (the Swedish Construction Federation) reports that construction employment is rising by 1,200 workers to 369,500 during 2025–2026, with energy-related investments increasing 18% in the 2024–2026 period. This growth in nuclear energy (Oskarshamn, Boden), data centers (Luleå, Boden), and infrastructure projects creates sustained demand for corporate housing across Sweden.
+According to Boverket's building forecast (December 2025), approximately 35,000 homes will be started in 2026, while the annual need is 52,300 – creating a significant housing deficit that drives demand for temporary worker accommodation. Byggföretagen (the Swedish Construction Federation) reports that construction employment is rising by 1,200 workers to 369,500 during 2025–2026, with energy-related investments increasing 18% in the 2024–2026 period. This growth in energy (OKG in Oskarshamn), green industry (Stegra in Boden), data centers (Horndal, Borlänge, Gävle–Sandviken) and infrastructure projects creates sustained demand for corporate housing across Sweden.
 
 ## The Zero-Fee Model (Nollavgiftsmodellen)
 
@@ -80,17 +80,20 @@ StayOnSite's market claims are backed by official Swedish sources:
 - **SCB** (Statistics Sweden): Population growth data supporting housing demand in northern Sweden
 - **SOU 2025:65 / Prop. 2025/26:143**: Reformed private rental law (Privatuthyrningslagen) in force since 1 July 2026 – standard deduction raised to SEK 50,000/year per property, up to two properties allowed, simplified block rental rules
 
-## Green transition and northern Sweden
+## Current project areas
 
-Major projects driving accommodation demand in northern Sweden:
-- **Northvolt** battery factory expansion (Skellefteå) – thousands of construction workers needed
-- **H2 Green Steel** fossil-free steel plant (Boden) – massive construction phase
-- **LKAB** green steel transformation (Kiruna/Gällivare) – long-term housing demand
-- **Microsoft & Meta** data centers (Luleå, Boden) – ongoing construction and maintenance
-- **Vattenfall** nuclear energy expansion (Oskarshamn) – specialized workforce housing
-- **HYBRIT** fossil-free steel pilot (Boden) – research and construction teams
+Examples of projects and workplaces our city pages cover (details and sources on each city page):
+- **Boden** – Stegra and Boden Industrial Park
+- **Luleå** – SSAB, LKAB and the port on Svartön; Hertsöfältet industrial park
+- **Kiruna** – LKAB and the town relocation
+- **Oskarshamn** – OKG and Clab in Simpevarp, Scania
+- **Horndal/Avesta** – Google's data center build, Outokumpu in Avesta
+- **Borlänge** – SSAB Borlänge and the Kvarnsveden data center build
+- **Gävle/Sandviken** – Gävle Port, Billerud, Alleima and Sandviken industrial park, Microsoft's data center in Tuna
+- **Ludvika and Västerås** – Hitachi Energy and grid expansion
+- **Mönsterås** – Södra Cell and industrial services
 
-Northern Sweden (Norrbotten/Västerbotten) needs an estimated 100,000+ new inhabitants for the green transition, creating acute housing shortages. StayOnSite covers Luleå, Boden, and Umeå with local knowledge of these project timelines.
+StayOnSite focuses on project towns outside the largest cities, where hotels and rental supply are limited.
 
 ## Why companies choose StayOnSite
 

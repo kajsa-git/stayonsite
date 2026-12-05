@@ -258,19 +258,19 @@ export default function ForForetag() {
               <h2 className="text-xl font-semibold">Passar särskilt när</h2>
               <ul className="mt-4 grid gap-3 text-sm text-white/80 md:grid-cols-2">
                 <li className="flex gap-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ff6300]" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
                   Ni behöver boende för 10-100 personer, ofta i flera projektfaser.
                 </li>
                 <li className="flex gap-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ff6300]" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
                   Projektorten har begränsat hotell- eller lägenhetshotellsutbud.
                 </li>
                 <li className="flex gap-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ff6300]" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
                   Ni vill samla bostäder, kontaktvägar och fakturering i ett flöde.
                 </li>
                 <li className="flex gap-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ff6300]" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
                   Bemanning, rotation och parkeringsbehov kan ändras under projektet.
                 </li>
               </ul>
@@ -298,7 +298,7 @@ export default function ForForetag() {
           <div className="container mx-auto px-6 md:px-12">
             <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
               <div>
-                <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#ff6300]">
+                <p className="text-sm font-bold uppercase tracking-[0.3em] text-orange-700">
                   När rätt lösning väljs
                 </p>
                 <h2 className="mt-3 text-3xl font-bold text-nordic-900 md:text-4xl">
@@ -344,7 +344,7 @@ export default function ForForetag() {
         <section className="border-y border-nordic-100 bg-nordic-50 py-16 md:py-20">
           <div className="container mx-auto px-6 md:px-12">
             <div className="max-w-3xl">
-              <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#ff6300]">
+              <p className="text-sm font-bold uppercase tracking-[0.3em] text-orange-700">
                 Från behov till inflyttning
               </p>
               <h2 className="mt-3 text-3xl font-bold text-nordic-900 md:text-4xl">
@@ -362,7 +362,7 @@ export default function ForForetag() {
                 return (
                   <div key={step.title} className="rounded-lg border border-nordic-100 bg-white p-5">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#ff6300]/10 text-[#ff6300]">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#ff6300]/10 text-orange-700">
                         <Icon className="h-5 w-5" />
                       </span>
                       <span className="text-sm font-bold text-nordic-500">0{index + 1}</span>
@@ -379,7 +379,7 @@ export default function ForForetag() {
         <section className="py-16 md:py-20">
           <div className="container mx-auto grid gap-6 px-6 md:px-12 md:grid-cols-2 lg:grid-cols-3">
             <div className="md:col-span-2 lg:col-span-1 lg:col-start-1 lg:row-start-1">
-              <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#ff6300]">
+              <p className="text-sm font-bold uppercase tracking-[0.3em] text-orange-700">
                 Bevis och risk
               </p>
               <h2 className="mt-3 text-3xl font-bold text-nordic-900">
@@ -419,7 +419,7 @@ export default function ForForetag() {
                 const Icon = item.icon;
                 return (
                   <div key={item.title} className={`rounded-lg border border-nordic-100 bg-white p-6 shadow-sm ${index === 0 ? "order-1" : "order-3"} lg:order-none`}>
-                    <Icon className="h-6 w-6 text-[#ff6300]" />
+                    <Icon className="h-6 w-6 text-orange-700" />
                     <h3 className="mt-4 text-xl font-semibold text-nordic-900">{item.title}</h3>
                     <p className="mt-3 text-sm leading-relaxed text-nordic-700">{item.text}</p>
                   </div>
@@ -431,7 +431,7 @@ export default function ForForetag() {
         <section id="projektbrief" className="scroll-mt-28 border-y border-nordic-100 bg-nordic-50 py-16 md:py-20">
           <div className="container mx-auto grid gap-10 px-6 md:px-12 lg:grid-cols-[0.85fr_1.15fr]">
             <div>
-              <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#ff6300]">
+              <p className="text-sm font-bold uppercase tracking-[0.3em] text-orange-700">
                 {t('projectBrief.eyebrow')}
               </p>
               <h2 className="mt-3 text-3xl font-bold text-nordic-900 md:text-4xl">
@@ -443,15 +443,15 @@ export default function ForForetag() {
               </p>
               <ul className="mt-6 space-y-3 text-sm text-nordic-700">
                 <li className="flex gap-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ff6300]" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
                   Samlar projektort, personer, datum, pendling, parkering och boendekrav.
                 </li>
                 <li className="flex gap-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ff6300]" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
                   Gör prisjämförelsen möjlig per person, boende och restid.
                 </li>
                 <li className="flex gap-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ff6300]" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
                   {t('projectBrief.response')}
                 </li>
               </ul>
@@ -467,7 +467,7 @@ export default function ForForetag() {
           <div className="container mx-auto px-6 md:px-12">
             <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
               <div>
-                <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#ff6300]">
+                <p className="text-sm font-bold uppercase tracking-[0.3em] text-orange-700">
                   Frågor som ska besvaras i offert
                 </p>
                 <h2 className="mt-3 text-3xl font-bold text-nordic-900">
@@ -496,7 +496,7 @@ export default function ForForetag() {
         <section className="border-t border-nordic-100 bg-white py-16 md:py-20">
           <div className="container mx-auto px-6 md:px-12">
             <div className="max-w-3xl">
-              <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#ff6300]">Orter</p>
+              <p className="text-sm font-bold uppercase tracking-[0.3em] text-orange-700">Orter</p>
               <h2 className="mt-3 text-3xl font-bold text-nordic-900 md:text-4xl">
                 Företagsbostäder per ort
               </h2>
@@ -513,7 +513,7 @@ export default function ForForetag() {
                     className="flex items-center justify-between gap-3 rounded-lg border border-nordic-100 bg-white px-4 py-3 font-medium text-nordic-900 transition hover:border-[#ff6300]/60 hover:text-[#ff6300]"
                   >
                     Företagsbostäder i {city.name}
-                    <ArrowRight className="h-4 w-4 shrink-0 text-[#ff6300]" />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-orange-700" />
                   </Link>
                 </li>
               ))}

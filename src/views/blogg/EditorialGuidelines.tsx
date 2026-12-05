@@ -76,7 +76,7 @@ export default function EditorialGuidelines() {
                 const Icon = principle.icon;
                 return (
                   <article key={principle.title} className="rounded-2xl border border-nordic-200 bg-nordic-50 p-7">
-                    <Icon className="h-7 w-7 text-accent" aria-hidden="true" />
+                    <Icon className="h-7 w-7 text-orange-700" aria-hidden="true" />
                     <h2 className="mt-5 font-display text-2xl font-semibold text-nordic-900">
                       {principle.title}
                     </h2>
@@ -90,7 +90,7 @@ export default function EditorialGuidelines() {
 
         <section className="border-y border-nordic-200 bg-nordic-50 py-16 md:py-20">
           <div className="container mx-auto max-w-3xl px-6 md:px-12">
-            <div className="prose prose-lg prose-nordic max-w-none prose-headings:font-display prose-headings:text-nordic-900 prose-a:text-accent">
+            <div className="prose prose-lg prose-nordic max-w-none prose-headings:font-display prose-headings:text-nordic-900 prose-a:text-orange-700">
               <h2>Vem står bakom artiklarna?</h2>
               <p>
                 Innehållsansvarig är Kajsa Sihlén, grundare och VD för StayOnSite. Kajsa
@@ -129,7 +129,7 @@ export default function EditorialGuidelines() {
 
               <h2>AI och digitala verktyg</h2>
               <div className="not-prose my-6 flex gap-4 rounded-2xl border border-nordic-200 bg-white p-6">
-                <Bot className="mt-1 h-6 w-6 shrink-0 text-accent" aria-hidden="true" />
+                <Bot className="mt-1 h-6 w-6 shrink-0 text-orange-700" aria-hidden="true" />
                 <p className="text-sm leading-relaxed text-nordic-700">
                   Digitala verktyg, inklusive AI, kan användas för researchstöd, struktur och
                   första utkast. Ett verktyg anges inte som författare och är aldrig källa för
@@ -158,7 +158,7 @@ export default function EditorialGuidelines() {
 
         <section className="py-16 md:py-20">
           <div className="container mx-auto max-w-3xl px-6 text-center md:px-12">
-            <BookOpenCheck className="mx-auto h-9 w-9 text-accent" aria-hidden="true" />
+            <BookOpenCheck className="mx-auto h-9 w-9 text-orange-700" aria-hidden="true" />
             <h2 className="mt-5 font-display text-3xl font-semibold text-nordic-900">
               Har du hittat ett fel?
             </h2>

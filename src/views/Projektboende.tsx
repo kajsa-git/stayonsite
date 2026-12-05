@@ -212,7 +212,7 @@ export default function Projektboende() {
               const Icon = item.icon;
               return (
                 <div key={item.title} className="rounded-lg border border-nordic-100 bg-nordic-50 p-5">
-                  <Icon className="h-6 w-6 text-[#ff6300]" />
+                  <Icon className="h-6 w-6 text-orange-700" />
                   <h2 className="mt-4 text-lg font-semibold text-nordic-900">{item.title}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-nordic-700">{item.text}</p>
                 </div>
@@ -224,7 +224,7 @@ export default function Projektboende() {
         <section className="py-16 md:py-20">
           <div className="container mx-auto grid gap-10 px-6 md:px-12 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
-              <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#ff6300]">
+              <p className="text-sm font-bold uppercase tracking-[0.3em] text-orange-700">
                 Projektplanering
               </p>
               <h2 className="mt-3 text-3xl font-bold text-nordic-900 md:text-4xl">
@@ -239,7 +239,7 @@ export default function Projektboende() {
             <div className="grid gap-5 md:grid-cols-2">
               {timeline.map((step, index) => (
                 <div key={step.title} className="rounded-lg border border-nordic-100 bg-white p-6 shadow-sm">
-                  <span className="text-sm font-bold text-[#ff6300]">0{index + 1}</span>
+                  <span className="text-sm font-bold text-orange-700">0{index + 1}</span>
                   <h3 className="mt-3 text-xl font-semibold text-nordic-900">{step.title}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-nordic-700">{step.text}</p>
                 </div>
@@ -251,7 +251,7 @@ export default function Projektboende() {
         <section className="border-y border-nordic-100 bg-nordic-50 py-16 md:py-20">
           <div className="container mx-auto px-6 md:px-12">
             <div className="max-w-3xl">
-              <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#ff6300]">
+              <p className="text-sm font-bold uppercase tracking-[0.3em] text-orange-700">
                 Kapacitet per fas
               </p>
               <h2 className="mt-3 text-3xl font-bold text-nordic-900 md:text-4xl">
@@ -262,7 +262,7 @@ export default function Projektboende() {
             <div className="mt-10 grid gap-5 lg:grid-cols-3">
               {capacityBands.map((item) => (
                 <div key={item.band} className="rounded-lg border border-nordic-100 bg-white p-6">
-                  <BriefcaseBusiness className="h-6 w-6 text-[#ff6300]" />
+                  <BriefcaseBusiness className="h-6 w-6 text-orange-700" />
                   <h3 className="mt-4 text-xl font-semibold text-nordic-900">{item.band}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-nordic-700">{item.use}</p>
                   <p className="mt-4 border-t border-nordic-100 pt-4 text-sm leading-relaxed text-nordic-700">
@@ -277,7 +277,7 @@ export default function Projektboende() {
         <section className="py-16 md:py-20">
           <div className="container mx-auto grid gap-10 px-6 md:px-12 lg:grid-cols-[1fr_1fr]">
             <div>
-              <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#ff6300]">
+              <p className="text-sm font-bold uppercase tracking-[0.3em] text-orange-700">
                 Sökradie
               </p>
               <h2 className="mt-3 text-3xl font-bold text-nordic-900">
@@ -334,7 +334,7 @@ export default function Projektboende() {
         <section id="projektbrief" className="scroll-mt-28 bg-nordic-50 py-16 md:py-20">
           <div className="container mx-auto grid gap-10 px-6 md:px-12 lg:grid-cols-[0.85fr_1.15fr]">
             <div>
-              <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#ff6300]">
+              <p className="text-sm font-bold uppercase tracking-[0.3em] text-orange-700">
                 Underlag för offert
               </p>
               <h2 className="mt-3 text-3xl font-bold text-nordic-900 md:text-4xl">
@@ -357,7 +357,7 @@ export default function Projektboende() {
                 <p className="mt-2 text-sm leading-relaxed text-nordic-700">
                   För kategoriöversikt, avtal och jämförelse mellan boendeformer:
                   {' '}
-                  <Link href="/for-foretag" className="font-semibold text-[#ff6300] hover:underline">
+                  <Link href="/for-foretag" className="font-semibold text-orange-700 hover:underline">
                     gå till företagsbostäder och personalboende
                   </Link>.
                 </p>

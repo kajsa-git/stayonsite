@@ -101,7 +101,7 @@ const BlogIndex = () => {
           <div className="container mx-auto max-w-6xl px-6 md:px-12">
             <div className="grid gap-5 md:grid-cols-2">
               <Link href={language === 'en' ? '/en/about' : '/om-oss'} className="group flex items-start gap-4 rounded-2xl border border-nordic-200 bg-white p-5 transition hover:border-accent">
-                <User className="mt-0.5 h-6 w-6 shrink-0 text-accent" aria-hidden="true" />
+                <User className="mt-0.5 h-6 w-6 shrink-0 text-orange-700" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-nordic-900 group-hover:text-accent">
                     {t('Kajsa Sihlén, grundare & VD', 'Kajsa Sihlén, founder & CEO', 'Kajsa Sihlén, założycielka i CEO')}
@@ -112,7 +112,7 @@ const BlogIndex = () => {
                 </div>
               </Link>
               <Link href="/blogg/redaktionella-riktlinjer" className="group flex items-start gap-4 rounded-2xl border border-nordic-200 bg-white p-5 transition hover:border-accent">
-                <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-accent" aria-hidden="true" />
+                <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-orange-700" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-nordic-900 group-hover:text-accent">
                     {t('Källor, uppdateringar och rättelser', 'Sources, updates and corrections', 'Źródła, aktualizacje i poprawki')}
@@ -136,7 +136,7 @@ const BlogIndex = () => {
                 <div key={topic.href} className="flex flex-col rounded-2xl border border-nordic-200 p-6">
                   <h3 className="font-display text-xl font-bold text-nordic-900">{topic.title}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-nordic-600">{topic.description}</p>
-                  <Link href={topic.href} className="mt-5 inline-flex items-center gap-2 font-semibold text-accent hover:underline">
+                  <Link href={topic.href} className="mt-5 inline-flex items-center gap-2 font-semibold text-orange-700 hover:underline">
                     {topic.label}<ArrowRight size={16} className="shrink-0" aria-hidden="true" />
                   </Link>
                   {topic.slugs.length > 0 && (
@@ -174,7 +174,7 @@ const BlogIndex = () => {
                       </div>
                     )}
                     <div className="p-8 flex-grow">
-                      <span className="inline-block bg-accent/10 text-accent px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4">
+                      <span className="inline-block bg-accent/10 text-orange-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4">
                         {post.category}
                       </span>
                       <h2 className="font-display text-xl font-bold text-nordic-900 mb-3 group-hover:text-accent transition-colors">
@@ -189,7 +189,7 @@ const BlogIndex = () => {
                         <time dateTime={post.updatedDate || post.publishedDate} className="flex items-center gap-1.5"><Calendar size={13} aria-hidden="true" />{post.updatedDate && post.updatedDate !== post.publishedDate ? `${tr('blog.updated')} ` : ''}{post.updatedDate || post.publishedDate}</time>
                         <span className="flex items-center gap-1.5"><Clock size={13} />{post.readingTime} min</span>
                       </div>
-                      <ArrowRight size={16} className="text-accent opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <ArrowRight size={16} className="text-orange-700 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </div>
                   </Link>
                 );

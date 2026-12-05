@@ -40,7 +40,7 @@ const TwoTrack = () => {
             className="md:col-span-2 group bg-nordic-50 rounded-3xl p-10 hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 border border-nordic-100"
           >
             <div className="flex items-center gap-2 mb-4">
-              <Home className="h-5 w-5 text-[#ff6300]" />
+              <Home className="h-5 w-5 text-orange-700" />
               <span className="text-sm uppercase tracking-[0.25em] text-nordic-500 font-heading">
                 {t('twotrack.homeowner.tagline')}
               </span>
@@ -51,7 +51,7 @@ const TwoTrack = () => {
             <p className="text-nordic-600 text-lg font-light mb-8">
               {t('twotrack.homeowner.description')}
             </p>
-            <span className="inline-flex items-center gap-2 text-[#ff6300] font-semibold group-hover:gap-3 transition-all">
+            <span className="inline-flex items-center gap-2 text-orange-700 font-semibold group-hover:gap-3 transition-all">
               {t('twotrack.homeowner.cta')}
               <ArrowRight className="h-5 w-5" />
             </span>

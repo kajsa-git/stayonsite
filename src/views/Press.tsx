@@ -132,7 +132,7 @@ export default function Press() {
           <div className="container mx-auto px-6 md:px-12">
             <div className="grid gap-8 lg:grid-cols-[1fr_0.8fr]">
               <div>
-                <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-[#ff6300]">
+                <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-orange-700">
                   Kort beskrivning
                 </p>
                 <h2 className="text-3xl md:text-4xl font-display font-bold text-nordic-900">
@@ -155,7 +155,7 @@ export default function Press() {
 
               <div className="border border-nordic-200 bg-nordic-50 p-6 md:p-8">
                 <h2 className="mb-6 flex items-center gap-2 text-xl font-semibold text-nordic-900">
-                  <Building2 size={22} className="text-[#ff6300]" />
+                  <Building2 size={22} className="text-orange-700" />
                   Bolagsfakta
                 </h2>
                 <dl className="space-y-4">
@@ -180,7 +180,7 @@ export default function Press() {
                 const Icon = point.icon;
                 return (
                   <div key={point.title} className="border border-nordic-200 bg-white p-6">
-                    <Icon size={24} className="mb-5 text-[#ff6300]" />
+                    <Icon size={24} className="mb-5 text-orange-700" />
                     <h2 className="text-2xl font-display font-bold text-nordic-900">{point.title}</h2>
                     <p className="mt-3 text-sm leading-relaxed text-nordic-600">{point.text}</p>
                   </div>
@@ -194,7 +194,7 @@ export default function Press() {
           <div className="container mx-auto px-6 md:px-12">
             <div className="grid gap-10 lg:grid-cols-[0.75fr_1fr]">
               <div>
-                <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-[#ff6300]">
+                <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-orange-700">
                   Relevanta ämnen
                 </p>
                 <h2 className="text-3xl md:text-4xl font-display font-bold text-nordic-900">
@@ -244,14 +244,14 @@ export default function Press() {
                   href="mailto:info@stayonsite.se"
                   className="flex items-center gap-4 border border-white/15 bg-white/5 p-5 transition hover:bg-white/10"
                 >
-                  <Mail size={20} className="text-[#ff6300]" />
+                  <Mail size={20} className="text-orange-700" />
                   <span>info@stayonsite.se</span>
                 </a>
                 <a
                   href="https://www.stayonsite.se"
                   className="flex items-center gap-4 border border-white/15 bg-white/5 p-5 transition hover:bg-white/10"
                 >
-                  <Globe2 size={20} className="text-[#ff6300]" />
+                  <Globe2 size={20} className="text-orange-700" />
                   <span>www.stayonsite.se</span>
                 </a>
               </div>
@@ -263,7 +263,7 @@ export default function Press() {
           <div className="container mx-auto px-6 md:px-12">
             <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div>
-                <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-[#ff6300]">
+                <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-orange-700">
                   Externa profiler
                 </p>
                 <h2 className="text-3xl md:text-4xl font-display font-bold text-nordic-900">

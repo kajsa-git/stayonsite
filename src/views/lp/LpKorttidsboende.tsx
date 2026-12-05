@@ -72,7 +72,7 @@ export default function LpKorttidsboende() {
         <section className="px-4 pb-12 pt-7 md:px-8 md:pb-16 md:pt-12">
           <div className="mx-auto grid max-w-5xl items-center gap-9 md:grid-cols-2 md:gap-12">
             <div className="text-center md:text-left">
-              <div className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-accent">
+              <div className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-orange-700">
                 <span className="h-px w-6 bg-accent" />
                 {t('lp.projectHousing.eyebrow')}
               </div>
@@ -120,7 +120,7 @@ export default function LpKorttidsboende() {
           <div className="mx-auto grid max-w-5xl grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
             {BENEFITS.map(({ icon: Icon, title, text }) => (
               <div key={title} className="text-center sm:text-left">
-                <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/10 text-accent">
+                <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/10 text-orange-700">
                   <Icon size={20} aria-hidden="true" />
                 </div>
                 <h2 className="mb-1 text-base font-bold text-primary">{title}</h2>
@@ -133,7 +133,7 @@ export default function LpKorttidsboende() {
         <section className="px-4 py-14 md:py-16">
           <div className="mx-auto max-w-4xl">
             <div className="mb-9 text-center">
-              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-accent">
+              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-orange-700">
                 Så fungerar det
               </p>
               <h2 className="text-2xl font-bold text-primary md:text-3xl">

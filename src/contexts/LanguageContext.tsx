@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useState, useContext, ReactNode } from 'react';
+import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { translations, TranslationKey, AvailableLanguages } from '../data/translations';
 
@@ -23,6 +23,12 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState<AvailableLanguages>(
     () => detectLanguageFromPath(pathname)
   );
+
+  // Språkväxlaren byter text på plats (t.ex. objektsidorna under /boenden): håll
+  // <html lang> i synk så att skärmläsare och översättning läser rätt språk.
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   const t = (key: TranslationKey): string => {
     const value = translations[language][key];

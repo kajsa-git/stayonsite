@@ -16,7 +16,7 @@ const ContactInfo = () => {
           onClick={trackEmailClick}
           className="flex items-center gap-4 rounded-2xl border border-white bg-white/70 px-4 py-3 shadow-sm hover:shadow-md transition-shadow"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ff6300]/10 text-[#ff6300]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ff6300]/10 text-orange-700">
             <Mail className="h-5 w-5" />
           </span>
           <span className="font-medium text-nordic-900">kajsa@stayonsite.se</span>
@@ -26,13 +26,13 @@ const ContactInfo = () => {
           onClick={trackPhoneClick}
           className="flex items-center gap-4 rounded-2xl border border-white bg-white/70 px-4 py-3 shadow-sm hover:shadow-md transition-shadow"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ff6300]/10 text-[#ff6300]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ff6300]/10 text-orange-700">
             <Phone className="h-5 w-5" />
           </span>
           <span className="font-medium text-nordic-900">+46 76-249 84 86</span>
         </a>
         <div className="flex items-center gap-4 rounded-2xl border border-white bg-white/70 px-4 py-3 shadow-sm">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ff6300]/10 text-[#ff6300]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ff6300]/10 text-orange-700">
             <MapPin className="h-5 w-5" />
           </span>
           <span className="text-nordic-800 font-light">

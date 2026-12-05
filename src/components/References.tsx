@@ -85,7 +85,7 @@ const References = () => {
 
       <div className="container mx-auto px-6 md:px-8">
         <div className="text-center mb-16">
-          <span className="inline-block text-[#ff6300] mb-2 text-sm uppercase tracking-[0.35em] font-heading">
+          <span className="inline-block text-orange-700 mb-2 text-sm uppercase tracking-[0.35em] font-heading">
             {t('references.tagline')}
           </span>
           <h2 className="text-3xl md:text-4xl font-semibold text-nordic-900 mb-4">{t('references.title')}</h2>
@@ -157,19 +157,19 @@ const References = () => {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
             <div className="text-center">
-              <div className="text-4xl font-semibold text-[#ff6300] mb-2">100+</div>
+              <div className="text-4xl font-semibold text-orange-700 mb-2">100+</div>
               <p className="text-sm text-nordic-900 font-light uppercase tracking-wide">{t('references.stats.happyClients')}</p>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-semibold text-[#ff6300] mb-2">500+</div>
+              <div className="text-4xl font-semibold text-orange-700 mb-2">500+</div>
               <p className="text-sm text-nordic-900 font-light uppercase tracking-wide">{t('references.stats.accommodations')}</p>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-semibold text-[#ff6300] mb-2">24h</div>
+              <div className="text-4xl font-semibold text-orange-700 mb-2">24h</div>
               <p className="text-sm text-nordic-900 font-light uppercase tracking-wide">{t('references.stats.responseTime')}</p>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-semibold text-[#ff6300] mb-2">40+</div>
+              <div className="text-4xl font-semibold text-orange-700 mb-2">40+</div>
               <p className="text-sm text-nordic-900 font-light uppercase tracking-wide">{t('references.stats.cities')}</p>
             </div>
           </div>

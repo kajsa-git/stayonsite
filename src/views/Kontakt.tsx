@@ -127,7 +127,7 @@ const Kontakt = () => {
                 className="flex items-center gap-4 p-5 rounded-2xl bg-nordic-50 hover:bg-accent/5 transition-colors group"
               >
                 <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
-                  <Phone className="w-5 h-5 text-accent" />
+                  <Phone className="w-5 h-5 text-orange-700" />
                 </div>
                 <div>
                   <p className="text-sm text-nordic-500">{t('Telefon', 'Phone', 'Telefon')}</p>
@@ -142,7 +142,7 @@ const Kontakt = () => {
                 className="flex items-center gap-4 p-5 rounded-2xl bg-nordic-50 hover:bg-accent/5 transition-colors group"
               >
                 <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
-                  <Mail className="w-5 h-5 text-accent" />
+                  <Mail className="w-5 h-5 text-orange-700" />
                 </div>
                 <div>
                   <p className="text-sm text-nordic-500">E-post</p>
@@ -159,7 +159,7 @@ const Kontakt = () => {
                 className="flex items-center gap-4 p-5 rounded-2xl bg-nordic-50 hover:bg-accent/5 transition-colors group"
               >
                 <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
-                  <MessageCircle className="w-5 h-5 text-accent" />
+                  <MessageCircle className="w-5 h-5 text-orange-700" />
                 </div>
                 <div>
                   <p className="text-sm text-nordic-500">WhatsApp</p>
@@ -170,7 +170,7 @@ const Kontakt = () => {
               </a>
               <div className="flex items-center gap-4 p-5 rounded-2xl bg-nordic-50">
                 <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5 text-accent" />
+                  <MapPin className="w-5 h-5 text-orange-700" />
                 </div>
                 <div>
                   <p className="text-sm text-nordic-500">{t('Verksam i', 'Operating in', 'Działamy w')}</p>
@@ -188,7 +188,7 @@ const Kontakt = () => {
           <div className="container mx-auto px-6 md:px-12">
             <div className="max-w-2xl mx-auto text-center">
               <div className="w-14 h-14 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-6">
-                <Clock className="w-7 h-7 text-accent" />
+                <Clock className="w-7 h-7 text-orange-700" />
               </div>
               <h2 className="text-2xl md:text-3xl font-semibold text-nordic-900 mb-8">
                 {t('Öppettider', 'Opening hours', 'Godziny otwarcia')}
