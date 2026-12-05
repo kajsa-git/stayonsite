@@ -449,6 +449,10 @@ export const cities: City[] = [
       {
         question: ls('Får vi flexibla kontrakt vid schemaändring?', 'Do we get flexible contracts if the schedule shifts?', 'Czy kontrakty są elastyczne przy zmianach harmonogramu?'),
         answer: ls('Ja, kontrakten i Uppsala har 30 dagars flexibilitet så ni kan justera bemanning.', 'Yes, Uppsala agreements carry 30-day flexibility so you can adjust staffing.', 'Tak, umowy w Uppsali mają 30-dniową elastyczność, abyście mogli zmieniać obsadę.')
+      },
+      {
+        question: ls('Ordnar ni boende för forskare och nyanställda som flyttar till Uppsala?', 'Do you arrange housing for researchers and new hires relocating to Uppsala?', 'Czy organizujecie mieszkania dla naukowców i nowych pracowników przeprowadzających się do Uppsali?'),
+        answer: ls('Ja. Vi tar fram möblerade lägenheter av god standard nära Uppsala universitet, SLU, Akademiska sjukhuset och Uppsala Science Park för vistelser från tre månader. Arbetsgivaren, relocationbyrån eller institutionen står på avtalet och får en faktura per månad. Det fungerar som komplement när universitetets gästforskarbostäder är fullbokade.', 'Yes. We source good-standard furnished apartments near Uppsala University, SLU, Uppsala University Hospital and Uppsala Science Park for stays from three months. The employer, relocation agency or university department signs the agreement and receives one invoice per month. It works as a complement when university guest housing is fully booked.', 'Tak. Wyszukujemy umeblowane mieszkania o dobrym standardzie w pobliżu Uniwersytetu w Uppsali, SLU, szpitala Akademiska i Uppsala Science Park na pobyty od trzech miesięcy. Umowę podpisuje pracodawca, agencja relokacyjna lub instytut i otrzymuje jedną fakturę miesięcznie.')
       }
     ],
     nearby: ['stockholm', 'osthammar']
@@ -2137,6 +2141,10 @@ export const cities: City[] = [
           'Homes are furnished with a kitchen and usually include bed linen, wifi, electricity and heating. Cleaning can be included or added. Exactly what is included is agreed per project and stated in the quote.',
           'Mieszkania są umeblowane, z kuchnią, i zwykle obejmują pościel, wifi, prąd i ogrzewanie. Sprzątanie może być wliczone lub dodane. Dokładny zakres ustalamy dla każdego projektu i podajemy w ofercie.'
         )
+      },
+      {
+        question: ls('Ordnar ni boende för forskare och nyanställda som flyttar till Lund?', 'Do you arrange housing for researchers and new hires relocating to Lund?', 'Czy organizujecie mieszkania dla naukowców i nowych pracowników przeprowadzających się do Lund?'),
+        answer: ls('Ja. Vi tar fram möblerade lägenheter av god standard nära Lunds universitet, Skånes universitetssjukhus, Medicon Village, Ideon, MAX IV och ESS för vistelser från tre månader. Arbetsgivaren, relocationbyrån eller institutionen står på avtalet och får en faktura per månad. Familjer kan bo med om ni anger antal personer.', 'Yes. We source good-standard furnished apartments near Lund University, Skåne University Hospital, Medicon Village, Ideon, MAX IV and ESS for stays from three months. The employer, relocation agency or university department signs the agreement and receives one invoice per month. Families can come too if you tell us how many people will live there.', 'Tak. Wyszukujemy umeblowane mieszkania o dobrym standardzie w pobliżu Uniwersytetu w Lund, szpitala uniwersyteckiego Skåne, Medicon Village, Ideon, MAX IV i ESS na pobyty od trzech miesięcy. Umowę podpisuje pracodawca, agencja relokacyjna lub instytut i otrzymuje jedną fakturę miesięcznie.')
       }
     ],
     nearby: ['malmo', 'helsingborg']
