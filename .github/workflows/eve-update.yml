@@ -1,0 +1,112 @@
+name: Uppdatera Kajsas agent (eve)
+
+# Varje måndag: lyfter eve till senaste 1.x och övriga beroenden inom sina intervall,
+# kör typkontroll, tester och bygge. Är allt grönt pushas det till main och Vercel
+# driftsätter kajsas-agent. Går något sönder pushas ingenting och ett ärende öppnas.
+# En ny huvudversion (eve 2) installeras aldrig automatiskt, bara ett ärende.
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: eve-update
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+    defaults:
+      run:
+        working-directory: eve
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - name: Lyft beroenden
+        id: bump
+        shell: bash
+        run: |
+          set -euo pipefail
+          fore=$(node -p "require('./package.json').dependencies.eve")
+          senaste1=$(npm view 'eve@^1' version --json | node -e "const v=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(Array.isArray(v)?v.at(-1):v)")
+          senaste=$(npm view eve version)
+          echo "fore=$fore" >> "$GITHUB_OUTPUT"
+          echo "efter=$senaste1" >> "$GITHUB_OUTPUT"
+          echo "senaste=$senaste" >> "$GITHUB_OUTPUT"
+
+          pnpm install --ignore-workspace --frozen-lockfile
+          if [ "$fore" != "$senaste1" ]; then
+            pnpm add --ignore-workspace "eve@$senaste1"
+          fi
+          # Övriga beroenden inom de intervall package.json redan tillåter.
+          pnpm update --ignore-workspace ai zod @types/node
+
+          if git diff --quiet -- package.json pnpm-lock.yaml; then
+            echo "andrat=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "andrat=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Typkontroll, tester och bygge
+        id: kontroll
+        if: steps.bump.outputs.andrat == 'true'
+        shell: bash
+        run: |
+          set -o pipefail
+          { pnpm typecheck && pnpm test && pnpm build; } 2>&1 | tee ../eve-kontroll.log
+
+      - name: Pusha till main
+        if: steps.bump.outputs.andrat == 'true' && steps.kontroll.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json pnpm-lock.yaml
+          git commit -m "Kajsas agent: automatisk uppdatering av eve ${{ steps.bump.outputs.fore }} → ${{ steps.bump.outputs.efter }}"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin main && exit 0
+            sleep 10
+          done
+          exit 1
+
+      - name: Ärende när uppdateringen inte gick igenom
+        if: failure() && steps.bump.outputs.andrat == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          {
+            echo "Den automatiska uppdateringen av eve ${{ steps.bump.outputs.fore }} → ${{ steps.bump.outputs.efter }} klarade inte kontrollerna, så inget har pushats. Agenten kör vidare på den gamla versionen."
+            echo
+            echo "Körning: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo
+            echo '```'
+            tail -n 80 ../eve-kontroll.log 2>/dev/null || true
+            echo '```'
+          } > ../arende.md
+          gh issue create --title "Kajsas agent: eve-uppdateringen till ${{ steps.bump.outputs.efter }} behöver en hand" --body-file ../arende.md
+
+      - name: Ärende om ny huvudversion
+        if: always() && steps.bump.outputs.senaste != '' && steps.bump.outputs.senaste != steps.bump.outputs.efter
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          titel="Kajsas agent: eve ${{ steps.bump.outputs.senaste }} finns (ny huvudversion)"
+          if gh issue list --state open --search "\"$titel\" in:title" --json number --jq 'length' | grep -qv '^0$'; then
+            echo "Ärendet finns redan."
+            exit 0
+          fi
+          gh issue create --title "$titel" --body "eve ${{ steps.bump.outputs.senaste }} är en ny huvudversion och installeras inte automatiskt. Läs ändringsloggen och uppgradera för hand: https://github.com/vercel/eve/blob/main/packages/eve/CHANGELOG.md"

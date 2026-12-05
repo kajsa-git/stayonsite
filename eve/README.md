@@ -11,6 +11,12 @@ Kajsas assistent i Telegram, byggd på Vercels ramverk [eve](https://eve.dev/doc
 - `agent/tools/postningslista.ts`: skickar inläggstexter och en lista med en knapp per grupp till Kajsa.
 - `agent/skills/`: processerna för ny förfrågan och Facebook-inlägg.
 - `agent/agent.ts`: Opus 5.5 via AI Gateway och ett kostnadstak.
+- `agent/memory/`: två minnen i Vercel Blob. `minne` håller Kajsas preferenser och `lardomar` agentens egna regler från hennes rättelser och tidigare fel.
+- `agent/tools/samtalshistorik.ts`, `agent/skills/lardomar.md` och `agent/schedules/veckoreflektion.ts`: självlärandet. Agenten läser sin egen session, även sessioner som en deploy har ersatt. Varje söndag kl. 18 sparar den nya lärdomar och skickar Kajsa en kort rapport. Kajsa kan också be den "dra lärdomar av allt hittills".
+
+## Uppdateringar
+
+`.github/workflows/eve-update.yml` lyfter eve till senaste 1.x varje måndag kl. 05 UTC, tillsammans med `ai`, `zod` och `@types/node` inom sina intervall. Uppdateringen pushas till main bara om typkontroll, tester och bygge går igenom, och då driftsätter Vercel agenten. Går något sönder, eller kommer en ny huvudversion, öppnas ett ärende i GitHub i stället. Workflowen kan också köras för hand under Actions.
 
 ## Komma igång (en gång)
 
