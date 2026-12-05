@@ -1,8 +1,6 @@
 import { approvedPropertyIds } from "@/lib/crm/approved-property-content"
 import type { Metadata } from "next"
-import Link from "next/link"
 import { notFound, permanentRedirect } from "next/navigation"
-import { ArrowLeft, ArrowRight } from "lucide-react"
 import Header from "@/components/Header"
 import Footer from "@/components/Footer"
 import SEO from "@/components/SEO"
@@ -17,6 +15,7 @@ import { publicTravel, travelText } from "@/lib/crm/property-travel"
 import { getCityForLocality } from "@/data/cities"
 import { galleryOrder, publicPropertyImageUrl } from "@/lib/crm/public-images"
 import { WebsitePropertyShowcase } from "@/components/prospekt/WebsitePropertyShowcase"
+import { ListingLinks } from "@/components/prospekt/ListingLinks"
 import { PropertyInquiry } from "@/components/prospekt/PropertyInquiry"
 import { hasCurrentPublicAvailability, hasWebsitePropertyStatus } from "@/lib/crm/publication"
 import { isHusTestProperty } from "@/lib/crm/test-property"
@@ -185,23 +184,7 @@ export default async function BoendeDetailPage(
       {!testOnly && <SEO structuredData={[structuredData, breadcrumbs]} />}
       <main className="min-h-screen bg-gray-50 pb-16 pt-24 md:pt-28">
         <div className="mx-auto max-w-3xl space-y-8 px-5 py-2">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <Link
-              href="/boenden"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-nordic-600 transition-colors hover:text-nordic-900"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Alla boenden
-            </Link>
-            {cityPage && (
-              <Link
-                href={`/stad/${cityPage.slug}`}
-                className="inline-flex items-center text-sm font-medium text-nordic-600 transition-colors hover:text-nordic-900"
-              >
-                Företagsboende {cityPage.name}
-              </Link>
-            )}
-          </div>
+          <ListingLinks city={cityPage ? { slug: cityPage.slug, name: cityPage.name } : null} placement="top" />
 
           {testOnly && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 font-semibold text-amber-950">Test av registreringsflödet – detta är inte ett boende som kan hyras.</p>}
 
@@ -221,24 +204,7 @@ export default async function BoendeDetailPage(
           {!testOnly && <PropertyInquiry name={name} place={place} slug={p.slug} />}
 
           {/* Sekundär CTA till listan + stadssidan (intern länkkraft till "företagsboende <stad>") */}
-          <div className="flex flex-col items-center gap-3 text-center">
-            <Link
-              href="/boenden"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-nordic-600 transition-colors hover:text-nordic-900"
-            >
-              Se fler boenden
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            {cityPage && (
-              <Link
-                href={`/stad/${cityPage.slug}`}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-nordic-600 transition-colors hover:text-nordic-900"
-              >
-                Företagsboende {cityPage.name} – priser, områden och FAQ
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            )}
-          </div>
+          <ListingLinks city={cityPage ? { slug: cityPage.slug, name: cityPage.name } : null} placement="bottom" />
         </div>
       </main>
       <Footer />
