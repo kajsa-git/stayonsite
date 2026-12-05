@@ -110,6 +110,18 @@
    "minutes": 22,
    "km": 22.2
   },
+  "foretagsboende-jarbo-4-sovrum": {
+   "worksite": "microsoft-tuna",
+   "label": "Microsofts datacenter i Tuna",
+   "minutes": 17,
+   "km": 13.8
+  },
+  "foretagsboende-karlskoga-4-sovrum": {
+   "worksite": "saab-bofors-industriomrade",
+   "label": "Saab, Bofors industriområde",
+   "minutes": 6,
+   "km": 3.7
+  },
   "foretagsboende-kiruna-4-sovrum-4": {
    "worksite": "lkab-kiruna",
    "label": "LKAB Kiruna",
@@ -255,10 +267,10 @@
    "km": 27.3
   },
   "foretagsboende-sandviken-9-sovrum": {
-   "worksite": "microsoft-gavle",
-   "label": "Microsofts datacenter i Gävle",
-   "minutes": 26,
-   "km": 27.9
+   "worksite": "sandvikens-industripark",
+   "label": "Sandvikens industripark",
+   "minutes": 8,
+   "km": 4.1
   },
   "foretagsboende-skutskar-3-sovrum-2": {
    "worksite": "microsoft-gavle",
@@ -284,6 +296,12 @@
    "minutes": 26,
    "km": 18.7
   },
+  "foretagsboende-storvik-5-sovrum": {
+   "worksite": "microsoft-tuna",
+   "label": "Microsofts datacenter i Tuna",
+   "minutes": 19,
+   "km": 16.8
+  },
   "foretagsboende-torshalla-1-sovrum": {
    "worksite": "volvo-eskilstuna",
    "label": "Volvo CE Eskilstuna",
@@ -295,6 +313,42 @@
    "label": "Norrlands universitetssjukhus",
    "minutes": 19,
    "km": 16.8
+  },
+  "foretagsboende-vaggeryd-2-baddar": {
+   "worksite": "kinnarps-skillingaryd",
+   "label": "Kinnarps i Skillingaryd",
+   "minutes": 27,
+   "km": 13.4
+  },
+  "foretagsboende-vaggeryd-4-baddar": {
+   "worksite": "kinnarps-skillingaryd",
+   "label": "Kinnarps i Skillingaryd",
+   "minutes": 27,
+   "km": 13.4
+  },
+  "foretagsboende-vaggeryd-4-baddar-2": {
+   "worksite": "kinnarps-skillingaryd",
+   "label": "Kinnarps i Skillingaryd",
+   "minutes": 27,
+   "km": 13.4
+  },
+  "foretagsboende-vaggeryd-4-baddar-3": {
+   "worksite": "kinnarps-skillingaryd",
+   "label": "Kinnarps i Skillingaryd",
+   "minutes": 27,
+   "km": 13.4
+  },
+  "foretagsboende-vaggeryd-5-baddar": {
+   "worksite": "kinnarps-skillingaryd",
+   "label": "Kinnarps i Skillingaryd",
+   "minutes": 27,
+   "km": 13.4
+  },
+  "foretagsboende-vaggeryd-5-sovrum": {
+   "worksite": "kinnarps-skillingaryd",
+   "label": "Kinnarps i Skillingaryd",
+   "minutes": 27,
+   "km": 13.4
   },
   "foretagsboende-vasteras-4-sovrum-2": {
    "worksite": "kraftvarme-vasteras",
@@ -337,6 +391,12 @@
    "label": "Hitachi Energy Västerås",
    "minutes": 14,
    "km": 9
+  },
+  "foretagsboende-vaxjo-1-sovrum-2": {
+   "worksite": "backaslov",
+   "label": "Bäckaslöv",
+   "minutes": 10,
+   "km": 4.7
   },
   "lagenhet-3001-pa-svartbyvagen-i-boden": {
    "worksite": "stegra-boden",

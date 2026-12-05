@@ -336,7 +336,7 @@ const PersonalboendGuide2026 = () => {
           samma arbetsdag.
         </li>
         <li>
-          <strong>Rikstäckande:</strong> Vi förmedlar boenden i över 50 svenska städer &mdash;
+          <strong>Rikstäckande:</strong> Vi förmedlar boenden i över 40 svenska städer &mdash;
           från Kiruna till Malmö.
         </li>
         <li>

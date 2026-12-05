@@ -3,6 +3,7 @@
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import SEO from '@/components/SEO';
+import { cities } from '@/data/cities';
 import { COMPANY_FACTS, displayRating, REVIEW_COUNT } from '@/data/constants';
 import {
   Building2,
@@ -29,7 +30,7 @@ const facts = [
 
 const proofPoints = [
   { icon: Clock, title: '24 timmar', text: 'Boendeplan lämnas normalt inom ett dygn vid nya projektförfrågningar.' },
-  { icon: MapPin, title: '31 städer', text: 'Dedikerade stadssidor och nätverk från Kiruna till Malmö.' },
+  { icon: MapPin, title: `${cities.length} städer`, text: 'Dedikerade stadssidor och nätverk från Kiruna till Malmö.' },
   { icon: ShieldCheck, title: `${displayRating('sv')}/5`, text: `Snittbetyg från ${REVIEW_COUNT} kundomdömen.` },
   { icon: HardHat, title: 'Projektfokus', text: 'Särskilt byggt för team som arbetar veckor, månader eller år på annan ort.' },
 ];

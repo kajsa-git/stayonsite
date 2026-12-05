@@ -2900,6 +2900,105 @@ export const cities: City[] = [
     ],
     nearby: ['umea', 'skelleftea']
   },
+  // Orter tillagda 2026-12-05 (efterfrågan i Search Console + egna objekt), innehåll i city-guides/.
+  {
+    slug: 'borlange',
+    name: 'Borlänge',
+    region: 'Dalarnas län',
+    population: '51 000',
+    coordinates: [60.4856, 15.4235],
+    keywords: lk(
+      ['boende borlänge', 'personalboende borlänge', 'företagsboende borlänge', 'företagsbostäder borlänge', 'möblerad bostad borlänge', 'projektboende borlänge', 'korttidsboende borlänge', 'boende ssab borlänge', 'hus att hyra borlänge'],
+      ['corporate housing borlänge', 'worker accommodation borlänge', 'furnished housing borlänge', 'contractor housing borlänge'],
+      ['zakwaterowanie borlänge', 'noclegi dla pracowników borlänge', 'kwatery pracownicze borlänge', 'mieszkanie dla pracowników borlänge']
+    ),
+    listingLocalities: ['Ornäs', 'Torsång'],
+    ...cityGuideContent.borlange
+  },
+  {
+    slug: 'kalmar',
+    name: 'Kalmar',
+    region: 'Kalmar län',
+    population: '73 000',
+    coordinates: [56.6629, 16.3662],
+    keywords: lk(
+      ['boende kalmar', 'personalboende kalmar', 'företagsboende kalmar', 'företagsbostäder kalmar', 'möblerat boende kalmar', 'korttidsboende kalmar', 'arbetarboende kalmar', 'projektboende kalmar', 'hyra hus kalmar företag'],
+      ['corporate housing kalmar', 'worker accommodation kalmar', 'furnished housing kalmar', 'contractor housing kalmar'],
+      ['zakwaterowanie kalmar', 'noclegi dla pracowników kalmar', 'kwatery pracownicze kalmar', 'mieszkanie dla pracowników kalmar']
+    ),
+    listingLocalities: ['Lindsdal', 'Smedby', 'Ljungbyholm', 'Rinkabyholm', 'Trekanten', 'Färjestaden'],
+    ...cityGuideContent.kalmar
+  },
+  {
+    slug: 'karlskoga',
+    name: 'Karlskoga',
+    region: 'Örebro län',
+    population: '30 000',
+    coordinates: [59.3292, 14.5177],
+    keywords: lk(
+      ['boende karlskoga', 'personalboende karlskoga', 'företagsboende karlskoga', 'företagsbostäder karlskoga', 'möblerat boende karlskoga', 'korttidsboende karlskoga', 'arbetarboende karlskoga', 'projektboende karlskoga', 'boende bofors karlskoga'],
+      ['corporate housing karlskoga', 'worker accommodation karlskoga', 'contractor housing karlskoga', 'furnished housing karlskoga'],
+      ['zakwaterowanie karlskoga', 'noclegi dla pracowników karlskoga', 'kwatery pracownicze karlskoga', 'mieszkanie dla pracowników karlskoga']
+    ),
+    listingLocalities: ['Degerfors', 'Valåsen', 'Labbsand', 'Granbergsdal'],
+    ...cityGuideContent.karlskoga
+  },
+  {
+    slug: 'norrtalje',
+    name: 'Norrtälje',
+    region: 'Stockholms län',
+    population: '67 000',
+    coordinates: [59.7592, 18.7037],
+    keywords: lk(
+      ['boende norrtälje', 'personalboende norrtälje', 'företagsboende norrtälje', 'företagsbostäder norrtälje', 'boende kapellskär', 'boende hallstavik', 'personalboende hallstavik', 'boende rimbo', 'möblerad bostad norrtälje', 'korttidsboende norrtälje'],
+      ['corporate housing norrtälje', 'worker accommodation norrtälje', 'accommodation kapellskär', 'staff housing hallstavik', 'furnished house norrtälje'],
+      ['zakwaterowanie norrtälje', 'noclegi dla pracowników norrtälje', 'zakwaterowanie firmowe norrtälje', 'kwatery pracownicze szwecja norrtälje']
+    ),
+    listingLocalities: ['Rimbo', 'Hallstavik', 'Älmsta', 'Kapellskär', 'Gräddö', 'Rävsnäs', 'Grisslehamn', 'Svanberga', 'Edsbro'],
+    ...cityGuideContent.norrtalje
+  },
+  {
+    slug: 'sandviken',
+    name: 'Sandviken',
+    region: 'Gävleborgs län',
+    population: '38 000',
+    coordinates: [60.6219, 16.776],
+    keywords: lk(
+      ['boende sandviken', 'personalboende sandviken', 'företagsboende sandviken', 'företagsbostäder sandviken', 'möblerad bostad sandviken', 'projektboende sandviken', 'korttidsboende sandviken', 'boende alleima sandviken', 'hus att hyra sandviken'],
+      ['corporate housing sandviken', 'worker accommodation sandviken', 'furnished housing sandviken', 'contractor housing sandviken'],
+      ['zakwaterowanie sandviken', 'noclegi dla pracowników sandviken', 'kwatery pracownicze sandviken', 'mieszkanie dla pracowników sandviken']
+    ),
+    listingLocalities: ['Storvik', 'Järbo', 'Kungsgården', 'Årsunda'],
+    ...cityGuideContent.sandviken
+  },
+  {
+    slug: 'vaggeryd',
+    name: 'Vaggeryd',
+    region: 'Jönköpings län',
+    population: '15 000',
+    coordinates: [57.4981, 14.1485],
+    keywords: lk(
+      ['boende vaggeryd', 'personalboende vaggeryd', 'företagsboende vaggeryd', 'företagsbostäder vaggeryd', 'företagslägenheter vaggeryd', 'boende skillingaryd', 'personalboende skillingaryd', 'projektboende vaggeryd', 'boende hok'],
+      ['corporate housing vaggeryd', 'worker accommodation vaggeryd', 'contractor housing vaggeryd', 'corporate housing skillingaryd'],
+      ['zakwaterowanie vaggeryd', 'noclegi dla pracowników vaggeryd', 'kwatery pracownicze vaggeryd', 'zakwaterowanie skillingaryd']
+    ),
+    listingLocalities: ['Skillingaryd', 'Hok', 'Klevshult', 'Bondstorp', 'Byarum', 'Hagafors', 'Sonarp', 'Fridhem'],
+    ...cityGuideContent.vaggeryd
+  },
+  {
+    slug: 'vaxjo',
+    name: 'Växjö',
+    region: 'Kronobergs län',
+    population: '99 000',
+    coordinates: [56.8787, 14.8094],
+    keywords: lk(
+      ['boende växjö', 'personalboende växjö', 'företagsboende växjö', 'företagsbostäder växjö', 'företagslägenheter växjö', 'möblerad lägenhet växjö', 'projektboende växjö', 'arbetarboende växjö', 'boende braås'],
+      ['corporate housing växjö', 'worker accommodation växjö', 'furnished apartments växjö', 'contractor housing växjö'],
+      ['zakwaterowanie växjö', 'noclegi dla pracowników växjö', 'mieszkania firmowe växjö', 'kwatery pracownicze växjö']
+    ),
+    listingLocalities: ['Braås', 'Rottne', 'Lammhult', 'Ingelstad', 'Gemla', 'Åryd', 'Alvesta'],
+    ...cityGuideContent.vaxjo
+  }
 ];
 
 export const citySlugs = cities.map((city) => city.slug);

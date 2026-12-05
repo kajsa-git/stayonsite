@@ -3,7 +3,7 @@ import OmOss from '@/views/OmOss'
 
 export const metadata = buildMetadata({
   title: 'About StayOnSite – Corporate Housing in Sweden',
-  description: 'StayOnSite arranges furnished housing for construction companies, industrial firms and installation crews across Sweden. Founded 2016, local presence in 30+ cities.',
+  description: 'StayOnSite arranges furnished housing for construction companies, industrial firms and installation crews across Sweden. Founded 2016, local presence in 40+ cities.',
   canonical: 'https://www.stayonsite.se/en/about',
   hreflangs: [
     { lang: 'sv', href: 'https://www.stayonsite.se/om-oss' },

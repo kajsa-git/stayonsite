@@ -18,7 +18,7 @@ export const WORKSITES: Worksite[] = [
   { id: 'horndal', label: 'Horndal', lat: 60.2914, lng: 16.4022, city: 'horndal' },
   { id: 'outokumpu-avesta', label: 'Outokumpu Avesta', lat: 60.1481, lng: 16.1746, city: 'horndal' },
   { id: 'hitachi-ludvika', label: 'Hitachi Energy Ludvika', lat: 60.142, lng: 15.1748, city: 'ludvika' },
-  { id: 'ssab-borlange', label: 'SSAB Borlänge', lat: 60.4895, lng: 15.4477, city: 'falun' },
+  { id: 'ssab-borlange', label: 'SSAB Borlänge', lat: 60.4895, lng: 15.4477, city: 'borlange' },
   { id: 'okg', label: 'OKG Simpevarp', lat: 57.4146, lng: 16.67, city: 'oskarshamn' },
   { id: 'sodra-monsteras', label: 'Södra Cell Mönsterås', lat: 57.0934, lng: 16.5477, city: 'monsteras' },
   { id: 'stegra-boden', label: 'Stegra Boden', lat: 65.8084, lng: 21.7957, city: 'boden' },
@@ -37,6 +37,19 @@ export const WORKSITES: Worksite[] = [
   { id: 'hitachi-vasteras', label: 'Hitachi Energy Västerås', lat: 59.6387, lng: 16.5898, city: 'vasteras' },
   { id: 'kraftvarme-vasteras', label: 'Kraftvärmeverket Västerås', lat: 59.5862, lng: 16.5137, city: 'vasteras' },
   { id: 'volvo-eskilstuna', label: 'Volvo CE Eskilstuna', lat: 59.4092, lng: 16.4279, city: 'eskilstuna' },
+  // Nya stadssidor 2026-12-05 – koordinater från OSM/Nominatim (anläggningen, inte orten).
+  { id: 'kvarnsveden-datacenter', label: 'datacenterbygget i Kvarnsveden', lat: 60.5217, lng: 15.422, city: 'borlange' },
+  { id: 'lanssjukhuset-kalmar', label: 'Länssjukhuset Kalmar', lat: 56.6588, lng: 16.3296, city: 'kalmar' },
+  { id: 'kalmar-hamn-tjarhovet', label: 'Kalmar hamn, Tjärhovet', lat: 56.6579, lng: 16.3734, city: 'kalmar' },
+  { id: 'saab-bofors-industriomrade', label: 'Saab, Bofors industriområde', lat: 59.3265, lng: 14.5413, city: 'karlskoga' },
+  { id: 'kapellskar-hamn', label: 'Kapellskärs hamn', lat: 59.7207, lng: 19.0615, city: 'norrtalje' },
+  { id: 'hallsta-pappersbruk', label: 'Hallsta pappersbruk', lat: 60.062, lng: 18.5938, city: 'norrtalje' },
+  { id: 'norrtalje-sjukhus', label: 'Norrtälje sjukhus', lat: 59.7579, lng: 18.6899, city: 'norrtalje' },
+  { id: 'sandvikens-industripark', label: 'Sandvikens industripark', lat: 60.6135, lng: 16.7851, city: 'sandviken' },
+  { id: 'microsoft-tuna', label: 'Microsofts datacenter i Tuna', lat: 60.6354, lng: 16.7408, city: 'sandviken' },
+  { id: 'kinnarps-skillingaryd', label: 'Kinnarps i Skillingaryd', lat: 57.451, lng: 14.0954, city: 'vaggeryd' },
+  { id: 'volvo-ce-braas', label: 'Volvo CE i Braås', lat: 57.0537, lng: 15.0234, city: 'vaxjo' },
+  { id: 'backaslov', label: 'Bäckaslöv', lat: 56.874, lng: 14.7726, city: 'vaxjo' },
 ];
 
 /**
