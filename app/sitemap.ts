@@ -7,6 +7,7 @@ import { db } from '@/lib/crm/db'
 import { properties } from '@/lib/crm/schema'
 import { CONTENT_UPDATED } from '@/lib/seo-utils'
 import { DATACENTER_PATHS, DATACENTER_UPDATED } from '@/data/datacenter'
+import { RELOCATION_PATHS, RELOCATION_UPDATED } from '@/data/relocation'
 import { websiteStatusWhere } from '@/lib/crm/website-status-query'
 
 // Vid förfrågan, inte vid bygge: bygget når inte Turso → boenden saknades alltid.
@@ -38,6 +39,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: {
         languages: Object.fromEntries(
           Object.entries(DATACENTER_PATHS).map(([lang, localizedPath]) => [lang, `${BASE}${localizedPath}`]),
+        ),
+      },
+    })),
+    ...Object.values(RELOCATION_PATHS).map((path) => ({
+      url: `${BASE}${path}`,
+      lastModified: RELOCATION_UPDATED,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+      alternates: {
+        languages: Object.fromEntries(
+          Object.entries(RELOCATION_PATHS).map(([lang, localizedPath]) => [lang, `${BASE}${localizedPath}`]),
         ),
       },
     })),

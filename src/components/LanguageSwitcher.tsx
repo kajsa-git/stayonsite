@@ -4,6 +4,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
 import { usePathname, useRouter } from 'next/navigation';
 import { DATACENTER_PATHS } from '@/data/datacenter';
+import { RELOCATION_PATHS } from '@/data/relocation';
 import { getLocalizedBlogPath } from '@/data/blog-routes';
 
 interface LanguageSwitcherProps {
@@ -15,6 +16,8 @@ const PAGE_MAP: Record<string, Record<string, string>> = {
   [DATACENTER_PATHS.sv]: DATACENTER_PATHS,
   [DATACENTER_PATHS.en]: DATACENTER_PATHS,
   [DATACENTER_PATHS.pl]: DATACENTER_PATHS,
+  [RELOCATION_PATHS.sv]: { ...RELOCATION_PATHS, pl: '/pl/zakwaterowanie-firmowe' },
+  [RELOCATION_PATHS.en]: { ...RELOCATION_PATHS, pl: '/pl/zakwaterowanie-firmowe' },
   '/': { sv: '/', en: '/en/corporate-housing-sweden', pl: '/pl/zakwaterowanie-firmowe' },
   '/en/corporate-housing-sweden': { sv: '/', en: '/en/corporate-housing-sweden', pl: '/pl/zakwaterowanie-firmowe' },
   '/pl/zakwaterowanie-firmowe': { sv: '/', en: '/en/corporate-housing-sweden', pl: '/pl/zakwaterowanie-firmowe' },

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { DATACENTER_PATHS } from '@/data/datacenter';
+import { RELOCATION_PATHS, relocationCopy, toRelocationLocale } from '@/data/relocation';
 import LanguageSwitcher from './LanguageSwitcher';
 import { cn } from '@/lib/utils';
 import { trackPhoneClick } from '@/lib/gtag';
@@ -31,6 +32,7 @@ const Header = () => {
     pathname === '/projektboende' || pathname === '/boenden' ||
     Object.values(HOME_PATHS).some((path) => pathname === path) ||
     Object.values(DATACENTER_PATHS).some((path) => pathname === path) ||
+    Object.values(RELOCATION_PATHS).some((path) => pathname === path) ||
     /^\/(stad|en\/corporate-housing|pl\/zakwaterowanie)\/[^/]+\/?$/.test(pathname);
   const inquiryHref = isHomeownerPage
     ? '#homeowner-inquiry'
@@ -51,6 +53,7 @@ const Header = () => {
   const additionalLinks = [
     ...(language === 'sv' ? [{ label: t('nav.projectHousing'), href: '/projektboende' }] : []),
     { label: t('nav.dataCentreHousing'), href: DATACENTER_PATHS[language] },
+    ...(language === 'pl' ? [] : [{ label: relocationCopy[toRelocationLocale(language)].nav, href: RELOCATION_PATHS[toRelocationLocale(language)] }]),
     { label: t('nav.locations'), href: `${homeHref}#cities` },
     { label: t('nav.availableHousing'), href: '/boenden' },
   ];
