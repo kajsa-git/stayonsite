@@ -22,7 +22,6 @@ import {
 } from "@/lib/crm/move-checklists";
 import { ownerFollowUpSms } from "@/lib/crm/sms-templates";
 import { crmFetchJson } from "@/lib/crm/fetcher";
-import { DraftsPanel } from "./DraftsPanel";
 import { RenewalsPanel, type RenewalRow } from "./RenewalsPanel";
 import { ReplyInbox } from "./ReplyInbox";
 import type { ReplyInbox as ReplyInboxData } from "@/lib/crm/reply-inbox";
@@ -818,8 +817,6 @@ export function MyDayView() {
           </div>
         </details>
       )}
-
-      <DraftsPanel />
 
       <div className="mt-12 flex justify-end items-end gap-3 pr-2">
         <div className="flex flex-col items-end gap-2 mb-5 max-w-sm">
