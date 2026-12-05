@@ -39,4 +39,12 @@ describe('OpenAI-specific consent notice', () => {
     expect(localStorage.getItem('stayonsite_openai_ads_consent_v1')).toBe('denied')
     expect(screen.queryByText('cookie.openaiText')).not.toBeInTheDocument()
   })
+
+  it('publishes its height while shown so bottom-fixed CTAs can lift above it', () => {
+    render(<CookieConsent />)
+    const root = document.documentElement
+    expect(root.style.getPropertyValue('--consent-offset')).toMatch(/px$/)
+    fireEvent.click(screen.getByText('cookie.deny'))
+    expect(root.style.getPropertyValue('--consent-offset')).toBe('')
+  })
 })

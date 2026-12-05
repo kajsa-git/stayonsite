@@ -53,7 +53,10 @@ const FloatingPhoneButton = ({ className }: { className?: string }) => {
   if (hideButton) return null;
 
   return (
-    <div className={cn('fixed bottom-6 right-6 z-50 xl:hidden', className)}>
+    <div
+      className={cn('fixed bottom-6 right-6 z-50 transition-transform duration-300 xl:hidden', className)}
+      style={{ transform: 'translateY(calc(-1 * var(--consent-offset, 0px)))' }}
+    >
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>

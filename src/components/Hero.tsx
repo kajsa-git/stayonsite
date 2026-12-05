@@ -5,7 +5,6 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, MessageCircle, Phone, Star } from 'lucide-react';
 import { RATING_VALUE } from '@/data/constants';
-import { motion } from 'framer-motion';
 import HeroIntentForm from '@/components/HeroIntentForm';
 import { trackPhoneClick, trackWhatsAppClick } from '@/lib/gtag';
 
@@ -20,20 +19,16 @@ const Hero = () => {
       id="home"
       className="relative isolate flex items-center min-h-screen overflow-hidden pt-20 bg-primary"
     >
-      {/* Background Image - using <img> for SEO (alt text) and better LCP */}
-      <motion.div
-        initial={{ scale: 1.1, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 2, ease: "easeOut" }}
-        className="absolute inset-0 z-0"
-      >
+      {/* Bakgrundsbild som <img> för alt-text och LCP. Ingen intoning: framer-motion
+          renderar opacity:0 i den statiska HTML:en, vilket fördröjde LCP med ~2 s. */}
+      <div className="absolute inset-0 z-0">
         <img
           src="/images/hero-home.webp"
           alt="Möblerat personalboende för byggarbetare i Sverige – StayOnSite"
           fetchPriority="high"
           className="w-full h-full object-cover object-center"
         />
-      </motion.div>
+      </div>
 
       {/* Cinematic Overlays */}
       <div className="absolute inset-0 z-10 bg-gradient-to-r from-primary/90 via-primary/50 to-transparent" />
@@ -82,12 +77,7 @@ const Hero = () => {
             </Link>
 
             {/* CTA-knappar: endast desktop */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="hidden lg:flex flex-row gap-4"
-            >
+            <div className="hidden lg:flex flex-row gap-4">
               <Button
                 className="group rounded-full h-14 px-8 bg-accent hover:bg-accent text-white text-base font-bold shadow-2xl shadow-accent/40 transition-all duration-500 hover:scale-105 active:scale-95"
                 asChild
@@ -107,18 +97,13 @@ const Hero = () => {
                   {t('hero.ctaWhatsapp')}
                 </a>
               </Button>
-            </motion.div>
+            </div>
           </div>
 
-          {/* Right: form */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="w-full lg:w-[500px] lg:flex-shrink-0"
-          >
+          {/* Right: form — synligt direkt i den förrenderade HTML:en, före hydrering */}
+          <div className="w-full lg:w-[500px] lg:flex-shrink-0">
             <HeroIntentForm />
-          </motion.div>
+          </div>
 
         </div>
       </div>

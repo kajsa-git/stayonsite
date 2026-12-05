@@ -1,10 +1,17 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { CONSENT_CHANGE_EVENT, GA_ADS_ID, getStoredConsent, updateConsent } from '@/lib/gtag'
 import { META_PIXEL_ID } from '@/lib/meta-pixel'
 import { OPENAI_PIXEL_ID, OPEN_CONSENT_SETTINGS_EVENT, getStoredOpenAIConsent, storeOpenAIConsent } from '@/lib/openai-pixel'
+
+/**
+ * Bannerns höjd publiceras som CSS-variabel så att fasta knappar längst ned
+ * (MobileStickyFormCTA, WhatsApp-knappen) kan lyfta sig ovanför den i stället
+ * för att täckas tills besökaren gjort ett val.
+ */
+export const CONSENT_OFFSET_VAR = '--consent-offset'
 
 function subscribeToConsent(callback: () => void) {
   window.addEventListener(CONSENT_CHANGE_EVENT, callback)
@@ -32,6 +39,8 @@ export default function CookieConsent() {
   const showNotice = useSyncExternalStore(subscribeToConsent, shouldShowConsent, () => false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
+  const bannerRef = useRef<HTMLDivElement>(null)
+  const visible = showNotice || settingsOpen
 
   useEffect(() => {
     const stored = getStoredConsent()
@@ -41,7 +50,24 @@ export default function CookieConsent() {
     return () => window.removeEventListener(OPEN_CONSENT_SETTINGS_EVENT, openSettings)
   }, [])
 
-  if (!showNotice && !settingsOpen) return null
+  useEffect(() => {
+    const el = bannerRef.current
+    const root = document.documentElement
+    if (!visible || !el) {
+      root.style.removeProperty(CONSENT_OFFSET_VAR)
+      return
+    }
+    const publish = () => root.style.setProperty(CONSENT_OFFSET_VAR, `${el.offsetHeight}px`)
+    publish()
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(publish) : null
+    observer?.observe(el)
+    return () => {
+      observer?.disconnect()
+      root.style.removeProperty(CONSENT_OFFSET_VAR)
+    }
+  }, [visible])
+
+  if (!visible) return null
 
   const handleAccept = () => {
     if (OPENAI_PIXEL_ID) storeOpenAIConsent('granted')
@@ -56,7 +82,7 @@ export default function CookieConsent() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 animate-in slide-in-from-bottom duration-300">
+    <div ref={bannerRef} className="fixed inset-x-0 bottom-0 z-50 animate-in slide-in-from-bottom duration-300">
       <div
         role="region"
         aria-label="Cookies"

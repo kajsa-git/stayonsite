@@ -22,7 +22,11 @@ const MobileStickyFormCTA = ({
   };
 
   return (
-    <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 md:hidden">
+    // Lyfts ovanför cookie-bannern medan den visas (variabeln sätts av CookieConsent).
+    <div
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 transition-transform duration-300 md:hidden"
+      style={{ transform: 'translateY(calc(-1 * var(--consent-offset, 0px)))' }}
+    >
       <div className="rounded-2xl border border-nordic-200 bg-white/95 p-2 shadow-xl backdrop-blur">
         <div className="flex items-center gap-2">
           <Button
