@@ -882,7 +882,7 @@ export const translations: Record<
     "homeowner.guarantee.support.title": "Personlig support dygnet runt",
     "homeowner.guarantee.support.description": "Kajsa ringer dig inom 24 timmar efter registrering. Därefter har du alltid en direkt linje till teamet – samma person varje gång. Inga telefonköer, inga mellanhänder.",
     "homeowner.guarantee.badge": "100+ nöjda husägare",
-    "homeowner.guarantee.badgeDescription": "Vi har hjälpt hundratals husägare att tjäna passiv inkomst med trygghet – utan en enda tvist. 4,8 av 5 i kundbetyg.",
+    "homeowner.guarantee.badgeDescription": "Vi har hjälpt 100+ husägare att tjäna passiv inkomst med trygghet – utan en enda tvist. 4,8 av 5 i kundbetyg.",
 
     "homeowner.process.title": "Så enkelt fungerar det",
     "homeowner.process.subtitle":
@@ -1468,7 +1468,7 @@ export const translations: Record<
     "homeowner.guarantee.support.title": "Personal support around the clock",
     "homeowner.guarantee.support.description": "Kajsa calls you within 24 hours of registration. After that, you always have a direct line to the team – no queues, no middlemen.",
     "homeowner.guarantee.badge": "100+ satisfied homeowners",
-    "homeowner.guarantee.badgeDescription": "We have helped hundreds of homeowners earn passive income with security – without a single dispute.",
+    "homeowner.guarantee.badgeDescription": "We have helped 100+ homeowners earn passive income with security – without a single dispute.",
 
     "homeowner.process.title": "How it works",
     "homeowner.process.subtitle":
@@ -2058,7 +2058,7 @@ export const translations: Record<
     "homeowner.guarantee.support.title": "Osobiste wsparcie całodobowe",
     "homeowner.guarantee.support.description": "Kajsa dzwoni do Ciebie w ciągu 24 godzin od rejestracji. Potem zawsze masz bezpośredni kontakt z zespołem – bez kolejek, bez pośredników.",
     "homeowner.guarantee.badge": "100+ zadowolonych właścicieli",
-    "homeowner.guarantee.badgeDescription": "Pomogliśmy setkom właścicieli zarabiać pasywny dochód bezpiecznie.",
+    "homeowner.guarantee.badgeDescription": "Pomogliśmy ponad 100 właścicielom bezpiecznie zarabiać pasywny dochód.",
 
     "homeowner.process.title": "Jak to działa",
     "homeowner.process.subtitle":

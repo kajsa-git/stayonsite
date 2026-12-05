@@ -281,7 +281,7 @@ const BoendeUtlandskaArbetareByggGuide2026En = () => {
       <h2>Common mistakes to avoid</h2>
 
       <p>
-        Based on experience from hundreds of construction projects, we see the same mistakes repeated. Here are the most important ones to avoid:
+        Based on experience from 500+ accommodations arranged since 2016, we see the same mistakes repeated. Here are the most important ones to avoid:
       </p>
 
       <h3>1. Waiting too long to arrange housing</h3>
@@ -420,7 +420,7 @@ const BoendeUtlandskaArbetareByggGuide2026En = () => {
       <h2>StayOnSite: Your partner for worker accommodation</h2>
 
       <p>
-        At StayOnSite we understand the unique challenges facing the construction industry in 2026. Since 2016 we have helped hundreds of construction companies find secure, cost-effective housing solutions for their workers.
+        At StayOnSite we understand the unique challenges facing the construction industry in 2026. Since 2016 we have arranged 500+ accommodations, helping construction companies find secure, cost-effective housing solutions for their workers.
       </p>
 
       <h3>Why companies choose StayOnSite</h3>
