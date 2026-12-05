@@ -354,7 +354,7 @@ Under övergångsperioden fram till den 1 juli 2026 kan byggherren välja att ti
         <ul className="list-disc list-inside text-gray-700 mb-6 space-y-2">
           <li><strong>0% avgift</strong> för fastighetsägare &ndash; vi tar betalt av hyresgästen</li>
           <li><strong>Garanterad hyra</strong> med professionella företagshyresgäster</li>
-          <li><strong>Svar inom 24 timmar</strong> på alla bokningsförfrågningar</li>
+          <li><strong>Svar oftast inom ett par timmar</strong> på alla bokningsförfrågningar</li>
           <li><strong>Verifierade boenden</strong> som uppfyller kollektivavtalens krav</li>
         </ul>
         <div className="flex flex-col sm:flex-row gap-4">
@@ -376,7 +376,7 @@ Under övergångsperioden fram till den 1 juli 2026 kan byggherren välja att ti
           <a href="tel:0762498486" className="text-blue-600 font-semibold hover:underline">
             076-249 84 86
           </a>
-          {' '}eller fyll i formuläret så kontaktar vi er inom 24h.
+          {' '}eller fyll i formuläret så kontaktar vi er, oftast inom ett par timmar.
         </p>
       </div>
     </BlogLayout>

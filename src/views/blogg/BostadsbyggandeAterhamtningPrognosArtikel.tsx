@@ -282,7 +282,7 @@ const BostadsbyggandeAterhamtningPrognosArtikel = () => {
           <li>0% avgift för företag &mdash; du betalar endast hyran</li>
           <li>Garanterad hyra för fastighetsägare</li>
           <li>Verifierade och professionella hyresgäster</li>
-          <li>Svar inom 24 timmar på förfrågningar</li>
+          <li>Svar oftast inom ett par timmar på förfrågningar</li>
           <li>Lokalkännedom i alla tillväxtregioner</li>
         </ul>
         <div className="space-y-2">

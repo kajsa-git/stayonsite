@@ -377,8 +377,7 @@ const GronOmstallningBoende = () => {
       <p>
         <strong>
           Behöver ditt företag personalboende i norra Sverige?{' '}
-          <Link href="/for-foretag">Skicka en förfrågan</Link> och få svar inom
-          24 timmar. Är du husägare? <Link href="/for-husagare">Läs mer om att
+          <Link href="/for-foretag">Skicka en förfrågan</Link> och få svar oftast inom ett par timmar. Är du husägare? <Link href="/for-husagare">Läs mer om att
           hyra ut din bostad</Link> eller ring oss på{' '}
           <a href="tel:+46762498486">076-249 84 86</a>.
         </strong>

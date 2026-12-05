@@ -46,7 +46,7 @@ export const OFFER_T: Record<Lang, {
     emptyBody:
       "Vi färdigställer just nu ert boendeförslag. Den här sidan uppdateras automatiskt så snart förslaget är klart — ni behöver inte göra något mer.",
     ctaTitle: "Vill ni gå vidare eller har frågor?",
-    ctaSub: "Hör av er till StayOnSite så hjälper vi er vidare — ofta med svar inom 24 timmar.",
+    ctaSub: "Hör av er till StayOnSite så hjälper vi er vidare — oftast med svar inom ett par timmar.",
     ctaButton: "Kontakta oss",
     ctaHref: "https://www.stayonsite.se/kontakt",
     agreementBadge: (name, date) => `Uppdragsbekräftelse godkänd av ${name} den ${date}`,
@@ -72,7 +72,7 @@ export const OFFER_T: Record<Lang, {
     emptyBody:
       "We are finalising your housing proposal. This page updates automatically as soon as it is ready — no further action is needed.",
     ctaTitle: "Want to proceed or have questions?",
-    ctaSub: "Get in touch with StayOnSite and we'll help you further — usually a reply within 24 hours.",
+    ctaSub: "Get in touch with StayOnSite and we'll help you further — usually a reply within a couple of hours.",
     ctaButton: "Contact us",
     ctaHref: "https://www.stayonsite.se/en/corporate-housing-sweden",
     agreementBadge: (name, date) => `Assignment confirmation approved by ${name} on ${date}`,
@@ -98,7 +98,7 @@ export const OFFER_T: Record<Lang, {
     emptyBody:
       "Właśnie finalizujemy Waszą propozycję zakwaterowania. Ta strona zaktualizuje się automatycznie, gdy będzie gotowa — nie musicie nic robić.",
     ctaTitle: "Chcecie przejść dalej lub macie pytania?",
-    ctaSub: "Skontaktujcie się ze StayOnSite, a pomożemy dalej — zwykle odpowiadamy w ciągu 24 godzin.",
+    ctaSub: "Skontaktujcie się ze StayOnSite, a pomożemy dalej — zwykle odpowiadamy w ciągu kilku godzin.",
     ctaButton: "Skontaktuj się",
     ctaHref: "https://www.stayonsite.se/pl/zakwaterowanie-firmowe",
     agreementBadge: (name, date) => `Potwierdzenie zlecenia zaakceptowane przez ${name} dnia ${date}`,

@@ -304,7 +304,7 @@ i delningsbostäder hyr hyresgästerna varsitt rum och delar på gemensamma ytor
           <li><strong>0% avgift</strong> &mdash; Inga dolda kostnader eller provisioner</li>
           <li><strong>Garanterad hyra</strong> &mdash; Trygghet för husägare med säkra betalningar</li>
           <li><strong>Professionella hyresgäster</strong> &mdash; Verifierade företag och organisationer</li>
-          <li><strong>Svar inom 24 timmar</strong> &mdash; Snabb handläggning och responsiv service</li>
+          <li><strong>Svar oftast inom ett par timmar</strong> &mdash; Snabb handläggning och responsiv service</li>
           <li><strong>Rikstäckande nätverk</strong> &mdash; Boenden från{' '}
             <Link href="/stad/malmo">Malmö</Link>{' '}
             till{' '}
@@ -369,7 +369,7 @@ i delningsbostäder hyr hyresgästerna varsitt rum och delar på gemensamma ytor
         <strong>Ring oss på{' '}
           <a href="tel:0762498486" className="text-blue-600 hover:underline">076-249 84 86</a>
         </strong>{' '}
-        så hjälper vi er att navigera övergången till det nya regelverket. Vi ger er svar inom 24 timmar.
+        så hjälper vi er att navigera övergången till det nya regelverket. Vi ger er svar oftast inom ett par timmar.
       </p>
 
       <div className="bg-gray-100 p-8 rounded-lg my-8">

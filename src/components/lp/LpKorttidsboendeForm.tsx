@@ -82,7 +82,7 @@ export default function LpKorttidsboendeForm({
       setFormSuccess(true)
       trackFormSubmit({ email, phone: phone || undefined })
       trackFbEvent('Lead', { content_name: 'lp-korttidsboende' }, result.metaEventId)
-      toast({ title: 'Tack! Vi återkommer inom 24 timmar.' })
+      toast({ title: 'Tack! Vi återkommer, oftast inom ett par timmar.' })
     } catch (error) {
       toast({
         title: 'Kunde inte skicka förfrågan',
@@ -105,7 +105,7 @@ export default function LpKorttidsboendeForm({
         </div>
         <h2 className="mb-2 text-xl font-bold text-primary">Förfrågan mottagen</h2>
         <p className="text-primary/70">
-          Vi går igenom ort och behov och återkommer inom 24 timmar.
+          Vi går igenom ort och behov och återkommer, oftast inom ett par timmar.
         </p>
       </div>
     )

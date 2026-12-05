@@ -184,7 +184,7 @@ export const cities: City[] = [
       },
       {
         question: ls('Hur snabbt kan ni lösa boende för ett team i Stockholm?', 'How quickly can you arrange housing for a team in Stockholm?', 'Jak szybko możecie zorganizować noclegi dla ekipy w Sztokholmie?'),
-        answer: ls('Vi återkommer alltid inom en arbetsdag – ofta inom några timmar – och skickar en boendeplan med adresser och priser inom 24 timmar. För akuta behov – exempelvis vid projektstart med kort varsel – kan vi i många fall ordna inflyttning inom 48 timmar. Stockholm är vår mest aktiva marknad med störst utbud av tillgängliga objekt.', 'We always get back to you within one business day – often within hours – and send a housing plan with addresses and prices within 24 hours. For urgent needs — such as a project start at short notice — we can often arrange move-in within 48 hours. Stockholm is our most active market with the largest pool of available properties.', 'Zawsze odpowiadamy w ciągu jednego dnia roboczego – często w kilka godzin – i wysyłamy plan zakwaterowania z adresami i cenami w 24 godziny. W pilnych przypadkach — np. przy krótkim terminie rozpoczęcia projektu — możemy często zorganizować zameldowanie w 48 godzin. Sztokholm to nasz najbardziej aktywny rynek z największą liczbą dostępnych nieruchomości.')
+        answer: ls('Vi återkommer oftast inom ett par timmar och skickar en boendeplan med adresser och priser inom 24 timmar. För akuta behov – exempelvis vid projektstart med kort varsel – kan vi i många fall ordna inflyttning inom 48 timmar. Stockholm är vår mest aktiva marknad med störst utbud av tillgängliga objekt.', 'We usually get back to you within a couple of hours and send a housing plan with addresses and prices within 24 hours. For urgent needs — such as a project start at short notice — we can often arrange move-in within 48 hours. Stockholm is our most active market with the largest pool of available properties.', 'Zwykle odpowiadamy w ciągu kilku godzin i wysyłamy plan zakwaterowania z adresami i cenami w 24 godziny. W pilnych przypadkach — np. przy krótkim terminie rozpoczęcia projektu — możemy często zorganizować zameldowanie w 48 godzin. Sztokholm to nasz najbardziej aktywny rynek z największą liczbą dostępnych nieruchomości.')
       },
       {
         question: ls('Vilka typer av projekt har ni erfarenhet av i Stockholm?', 'What types of projects do you have experience with in Stockholm?', 'Jakie rodzaje projektów obsługujecie w Sztokholmie?'),
@@ -2497,7 +2497,7 @@ export const cities: City[] = [
       },
       {
         value: '24h',
-        label: ls('svar på förfrågan', 'response time', 'czas odpowiedzi'),
+        label: ls('till första offert', 'to first proposal', 'do pierwszej oferty'),
         subtext: ls('Garanterad återkoppling', 'Guaranteed response', 'Gwarantowana odpowiedź')
       }
     ],
@@ -2717,7 +2717,7 @@ export const cities: City[] = [
       },
       {
         value: '24h',
-        label: ls('svar på förfrågan', 'response time', 'czas odpowiedzi'),
+        label: ls('till första offert', 'to first proposal', 'do pierwszej oferty'),
         subtext: ls('Garanterad återkoppling', 'Guaranteed response', 'Gwarantowana odpowiedź')
       }
     ],

@@ -227,16 +227,16 @@ function buildConfirmationEmail(s: Submission): { subject: string; text: string;
   // Primary language block (sv default, pl if Polish)
   const primary = pl ? {
     greeting: "Cześć!",
-    body: "Dziękujemy za kontakt. Otrzymaliśmy Twoje zapytanie i odezwiemy się w ciągu <strong>24 godzin</strong> z konkretną propozycją.",
-    badge: "Czas odpowiedzi: do 24 godzin",
+    body: "Dziękujemy za kontakt. Otrzymaliśmy Twoje zapytanie i odezwiemy się, <strong>zwykle w ciągu kilku godzin</strong>.",
+    badge: "Czas odpowiedzi: zwykle kilka godzin",
     urgent: "Potrzebujesz szybszej odpowiedzi? Zadzwoń bezpośrednio:",
     signoff: "Pozdrawiam",
     title: "Założycielka, StayOnSite",
     footer: "Otrzymałeś ten e-mail, ponieważ wypełniłeś formularz na stayonsite.se",
   } : {
     greeting: "Hej!",
-    body: "Tack för att du hörde av dig. Vi har tagit emot din förfrågan och återkommer till dig <strong>inom 24 timmar</strong> med ett konkret förslag.",
-    badge: "Svarstid: inom 24 timmar",
+    body: "Tack för att du hörde av dig. Vi har tagit emot din förfrågan och hör av oss, <strong>oftast inom ett par timmar</strong>.",
+    badge: "Svarstid: oftast ett par timmar",
     urgent: "Behöver du svar snabbare? Ring oss direkt:",
     signoff: "Med vänliga hälsningar",
     title: "Grundare, StayOnSite",
@@ -246,8 +246,8 @@ function buildConfirmationEmail(s: Submission): { subject: string; text: string;
   // English always shown as secondary
   const en = {
     greeting: "Hi!",
-    body: "Thank you for reaching out. We have received your inquiry and will get back to you <strong>within 24 hours</strong> with a concrete proposal.",
-    badge: "Response time: within 24 hours",
+    body: "Thank you for reaching out. We have received your inquiry and will get back to you, <strong>usually within a couple of hours</strong>.",
+    badge: "Response time: usually a couple of hours",
     urgent: "Need a faster response? Call us directly:",
     signoff: "Best regards",
     title: "Founder, StayOnSite",

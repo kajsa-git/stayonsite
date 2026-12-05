@@ -209,7 +209,7 @@ när stat, kommuner och privata beställare nu ska investera samtidigt och i sto
       </p>
       <h3>Hur snabbt kan StayOnSite ta fram en boendeplan för ett försvarsprojekt?</h3>
       <p>
-        StayOnSite återkommer alltid inom en arbetsdag, ofta redan inom några timmar, och tar fram en boendeplan inom 24 timmar efter första kontakt. Det gör det möjligt att ha en lösning klar redan när anbudet lämnas, inte först efter kontraktsskrivning.
+        StayOnSite återkommer oftast inom ett par timmar och tar fram en boendeplan inom 24 timmar efter första kontakt. Det gör det möjligt att ha en lösning klar redan när anbudet lämnas, inte först efter kontraktsskrivning.
       </p>
 
       <p>

@@ -336,7 +336,7 @@ Höga produktionskostnader, svårigheter för privatpersoner att få långivare/
             <ul className="space-y-2">
               <li>✓ Professionella hyresgäster med fast anställning</li>
               <li>✓ Garanterad hyra varje månad</li>
-              <li>✓ Svar inom 24 timmar</li>
+              <li>✓ Svar oftast inom ett par timmar</li>
               <li>✓ Långsiktiga samarbeten</li>
             </ul>
             <Link 

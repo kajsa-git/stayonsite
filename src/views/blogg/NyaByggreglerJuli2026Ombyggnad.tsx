@@ -258,8 +258,7 @@ Enda undantaget är energikraven, som ligger kvar i BBR till den 1 oktober 2026.
         tungt &ndash; särskilt när energikrav, brandskydd och ventilation ska stämma med rätt regelverk vid
         rätt tidpunkt. StayOnSite (grundat 2016, betyg 4,8 på Google) hjälper husägare och byggföretag att
         komma igenom hela processen: vi tar 0&nbsp;% avgift för husägare, erbjuder garanterad hyra och
-        professionella hyresgäster, och återkommer alltid inom en arbetsdag &ndash; ofta inom några timmar
-        &ndash; med en boendeplan. Vanligtvis ingår rådgivning kring regelkrav och matchning med hyresgäst;
+        professionella hyresgäster, och återkommer oftast inom ett par timmar och tar fram en boendeplan. Vanligtvis ingår rådgivning kring regelkrav och matchning med hyresgäst;
         exakt omfattning avtalas per projekt. Ring oss på{' '}
         <a href="tel:0762498486">076-249 84 86</a>, eller läs mer om vad vi erbjuder{' '}
         <Link href="/for-foretag">för företag</Link> och{' '}

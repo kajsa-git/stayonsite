@@ -237,7 +237,7 @@ Andrahandsuthyrning av bostadsrätter ska få ske under längre perioder än i d
         <li><strong>0% avgift för arbetsgivare</strong> &mdash; Ni betalar endast den avtalade hyran</li>
         <li><strong>Garanterad hyra</strong> &mdash; Vi betalar hyresvärden varje månad, oavsett beläggning</li>
         <li><strong>Professionella hyresgäster</strong> &mdash; Alla boende är kopplade till seriösa arbetsgivare</li>
-        <li><strong>Svar inom 24h</strong> &mdash; Vi vet att byggprojekt har snabba ledtider</li>
+        <li><strong>Svar oftast inom ett par timmar</strong> &mdash; Vi vet att byggprojekt har snabba ledtider</li>
       </ul>
 
       <h3>4. Planera för längre tidshorisont</h3>
@@ -312,7 +312,7 @@ Andrahandsuthyrning av bostadsrätter ska få ske under längre perioder än i d
         <li><strong>0% avgift</strong> &mdash; Vi tar aldrig provision från företag. Den hyra ni avtalar är den ni betalar.</li>
         <li><strong>Garanterad hyra till husägare</strong> &mdash; Detta gör att fler privatpersoner vågar hyra ut, vilket ökar utbudet för er.</li>
         <li><strong>Professionella hyresgäster</strong> &mdash; Alla boende är kopplade till arbetsgivare, vilket ger trygghet för både er och hyresvärden.</li>
-        <li><strong>Svar inom 24h</strong> &mdash; Vi vet att byggprojekt har snabba ledtider och att ni behöver boende i går.</li>
+        <li><strong>Svar oftast inom ett par timmar</strong> &mdash; Vi vet att byggprojekt har snabba ledtider och att ni behöver boende i går.</li>
         <li><strong>Rikstäckande nätverk</strong> &mdash; Vi har bostäder i {' '}
           <Link href="/stad/stockholm">Stockholm</Link>, {' '}
           <Link href="/stad/goteborg">Göteborg</Link>, {' '}

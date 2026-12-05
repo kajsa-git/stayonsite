@@ -315,7 +315,7 @@ de nya reglerna inte tillåter tilläggslån (utökat bolån) så att belåninge
         <li><strong>0% avgift</strong> &mdash; Vi tar ingen provision på hyran</li>
         <li><strong>Garanterad hyra</strong> &mdash; Få betalt i tid, varje månad</li>
         <li><strong>Professionella hyresgäster</strong> &mdash; Verifierade företag och projektarbetare</li>
-        <li><strong>Svar inom 24 timmar</strong> &mdash; Snabb hantering av alla förfrågningar</li>
+        <li><strong>Svar oftast inom ett par timmar</strong> &mdash; Snabb hantering av alla förfrågningar</li>
         <li><strong>Stöd genom hela processen</strong> &mdash; Från annonsering till avtalsskrivning</li>
       </ul>
 

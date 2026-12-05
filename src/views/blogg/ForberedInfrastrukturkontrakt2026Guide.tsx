@@ -289,7 +289,7 @@ Totalt genomförde man 668 myndighetsgemensamma kontroller på byggarbetsplatser
         <li><strong>0% förmedlingsavgift</strong> &mdash; inga dolda kostnader eller provisioner</li>
         <li><strong>Garanterad hyra</strong> &mdash; vi säkerställer att husägare får betalt, vilket ökar tillgången på bostäder</li>
         <li><strong>Professionella hyresgäster</strong> &mdash; företag som står för kvalitet och säkerhet</li>
-        <li><strong>Svar inom 24 timmar</strong> &mdash; snabb hantering av förfrågningar</li>
+        <li><strong>Svar oftast inom ett par timmar</strong> &mdash; snabb hantering av förfrågningar</li>
         <li><strong>Digital kontraktshantering</strong> &mdash; allt sker smidigt online</li>
         <li><strong>Lokal kunskap</strong> &mdash; vi känner bostadsmarknaden i alla Sveriges infrastrukturregioner</li>
       </ul>
@@ -317,7 +317,7 @@ Totalt genomförde man 668 myndighetsgemensamma kontroller på byggarbetsplatser
           <li>✓ <strong>0% förmedlingsavgift</strong> &mdash; ingen provision, inga dolda kostnader</li>
           <li>✓ <strong>Garanterad hyra</strong> &mdash; för trygghet åt både er och husägare</li>
           <li>✓ <strong>Professionella hyresgäster</strong> &mdash; kvalitetssäkrade företag</li>
-          <li>✓ <strong>Svar inom 24 timmar</strong> &mdash; snabb och effektiv hantering</li>
+          <li>✓ <strong>Svar oftast inom ett par timmar</strong> &mdash; snabb och effektiv hantering</li>
         </ul>
         <p className="mb-4">
           <strong>Kontakta oss:</strong>

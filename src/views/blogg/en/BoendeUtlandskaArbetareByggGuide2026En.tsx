@@ -429,7 +429,7 @@ const BoendeUtlandskaArbetareByggGuide2026En = () => {
         <li><strong>0% brokerage fee</strong> &ndash; We charge no fee to companies looking for housing</li>
         <li><strong>Guaranteed rent for homeowners</strong> &ndash; Secure and predictable</li>
         <li><strong>Professional tenants</strong> &ndash; Established construction companies with employed workers</li>
-        <li><strong>Fast response</strong> &ndash; We always get back to you within one business day &ndash; often within hours. Time is money in construction</li>
+        <li><strong>Fast response</strong> &ndash; We usually get back to you within a couple of hours. Time is money in construction</li>
         <li><strong>Local knowledge</strong> &ndash; We know the market in every town where we operate</li>
         <li><strong>End-to-end support</strong> &ndash; We assist all the way from agreement to move-in</li>
       </ul>
@@ -476,7 +476,7 @@ const BoendeUtlandskaArbetareByggGuide2026En = () => {
       <ol>
         <li><strong>Contact us</strong> &ndash; Call <a href="tel:+46762498486">076-249 84 86</a> or visit <Link href="/en/corporate-housing-sweden">our corporate housing page</Link></li>
         <li><strong>Tell us about your project</strong> &ndash; Number of people, period, location, special requirements</li>
-        <li><strong>Receive proposals</strong> &ndash; We always get back to you within one business day &ndash; often within hours &ndash; and match you with suitable housing</li>
+        <li><strong>Receive proposals</strong> &ndash; We usually get back to you within a couple of hours and match you with suitable housing</li>
         <li><strong>Visit and inspect</strong> &ndash; See the housing before you decide</li>
         <li><strong>Sign the agreement</strong> &ndash; A simple, clear lease</li>
         <li><strong>Move in</strong> &ndash; Welcome home!</li>
@@ -506,7 +506,7 @@ const BoendeUtlandskaArbetareByggGuide2026En = () => {
       <div style={{ marginTop: '3rem', padding: '2rem', backgroundColor: '#f3f4f6', borderRadius: '0.5rem' }}>
         <h3 style={{ marginTop: 0 }}>Do you need housing for your foreign workers?</h3>
         <p>
-          StayOnSite helps construction companies find secure, cost-effective housing solutions across Sweden. We charge companies 0% in fees and always get back to you within one business day &ndash; often within hours.
+          StayOnSite helps construction companies find secure, cost-effective housing solutions across Sweden. We charge companies 0% in fees and usually get back to you within a couple of hours.
         </p>
         <p style={{ marginBottom: 0 }}>
           <strong>Call us on <a href="tel:+46762498486">076-249 84 86</a></strong> or visit <Link href="/en/corporate-housing-sweden">our corporate housing page</Link> for more information. Do you have a property to rent out? See <Link href="/for-husagare">stayonsite.se/for-husagare</Link>.

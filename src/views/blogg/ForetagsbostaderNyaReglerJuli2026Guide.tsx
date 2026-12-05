@@ -347,7 +347,7 @@ const ForetagsbostaderNyaReglerJuli2026Guide = () => {
         <li><strong>0% avgift:</strong> Ingen provision &mdash; vi tar ingen del av din hyra eller dina kostnader</li>
         <li><strong>Garanterad hyra:</strong> Fast månadshyra utan överraskningar</li>
         <li><strong>Professionella hyresgäster:</strong> Alla våra hyresgäster är verifierade företag med organisationsnummer</li>
-        <li><strong>Svar inom 24 timmar:</strong> Snabb och professionell hantering</li>
+        <li><strong>Svar oftast inom ett par timmar:</strong> Snabb och professionell hantering</li>
         <li><strong>Allt skött för dig:</strong> Vi hanterar kontrakt, nyckelöverlämning, felanmälan och kommunikation</li>
       </ul>
 
@@ -404,7 +404,7 @@ const ForetagsbostaderNyaReglerJuli2026Guide = () => {
           </li>
         </ul>
         <p className="mt-4 text-sm text-gray-600">
-          Vi erbjuder: 0% avgift, garanterad hyra, professionella hyresgäster, och svar inom 24 timmar.
+          Vi erbjuder: 0% avgift, garanterad hyra, professionella hyresgäster, och svar oftast inom ett par timmar.
         </p>
       </div>
 

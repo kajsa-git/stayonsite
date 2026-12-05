@@ -46,7 +46,7 @@ const COPY: Record<AvailableLanguages, {
 }> = {
   sv: {
     title: (place) => `Fråga om boendet i ${place}`,
-    intro: 'Vi bekräftar tillgänglighet och villkor för er period, oftast samma arbetsdag.',
+    intro: 'Vi bekräftar tillgänglighet och villkor för er period, oftast inom ett par timmar.',
     people: 'Antal personer',
     email: 'E-post',
     phone: 'Telefon',
@@ -56,7 +56,7 @@ const COPY: Record<AvailableLanguages, {
     peopleError: 'Ange antal personer med siffror.',
     phoneError: 'Ange ett telefonnummer, gärna med landsnummer (+46, +48, +49 …).',
     success: 'Tack! Vi har fått er förfrågan.',
-    successNext: 'Vi hör av oss om det här boendet, oftast samma arbetsdag. Brådskande? Ring 076-249 84 86.',
+    successNext: 'Vi hör av oss om det här boendet, oftast inom ett par timmar. Brådskande? Ring 076-249 84 86.',
     orContact: 'Eller kontakta oss direkt',
     call: 'Ring',
     mail: 'Mejla',
@@ -68,7 +68,7 @@ const COPY: Record<AvailableLanguages, {
   },
   en: {
     title: (place) => `Ask about this home in ${place}`,
-    intro: 'We confirm availability and terms for your period, usually the same working day.',
+    intro: 'We confirm availability and terms for your period, usually within a couple of hours.',
     people: 'Number of people',
     email: 'Email',
     phone: 'Phone',
@@ -78,7 +78,7 @@ const COPY: Record<AvailableLanguages, {
     peopleError: 'Enter the number of people in digits.',
     phoneError: 'Enter a phone number, ideally with country code (+46, +48, +49 …).',
     success: 'Thank you! We have received your request.',
-    successNext: 'We will get back to you about this home, usually the same working day. Urgent? Call +46 76 249 84 86.',
+    successNext: 'We will get back to you about this home, usually within a couple of hours. Urgent? Call +46 76 249 84 86.',
     orContact: 'Or contact us directly',
     call: 'Call',
     mail: 'Email',
@@ -90,7 +90,7 @@ const COPY: Record<AvailableLanguages, {
   },
   pl: {
     title: (place) => `Zapytaj o to mieszkanie w ${place}`,
-    intro: 'Potwierdzimy dostępność i warunki na Wasz okres, zwykle tego samego dnia roboczego.',
+    intro: 'Potwierdzimy dostępność i warunki na Wasz okres, zwykle w ciągu kilku godzin.',
     people: 'Liczba osób',
     email: 'E-mail',
     phone: 'Telefon',
@@ -100,7 +100,7 @@ const COPY: Record<AvailableLanguages, {
     peopleError: 'Podaj liczbę osób cyframi.',
     phoneError: 'Podaj numer telefonu, najlepiej z kierunkowym kraju (+48, +46, +49 …).',
     success: 'Dziękujemy! Otrzymaliśmy zapytanie.',
-    successNext: 'Odezwiemy się w sprawie tego mieszkania, zwykle tego samego dnia roboczego. Pilne? Zadzwoń +46 76 249 84 86.',
+    successNext: 'Odezwiemy się w sprawie tego mieszkania, zwykle w ciągu kilku godzin. Pilne? Zadzwoń +46 76 249 84 86.',
     orContact: 'Lub skontaktuj się bezpośrednio',
     call: 'Zadzwoń',
     mail: 'E-mail',

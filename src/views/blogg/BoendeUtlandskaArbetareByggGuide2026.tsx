@@ -449,7 +449,7 @@ Norrbotniabanan pågår med trafikstart på sträckan Umeå&ndash;Dåva 2026, me
         <li><strong>0% förmedlingsavgift</strong> &ndash; Vi tar ingen avgift från företag som söker boende</li>
         <li><strong>Garanterad hyra till husägare</strong> &ndash; Säkert och förutsägbart</li>
         <li><strong>Professionella hyresgäster</strong> &ndash; Etablerade byggföretag med anställda arbetare</li>
-        <li><strong>Svar inom 24 timmar</strong> &ndash; Vi förstår att tid är pengar i byggbranschen</li>
+        <li><strong>Svar oftast inom ett par timmar</strong> &ndash; Vi förstår att tid är pengar i byggbranschen</li>
         <li><strong>Lokalkännedom</strong> &ndash; Vi känner marknaden i alla våra orter</li>
         <li><strong>Helhetslösning</strong> &ndash; Vi hjälper till med allt från avtal till praktiska detaljer</li>
       </ul>
@@ -526,7 +526,7 @@ Norrbotniabanan pågår med trafikstart på sträckan Umeå&ndash;Dåva 2026, me
       <div style={{ marginTop: '3rem', padding: '2rem', backgroundColor: '#f3f4f6', borderRadius: '0.5rem' }}>
         <h3 style={{ marginTop: 0 }}>Behöver du boende för dina utländska arbetare?</h3>
         <p>
-          StayOnSite hjälper byggföretag att hitta trygga, kostnadseffektiva boendelösningar i hela Sverige. Vi tar 0% avgift från företag och svarar inom 24 timmar.
+          StayOnSite hjälper byggföretag att hitta trygga, kostnadseffektiva boendelösningar i hela Sverige. Vi tar 0% avgift från företag och svarar oftast inom ett par timmar.
         </p>
         <p style={{ marginBottom: 0 }}>
           <strong>Ring oss på 076-249 84 86</strong> eller läs om <Link href="/for-foretag">företagsbostäder och personalboende</Link>. Har du en fastighet att hyra ut? Läs om att <Link href="/for-husagare">hyra ut hus till företag</Link>.

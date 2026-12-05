@@ -173,7 +173,7 @@ const PersonalboendeVsHotellKostnad2026En = () => {
       <ul>
         <li>Lowest cost among the managed options - from SEK 5,900 per person per month</li>
         <li>Corporate invoice with project reference included</li>
-        <li>Dedicated contact person - we always get back to you within one business day, often within hours</li>
+        <li>Dedicated contact person - we usually get back to you within a couple of hours</li>
         <li>Flexible contract periods adapted to the project timeline</li>
         <li>Service in Swedish, English and Polish</li>
         <li>Electricity, water and wifi typically included</li>
@@ -396,8 +396,7 @@ const PersonalboendeVsHotellKostnad2026En = () => {
       <p>
         Want to know what worker accommodation costs for your specific project?{' '}
         <Link href="/en/corporate-housing-sweden">Visit our corporate housing page</Link> and
-        submit an inquiry. We always get back to you within one business day &ndash; often
-        within hours.
+        submit an inquiry. We usually get back to you within a couple of hours.
       </p>
 
       <p>

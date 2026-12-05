@@ -332,8 +332,7 @@ const PersonalboendGuide2026 = () => {
           fler väljer att hyra ut till oss, vilket ger företag tillgång till fler bostäder.
         </li>
         <li>
-          <strong>Svar inom 24 timmar:</strong> Skicka en förfrågan och få ett boendeerbjudande
-          samma arbetsdag.
+          <strong>Svar oftast inom ett par timmar:</strong> Skicka en förfrågan och få ett boendeförslag inom 24 timmar.
         </li>
         <li>
           <strong>Rikstäckande:</strong> Vi förmedlar boenden i över 40 svenska städer &mdash;
@@ -378,8 +377,7 @@ const PersonalboendGuide2026 = () => {
           täckning.
         </li>
         <li>
-          StayOnSite erbjuder personalboende med 0 procent avgift för husägare och svar inom
-          24 timmar.
+          StayOnSite erbjuder personalboende med 0 procent avgift för husägare och svar oftast inom ett par timmar.
         </li>
       </ul>
 
@@ -387,7 +385,7 @@ const PersonalboendGuide2026 = () => {
         <strong>
           Behöver ditt företag personalboende? <Link href="/for-foretag">Skicka en
           förfrågan</Link> eller ring oss på{' '}
-          <a href="tel:+46762498486">076-249 84 86</a> &mdash; vi svarar inom 24 timmar.
+          <a href="tel:+46762498486">076-249 84 86</a> &mdash; vi svarar oftast inom ett par timmar.
         </strong>
       </p>
     </BlogLayout>

@@ -13,9 +13,9 @@ export const horndalGuide = defineGuide({
     'Google buduje swoje pierwsze szwedzkie centrum danych w Horndal. Budowa ruszyła w czerwcu 2026 r., a zakończenie planowane jest na 2028 r. Do miejscowości liczącej nieco ponad tysiąc mieszkańców i mającej niewiele pokoi hotelowych przyjeżdżają firmy od robót ziemnych, budowlanych, elektrycznych i chłodniczych. StayOnSite pomaga znaleźć umeblowane domy i mieszkania w Horndal, Avesta i okolicy, z własnymi sypialniami, parkingiem i okresem najmu dopasowanym do etapu budowy.',
   ),
   metadata: ls(
-    'Personalboende och företagsboende i Horndal och Avesta för Googles datacenterbygge och industrin. Möblerade hus med egna sovrum och parkering. Svar inom en arbetsdag.',
-    'Corporate housing in Horndal and Avesta for the Google data centre build and local industry. Furnished houses with private bedrooms and parking. Reply within one business day.',
-    'Zakwaterowanie pracownicze w Horndal i Avesta przy budowie centrum danych Google. Umeblowane domy z własnymi sypialniami i parkingiem. Odpowiedź w ciągu dnia roboczego.',
+    'Personalboende i Horndal och Avesta för Googles datacenterbygge och industrin. Möblerade hus med egna sovrum och parkering. Svar oftast inom ett par timmar.',
+    'Corporate housing in Horndal and Avesta for the Google data centre build and local industry. Furnished houses with private bedrooms and parking. Replies usually within a couple of hours.',
+    'Zakwaterowanie pracownicze w Horndal i Avesta przy budowie centrum danych Google. Umeblowane domy z własnymi sypialniami i parkingiem. Odpowiedź zwykle w ciągu kilku godzin.',
   ),
   projects: [
     {

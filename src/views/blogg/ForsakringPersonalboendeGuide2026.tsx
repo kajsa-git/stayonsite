@@ -338,7 +338,7 @@ I hemförsäkringen ingår ansvarsskydd och rättsskydd och det innebär att du 
             <ul className="space-y-2 text-gray-700">
               <li className="flex items-start">
                 <span className="text-sky-600 mr-2">✓</span>
-                <span><strong>Svar inom 24 timmar</strong> på boendeförfrågningar</span>
+                <span><strong>Svar oftast inom ett par timmar</strong> på boendeförfrågningar</span>
               </li>
               <li className="flex items-start">
                 <span className="text-sky-600 mr-2">✓</span>

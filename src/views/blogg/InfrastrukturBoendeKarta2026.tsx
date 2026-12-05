@@ -222,7 +222,7 @@ const InfrastrukturBoendeKarta2026 = () => {
           Norrköping nästa vecka&quot; räcker som beställning
         </li>
         <li>
-          <strong>Svar inom 24 timmar</strong> &mdash; vi har bostäder redo i hela Sverige
+          <strong>Svar oftast inom ett par timmar</strong> &mdash; vi har bostäder redo i hela Sverige
         </li>
         <li>
           <strong>En faktura per månad</strong>, uppdelad per projekt
@@ -273,7 +273,7 @@ const InfrastrukturBoendeKarta2026 = () => {
       <p>
         Oavsett om du är husägare eller företag &mdash; kontakta oss idag.
         Ring{' '}<a href="tel:+46762498486">076-249 84 86</a> eller{' '}
-        <Link href="/kontakt">fyll i formuläret</Link>. StayOnSite hjälper dig inom 24 timmar.
+        <Link href="/kontakt">fyll i formuläret</Link>. Vi svarar oftast inom ett par timmar.
       </p>
     </BlogLayout>
   );

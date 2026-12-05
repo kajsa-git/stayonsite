@@ -218,8 +218,7 @@ Enligt Boverkets byggregler ska installationer skyddas mot frost, men äldre hus
         StayOnSite hjälper dig som fastighetsägare att förbereda och hyra ut fastigheter till
         montörer och personal &mdash; även under de kallaste månaderna. Vi grundades 2016 och har
         betyg 4,8 på Google. Som husägare betalar du 0&nbsp;% avgift, du får garanterad hyra och
-        professionella hyresgäster, och vi återkommer alltid inom en arbetsdag &mdash; ofta inom
-        några timmar &mdash; med en boendeplan inom 24 timmar. Är du företag som söker
+        professionella hyresgäster, och vi återkommer oftast inom ett par timmar och tar fram en boendeplan inom 24 timmar. Är du företag som söker
         vinterboende för din personal, se{' '}
         <Link href="/for-foretag">företagsbostäder och personalboende</Link>. Är du fastighetsägare som vill hyra ut,
         läs mer om att <Link href="/for-husagare">hyra ut hus till företag</Link>. StayOnSites egna erbjudande

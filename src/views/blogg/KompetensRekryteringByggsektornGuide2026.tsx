@@ -228,7 +228,7 @@ const KompetensRekryteringByggsektornGuide2026 = () => {
           <li>0% avgift &mdash; vi tar ingen provision från vare sig företag eller fastighetsägare</li>
           <li>Garanterad hyra direkt till fastighetsägare</li>
           <li>Professionella hyresgäster med anställningsavtal</li>
-          <li>Svar inom 24 timmar</li>
+          <li>Svar oftast inom ett par timmar</li>
         </ul>
         <p className="mb-4">
           Oavsett om du är ett{' '}

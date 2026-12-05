@@ -54,10 +54,10 @@ const InquiryLayout = ({ children }: InquiryLayoutProps) => {
             <div className="md:col-span-3 order-1 md:order-2 p-5 sm:p-6 md:p-10">
               <div className="mb-4 rounded-xl bg-[#ff6300]/5 border border-[#ff6300]/15 px-4 py-3 text-sm text-nordic-800 md:hidden">
                 {language === 'sv'
-                  ? 'Fyll i formuläret. Vi återkommer vanligtvis inom 24 timmar.'
+                  ? 'Fyll i formuläret. Vi återkommer oftast inom ett par timmar.'
                   : language === 'en'
-                  ? 'Fill in the form. We usually respond within 24 hours.'
-                  : 'Wypelnij formularz. Zwykle odpowiadamy w ciagu 24 godzin.'}
+                  ? 'Fill in the form. We usually respond within a couple of hours.'
+                  : 'Wypełnij formularz. Zwykle odpowiadamy w ciągu kilku godzin.'}
               </div>
               {children}
             </div>

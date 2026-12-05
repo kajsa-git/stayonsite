@@ -291,7 +291,7 @@ Bygget av den 12 kilometer långa järnvägssträckan Umeå&ndash;Dåva pågår 
       <h3>Våra fördelar för byggföretag:</h3>
       <ul>
         <li><strong>0% avgift för företag:</strong> Vi tar ingen provision på hyran &mdash; du betalar bara hyran till fastighetsägaren</li>
-        <li><strong>Svar inom 24 timmar:</strong> Vi vet att infrastrukturprojekt kräver snabba beslut</li>
+        <li><strong>Svar oftast inom ett par timmar:</strong> Vi vet att infrastrukturprojekt kräver snabba beslut</li>
         <li><strong>Nationell täckning:</strong> Vi har bostäder längs hela Ostlänken och Norrbotniabanan</li>
         <li><strong>Kvalificerade fastighetsägare:</strong> Alla bostäder är verifierade och professionellt hanterade</li>
         <li><strong>Experthjälp med nya reglerna:</strong> Vi guidar dig genom de nya blockhyresreglerna från juli 2026</li>
@@ -345,7 +345,7 @@ Bygget av den 12 kilometer långa järnvägssträckan Umeå&ndash;Dåva pågår 
       <div className="bg-blue-50 border-l-4 border-blue-500 p-6 my-8">
         <h3 className="text-xl font-bold mb-4">Behöver ditt byggföretag boende för Ostlänken eller Norrbotniabanan?</h3>
         <p className="mb-4">
-          StayOnSite hjälper byggföretag att hitta blockhyra och personalboende längs hela Sverige. Vi tar <strong>0% avgift</strong>, svarar inom 24 timmar, och har professionella fastighetsägare som förstår byggbranschens behov.
+          StayOnSite hjälper byggföretag att hitta blockhyra och personalboende längs hela Sverige. Vi tar <strong>0% avgift</strong>, svarar oftast inom ett par timmar, och har professionella fastighetsägare som förstår byggbranschens behov.
         </p>
         <p className="mb-4">
           <strong>Kontakta oss idag:</strong>
@@ -356,7 +356,7 @@ Bygget av den 12 kilometer långa järnvägssträckan Umeå&ndash;Dåva pågår 
           <li className="mb-2">🏠 <strong>För husägare:</strong> <Link href="/for-husagare" className="text-blue-600 hover:underline">stayonsite.se/for-husagare</Link></li>
         </ul>
         <p className="text-sm text-gray-600">
-          <strong>Garanterad hyra. Professionella hyresgäster. Svar inom 24h.</strong>
+          <strong>Garanterad hyra. Professionella hyresgäster. Svar oftast inom ett par timmar.</strong>
         </p>
       </div>
 

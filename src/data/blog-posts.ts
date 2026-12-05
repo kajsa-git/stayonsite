@@ -1757,7 +1757,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         q: 'Hur snabbt kan StayOnSite ta fram en boendeplan för ett kraftledningsprojekt?',
-        a: 'Man återkommer alltid inom en arbetsdag, ofta inom några timmar, och kan i regel presentera en konkret boendeplan inom 24 timmar från första kontakt.',
+        a: 'Man återkommer oftast inom ett par timmar och kan i regel presentera en konkret boendeplan inom 24 timmar från första kontakt.',
       },
     ],
   },
@@ -2065,7 +2065,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         q: 'Hur snabbt kan StayOnSite ta fram en boendeplan för ett försvarsprojekt?',
-        a: 'StayOnSite återkommer alltid inom en arbetsdag, ofta inom några timmar, och tar fram en boendeplan inom 24 timmar efter första kontakt. Det gör det möjligt att ha en lösning klar redan när anbudet lämnas.',
+        a: 'StayOnSite återkommer oftast inom ett par timmar och tar fram en boendeplan inom 24 timmar efter första kontakt. Det gör det möjligt att ha en lösning klar redan när anbudet lämnas.',
       },
     ],
   },

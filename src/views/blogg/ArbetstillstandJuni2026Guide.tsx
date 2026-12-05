@@ -316,7 +316,7 @@ Arbetsgivare och sökande bör förbereda sig i god tid inför de nya kraven och
         <li><strong>0% avgift:</strong> Inga dolda kostnader eller förmedlingsavgifter</li>
         <li><strong>Garanterad hyra:</strong> Trygg ekonomi för husägare, förutsägbara kostnader för företag</li>
         <li><strong>Professionella hyresgäster:</strong> Verifierade företag med tydliga avtal</li>
-        <li><strong>Svar inom 24h:</strong> Snabb hantering när projekten kräver det</li>
+        <li><strong>Svar oftast inom ett par timmar:</strong> Snabb hantering när projekten kräver det</li>
         <li><strong>Rikstäckning:</strong> Boenden från norr till söder</li>
       </ul>
 
@@ -349,7 +349,7 @@ Arbetsgivare och sökande bör förbereda sig i god tid inför de nya kraven och
       <div className="bg-blue-50 border-l-4 border-blue-500 p-6 my-8">
         <h3 className="text-xl font-semibold mb-3">Behöver ditt byggföretag professionellt personalboende?</h3>
         <p className="mb-4">
-          StayOnSite hjälper byggföretag över hela Sverige att hitta kvalitativt personalboende med 0% avgift, garanterad hyra och svar inom 24 timmar. Våra professionella hyresgäster och tydliga avtal ger trygghet för både husägare och företag.
+          StayOnSite hjälper byggföretag över hela Sverige att hitta kvalitativt personalboende med 0% avgift, garanterad hyra och svar oftast inom ett par timmar. Våra professionella hyresgäster och tydliga avtal ger trygghet för både husägare och företag.
         </p>
         <p className="mb-4">
           <strong>Kontakta oss idag:</strong>

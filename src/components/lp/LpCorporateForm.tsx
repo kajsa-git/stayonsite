@@ -55,7 +55,7 @@ const LpCorporateForm = ({ utmParams }: LpCorporateFormProps) => {
       setFormSuccess(true);
       trackFormSubmit({ email: String(formData.get('email') ?? ''), phone });
       trackFbEvent('Lead', { content_name: 'lp-corporate' }, result.metaEventId);
-      toast({ title: 'Thank you! We’ll be in touch within 24 hours.' });
+      toast({ title: 'Thank you! We’ll be in touch, usually within a couple of hours.' });
     } catch (error) {
       toast({
         title: 'Something went wrong',
@@ -89,7 +89,7 @@ const LpCorporateForm = ({ utmParams }: LpCorporateFormProps) => {
               focus on the job.
             </p>
             <p className="text-sm text-primary/50 font-medium">
-              10+ years · 500+ workers placed · Reply within 24 hours
+              10+ years · 500+ workers placed · Replies usually within a couple of hours
             </p>
           </div>
 
@@ -104,7 +104,7 @@ const LpCorporateForm = ({ utmParams }: LpCorporateFormProps) => {
                   </div>
                   <h3 className="text-xl font-display font-bold text-primary mb-2">Thank you!</h3>
                   <p className="text-primary/70">
-                    We’ve received your request and will get back to you within 24 hours.
+                    We’ve received your request and will get back to you, usually within a couple of hours.
                   </p>
                 </div>
               ) : (
@@ -113,7 +113,7 @@ const LpCorporateForm = ({ utmParams }: LpCorporateFormProps) => {
                     Get a housing quote
                   </h2>
                   <p className="text-sm text-primary/60 mb-6">
-                    Tell us what you need — we’ll come back with options within 24 hours.
+                    Tell us what you need — we usually reply within a couple of hours.
                   </p>
 
                   <form onSubmit={handleSubmit} className="space-y-4">

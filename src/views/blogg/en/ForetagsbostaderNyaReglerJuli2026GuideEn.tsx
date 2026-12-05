@@ -347,7 +347,7 @@ const ForetagsbostaderNyaReglerJuli2026GuideEn = () => {
         <li><strong>0% fees:</strong> No commission &mdash; we take no share of your rent or your costs</li>
         <li><strong>Guaranteed rent:</strong> Fixed monthly rent with no surprises</li>
         <li><strong>Professional tenants:</strong> All our tenants are verified companies with a Swedish company registration number</li>
-        <li><strong>Fast response:</strong> We always get back to you within one business day &ndash; often within hours</li>
+        <li><strong>Fast response:</strong> We usually get back to you within a couple of hours</li>
         <li><strong>Everything handled for you:</strong> We manage contracts, key handover, fault reporting and communication</li>
       </ul>
 
@@ -404,7 +404,7 @@ const ForetagsbostaderNyaReglerJuli2026GuideEn = () => {
           </li>
         </ul>
         <p className="mt-4 text-sm text-gray-600">
-          We offer: 0% fees, guaranteed rent, professional tenants, and we always get back to you within one business day &ndash; often within hours.
+          We offer: 0% fees, guaranteed rent, professional tenants, and we usually get back to you within a couple of hours.
         </p>
       </div>
 

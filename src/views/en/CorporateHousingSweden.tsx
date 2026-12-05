@@ -62,7 +62,7 @@ const CorporateHousingSweden = () => {
     },
     {
       question: "How quickly can you arrange accommodation?",
-      answer: "We always get back to you within one business day – often within hours – and can have accommodation ready within 48 hours for urgent requests. Our fastest setup: 45 installers housed in Säffle within 48 hours for a solar park project. For planned projects, 1–2 weeks lead time ensures optimal location and pricing."
+      answer: "We usually get back to you within a couple of hours and can have accommodation ready within 48 hours for urgent requests. Our fastest setup: 45 installers housed in Säffle within 48 hours for a solar park project. For planned projects, 1–2 weeks lead time ensures optimal location and pricing."
     }
   ];
 
@@ -144,7 +144,7 @@ const CorporateHousingSweden = () => {
                 transition={{ duration: 1, delay: 0.8 }}
                 className="flex flex-wrap gap-6 text-white/70"
               >
-                {['30+ day flexible terms', 'Fixed monthly pricing', 'Same day response'].map((item, i) => (
+                {['30+ day flexible terms', 'Fixed monthly pricing', 'Replies within a couple of hours'].map((item, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <CheckCircle2 size={18} className="text-accent" />
                     <span className="text-sm font-medium">{item}</span>
@@ -179,7 +179,7 @@ const CorporateHousingSweden = () => {
               {[
                 { value: '100+', label: 'Happy Clients' },
                 { value: '500+', label: 'Accommodations' },
-                { value: 'Same day', label: 'Response Time' },
+                { value: '24 h', label: 'To a Housing Proposal' },
                 { value: '40+', label: 'Cities Covered' }
               ].map((stat, i) => (
                 <motion.div
@@ -307,7 +307,7 @@ const CorporateHousingSweden = () => {
                 Ready to Find Housing for Your Team?
               </h2>
               <p className="text-xl text-white/80 mb-8">
-                Contact us now - we typically respond the same day
+                Contact us now - we typically respond within a couple of hours
               </p>
               <DirectContact language="en" className="justify-center mb-12" />
             </div>

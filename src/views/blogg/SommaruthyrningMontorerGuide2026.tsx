@@ -219,7 +219,7 @@ const SommaruthyrningMontorerGuide2026 = () => {
         <li><strong>0% avgift</strong> för husägare</li>
         <li><strong>Garanterad hyra</strong> genom företagsavtal</li>
         <li><strong>Professionella hyresgäster</strong> från verifierade byggföretag</li>
-        <li><strong>Svar inom 24 timmar</strong></li>
+        <li><strong>Svar oftast inom ett par timmar</strong></li>
         <li>Hantering av <Link href="/blogg/hyra-ut-blockhyra-privatuthyrningslagen-juli-2026-husagare">blockhyresavtal</Link></li>
       </ul>
 
@@ -422,7 +422,7 @@ const SommaruthyrningMontorerGuide2026 = () => {
       <div className="bg-blue-50 border-l-4 border-blue-500 p-6 my-8">
         <h3 className="text-xl font-bold mb-4">Redo att hyra ut till professionella montörer?</h3>
         <p className="mb-4">
-          StayOnSite hjälper husägare att hitta trygga och seriösa företagshyresgäster &mdash; helt utan kostnad för dig som husägare. Vi erbjuder 0% avgift, garanterad hyra genom företagsavtal, professionella hyresgäster och svar inom 24 timmar.
+          StayOnSite hjälper husägare att hitta trygga och seriösa företagshyresgäster &mdash; helt utan kostnad för dig som husägare. Vi erbjuder 0% avgift, garanterad hyra genom företagsavtal, professionella hyresgäster och svar oftast inom ett par timmar.
         </p>
         <p className="mb-4">
           Vill du veta mer om hur det fungerar? Läs vår guide om <Link href="/blogg/sa-fungerar-det-fran-intresse-till-forsta-hyran">hur processen går till från intresse till första hyran</Link>.

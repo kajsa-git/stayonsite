@@ -258,7 +258,7 @@ Småhus/ägarlägenhet: dessutom avdrag med 20% av hyresintäkten. Bostadsrätt/
         <li><strong>0% avgift</strong> &mdash; du behåller hela hyresintäkten</li>
         <li><strong>Garanterad hyra</strong> &mdash; även vid vakanser</li>
         <li><strong>Professionella hyresgäster</strong> &mdash; företag med betalningsförmåga</li>
-        <li><strong>Svar inom 24 timmar</strong> &mdash; snabb hantering</li>
+        <li><strong>Svar oftast inom ett par timmar</strong> &mdash; snabb hantering</li>
       </ul>
 
       <h2>Checklista: Hyra ut till företag vs privatpersoner</h2>
@@ -417,7 +417,7 @@ Skulle du ta ut en för hög hyra när du hyr ut en hyresrätt i andrahand kan d
         <li><strong>0% avgift</strong> &mdash; ingen provision, du behåller hela hyran</li>
         <li><strong>Garanterad hyra</strong> &mdash; även vid vakanser</li>
         <li><strong>Professionella hyresgäster</strong> &mdash; byggföretag, infrastrukturprojekt och etablerade företag</li>
-        <li><strong>Svar inom 24 timmar</strong> &mdash; snabb och effektiv kommunikation</li>
+        <li><strong>Svar oftast inom ett par timmar</strong> &mdash; snabb och effektiv kommunikation</li>
         <li><strong>Juridiskt stöd</strong> &mdash; rätt avtal enligt nya reglerna</li>
       </ul>
 

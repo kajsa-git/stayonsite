@@ -170,7 +170,7 @@ const PersonalboendeVsHotellKostnad2026 = () => {
       <ul>
         <li>Lägst kostnad av de hanterade alternativen - från 5 900 kr per person och månad</li>
         <li>Företagsfaktura med projektmärkning ingår</li>
-        <li>Fast kontaktperson, svarar samma dag</li>
+        <li>Fast kontaktperson, svarar oftast inom ett par timmar</li>
         <li>Flexibla avtalsperioder anpassade till projekttiden</li>
         <li>Service på svenska, engelska och polska</li>
         <li>El, vatten och wifi inkluderat</li>

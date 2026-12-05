@@ -61,7 +61,7 @@ const ZakwaterowanieFirmowe = () => {
     },
     {
       question: "Jak szybko możecie zorganizować zakwaterowanie?",
-      answer: "Zazwyczaj odpowiadamy tego samego dnia i możemy przygotować zakwaterowanie w ciągu 24-48 godzin na pilne zapytania. Dla planowanych projektów zalecamy rezerwację z 1-2 tygodniowym wyprzedzeniem."
+      answer: "Zazwyczaj odpowiadamy w ciągu kilku godzin i możemy przygotować zakwaterowanie w ciągu 24-48 godzin na pilne zapytania. Dla planowanych projektów zalecamy rezerwację z 1-2 tygodniowym wyprzedzeniem."
     }
   ];
 
@@ -143,7 +143,7 @@ const ZakwaterowanieFirmowe = () => {
                 transition={{ duration: 1, delay: 0.8 }}
                 className="flex flex-wrap gap-6 text-white/70"
               >
-                {['Od 3 miesięcy', 'Stała cena miesięczna', 'Odpowiedź tego samego dnia'].map((item, i) => (
+                {['Od 3 miesięcy', 'Stała cena miesięczna', 'Odpowiedź w ciągu kilku godzin'].map((item, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <CheckCircle2 size={18} className="text-accent" />
                     <span className="text-sm font-medium">{item}</span>
@@ -306,7 +306,7 @@ const ZakwaterowanieFirmowe = () => {
                 Gotowy Znaleźć Zakwaterowanie dla Twojego Zespołu?
               </h2>
               <p className="text-xl text-white/80 mb-8">
-                Skontaktuj się teraz - zazwyczaj odpowiadamy tego samego dnia
+                Skontaktuj się teraz - zazwyczaj odpowiadamy w ciągu kilku godzin
               </p>
               <DirectContact language="pl" className="justify-center mb-12" />
             </div>

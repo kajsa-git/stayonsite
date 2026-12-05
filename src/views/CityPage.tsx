@@ -799,9 +799,9 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                 </h2>
                 <p className="text-gray-600 mt-4 max-w-3xl mx-auto">
                   {city.pageContent ? getLocalizedText(city.pageContent.processIntro, language) : translate(
-                    `Ring, mejla eller skicka WhatsApp. Vi återkommer alltid inom en arbetsdag – ofta inom några timmar – med en boendeplan för ${city.name}.`,
-                    `Call, email or WhatsApp us. We always get back to you within one business day – often within hours – with a housing plan for ${city.name}.`,
-                    `Zadzwoń, napisz e-mail albo WhatsApp. Zawsze odpowiadamy w ciągu jednego dnia roboczego – często w kilka godzin – z planem zakwaterowania w ${city.name}.`
+                    `Ring, mejla eller skicka WhatsApp. Vi svarar oftast inom ett par timmar och tar fram en boendeplan för ${city.name}.`,
+                    `Call, email or WhatsApp us. We usually reply within a couple of hours and put together a housing plan for ${city.name}.`,
+                    `Zadzwoń, napisz e-mail albo WhatsApp. Zwykle odpowiadamy w ciągu kilku godzin i przygotowujemy plan zakwaterowania w ${city.name}.`
                   )}
                 </p>
               </div>

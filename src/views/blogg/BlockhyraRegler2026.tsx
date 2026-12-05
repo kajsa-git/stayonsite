@@ -298,7 +298,7 @@ const BlockhyraRegler2026 = () => {
         <li><strong>0% avgift för företag:</strong> Ni betalar ingen förmedlingsavgift &mdash; bara hyran.</li>
         <li><strong>Garanterad hyra för husägare:</strong> Vi garanterar husägare trygg och förutsägbar hyresinkomst, vilket gör att vi har tillgång till fler bostäder.</li>
         <li><strong>Professionella hyresgäster:</strong> Alla våra bostäder hyrs ut till etablerade företag med tydliga avtal.</li>
-        <li><strong>Svar inom 24 timmar:</strong> Vi vet att ni ofta har brådska. Därför svarar vi alltid inom 24 timmar.</li>
+        <li><strong>Svar oftast inom ett par timmar:</strong> Vi vet att ni ofta har brådska. Därför svarar vi oftast inom ett par timmar.</li>
         <li><strong>Rikstäckande nätverk:</strong> Vi har bostäder i alla större städer och många mindre orter där byggprojekt pågår.</li>
         <li><strong>Juridisk trygghet:</strong> Vi säkerställer att alla avtal följer gällande lagstiftning och bästa praxis.</li>
       </ul>
@@ -335,7 +335,7 @@ const BlockhyraRegler2026 = () => {
       </ul>
 
       <p>
-        Vi garanterar svar inom 24 timmar och hjälper er att hitta en boendealternativ som passar just ert projekt och er budget. Låt oss göra personalboende enkelt &mdash; så att ni kan fokusera på det ni gör bäst: att bygga Sverige.
+        Vi svarar oftast inom ett par timmar och hjälper er att hitta en boendealternativ som passar just ert projekt och er budget. Låt oss göra personalboende enkelt &mdash; så att ni kan fokusera på det ni gör bäst: att bygga Sverige.
       </p>
     </BlogLayout>
   );

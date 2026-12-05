@@ -236,8 +236,7 @@ Fastighetsägare som inte erbjuder laddmöjlighet riskerar att förlora hyresgä
       <p>
         StayOnSite hjälper dig som husägare att matcha ditt boende &ndash; med eller utan laddstation &ndash;
         mot professionella hyresgäster inom bygg och infrastruktur. Vi tar 0 % avgift av dig som husägare,
-        erbjuder garanterad hyra och en boendeplan inom 24 timmar &ndash; vi återkommer alltid inom en
-        arbetsdag, ofta inom några timmar. StayOnSite grundades 2016 och har betyg 4,8 på Google. Är du
+        erbjuder garanterad hyra och en boendeplan inom 24 timmar &ndash; vi återkommer oftast inom ett par timmar. StayOnSite grundades 2016 och har betyg 4,8 på Google. Är du
         byggföretag och söker boende till era montörer, se{' '}
         <Link href="/for-foretag">företagsbostäder och personalboende</Link>. Är du husägare som vill hyra ut, läs mer om att{' '}
         <Link href="/for-husagare">hyra ut hus till företag</Link>. Ring oss gärna direkt på{' '}

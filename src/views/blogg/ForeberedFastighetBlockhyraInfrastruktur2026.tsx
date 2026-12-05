@@ -425,7 +425,7 @@ const ForeberedFastighetBlockhyraInfrastruktur2026 = () => {
         <li><strong>0% avgift:</strong> Ingen provision eller förmedlingsavgift &mdash; du får hela hyran</li>
         <li><strong>Garanterad hyra:</strong> Betalt även vid vakanser (vid längre kontrakt)</li>
         <li><strong>Professionella hyresgäster:</strong> Endast etablerade byggföretag med verifierade referenser</li>
-        <li><strong>Svar inom 24 timmar:</strong> Snabb handläggning så du inte missar projektens byggstarter</li>
+        <li><strong>Svar oftast inom ett par timmar:</strong> Snabb handläggning så du inte missar projektens byggstarter</li>
         <li><strong>Fullservice:</strong> Vi sköter kontrakt, betalningar och kontakt med hyresgäster</li>
       </ul>
 

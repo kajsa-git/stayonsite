@@ -283,7 +283,7 @@ vi ska bygga väldigt mycket infrastruktur samtidigt som digitaliseringen kräve
           <li><strong>✓ 0% avgift för företag</strong> &mdash; ni betalar bara hyran, inga dolda kostnader</li>
           <li><strong>✓ Garanterad hyra för husägare</strong> &mdash; vi tar hela ansvaret</li>
           <li><strong>✓ Professionella hyresgäster</strong> &mdash; verifierade företag och montörer</li>
-          <li><strong>✓ Svar inom 24h</strong> &mdash; snabb hantering av förfrågningar</li>
+          <li><strong>✓ Svar oftast inom ett par timmar</strong> &mdash; snabb hantering av förfrågningar</li>
           <li><strong>✓ Rikstäckande nätverk</strong> &mdash; från Malmö till Kiruna</li>
         </ul>
       </div>

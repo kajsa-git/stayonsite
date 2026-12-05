@@ -283,7 +283,7 @@ Företagen rekryterar hellre via andra kanaler såsom nätverk och sociala media
       <ul>
         <li><strong>0% avgift:</strong> Vi tar ingen provision &mdash; varken från dig som företag eller från husägare</li>
         <li><strong>Professionella hyresgäster:</strong> Alla hyresgäster har arbetsgivare som står för betalningen och garanterar god ordning</li>
-        <li><strong>Svar inom 24 timmar:</strong> Vi vet att era projekt inte kan vänta</li>
+        <li><strong>Svar oftast inom ett par timmar:</strong> Vi vet att era projekt inte kan vänta</li>
         <li><strong>Garanterad hyra:</strong> Husägare får trygg och förutsägbar hyresinkomst</li>
         <li><strong>Rikstäckande nätverk:</strong> Vi har boenden från {' '}<Link href="/stad/malmo">Malmö</Link>{' '} till {' '}<Link href="/stad/kiruna">Kiruna</Link></li>
         <li><strong>Expertis på avtal:</strong> Vi hjälper er navigera nya regler och krav</li>
@@ -297,7 +297,7 @@ Företagen rekryterar hellre via andra kanaler såsom nätverk och sociala media
       <div className="bg-blue-50 border-l-4 border-blue-500 p-6 my-8">
         <h3 className="text-xl font-bold mb-3">Behöver ditt projekt boende för medarbetare?</h3>
         <p className="mb-4">
-          Kontakta oss på StayOnSite så hjälper vi dig att hitta rätt boendelösning. Vi svarar inom 24 timmar.
+          Kontakta oss på StayOnSite så hjälper vi dig att hitta rätt boendelösning. Vi svarar oftast inom ett par timmar.
         </p>
         <p className="mb-4">
           <strong>Telefon:</strong> <a href="tel:0762498486" className="text-blue-600 hover:underline">076-249 84 86</a>

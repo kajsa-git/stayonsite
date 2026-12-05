@@ -74,13 +74,13 @@ const Kontakt = () => {
     <div className="min-h-screen flex flex-col">
       <SEO
         title={t(
-          'Kontakta StayOnSite — Personalboende & Företagsbostäder | Svar inom en arbetsdag',
-          'Contact StayOnSite — Worker Accommodation & Corporate Housing | Reply within one business day',
-          'Skontaktuj się ze StayOnSite — Noclegi Pracownicze | Odpowiedź w ciągu dnia roboczego'
+          'Kontakta StayOnSite — Personalboende & Företagsbostäder | Svar oftast inom ett par timmar',
+          'Contact StayOnSite — Worker Accommodation & Corporate Housing | Replies within a couple of hours',
+          'Skontaktuj się ze StayOnSite — Noclegi Pracownicze | Odpowiedź w ciągu kilku godzin'
         )}
         description={t(
-          'Kontakta StayOnSite för personalboende och företagsbostäder i hela Sverige. Ring, mejla eller fyll i formuläret — vi återkommer alltid inom en arbetsdag – ofta inom några timmar.',
-          'Contact StayOnSite for worker accommodation and corporate housing across Sweden. Call, email or fill in the form — we always reply within one business day – often within hours.',
+          'Kontakta StayOnSite för personalboende och företagsbostäder i hela Sverige. Ring, mejla eller fyll i formuläret — vi återkommer oftast inom ett par timmar.',
+          'Contact StayOnSite for worker accommodation and corporate housing across Sweden. Call, email or fill in the form — we usually reply within a couple of hours.',
           'Skontaktuj się ze StayOnSite w sprawie noclegów pracowniczych i mieszkań firmowych w całej Szwecji. Zadzwoń, napisz lub wypełnij formularz — odpowiadamy w ciągu 3 godzin w dni robocze.'
         )}
         canonical="https://www.stayonsite.se/kontakt"
@@ -105,8 +105,8 @@ const Kontakt = () => {
               </h1>
               <p className="text-xl text-white/80 font-light leading-relaxed max-w-2xl">
                 {t(
-                  'Vi återkommer alltid inom en arbetsdag – ofta inom några timmar. Ring, mejla eller fyll i formuläret.',
-                  'We always reply within one business day – often within hours. Call, email or fill in the form.',
+                  'Vi återkommer oftast inom ett par timmar. Ring, mejla eller fyll i formuläret.',
+                  'We usually reply within a couple of hours. Call, email or fill in the form.',
                   'Odpowiadamy w ciągu 3 godzin w dni robocze. Zadzwoń, napisz lub wypełnij formularz.'
                 )}
               </p>

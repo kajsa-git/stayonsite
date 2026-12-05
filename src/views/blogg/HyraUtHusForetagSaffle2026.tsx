@@ -119,7 +119,7 @@ const HyraUtHusForetagSaffle2026 = () => {
 
       <h2>Steg för steg: från intresse till första hyran</h2>
       <ol>
-        <li><strong>Anmäl intresse</strong> via StayOnSite med husets adress, antal sovrum och från vilket datum huset är ledigt. Vi återkommer inom en arbetsdag.</li>
+        <li><strong>Anmäl intresse</strong> via StayOnSite med husets adress, antal sovrum och från vilket datum huset är ledigt. Vi återkommer, oftast inom ett par timmar.</li>
         <li><strong>Genomgång av huset:</strong> Vi går igenom läge, parkering, tvätt och uppkoppling utifrån vad företagen efterfrågar.</li>
         <li><strong>Avtal:</strong> Hyrestid, uppsägning och ansvar skrivs in. Vanligtvis ingår städning vid avflytt och en kontaktperson under hyrestiden. Exakt omfattning avtalas per projekt.</li>
         <li><strong>Inflyttning och första hyran</strong> enligt avtalet.</li>

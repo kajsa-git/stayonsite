@@ -237,7 +237,7 @@ Vi paketerar våra byggprojekt i större kontrakt via ramavtal med avrop över e
       </p>
       <h3>Hur snabbt kan StayOnSite ta fram en boendeplan för ett kraftledningsprojekt?</h3>
       <p>
-        Vi återkommer alltid inom en arbetsdag &ndash; ofta inom några timmar &ndash; och kan i regel
+        Vi återkommer oftast inom ett par timmar och kan i regel
         presentera en konkret boendeplan inom 24 timmar från första kontakt.
       </p>
 
@@ -257,7 +257,7 @@ Vi paketerar våra byggprojekt i större kontrakt via ramavtal med avrop över e
         Ska ditt företag bygga eller underhålla stamnät, regionnät eller stationer inom NordSyd eller
         något av de andra programmen? Kontakta StayOnSite på{' '}
         <a href="tel:0762498486">076-249 84 86</a> så tar vi fram en boendeplan för din personal &ndash; vi
-        återkommer alltid inom en arbetsdag, ofta inom några timmar. Läs mer om våra tjänster för{' '}
+        återkommer oftast inom ett par timmar. Läs mer om våra tjänster för{' '}
         <Link href="/for-foretag">företag</Link>{' '}
         eller hur du som fastighetsägare kan{' '}
         <Link href="/for-husagare">hyra ut till oss</Link>.

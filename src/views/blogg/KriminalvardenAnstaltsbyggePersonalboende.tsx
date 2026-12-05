@@ -214,7 +214,7 @@ Anstalter är komplexa projekt som kräver en speciell kompetens, och storleken 
       <h2>Så kan StayOnSite hjälpa till</h2>
       <p>
         StayOnSite har sedan starten 2016 hjälpt byggföretag att säkra personalboende inför stora, ofta säkerhetskänsliga och långsiktiga projekt &ndash; från infrastruktursatsningar till anstaltsbyggen på mindre orter. Vi arbetar med{' '}
-        <strong>0% avgift för husägare</strong>, <strong>garanterad hyra</strong> oavsett beläggning och enbart <strong>professionella hyresgäster</strong> från etablerade byggföretag. Vi återkommer alltid inom en arbetsdag &ndash; ofta inom några timmar &ndash; med en boendeplan, och priser för husägare som hyr ut via oss börjar från <strong>5 900 kr per person och månad</strong>. Läs mer om hur processen går till i{' '}
+        <strong>0% avgift för husägare</strong>, <strong>garanterad hyra</strong> oavsett beläggning och enbart <strong>professionella hyresgäster</strong> från etablerade byggföretag. Vi återkommer oftast inom ett par timmar och tar fram en boendeplan, och priser för husägare som hyr ut via oss börjar från <strong>5 900 kr per person och månad</strong>. Läs mer om hur processen går till i{' '}
         <Link href="/blogg/sa-fungerar-det-fran-intresse-till-forsta-hyran">vår guide från intresse till första hyran</Link>{' '}
         eller se svar på vanliga frågor i{' '}
         <Link href="/blogg/personalboende-vanliga-fragor-byggforetag">vår FAQ för byggföretag</Link>. StayOnSite har betyget 4,8 på Google.
