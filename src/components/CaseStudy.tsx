@@ -1,55 +1,65 @@
 'use client'
 
+import Link from 'next/link';
 import { useLanguage } from '@/contexts/LanguageContext';
-import type { TranslationKey } from '@/data/translations';
 import { motion } from 'framer-motion';
 import { trackPhoneClick, trackWhatsAppClick, trackEmailClick } from '@/lib/gtag';
-import { Mail, MessageCircle, Phone } from 'lucide-react';
+import { ArrowRight, Mail, MessageCircle, Phone } from 'lucide-react';
 import { Button } from './ui/button';
+import { cities } from '@/data/cities';
+import { FEATURED_CASE_ID, getCustomerCase, type CustomerCase } from '@/data/customer-cases';
+import { getLocalizedText } from '@/lib/utils';
 
-const CASE_IMAGE = '/images/solar-park-saffle-1200.webp';
+interface CaseStudyProps {
+  /** Vilket case som visas. Utan värde: startsidans utvalda case. */
+  caseItem?: CustomerCase;
+  /** Länka vidare till ortens stadssida (startsidan; inte på stadssidan själv). */
+  linkToCity?: boolean;
+}
 
-const timeline = [
-  {
-    titleKey: 'case.timeline.proposal.title' as TranslationKey,
-    descriptionKey: 'case.timeline.proposal.description' as TranslationKey,
-  },
-  {
-    titleKey: 'case.timeline.moveIn.title' as TranslationKey,
-    descriptionKey: 'case.timeline.moveIn.description' as TranslationKey,
-  },
-  {
-    titleKey: 'case.timeline.expand.title' as TranslationKey,
-    descriptionKey: 'case.timeline.expand.description' as TranslationKey,
-  },
-];
+const cityHref = (slug: string, language: string) => {
+  if (language === 'en') return `/en/corporate-housing/${slug}`;
+  if (language === 'pl') return `/pl/zakwaterowanie/${slug}`;
+  return `/stad/${slug}`;
+};
 
-const CaseStudy = () => {
-  const { t } = useLanguage();
+const CaseStudy = ({ caseItem, linkToCity = false }: CaseStudyProps) => {
+  const { t, language } = useLanguage();
+  const item = caseItem ?? getCustomerCase(FEATURED_CASE_ID);
+  if (!item) return null;
+
+  const text = (value: Parameters<typeof getLocalizedText>[0]) => getLocalizedText(value, language);
+  const cityName = cities.find((c) => c.slug === item.citySlug)?.name;
+  const cityLinkLabel =
+    language === 'en'
+      ? `Corporate housing in ${cityName}`
+      : language === 'pl'
+        ? `Zakwaterowanie w ${cityName}`
+        : `Boende i ${cityName}`;
 
   return (
     <section id="case" className="section-spacing bg-white">
       <div className="container mx-auto px-6 md:px-12">
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr,400px] items-stretch">
           {/* Case Content Side */}
+          {/* Ingen fade-in här: caset ska synas i den statiska HTML:en (crawlers). */}
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={false}
             viewport={{ once: true }}
             className="relative overflow-hidden rounded-[2.5rem] min-h-[600px] md:min-h-[500px] flex flex-col"
           >
-            {/* Background image - positioned to show solar panels, not sky */}
+            {/* Background image */}
             <img
-              src={CASE_IMAGE}
-              srcSet="/images/solar-park-saffle-768.webp 768w, /images/solar-park-saffle-1200.webp 1200w, /images/solar-park-saffle.webp 1536w"
-              sizes="(max-width: 1024px) 100vw, 45vw"
-              alt={t('image.solar.alt')}
+              src={item.image.src}
+              srcSet={item.image.srcSet}
+              sizes={item.image.srcSet ? '(max-width: 1024px) 100vw, 45vw' : undefined}
+              alt={text(item.image.alt)}
               loading="lazy"
               decoding="async"
               className="absolute inset-0 w-full h-full"
               style={{
                 objectFit: 'cover',
-                objectPosition: 'center bottom'
+                objectPosition: item.image.position ?? 'center'
               }}
             />
             {/* Stronger gradient overlay on mobile for text readability */}
@@ -59,32 +69,35 @@ const CaseStudy = () => {
               <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-5 py-1.5 text-[11px] font-bold uppercase tracking-[0.3em] text-white w-fit mb-6">
                 {t('case.tagline')}
               </span>
-              <h2 className="text-3xl md:text-5xl text-white font-display font-bold leading-tight max-w-2xl">{t('case.title')}</h2>
-              <p className="text-lg md:text-xl text-white/80 mt-4 font-light">{t('case.subtitle')}</p>
+              <h2 className="text-3xl md:text-5xl text-white font-display font-bold leading-tight max-w-2xl">{text(item.title)}</h2>
+              <p className="text-lg md:text-xl text-white/80 mt-4 font-light">{text(item.subtitle)}</p>
 
               <ol className="mt-12 space-y-10">
-                {timeline.map(({ titleKey, descriptionKey }, index) => (
-                  <motion.li 
-                    key={titleKey} 
-                    initial={{ opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex gap-6"
-                  >
+                {item.timeline.map((step, index) => (
+                  <li key={index} className="flex gap-6">
                     <div className="flex flex-col items-center">
                       <div className="h-6 w-6 rounded-full border-2 border-accent bg-white flex items-center justify-center">
                         <div className="h-2 w-2 rounded-full bg-accent" />
                       </div>
-                      {index < timeline.length - 1 && <div className="flex-1 w-px bg-white/20 mt-2" />}
+                      {index < item.timeline.length - 1 && <div className="flex-1 w-px bg-white/20 mt-2" />}
                     </div>
                     <div>
-                      <p className="text-xl font-bold text-white mb-1">{t(titleKey)}</p>
-                      <p className="text-base text-white/70 font-medium leading-relaxed">{t(descriptionKey)}</p>
+                      <p className="text-xl font-bold text-white mb-1">{text(step.title)}</p>
+                      <p className="text-base text-white/70 font-medium leading-relaxed">{text(step.description)}</p>
                     </div>
-                  </motion.li>
+                  </li>
                 ))}
               </ol>
+
+              {linkToCity && cityName && (
+                <Link
+                  href={cityHref(item.citySlug, language)}
+                  className="mt-auto pt-10 inline-flex w-fit items-center gap-2 text-base font-bold text-white underline-offset-4 hover:underline"
+                >
+                  {cityLinkLabel}
+                  <ArrowRight size={18} />
+                </Link>
+              )}
             </div>
           </motion.div>
 

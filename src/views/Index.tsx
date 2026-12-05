@@ -103,7 +103,7 @@ const Index = () => {
           <Hero />
           <TwoTrack />
           <References />
-          <CaseStudy />
+          <CaseStudy linkToCity />
           <FAQ maxItems={5} />
           <InquiryForm />
           <CityLinks />

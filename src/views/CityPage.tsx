@@ -13,6 +13,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingPhoneButton from '@/components/FloatingPhoneButton';
 import SEO from '@/components/SEO';
+import CaseStudy from '@/components/CaseStudy';
+import { casesForCity } from '@/data/customer-cases';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -542,6 +544,12 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
             </div>
           </div>
         </section>
+
+        {casesForCity(citySlug).map((customerCase) => (
+          <div key={customerCase.id} className="border-t border-nordic-100">
+            <CaseStudy caseItem={customerCase} />
+          </div>
+        ))}
 
         {citySlug === 'boden' && (
           <section className="border-t border-nordic-100 bg-nordic-50 py-12">
