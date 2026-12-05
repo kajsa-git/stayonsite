@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,9 @@ import {
   submitContactForm,
 } from '@/lib/contact-form';
 import { CheckCircle2, Send, Loader2 } from 'lucide-react';
+
+/** Ortssöket på startsidan fyller i orten här när orten saknar egen sida. */
+export const PREFILL_CITY_EVENT = 'stayonsite:prefill-city';
 
 interface HeroIntentFormProps {
   defaultCity?: string;
@@ -34,6 +37,15 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formSuccess, setFormSuccess] = useState(false);
   const formStarted = useRef(false);
+
+  useEffect(() => {
+    const onPrefill = (e: Event) => {
+      const value = (e as CustomEvent<string>).detail;
+      if (typeof value === 'string' && value.trim()) setCity(value.trim().slice(0, 100));
+    };
+    window.addEventListener(PREFILL_CITY_EVENT, onPrefill);
+    return () => window.removeEventListener(PREFILL_CITY_EVENT, onPrefill);
+  }, []);
 
   const handleFormFocus = () => {
     if (formStarted.current) return;
