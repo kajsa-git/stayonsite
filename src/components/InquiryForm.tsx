@@ -68,13 +68,8 @@ const InquiryForm = () => {
         title: t('inquiry.form.success'),
         description: new Date().toLocaleTimeString()
       });
-      
-      setTimeout(() => {
-        setFormSuccess(false);
-        if (formRef.current) {
-          formRef.current.reset();
-        }
-      }, 3000);
+      // Tack-läget ligger kvar: försvinner det efter några sekunder hinner många
+      // inte se att förfrågan gick iväg och skickar igen eller ringer i onödan.
     } catch (error) {
       console.error('Form submission error:', error);
       toast({

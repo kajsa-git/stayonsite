@@ -37,6 +37,11 @@ describe('contact validation', () => {
     expect(isValidPhoneNumber('46762498486')).toBe(true);
   });
 
+  it('accepts foreign mobile numbers written without country code', () => {
+    expect(isValidPhoneNumber('0151 12345678')).toBe(true);
+    expect(isValidPhoneNumber('0176 1234 5678')).toBe(true);
+  });
+
   it('rejects malformed international numbers', () => {
     expect(isValidPhoneNumber('+49 123')).toBe(false);
     expect(isValidPhoneNumber('12+345678')).toBe(false);

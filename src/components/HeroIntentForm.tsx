@@ -48,7 +48,7 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
 
     const formData = new FormData(e.currentTarget);
     const cityValue = String(formData.get('ort') ?? city).trim();
-    const peopleValue = String(formData.get('antal_personer') ?? people).trim();
+    const peopleValue = String(formData.get('antal_personer') ?? people).replace(/[^\d]/g, '').slice(0, 4);
     const emailValue = String(formData.get('email') ?? email).trim();
     const phoneValue = String(formData.get('phone') ?? phone).trim();
     const moveInValue = String(formData.get('fran') ?? moveIn).trim();
@@ -94,15 +94,7 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
       setFormSuccess(true);
       trackFormSubmit({ email: emailValue, phone: phoneValue });
       toast({ title: t('heroForm.success') });
-      setTimeout(() => {
-        setFormSuccess(false);
-        setCity(defaultCity);
-        setPeople('');
-        setEmail('');
-        setPhone('');
-        setMoveIn('');
-        setBudget('');
-      }, 5000);
+      // Tack-läget ligger kvar (se InquiryForm).
     } catch (error) {
       toast({
         title:
@@ -164,10 +156,10 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
             <Input
               id="hero-people"
               name="antal_personer"
-              type="number"
+              type="text"
               required
-              min={1}
               inputMode="numeric"
+              pattern="[0-9]*"
               value={people}
               onChange={(e) => setPeople(e.target.value)}
               placeholder={t('heroForm.peoplePlaceholder')}

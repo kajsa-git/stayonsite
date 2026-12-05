@@ -50,8 +50,10 @@ export function isValidPhoneNumber(value: string): boolean {
     return digits.length === 10;
   }
 
+  // Övriga nummer med inledande nolla: svenska fasta nummer (8–10 siffror) men också
+  // utländska nummer skrivna utan landsnummer, t.ex. tyska mobiler 0151 12345678 (12).
   if (digits.startsWith('0')) {
-    return digits.length >= 8 && digits.length <= 11;
+    return digits.length >= 8 && digits.length <= 13;
   }
 
   return digits.length >= 10 && digits.length <= 15;

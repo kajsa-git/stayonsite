@@ -6,11 +6,33 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { trackPhoneClick, trackWhatsAppClick } from '@/lib/gtag';
+import { useFormInView } from '@/hooks/use-form-in-view';
+
+const DISMISS_KEY = 'sticky-contact-dismissed';
 
 const StickyContact = () => {
   const { t } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
-  const [isDismissed, setIsDismissed] = useState(false);
+  // Ett stängt kort förblir stängt resten av besöket, även på nästa sida. Kortet
+  // renderas inte före scroll, så server och klient visar samma sak oavsett värdet.
+  const [isDismissed, setIsDismissed] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && sessionStorage.getItem(DISMISS_KEY) === '1';
+    } catch {
+      return false; // sessionStorage kan vara avstängt; då gäller stängningen bara den här sidan.
+    }
+  });
+  // Kortet täcker annars innehåll medan besökaren fyller i ett formulär.
+  const formInView = useFormInView();
+
+  const dismiss = () => {
+    setIsDismissed(true);
+    try {
+      sessionStorage.setItem(DISMISS_KEY, '1');
+    } catch {
+      // se ovan
+    }
+  };
 
   useEffect(() => {
     if (isDismissed) {
@@ -31,7 +53,7 @@ const StickyContact = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isDismissed]);
 
-  if (!isVisible) return null;
+  if (!isVisible || formInView) return null;
 
   return (
     <div className="hidden lg:block fixed bottom-8 left-8 z-40">
@@ -41,7 +63,7 @@ const StickyContact = () => {
         className="bg-white rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-primary/5 p-7 max-w-[320px] relative overflow-hidden"
       >
         <button
-          onClick={() => setIsDismissed(true)}
+          onClick={dismiss}
           className="absolute top-4 right-4 text-primary/30 hover:text-primary/60 transition-colors z-20"
           aria-label="Stäng"
         >

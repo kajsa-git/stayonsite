@@ -136,12 +136,7 @@ export default function ProjectBriefForm({
         description: 'Vi har tagit emot uppgifterna och går igenom projektets krav.',
       });
 
-      setTimeout(() => {
-        setFormSuccess(false);
-        setRoomPreference('');
-        setCommute('');
-        formRef.current?.reset();
-      }, 7000);
+      // Tack-läget ligger kvar (se InquiryForm).
     } catch (error) {
       toast({
         title: 'Kunde inte skicka projektbriefen',
