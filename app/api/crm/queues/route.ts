@@ -26,7 +26,7 @@ export async function GET() {
   const today = todayStockholm();
 
   // Wave 1: alla köer + chase-data parallellt
-  const [followUpCompanies, activeRequestRows, wonRequestRows, chaseOwners, ownerFollowUps, renewalRows, unreadInboxOwners, rentalReviewRows] = await Promise.all([
+  const [followUpCompanies, activeRequestRows, wonRequestRows, chaseOwners, ownerFollowUps, renewalRows, rentalReviewRows] = await Promise.all([
     // Återkomster: företag med återkomst idag eller försenad
     db
       .select()
@@ -103,11 +103,6 @@ export async function GET() {
       )
       .orderBy(asc(requests.endDate)),
 
-    // Olästa inkommande svar per uthyrare → "har svarat"-flagga på jaga-korten.
-    db
-      .selectDistinct({ ownerId: inboxMessages.ownerId })
-      .from(inboxMessages)
-      .where(and(eq(inboxMessages.isRead, false), isNotNull(inboxMessages.ownerId))),
     dueRentalReviews(db, today),
   ]);
 
@@ -267,8 +262,6 @@ export async function GET() {
     e.includesOwnerFollowUp = true;
     if (o.date) e.followUps.push({ date: o.date, time: o.time, reason: o.reason });
   }
-  // "Har svarat"-flaggan: oläst inkommande SMS från uthyraren → jaga inte i blindo.
-  const unreadOwnerSet = new Set(unreadInboxOwners.map((r) => r.ownerId).filter((v): v is string => !!v));
   const chaseLandlords = [
     ...[...byProperty.values()].map((e) => {
       const next = [...e.followUps].sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "99:99").localeCompare(b.time ?? "99:99"))[0];
@@ -277,7 +270,6 @@ export async function GET() {
         ownerId: e.ownerId, ownerName: e.ownerName, ownerPhone: e.ownerPhone,
         earliestDate: next?.date ?? null, earliestTime: next?.time ?? null,
         reason: next?.reason ?? e.followUps.find((f) => f.reason)?.reason ?? null,
-        hasReply: e.ownerId ? unreadOwnerSet.has(e.ownerId) : false,
         includesOwnerFollowUp: e.includesOwnerFollowUp,
       };
     }),
@@ -285,7 +277,6 @@ export async function GET() {
       source: "owner" as const, propertyId: null, address: null,
       ownerId: o.ownerId, ownerName: o.ownerName, ownerPhone: o.ownerPhone,
       earliestDate: o.date, earliestTime: o.time, reason: o.reason,
-      hasReply: unreadOwnerSet.has(o.ownerId),
     })),
   ].sort((a, b) =>
     (a.source === b.source ? 0 : a.source === "property" ? -1 : 1)
@@ -319,7 +310,6 @@ export async function GET() {
     ownerId: r.ownerId, ownerName: r.ownerName, ownerPhone: r.ownerPhone,
     earliestDate: r.checkOn, earliestTime: null,
     reason: "Uthyrd – kontrollera om tillgängligheten har ändrats",
-    hasReply: r.ownerId ? unreadOwnerSet.has(r.ownerId) : false,
   }));
   return NextResponse.json({ followUps, openWithoutFollowUp, agreements, toInvoice, chaseLandlords, rentalReviews, renewals });
 }

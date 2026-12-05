@@ -1,11 +1,11 @@
 // Inkorgen: inkommande iMessage/SMS-svar som Mac-agenten läst in, berikade med
 // namn på uthyrare/kontakt/företag + senaste skickade meddelandet per nummer
 // ("vad svarar de på?"). Delas av /api/crm/inbox GET och MCP-verktyget crm_inbox.
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { db as defaultDb } from "./db";
 import * as schema from "./schema";
-import { companies, contacts, inboxMessages, outboxMessages, owners } from "./schema";
+import { companies, contacts, inboxMessages, landlordSmsReceipts, outboxMessages, owners } from "./schema";
 
 type DB = LibSQLDatabase<typeof schema>;
 
@@ -17,19 +17,66 @@ export type InboxItem = typeof inboxMessages.$inferSelect & {
   replyStatus: { status: string; body: string; error: string | null } | null;
 };
 
+// Äldre agentmeddelanden kan sakna service. Övriga kanaler delar SMS-tabellerna.
+function mobileService(column: SQL) {
+  return sql`lower(coalesce(${column}, '')) IN ('sms', 'imessage', 'mms', 'rcs', '')`;
+}
+
+async function smsOutboxFilter(db: DB) {
+  // Kanalregistret tillkom med svarsmotorn. Äldre databaser har bara SMS i utkorgen.
+  const [table] = await db.all(sql`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'crm_outbox_channels'`);
+  return table
+    ? sql`NOT EXISTS (SELECT 1 FROM crm_outbox_channels c WHERE c.outbox_id = ${outboxMessages.id} AND c.channel <> 'sms')`
+    : sql`1`;
+}
+
+function waitingSms(smsOutbox: SQL) {
+  const phone = inboxMessages.fromPhone;
+  const incomingAt = sql`julianday(${inboxMessages.sentAt})`;
+  // Explicit CRM-svar har egna meddelande-id:n och kvitteras av reportMessageStatus.
+  // Ett manuellt svar utan sådana id:n gäller tidigare SMS i samma telefontråd.
+  // Räkna inte en importerad kopia av ett utskick som ett separat manuellt svar.
+  const manualCrmReply = sql`EXISTS (
+    SELECT 1 FROM ${outboxMessages} WHERE ${outboxMessages.toPhone} = ${phone}
+      AND ${outboxMessages.status} = 'sent' AND ${outboxMessages.source} IN ('crm', 'mcp')
+      AND ${outboxMessages.replyToInboxIds} IS NULL AND ${smsOutbox}
+      AND julianday(${outboxMessages.sentAt}) > ${incomingAt}
+  )`;
+  const manualPhoneReply = sql`EXISTS (
+    SELECT 1 FROM ${inboxMessages} o WHERE o.from_phone = ${phone} AND o.direction = 'out'
+      AND ${mobileService(sql`o.service`)} AND julianday(o.sent_at) > ${incomingAt}
+      AND NOT EXISTS (SELECT 1 FROM ${landlordSmsReceipts} r WHERE r.guid = o.guid AND r.conversation_kind <> 'direct')
+      AND NOT EXISTS (
+        SELECT 1 FROM ${outboxMessages} WHERE ${outboxMessages.toPhone} = o.from_phone AND ${smsOutbox}
+          AND ${outboxMessages.status} IN ('sent', 'sending', 'failed', 'queued')
+          AND abs(unixepoch(coalesce(${outboxMessages.sentAt}, ${outboxMessages.createdAt})) - unixepoch(o.sent_at)) <= 120
+          AND trim(${outboxMessages.body}) = trim(o.body)
+      )
+  )`;
+  return and(
+    mobileService(sql`${inboxMessages.service}`),
+    // Saknas kvitto är det äldre historik. Osäker grupptillhörighet kräver manuell hantering.
+    sql`(EXISTS (SELECT 1 FROM ${landlordSmsReceipts} r WHERE r.guid = ${inboxMessages.guid} AND r.conversation_kind <> 'direct')
+      OR (NOT ${manualCrmReply} AND NOT ${manualPhoneReply}))`,
+  );
+}
+
 export async function listInbox(opts?: {
   unreadOnly?: boolean;
+  waitingSmsOnly?: boolean;
   companyId?: string;
   limit?: number;
   db?: DB;
 }): Promise<InboxItem[]> {
   const db = opts?.db ?? defaultDb;
-  const unreadOnly = opts?.unreadOnly ?? false;
+  const smsOutbox = opts?.waitingSmsOnly ? await smsOutboxFilter(db) : undefined;
+  const unreadOnly = opts?.unreadOnly || opts?.waitingSmsOnly;
   const limit = opts?.limit ?? (unreadOnly ? 200 : 100);
 
   const rows = await db.select().from(inboxMessages)
     .where(and(
       ...(unreadOnly ? [eq(inboxMessages.isRead, false), eq(inboxMessages.direction, "in")] : []),
+      smsOutbox && waitingSms(smsOutbox),
       ...(opts?.companyId ? [eq(inboxMessages.companyId, opts.companyId)] : []),
     ))
     .orderBy(desc(inboxMessages.sentAt)).limit(limit);
@@ -48,20 +95,28 @@ export async function listInbox(opts?: {
     db
       .select({ toPhone: outboxMessages.toPhone, body: outboxMessages.body, sentAt: outboxMessages.sentAt })
       .from(outboxMessages)
-      .where(and(inArray(outboxMessages.toPhone, phones), eq(outboxMessages.status, "sent")))
+      .where(and(inArray(outboxMessages.toPhone, phones), eq(outboxMessages.status, "sent"), smsOutbox))
       .orderBy(desc(outboxMessages.sentAt)),
     db.select({ body: outboxMessages.body, status: outboxMessages.status, error: outboxMessages.error, replyToInboxIds: outboxMessages.replyToInboxIds })
-      .from(outboxMessages).where(inArray(outboxMessages.toPhone, phones)).orderBy(desc(outboxMessages.createdAt)).limit(1000),
+      .from(outboxMessages).where(and(inArray(outboxMessages.toPhone, phones), sql`${outboxMessages.replyToInboxIds} IS NOT NULL`, smsOutbox)).orderBy(desc(outboxMessages.createdAt)),
   ]);
   const ownerName = new Map(ownerRows.map((r) => [r.id, r.name]));
   const contactName = new Map(contactRows.map((r) => [r.id, r.name]));
   const companyName = new Map(companyRows.map((r) => [r.id, r.name]));
-  // Första träffen per nummer = senaste (sorterat fallande).
-  const lastSent = new Map<string, { body: string; sentAt: string | null }>();
-  for (const s of sentRows) if (!lastSent.has(s.toPhone)) lastSent.set(s.toPhone, { body: s.body, sentAt: s.sentAt });
+  const sentByPhone = new Map<string, typeof sentRows>();
+  for (const s of sentRows) {
+    const history = sentByPhone.get(s.toPhone) ?? [];
+    history.push(s);
+    sentByPhone.set(s.toPhone, history);
+  }
   const replyByInboxId = new Map<string, { status: string; body: string; error: string | null }>();
   for (const reply of replyRows) for (const inboxId of reply.replyToInboxIds ?? []) {
     if (!replyByInboxId.has(inboxId)) replyByInboxId.set(inboxId, { status: reply.status, body: reply.body, error: reply.error });
+  }
+
+  function priorMessage(phone: string, receivedAt: string) {
+    const prior = sentByPhone.get(phone)?.find((s) => s.sentAt && Date.parse(s.sentAt) < Date.parse(receivedAt));
+    return prior ? { body: prior.body, sentAt: prior.sentAt } : null;
   }
 
   return rows.map((r) => ({
@@ -69,7 +124,7 @@ export async function listInbox(opts?: {
     ownerName: r.ownerId ? (ownerName.get(r.ownerId) ?? null) : null,
     contactName: r.contactId ? (contactName.get(r.contactId) ?? null) : null,
     companyName: r.companyId ? (companyName.get(r.companyId) ?? null) : null,
-    repliedTo: lastSent.get(r.fromPhone) ?? null,
+    repliedTo: priorMessage(r.fromPhone, r.sentAt),
     replyStatus: replyByInboxId.get(r.id) ?? null,
   }));
 }

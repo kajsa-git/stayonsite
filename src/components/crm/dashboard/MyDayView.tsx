@@ -71,7 +71,7 @@ const CHASE_TOAST: Record<string, string> = {
 // Skrivna för någon som ALDRIG använt systemet — inga interna begrepp utan
 // förklaring. Korten är små (text-xs), håll varje text till 2–3 rader.
 const STEPS = [
-  { emoji: "📥", title: "Att svara på", text: "SMS och mejl från kunder och uthyrare, en rad per person. Svara och avsluta med ett beslut — återkomst, till avtal eller ny förfrågan — så landar det i kolumnerna nedan. Svarar en uthyrare ja på publicering kan du publicera och skicka länken med ett klick." },
+  { emoji: "📥", title: "Att svara på", text: "SMS från kunder och uthyrare, en rad per nummer. Svara och avsluta med ett beslut — återkomst, till avtal eller ny förfrågan — så landar det i kolumnerna nedan. Svarar en uthyrare ja på publicering kan du publicera och skicka länken med ett klick." },
   { emoji: "🔁", title: "Förlängningar", text: "Pågående uthyrningar som snart når sitt slutdatum. Fråga kunden om förlängning innan avtalet rinner ut — färdigt SMS finns." },
   { emoji: "📞", title: "Återkomster", text: "Företag du bokat att höra av dig till idag — skälet står på kortet. Avsluta alltid med ett beslut: ny återkomst, avtal/fakturering eller nej." },
   { emoji: "📋", title: "Öppna uppdrag", text: "Företag med aktiv förfrågan men ingen bokad återkomst — utan datum glöms de bort. Boka en återkomst så flyttas de till Återkomster." },
@@ -184,7 +184,6 @@ interface ChaseRow {
   earliestDate: string | null;
   earliestTime: string | null;
   reason: string | null;
-  hasReply: boolean;
   /** Bostadskortet bär även uthyrarens återkomst — snabbvalen flyttar båda. */
   includesOwnerFollowUp?: boolean;
 }
@@ -237,7 +236,7 @@ export function MyDayView() {
   const { data, mutate, isLoading, error } = useSWR<QueueData>("/api/crm/queues", fetcher, { refreshInterval: 15000 });
   const queues = data ?? { followUps: [], openWithoutFollowUp: [], agreements: [], toInvoice: [], chaseLandlords: [], rentalReviews: [], renewals: [] };
 
-  // Att svara på: olästa SMS + mejl som väntar på svar, per person. Samma data märker
+  // Att svara på: SMS som väntar på svar, per nummer. Samma data märker
   // korten i kolumnerna nedan ("svar väntar") så att ingen hanteras två gånger.
   const replies = useSWR<ReplyInboxData>("/api/crm/replies", fetcher, { refreshInterval: 15000 });
   const replyCompanyIds = new Set((replies.data?.groups ?? []).map((g) => g.companyId).filter(Boolean) as string[]);
@@ -718,6 +717,8 @@ export function MyDayView() {
       {/* Att svara på + Förlängningar: dagens viktigaste — inkommande och utgående pengar. */}
       <ReplyInbox
         data={replies.data}
+        error={replies.error}
+        onRefresh={() => replies.mutate()}
         onChanged={() => Promise.all([replies.mutate(), mutate()])}
         canMarkWon={canMarkWonFromReply}
         onMarkWon={(companyId) => {
@@ -833,7 +834,7 @@ export function MyDayView() {
             renderItem={(item) => (
               <ChaseCard
                 key={`rentalReview:${item.propertyId}`}
-                item={{ ...item, hasReply: item.hasReply || (!!item.ownerId && replyOwnerIds.has(item.ownerId)) }} today={today}
+                item={{ ...item, hasReply: !!item.ownerId && replyOwnerIds.has(item.ownerId) }} today={today}
                 onOpen={() => router.push(`/crm/properties?id=${item.propertyId}`)}
                 onAction={(action) => chaseAction(item, action)}
                 onSendSms={(body) => chaseSendSms(item, body)}
@@ -849,7 +850,7 @@ export function MyDayView() {
             renderItem={(item) => (
               <ChaseCard
                 key={`${item.source}:${item.propertyId ?? item.ownerId}`}
-                item={{ ...item, hasReply: item.hasReply || (!!item.ownerId && replyOwnerIds.has(item.ownerId)) }}
+                item={{ ...item, hasReply: !!item.ownerId && replyOwnerIds.has(item.ownerId) }}
                 today={today}
                 onOpen={() => router.push(item.source === "owner" ? `/crm/uthyrare/${item.ownerId}` : `/crm/properties?id=${item.propertyId}`)}
                 onAction={(action) => chaseAction(item, action)}
@@ -1022,7 +1023,7 @@ export function CompanyDayCard({
   item: CompanyCard;
   today: string;
   variant: CardVariant;
-  /** Personen har skrivit (SMS/mejl) och väntar på svar — hanteras i Att svara på. */
+  /** Personen har skickat SMS och väntar på svar — hanteras i Att svara på. */
   replyWaiting?: boolean;
   onOpen: () => void;
   onSnooze: (days: number) => void | Promise<void>;
@@ -1259,7 +1260,7 @@ function ChaseCard({
   onAction,
   onSendSms,
 }: {
-  item: ChaseRow;
+  item: ChaseRow & { hasReply: boolean };
   today: string;
   onOpen: () => void;
   onAction: (action: string) => void | Promise<void>;

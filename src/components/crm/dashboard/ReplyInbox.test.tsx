@@ -8,23 +8,27 @@ const fetchJson = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => ({})));
 vi.mock("@/lib/crm/fetcher", () => ({ crmFetchJson: fetchJson, crmErrorMessage: () => "fel" }));
 
 function group(i: number, over: Partial<ReplyGroup> = {}): ReplyGroup {
+  const phone = `+4670111111${i}`;
+  const sentAt = `2026-11-07T0${i}:00:00Z`;
   return {
-    key: `contact:c${i}`, name: `Person ${i}`, context: `Bolag ${i}`, companyName: `Bolag ${i}`, companyId: `co${i}`, contactId: `c${i}`,
-    ownerId: null, phone: null, email: `p${i}@bolag.se`, latestAt: `2026-11-07T0${i}:00:00Z`, preview: `Meddelande ${i}`,
-    sms: [], openRequests: 1,
-    mails: [{ key: `t${i}`, gmailThreadId: `t${i}`, subject: `Ämne ${i}`, fromEmail: `p${i}@bolag.se`, fromName: null, preview: `Meddelande ${i}`, sentAt: `2026-11-07T0${i}:00:00Z`, messageCount: 1, unreadIds: [`e${i}`], companyId: `co${i}`, companyName: `Bolag ${i}`, contactId: `c${i}`, contactName: `Person ${i}`, ownerId: null, ownerName: null }],
+    key: phone, name: `Person ${i}`, context: `Bolag ${i}`, companyName: `Bolag ${i}`, companyId: `co${i}`, contactId: `c${i}`,
+    ownerId: null, phone, latestAt: sentAt, preview: `Meddelande ${i}`, openRequests: 1,
+    sms: [{ id: `i${i}`, fromPhone: phone, body: `Meddelande ${i}`, service: "SMS", sentAt,
+      ownerId: null, contactId: `c${i}`, companyId: `co${i}`, ownerName: null, contactName: `Person ${i}`,
+      companyName: `Bolag ${i}`, repliedTo: null, replyStatus: null }],
     ...over,
   };
 }
 
-function data(groups: ReplyGroup[], suggestionCount = 0): ReplyInboxData {
-  return { groups, suggestionCount, mailSync: { lastRunAt: null, lastSuccessAt: null, lastError: null } };
+function data(groups: ReplyGroup[]): ReplyInboxData {
+  return { groups };
 }
 
 function props(over: Partial<Parameters<typeof ReplyInbox>[0]> = {}) {
   return {
     data: data([group(1)]),
     onChanged: vi.fn(),
+    onRefresh: vi.fn(async () => {}),
     canMarkWon: () => false,
     onMarkWon: vi.fn(),
     onCompanyFollowUp: vi.fn(async () => {}),
@@ -42,21 +46,28 @@ describe("Att svara på", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("shows one compact row per person, five at a time", () => {
-    render(<ReplyInbox {...props({ data: data([1, 2, 3, 4, 5, 6, 7].map((i) => group(i)), 2) })} />);
+  it("shows a refresh error even without cached rows and can retry", async () => {
+    const p = props({ data: undefined, error: new Error("Offline") });
+    render(<ReplyInbox {...p} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Kunde inte uppdatera SMS-listan");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Uppdatera" })); });
+    expect(p.onRefresh).toHaveBeenCalledOnce();
+  });
+
+  it("shows one compact row per SMS conversation, five at a time", () => {
+    render(<ReplyInbox {...props({ data: data([1, 2, 3, 4, 5, 6, 7].map((i) => group(i))) })} />);
     expect(screen.getAllByText(/^Person \d$/)).toHaveLength(5);
     fireEvent.click(screen.getByRole("button", { name: "Visa alla 7" }));
     expect(screen.getAllByText(/^Person \d$/)).toHaveLength(7);
-    expect(screen.getByRole("link", { name: /2 nya avsändare att koppla/ })).toHaveAttribute("href", "/crm/foretag#nya-avsandare");
   });
 
   it("books a follow-up and marks the person's messages handled", async () => {
-    const p = props({ data: data([group(1, { sms: [{ id: "i1", fromPhone: "+46701", body: "SMS", service: "SMS", sentAt: "2026-11-07T00:00:00Z", ownerId: null, contactId: "c1", companyId: "co1", ownerName: null, contactName: "Person 1", companyName: "Bolag 1", repliedTo: null, replyStatus: null }] })]) });
+    const p = props();
     render(<ReplyInbox {...p} />);
     fireEvent.click(screen.getByText("Person 1"));
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Återkomst om 3 d" })); });
     expect(p.onCompanyFollowUp).toHaveBeenCalledWith("co1", 3);
-    expect(fetchJson).toHaveBeenCalledWith("/api/crm/emails/read", expect.objectContaining({ body: JSON.stringify({ ids: ["e1"] }) }));
+    expect(fetchJson).toHaveBeenCalledTimes(1);
     expect(fetchJson).toHaveBeenCalledWith("/api/crm/inbox/i1", expect.objectContaining({ method: "PATCH" }));
     expect(p.onChanged).toHaveBeenCalled();
   });

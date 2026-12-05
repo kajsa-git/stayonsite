@@ -1,12 +1,10 @@
 "use client";
 
-// "Att svara på" i Min dag: alla olästa SMS och mejl från kunder och uthyrare i en
-// lista, en rad per person. Klicka på raden för att läsa, svara och fatta ett beslut.
+// "Att svara på" i Min dag: väntande SMS från kunder och uthyrare i en
+// lista, en rad per nummer. Klicka på raden för att läsa, svara och fatta ett beslut.
 // Ett svar är ingen egen etapp — varje beslut landar i funneln (ny återkomst, till
 // avtal, ny förfrågan) och prickar samtidigt av personens meddelanden.
 import { toast } from "@/components/ui/use-toast";
-import { EmailComposeModal } from "@/components/crm/email/EmailComposeModal";
-import { SENDER_SUGGESTIONS_ANCHOR } from "@/components/crm/company/SenderSuggestionsPanel";
 import { crmErrorMessage, crmFetchJson } from "@/lib/crm/fetcher";
 import { formatPhoneSv } from "@/lib/crm/phone-links";
 import type { ReplyGroup, ReplyInbox as ReplyInboxData } from "@/lib/crm/reply-inbox";
@@ -25,10 +23,6 @@ function timeLabel(iso: string | null): string {
   return d.toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-function replySubject(subject: string): string {
-  return /^\s*(re|sv|aw|odp):/i.test(subject) ? subject : `Re: ${subject}`;
-}
-
 function displayName(g: ReplyGroup): string {
   return /^\+?\d[\d\s-]+$/.test(g.name) ? formatPhoneSv(g.name) ?? g.name : g.name;
 }
@@ -36,6 +30,8 @@ function displayName(g: ReplyGroup): string {
 export interface ReplyInboxProps {
   data: ReplyInboxData | undefined;
   onChanged: () => unknown;
+  error?: unknown;
+  onRefresh: () => Promise<unknown>;
   /** Ligger företaget i en kolumn idag med en förfrågan som kan gå till avtal? */
   canMarkWon: (companyId: string) => boolean;
   onMarkWon: (companyId: string) => void;
@@ -44,7 +40,7 @@ export interface ReplyInboxProps {
   onCreateRequest: (companyId: string) => Promise<void>;
 }
 
-export function ReplyInbox({ data, onChanged, canMarkWon, onMarkWon, onCompanyFollowUp, onOwnerFollowUp, onCreateRequest }: ReplyInboxProps) {
+export function ReplyInbox({ data, onChanged, error, onRefresh, canMarkWon, onMarkWon, onCompanyFollowUp, onOwnerFollowUp, onCreateRequest }: ReplyInboxProps) {
   const router = useRouter();
   const groups = data?.groups ?? [];
   const [collapsed, setCollapsed] = useState(false);
@@ -52,7 +48,6 @@ export function ReplyInbox({ data, onChanged, canMarkWon, onMarkWon, onCompanyFo
   const [expanded, setExpanded] = useState<string | null>(null);
   const [smsReplyFor, setSmsReplyFor] = useState<string | null>(null);
   const [smsText, setSmsText] = useState("");
-  const [mailReplyFor, setMailReplyFor] = useState<ReplyGroup | null>(null);
   const [publishFor, setPublishFor] = useState<ReplyGroup | null>(null);
   const [ownerCardFor, setOwnerCardFor] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -76,27 +71,16 @@ export function ReplyInbox({ data, onChanged, canMarkWon, onMarkWon, onCompanyFo
     });
   }
 
-  const syncError = data?.mailSync.lastError ?? null;
-  if (!data || (groups.length === 0 && !syncError)) return null;
+  if (!groups.length && !error) return null;
 
   async function markHandled(g: ReplyGroup) {
-    const mailIds = g.mails.flatMap((m) => m.unreadIds);
-    await Promise.all([
-      mailIds.length
-        ? crmFetchJson("/api/crm/emails/read", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ids: mailIds }),
-          })
-        : null,
-      ...g.sms.map((s) =>
-        crmFetchJson(`/api/crm/inbox/${s.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ isRead: true }),
-        }),
-      ),
-    ]);
+    await Promise.all(g.sms.map((s) =>
+      crmFetchJson(`/api/crm/inbox/${s.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isRead: true }),
+      }),
+    ));
   }
 
   // Beslutet först (det som flyttar i funneln), sedan prickas personens meddelanden av.
@@ -117,7 +101,7 @@ export function ReplyInbox({ data, onChanged, canMarkWon, onMarkWon, onCompanyFo
 
   // SMS-svaret köas; meddelandena prickas av när Mac-agenten rapporterat att det gått iväg.
   async function sendSms(g: ReplyGroup) {
-    if (!g.phone || !smsText.trim() || busy) return;
+    if (!smsText.trim() || busy) return;
     setBusy(g.key);
     try {
       await crmFetchJson("/api/crm/messages", {
@@ -142,16 +126,12 @@ export function ReplyInbox({ data, onChanged, canMarkWon, onMarkWon, onCompanyFo
     }
   }
 
-  async function syncMail() {
-    setBusy("sync");
+  async function refresh() {
+    setBusy("refresh");
     try {
-      const result = await crmFetchJson<{ imported?: number; linked?: number }>("/api/cron/email-sync");
-      await onChanged();
-      const found = (result.imported ?? 0) + (result.linked ?? 0);
-      toast({ title: found ? `${found} nya mejl kopplade` : "Inga nya kundmejl" });
+      await onRefresh();
     } catch (e) {
-      await onChanged();
-      toast({ title: "Mejlsynken misslyckades", description: crmErrorMessage(e), variant: "destructive" });
+      toast({ title: "Kunde inte uppdatera SMS-listan", description: crmErrorMessage(e), variant: "destructive" });
     } finally {
       setBusy(null);
     }
@@ -176,27 +156,25 @@ export function ReplyInbox({ data, onChanged, canMarkWon, onMarkWon, onCompanyFo
           <h2 className="text-sm font-semibold text-nordic-900">Att svara på</h2>
           {groups.length > 0 && <span className="text-xs font-bold text-blue-800 bg-blue-100 rounded-full px-2 py-0.5">{groups.length}</span>}
           <span className="text-[11px] text-muted-foreground ml-1 hidden sm:inline truncate">
-            {collapsed ? "Klicka för att visa" : "SMS och mejl från kunder och uthyrare — avsluta varje rad med ett beslut"}
+            {collapsed ? "Klicka för att visa" : "SMS som väntar på svar"}
           </span>
         </button>
         <button
           className="text-[11px] text-muted-foreground hover:text-foreground shrink-0 disabled:opacity-40"
-          onClick={syncMail}
-          disabled={busy === "sync"}
-          title="Mejlen hämtas från Gmail var 15:e minut — klicka för att hämta nu"
+          onClick={refresh}
+          disabled={busy !== null}
+          title="Hämta SMS-listan från CRM"
         >
-          {busy === "sync" ? "Hämtar mejl…" : data.mailSync.lastSuccessAt ? `↻ Mejl ${timeLabel(data.mailSync.lastSuccessAt).split(" ").pop()}` : "↻ Mejl"}
+          {busy === "refresh" ? "Uppdaterar…" : "Uppdatera"}
         </button>
       </div>
 
+      {Boolean(error) && (
+        <p className="mt-2 text-xs text-destructive" role="alert">
+          Kunde inte uppdatera SMS-listan. {crmErrorMessage(error)}
+        </p>
+      )}
       <div className={collapsed ? "hidden" : "mt-3"}>
-        {syncError && (
-          <div className="mb-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800" role="alert">
-            Mejlsynken misslyckades senast: {syncError}{" "}
-            <a href="/api/auth/signin" className="underline font-medium">Logga in igen</a> om Gmail-behörigheten har gått ut.
-          </div>
-        )}
-
         <div className="rounded-lg border bg-white divide-y overflow-hidden">
           {visible.map((g) => {
             const open = expanded === g.key;
@@ -210,10 +188,7 @@ export function ReplyInbox({ data, onChanged, canMarkWon, onMarkWon, onCompanyFo
                   onClick={() => setExpanded(open ? null : g.key)}
                   aria-expanded={open}
                 >
-                  <span className="shrink-0 text-xs w-8" aria-label={[g.sms.length ? "SMS" : null, g.mails.length ? "mejl" : null].filter(Boolean).join(" och ")}>
-                    {g.sms.length > 0 && "💬"}
-                    {g.mails.length > 0 && "📧"}
-                  </span>
+                  <span className="shrink-0 text-xs w-8" aria-label="SMS">💬</span>
                   <span className="shrink-0 max-w-[45%] truncate text-sm">
                     <span className="font-medium text-nordic-900">{displayName(g)}</span>
                     {g.context && <span className="text-muted-foreground"> · {g.context}</span>}
@@ -238,51 +213,20 @@ export function ReplyInbox({ data, onChanged, canMarkWon, onMarkWon, onCompanyFo
                         <p className="text-sm text-nordic-800 whitespace-pre-wrap break-words">{s.body}</p>
                       </div>
                     ))}
-                    {g.mails.map((m) => (
-                      <div key={m.key} className="border-l-2 border-emerald-300 pl-3">
-                        <div className="text-[11px] text-muted-foreground">
-                          📧 {timeLabel(m.sentAt)}
-                          {m.messageCount > 1 && ` · ${m.messageCount} i tråden`}
-                          {m.gmailThreadId && (
-                            <>
-                              {" · "}
-                              <a
-                                className="underline"
-                                href={`https://mail.google.com/mail/u/0/#all/${m.gmailThreadId}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                Öppna i Gmail
-                              </a>
-                            </>
-                          )}
-                        </div>
-                        <p className="text-sm font-medium text-nordic-900 truncate">{m.subject}</p>
-                        {m.preview && <p className="text-sm text-nordic-800 break-words">{m.preview}</p>}
-                      </div>
-                    ))}
-
                     {smsFailed && <p className="text-xs text-destructive" role="alert">Ditt SMS-svar kunde inte skickas. Kontrollera texten och försök igen.</p>}
 
                     <div className="flex flex-wrap items-center gap-1 pt-2 border-t border-dashed">
-                      {g.phone && g.sms.length > 0 && (
-                        <button
-                          className={btnPrimary}
-                          disabled={Boolean(smsPending)}
-                          onClick={() => {
-                            setSmsReplyFor(smsReplyFor === g.key ? null : g.key);
-                            setSmsText(smsFailed?.replyStatus?.body ?? "");
-                          }}
-                        >
-                          ↩ Svara SMS
-                        </button>
-                      )}
-                      {g.mails.length > 0 && (
-                        <button className={btnPrimary} onClick={() => setMailReplyFor(g)}>
-                          ↩ Svara mejl
-                        </button>
-                      )}
-                      {g.ownerId && g.sms.length > 0 && g.phone && (
+                      <button
+                        className={btnPrimary}
+                        disabled={Boolean(smsPending)}
+                        onClick={() => {
+                          setSmsReplyFor(smsReplyFor === g.key ? null : g.key);
+                          setSmsText(smsFailed?.replyStatus?.body ?? "");
+                        }}
+                      >
+                        ↩ Svara SMS
+                      </button>
+                      {g.ownerId && (
                         <button
                           className="text-[11px] px-2 py-0.5 rounded border border-green-300 bg-green-50 text-green-800 hover:bg-green-100 font-semibold transition-colors"
                           onClick={() => setPublishFor(g)}
@@ -383,35 +327,14 @@ export function ReplyInbox({ data, onChanged, canMarkWon, onMarkWon, onCompanyFo
               {showAll ? "Visa färre" : `Visa alla ${groups.length}`}
             </button>
           )}
-          {data.suggestionCount > 0 && (
-            <a className="underline ml-auto" href={`/crm/foretag#${SENDER_SUGGESTIONS_ANCHOR}`}>
-              {data.suggestionCount} {data.suggestionCount === 1 ? "ny avsändare" : "nya avsändare"} att koppla under Företag
-            </a>
-          )}
         </div>
       </div>
 
-      {mailReplyFor && mailReplyFor.mails[0] && (
-        <EmailComposeModal
-          open
-          defaultTo={mailReplyFor.mails[0].fromEmail}
-          defaultSubject={replySubject(mailReplyFor.mails[0].subject)}
-          threadId={mailReplyFor.mails[0].gmailThreadId ?? undefined}
-          companyId={mailReplyFor.companyId ?? undefined}
-          contactId={mailReplyFor.contactId ?? undefined}
-          ownerId={mailReplyFor.ownerId ?? undefined}
-          onClose={() => setMailReplyFor(null)}
-          onSent={() => {
-            setMailReplyFor(null);
-            onChanged();
-          }}
-        />
-      )}
       {publishFor && publishFor.ownerId && (
         <PublishFlowDialog
           ownerId={publishFor.ownerId}
           ownerName={publishFor.name}
-          ownerPhone={publishFor.phone ?? ""}
+          ownerPhone={publishFor.phone}
           open
           onOpenChange={(o) => {
             if (!o) setPublishFor(null);
