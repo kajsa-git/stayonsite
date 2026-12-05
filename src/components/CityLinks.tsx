@@ -6,10 +6,11 @@ import Image from 'next/image';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { type AvailableLanguages } from '@/data/translations';
 import { cities, type City } from '@/data/cities';
+import { cityImage } from '@/data/city-images';
 import { MapPin } from 'lucide-react';
 
-// Orter som visas som bildkort överst. Bilderna är desamma som på husägarsidorna
-// (public/images/homeowner-cities/<slug>.webp); orter utan bild finns bara i listan nedan.
+// Orter som visas som bildkort överst (bilder: src/data/city-images.ts); orter utan
+// bild visas bara i listan nedan.
 const FEATURED: { slug: string; hook: Record<AvailableLanguages, string> }[] = [
   { slug: 'boden', hook: { sv: 'Stegra och Boden Industrial Park', en: 'Stegra and Boden Industrial Park', pl: 'Stegra i Boden Industrial Park' } },
   { slug: 'lulea', hook: { sv: 'SSAB, LKAB och hamnen på Svartön', en: 'SSAB, LKAB and the Svartön port', pl: 'SSAB, LKAB i port Svartön' } },
@@ -63,7 +64,8 @@ const CityLinks = () => {
     () =>
       FEATURED.flatMap(({ slug, hook }) => {
         const city = cities.find((c) => c.slug === slug);
-        return city ? [{ city, hook }] : [];
+        const image = cityImage(slug);
+        return city && image ? [{ city, hook, image }] : [];
       }),
     []
   );
@@ -86,14 +88,14 @@ const CityLinks = () => {
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-12">
-            {featured.map(({ city, hook }) => (
+            {featured.map(({ city, hook, image }) => (
               <Link
                 key={city.slug}
                 href={cityLink(city.slug)}
                 className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-nordic-200 shadow-sm hover:shadow-md transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6300] focus-visible:ring-offset-2"
               >
                 <Image
-                  src={`/images/homeowner-cities/${city.slug}.webp`}
+                  src={image}
                   alt=""
                   fill
                   sizes="(max-width: 1023px) 50vw, 240px"

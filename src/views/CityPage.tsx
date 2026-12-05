@@ -38,6 +38,8 @@ import {
 import { getLocalizedKeywords, getLocalizedText } from '@/lib/utils';
 import { AvailableLanguages } from '@/data/translations';
 import HeroIntentForm from '@/components/HeroIntentForm';
+import Image from 'next/image';
+import { cityImage } from '@/data/city-images';
 import InquiryForm from '@/components/InquiryForm';
 import StickyContact from '@/components/StickyContact';
 import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
@@ -167,6 +169,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
 
   const heroHeading = getLocalizedText(city.heroHook, language);
   const heroDescription = getLocalizedText(city.intro, language);
+  const heroImage = cityImage(city.slug);
   const localizedKeywords = getLocalizedKeywords(city.keywords, language);
   const localGuides = LOCAL_GUIDES[city.slug] ?? [];
   
@@ -372,10 +375,20 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
       <main className="flex-grow">
         {/* Hero Section */}
         <section className="relative overflow-hidden bg-primary text-white min-h-[600px] flex items-center">
-           {/* Background Gradient/Pattern */}
-           <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary/95 to-primary/90 z-0" />
-           <div className="absolute inset-0 opacity-20 bg-[url('/images/hero-nordic-high-res.webp')] bg-cover bg-center mix-blend-overlay z-0"></div>
-           <div className="absolute inset-0 opacity-40 bg-gradient-to-t from-primary via-transparent to-transparent z-0"></div>
+           {/* Ortens foto bakom en mörk toning så att texten och formuläret läses bra. */}
+           {heroImage ? (
+             <>
+               <Image src={heroImage} alt="" fill priority sizes="100vw" className="object-cover z-0" />
+               <div className="absolute inset-0 bg-gradient-to-r from-primary/90 via-primary/70 to-primary/35 z-0" />
+               <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent z-0" />
+             </>
+           ) : (
+             <>
+               <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary/95 to-primary/90 z-0" />
+               <div className="absolute inset-0 opacity-20 bg-[url('/images/hero-nordic-high-res.webp')] bg-cover bg-center mix-blend-overlay z-0"></div>
+               <div className="absolute inset-0 opacity-40 bg-gradient-to-t from-primary via-transparent to-transparent z-0"></div>
+             </>
+           )}
            
            {/* Glow Effect */}
            <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-accent opacity-10 blur-[150px] rounded-full pointer-events-none" />
@@ -407,8 +420,9 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                   {heroHeading}
                 </h1>
 
+                {/* På mobil kortas ingressen så att formuläret syns tidigt; hela texten finns kvar i HTML:en. */}
                 <p
-                  className="text-xl text-white/80 font-light leading-relaxed max-w-3xl"
+                  className="text-lg md:text-xl text-white/85 font-light leading-relaxed max-w-3xl line-clamp-3 md:line-clamp-none"
                 >
                   {heroDescription}
                 </p>
@@ -433,12 +447,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                 </div>
                 )}
 
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
-                  className="flex flex-col sm:flex-row sm:flex-wrap gap-3"
-                >
+                <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
                   <Button asChild size="lg" className="group rounded-full h-16 px-10 text-lg bg-accent hover:bg-accent text-white shadow-2xl shadow-accent/30 transition-all duration-500 hover:scale-105 active:scale-95">
                     <a href="tel:+46762498486" onClick={trackPhoneClick} className="flex items-center gap-3">
                       <Phone className="h-5 w-5 group-hover:rotate-12 transition-transform" />
@@ -456,7 +465,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                       {translate('WhatsApp', 'WhatsApp', 'WhatsApp')}
                     </a>
                   </Button>
-                </motion.div>
+                </div>
               </div>
 
               {city.metrics.length > 0 && (
