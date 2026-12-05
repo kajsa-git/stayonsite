@@ -112,7 +112,7 @@ export function PropertyShowcase({
       )}
 
       {/* Gallery */}
-      <ProspektGallery images={images} imagesLabel={tr.photos(images.length)} altBase={title} />
+      <ProspektGallery images={images} imageAlts={data.imageAlts} lang={lang} imagesLabel={tr.photos(images.length)} altBase={title} />
 
       {/* Description */}
       {description && (

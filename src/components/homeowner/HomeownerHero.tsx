@@ -272,9 +272,7 @@ const HomeownerHero = ({ cityName, heroImage, subtitle, extraFaqItems, hideFaq }
       >
         <img
           src={heroImage || '/images/hero-husagare.webp'}
-          alt={cityName
-            ? tr(`Hyr ut bostad i ${cityName} till företag via StayOnSite`, `Rent out property in ${cityName} to companies via StayOnSite`, `Wynajmij nieruchomość w ${cityName} firmom przez StayOnSite`)
-            : tr('Hyr ut din bostad till företagshyresgäster via StayOnSite', 'Rent out your property to corporate tenants via StayOnSite', 'Wynajmij nieruchomość najemcom firmowym przez StayOnSite')}
+          alt=""
           className="w-full h-full object-cover object-center"
         />
       </motion.div>

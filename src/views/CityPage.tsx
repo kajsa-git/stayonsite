@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import type { LocalizedString } from "@/types/localized";
 import type { City } from '@/data/cities';
 import { RATING_VALUE, REVIEW_COUNT } from '@/data/constants';
 import { CONTENT_UPDATED } from '@/lib/seo-utils';
@@ -59,6 +60,7 @@ interface CityListingItem {
   beds: number | null;
   travel?: { minutes: number; label: string; approximate: boolean } | null;
   imageUrl: string | null;
+  imageAlt?: LocalizedString | null;
 }
 
 interface CityPageProps {
@@ -706,7 +708,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                           {l.imageUrl ? (
                             <img
                               src={l.imageUrl}
-                              alt={l.name}
+                              alt={l.imageAlt?.[language] || l.name}
                               width={640}
                               height={400}
                               loading="lazy"

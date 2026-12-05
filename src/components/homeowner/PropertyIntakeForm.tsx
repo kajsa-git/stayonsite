@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useUtmCapture } from "@/hooks/use-utm-capture";
 import { isValidEmail, isValidPhoneNumber } from "@/lib/contact";
 import { trackFormPhoneError } from "@/lib/gtag";
@@ -334,6 +335,8 @@ function Stepper({
 }
 
 export function PropertyIntakeForm({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) {
+  const { t } = useLanguage();
+  const [photoTipsOpen, setPhotoTipsOpen] = useState(false);
   const utmParams = useUtmCapture();
   const [form, setForm] = useState<IntakeFormState>(initialForm);
   const [step, setStep] = useState(0);
@@ -1186,6 +1189,18 @@ export function PropertyIntakeForm({ headingLevel = "h1" }: { headingLevel?: "h1
                     </label>
                   </div>
                   <input id="images" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic" multiple onChange={onFilesChange} className="sr-only" />
+                  <details className="mt-4" open={photoTipsOpen} onToggle={(event) => setPhotoTipsOpen(event.currentTarget.open)}>
+                    <summary className="w-fit cursor-pointer rounded-sm text-sm font-medium underline underline-offset-4 focus-visible:outline-2">{t("image.photoTips.label")}</summary>
+                    {photoTipsOpen && (
+                      <figure className="mt-3 max-w-lg space-y-2">
+                        <img src="/images/fotografera-kok-600.webp"
+                          srcSet="/images/fotografera-kok-600.webp 600w, /images/fotografera-kok-1200.webp 1200w"
+                          sizes="(max-width: 600px) 90vw, 512px" width={1200} height={800}
+                          alt={t("image.photoTips.alt")} className="h-auto w-full rounded-md" />
+                        <figcaption className="text-sm text-nordic-700">{t("image.photoTips.caption")}</figcaption>
+                      </figure>
+                    )}
+                  </details>
                   {errors.images && <p className="mt-3 text-sm font-medium text-red-700">{errors.images}</p>}
                   {imagePreviews.length > 0 && (
                     <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

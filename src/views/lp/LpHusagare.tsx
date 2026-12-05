@@ -147,7 +147,7 @@ const LpHusagare = () => {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <a
                   href="#registrera-bostad"
-                  className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#ff6300] px-7 text-base font-bold text-white shadow-[0_14px_30px_-14px_rgba(255,99,0,0.9)] transition-all hover:bg-[#e85a00] hover:shadow-[0_18px_34px_-14px_rgba(255,99,0,0.95)]"
+                  className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#ff6300] px-7 text-base font-bold text-[#182331] shadow-[0_14px_30px_-14px_rgba(255,99,0,0.9)] transition-all hover:bg-[#ff8133] hover:shadow-[0_18px_34px_-14px_rgba(255,99,0,0.95)]"
                 >
                   Registrera din bostad
                   <ArrowRight className="h-5 w-5" />

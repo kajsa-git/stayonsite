@@ -15,7 +15,7 @@ import { publicDisplayName } from "@/lib/crm/slug"
 import { fitPropertyTitle, publicPropertyDescription, truncateSeoDescription } from "@/lib/crm/public-seo"
 import { publicTravel, travelText } from "@/lib/crm/property-travel"
 import { getCityForLocality } from "@/data/cities"
-import { publicPropertyImageUrl } from "@/lib/crm/public-images"
+import { galleryOrder, publicPropertyImageUrl } from "@/lib/crm/public-images"
 import { WebsitePropertyShowcase } from "@/components/prospekt/WebsitePropertyShowcase"
 import { PropertyInquiry } from "@/components/prospekt/PropertyInquiry"
 import { hasCurrentPublicAvailability, hasWebsitePropertyStatus } from "@/lib/crm/publication"
@@ -85,12 +85,12 @@ export async function generateMetadata(
     }),
   )
   const [firstImage] = p.slug
-    ? await db.select({ id: propertyImages.id }).from(propertyImages).where(eq(propertyImages.propertyId, p.id)).limit(1)
+    ? await db.select({ id: propertyImages.id }).from(propertyImages).where(eq(propertyImages.propertyId, p.id)).orderBy(...galleryOrder).limit(1)
     : []
   return buildMetadata({
     title: fitPropertyTitle({ name, city: p.city, bedrooms: p.bedrooms, beds: p.beds, travel: travelOf(p.slug, p.distances) }),
     description,
-    ...(firstImage && p.slug ? { ogImage: publicPropertyImageUrl(p.slug, 1) } : {}),
+    ...(firstImage && p.slug ? { ogImage: publicPropertyImageUrl(p.slug, 1, "display", firstImage.id) } : {}),
     canonical,
     hreflangs: [
       { lang: "sv", href: canonical },
@@ -139,7 +139,7 @@ export default async function BoendeDetailPage(
     url: canonical,
     description,
     ...(images.length && p.slug
-      ? { image: images.slice(0, 10).map((_, i) => publicPropertyImageUrl(p.slug as string, i + 1)) }
+      ? { image: images.slice(0, 10).map((src) => new URL(src, BASE).href) }
       : {}),
     ...(p.city
       ? {

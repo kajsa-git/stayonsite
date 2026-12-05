@@ -275,7 +275,7 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="h-12 w-full bg-accent hover:bg-accent/90 text-white font-bold rounded-xl shadow-lg shadow-accent/30 transition-all hover:scale-[1.01] active:scale-[0.99] whitespace-nowrap"
+            className="h-12 w-full bg-accent hover:bg-accent text-[#182331] font-bold rounded-xl shadow-lg shadow-accent/30 transition-all hover:scale-[1.01] active:scale-[0.99] whitespace-nowrap"
           >
             {isSubmitting ? (
               <Loader2 size={18} className="animate-spin" />

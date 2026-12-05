@@ -1,3 +1,4 @@
+import type { LocalizedString } from "@/types/localized";
 import { sql } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import type { KalkylScenario } from "./kalkyl";
@@ -425,6 +426,7 @@ export const propertyImages = sqliteTable("crm_property_images", {
     .notNull()
     .references(() => properties.id, { onDelete: "cascade" }),
   key: text("key").notNull(), // R2 object key
+  altText: text("alt_text", { mode: "json" }).$type<LocalizedString>(),
   // WebP-varianter för publika ytor (null tills de skapats — läsare faller då tillbaka på key).
   thumbKey: text("thumb_key"), // 800 px — listkort
   displayKey: text("display_key"), // 1600 px — galleri/detaljsida

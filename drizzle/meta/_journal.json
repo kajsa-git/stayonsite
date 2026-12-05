@@ -386,6 +386,13 @@
       "when": 1795449600000,
       "tag": "0054_property_structured_facts",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "6",
+      "when": 1796472000000,
+      "tag": "0055_property_image_alt_text",
+      "breakpoints": true
     }
   ]
 }

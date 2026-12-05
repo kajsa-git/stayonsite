@@ -5,6 +5,15 @@ import { cityGuideTranslations } from './city-guide-translations';
 export type AvailableLanguages = "sv" | "en" | "pl";
 
 export type TranslationKey =
+  | "image.home.alt"
+  | "image.solar.alt"
+  | "image.kajsa.alt"
+  | "image.beds.alt"
+  | "image.beds.caption"
+  | "image.photoTips.label"
+  | "image.photoTips.alt"
+  | "image.photoTips.caption"
+  | "nav.homeLink"
   | keyof typeof blogTranslations.sv
   | keyof typeof datacenterTranslations.sv
   | keyof typeof cityGuideTranslations.sv
@@ -483,6 +492,15 @@ export const translations: Record<
     ...blogTranslations.sv,
     ...datacenterTranslations.sv,
     ...cityGuideTranslations.sv,
+    "image.home.alt": "Ett arbetslag i varselkläder går längs en gata med bostadshus.",
+    "image.solar.alt": "Rader av solpaneler vid skogsbrynet i kvällsljus.",
+    "image.kajsa.alt": "Kajsa Sihlén, grundare av StayOnSite.",
+    "image.beds.alt": "Två enkelsängar står isär med ett sängbord mellan huvudändarna.",
+    "image.beds.caption": "Illustration av två separata bäddar i samma sovrum. Ange gärna om arbetslaget behöver egna sovrum.",
+    "image.photoTips.label": "Visa fototips",
+    "image.photoTips.alt": "En person håller mobilen vågrätt för att fotografera köket i dagsljus.",
+    "image.photoTips.caption": "Fotografera gärna i dagsljus. Backa så att både arbetsytan och matplatsen syns. Du kan också skicka in bostaden utan bilder.",
+    "nav.homeLink": "StayOnSite, till startsidan",
     "lp.projectHousing.eyebrow": "Personalboende · Hela Sverige",
     "lp.projectHousing.title": "Möblerat personalboende för projekt i hela Sverige",
     "lp.projectHousing.intro": "Vi ordnar möblerade hus och lägenheter för företag och arbetslag. Hyresperiod från tre månader till flera år.",
@@ -1057,6 +1075,15 @@ export const translations: Record<
     ...blogTranslations.en,
     ...datacenterTranslations.en,
     ...cityGuideTranslations.en,
+    "image.home.alt": "A work crew in high-visibility clothing walks past apartment buildings.",
+    "image.solar.alt": "Rows of solar panels at the edge of a forest in the evening light.",
+    "image.kajsa.alt": "Kajsa Sihlén, founder of StayOnSite.",
+    "image.beds.alt": "Two single beds stand apart with a bedside table between the headboards.",
+    "image.beds.caption": "Illustration of two separate beds in one bedroom. Let us know if your team needs individual bedrooms.",
+    "image.photoTips.label": "Show photo tips",
+    "image.photoTips.alt": "A person holds a phone horizontally to photograph the kitchen in daylight.",
+    "image.photoTips.caption": "Take photos in daylight if possible. Step back to include both the worktop and the dining area. You can also register the property without photos.",
+    "nav.homeLink": "StayOnSite home",
     "lp.projectHousing.eyebrow": "Staff housing · Across Sweden",
     "lp.projectHousing.title": "Furnished staff housing for projects across Sweden",
     "lp.projectHousing.intro": "We arrange furnished houses and apartments for companies and their teams, from three months to several years.",
@@ -1635,6 +1662,15 @@ export const translations: Record<
     ...blogTranslations.pl,
     ...datacenterTranslations.pl,
     ...cityGuideTranslations.pl,
+    "image.home.alt": "Ekipa w odzieży odblaskowej idzie ulicą obok budynków mieszkalnych.",
+    "image.solar.alt": "Rzędy paneli słonecznych na skraju lasu w wieczornym świetle.",
+    "image.kajsa.alt": "Kajsa Sihlén, założycielka StayOnSite.",
+    "image.beds.alt": "Dwa osobne łóżka pojedyncze ze stolikiem nocnym między wezgłowiami.",
+    "image.beds.caption": "Ilustracja dwóch oddzielnych łóżek w jednym pokoju. Daj nam znać, jeśli członkowie ekipy potrzebują osobnych pokoi.",
+    "image.photoTips.label": "Pokaż wskazówki dotyczące zdjęć",
+    "image.photoTips.alt": "Osoba trzyma telefon poziomo, aby sfotografować kuchnię w świetle dziennym.",
+    "image.photoTips.caption": "Najlepiej rób zdjęcia przy świetle dziennym. Cofnij się, aby pokazać blat i miejsce do jedzenia. Możesz też zgłosić mieszkanie bez zdjęć.",
+    "nav.homeLink": "StayOnSite, strona główna",
     "lp.projectHousing.eyebrow": "Zakwaterowanie pracowników · Cała Szwecja",
     "lp.projectHousing.title": "Umeblowane zakwaterowanie dla pracowników w całej Szwecji",
     "lp.projectHousing.intro": "Organizujemy umeblowane domy i mieszkania dla firm i zespołów na okres od trzech miesięcy do kilku lat.",

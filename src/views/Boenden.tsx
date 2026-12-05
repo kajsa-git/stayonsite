@@ -1,5 +1,6 @@
 'use client'
 
+import type { LocalizedString } from "@/types/localized";
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import useSWR from 'swr'
@@ -31,6 +32,7 @@ interface Listing {
   publicDescription: string | null
   publicDescriptionEn: string | null
   publicDescriptionPl: string | null
+  imageAlts?: (LocalizedString | null)[]
   imageUrls: string[]
 }
 
@@ -74,7 +76,7 @@ function PropertyCard({ listing, onInterest, eager }: { listing: Listing; onInte
           <>
             <img
               src={imgs[imgIdx]}
-              alt={listing.name}
+              alt={listing.imageAlts?.[imgIdx]?.[language] || listing.name}
               loading={eager ? 'eager' : 'lazy'}
               decoding="async"
               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
@@ -97,14 +99,17 @@ function PropertyCard({ listing, onInterest, eager }: { listing: Listing; onInte
                 >
                   ›
                 </button>
-                <div className="absolute bottom-2 left-1/2 z-20 -translate-x-1/2 flex gap-1">
+                <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 rounded-full bg-black/60 px-1">
                   {imgs.slice(0, 6).map((_, i) => (
                     <button
                       key={i}
                       onClick={(e) => { stop(e); setImgIdx(i) }}
-                      className={`w-1.5 h-1.5 rounded-full transition-colors ${i === imgIdx ? 'bg-white' : 'bg-white/50'}`}
+                      className="grid h-6 w-6 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                      aria-pressed={i === imgIdx}
                       aria-label={`Visa bild ${i + 1}`}
-                    />
+                    >
+                      <span aria-hidden="true" className={`h-2 w-2 rounded-full border border-white ${i === imgIdx ? 'bg-white' : 'bg-transparent'}`} />
+                    </button>
                   ))}
                 </div>
               </>

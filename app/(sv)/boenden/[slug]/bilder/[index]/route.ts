@@ -23,7 +23,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   const position = /^\d{1,3}$/.test(index) ? Number(index) : NaN
   const size = req.nextUrl.searchParams.get("w") === "800" ? "thumb" : "display"
 
-  const key = await resolvePublicPropertyImageKey(slug, position, size)
+  const key = await resolvePublicPropertyImageKey(slug, position, size, req.nextUrl.searchParams.get("v") || undefined)
   if (!key) return new NextResponse("Not found", { status: 404, headers: { "Cache-Control": "public, max-age=300, s-maxage=300" } })
 
   try {

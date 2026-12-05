@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import type { LocalizedString, Locale } from "@/types/localized";
+import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   Carousel,
@@ -14,16 +15,21 @@ import { Expand } from "lucide-react";
 
 export function ProspektGallery({
   images,
+  imageAlts,
+  lang = "sv",
   imagesLabel,
   fullBleed = false,
   altBase,
 }: {
   images: string[];
+  imageAlts?: (LocalizedString | null)[];
+  lang?: Locale;
   imagesLabel?: string;
   fullBleed?: boolean;
   /** Objektets namn — ger beskrivande alt-texter ("Villa i Figeholm (2/9)"). */
   altBase?: string;
 }) {
+  const opener = useRef<HTMLButtonElement | null>(null);
   const [open, setOpen] = useState(false);
   const [startIndex, setStartIndex] = useState(0);
   const [api, setApi] = useState<CarouselApi>();
@@ -41,20 +47,28 @@ export function ProspektGallery({
 
   if (images.length === 0) return null;
 
-  const openAt = (i: number) => {
+  const openAt = (i: number, button: HTMLButtonElement) => {
+    opener.current = button;
     setStartIndex(i);
     setOpen(true);
   };
 
   const [hero, ...rest] = images;
-  const altFor = (i: number) => (altBase?.trim() ? `${altBase.trim()} (${i + 1}/${images.length})` : `Bild ${i + 1}`);
+  const words = {
+    sv: { image: "Bild", open: "Förstora bild", gallery: "Bildgalleri", close: "Stäng", next: "Nästa bild", prev: "Föregående bild" },
+    en: { image: "Photo", open: "Enlarge photo", gallery: "Photo gallery", close: "Close", next: "Next photo", prev: "Previous photo" },
+    pl: { image: "Zdjęcie", open: "Powiększ zdjęcie", gallery: "Galeria zdjęć", close: "Zamknij", next: "Następne zdjęcie", prev: "Poprzednie zdjęcie" },
+  }[lang];
+  const altFor = (i: number) => imageAlts?.[i]?.[lang] || (altBase?.trim() ? `${altBase.trim()} (${i + 1}/${images.length})` : `${words.image} ${i + 1}`);
+  const buttonLabel = (i: number) => `${words.open} ${i + 1}/${images.length}. ${altFor(i)}`;
 
   return (
     <>
       <div className="space-y-3">
         <button
           type="button"
-          onClick={() => openAt(0)}
+          aria-label={buttonLabel(0)}
+          onClick={(event) => openAt(0, event.currentTarget)}
           className={`group relative block w-full overflow-hidden bg-nordic-100 ${
             fullBleed ? "-mx-5 rounded-none" : "rounded-2xl border"
           }`}
@@ -73,12 +87,13 @@ export function ProspektGallery({
               <button
                 key={i}
                 type="button"
-                onClick={() => openAt(i + 1)}
+                aria-label={buttonLabel(i + 1)}
+                onClick={(event) => openAt(i + 1, event.currentTarget)}
                 className="group overflow-hidden rounded-xl border bg-nordic-100"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={url}
+                  src={url.startsWith("/boenden/") && url.includes("?v=") ? `${url}&w=800` : url}
                   alt={altFor(i + 1)}
                   loading="lazy"
                   decoding="async"
@@ -91,8 +106,8 @@ export function ProspektGallery({
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-4xl border-0 bg-transparent p-0 shadow-none [&>button]:text-white [&>button]:opacity-90">
-          <DialogTitle className="sr-only">Bildgalleri</DialogTitle>
+        <DialogContent closeLabel={words.close} onCloseAutoFocus={(event) => { event.preventDefault(); opener.current?.focus(); }} className="max-w-4xl border-0 bg-transparent p-0 shadow-none [&>button]:text-white [&>button]:opacity-90">
+          <DialogTitle className="sr-only">{words.gallery}</DialogTitle>
           <Carousel setApi={setApi} opts={{ startIndex, loop: true }} className="w-full">
             <CarouselContent>
               {images.map((url, i) => (
@@ -104,8 +119,8 @@ export function ProspektGallery({
             </CarouselContent>
             {images.length > 1 && (
               <>
-                <CarouselPrevious className="left-2 border-0 bg-white/90 text-nordic-900 hover:bg-white" />
-                <CarouselNext className="right-2 border-0 bg-white/90 text-nordic-900 hover:bg-white" />
+                <CarouselPrevious aria-label={words.prev} className="left-2 border-0 bg-white/90 text-nordic-900 hover:bg-white" />
+                <CarouselNext aria-label={words.next} className="right-2 border-0 bg-white/90 text-nordic-900 hover:bg-white" />
               </>
             )}
           </Carousel>

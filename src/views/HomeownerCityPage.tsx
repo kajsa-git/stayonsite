@@ -5,6 +5,7 @@ import HomeownerHero from '@/components/homeowner/HomeownerHero';
 import SEO from '@/components/SEO';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { trackPhoneClick } from '@/lib/gtag';
+import { cityImage } from '@/data/city-images';
 import { getCityBySlug } from '@/data/cities';
 import { RATING_VALUE, REVIEW_COUNT } from '@/data/constants';
 import { notFound } from 'next/navigation';
@@ -111,7 +112,7 @@ const HomeownerCityPage = ({ citySlug, locale }: HomeownerCityPageProps) => {
   ];
 
   // Hero image: city-specific if available, fallback to generic
-  const heroImage = `/images/homeowner-cities/${city.slug}.webp`;
+  const heroImage = cityImage(city.slug) ?? undefined;
 
   const structuredData = [
     {

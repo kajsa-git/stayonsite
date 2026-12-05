@@ -2,6 +2,7 @@ import { approvedPropertyIds } from "@/lib/crm/approved-property-content";
 import { completePublicDescription } from "@/lib/crm/public-description-translations";
 import { db } from "@/lib/crm/db";
 import { propertyImages, properties } from "@/lib/crm/schema";
+import { galleryOrder, publicPropertyImageUrl } from "@/lib/crm/public-images";
 import { r2, R2_BUCKET } from "@/lib/crm/r2";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -46,10 +47,10 @@ export async function GET() {
   // Hämta primärbilder för alla publicerade objekt
   const ids = rows.map((r) => r.id);
   const imgRows = await db
-    .select({ propertyId: propertyImages.propertyId, key: propertyImages.key, thumbKey: propertyImages.thumbKey, isPrimary: propertyImages.isPrimary, sortOrder: propertyImages.sortOrder })
+    .select({ id: propertyImages.id, propertyId: propertyImages.propertyId, key: propertyImages.key, thumbKey: propertyImages.thumbKey, alt: propertyImages.altText })
     .from(propertyImages)
     .where(inArray(propertyImages.propertyId, ids))
-    .orderBy(asc(propertyImages.sortOrder));
+    .orderBy(...galleryOrder);
 
   // Gruppera bilder per objekt, primärbild först
   const imgsByProperty = new Map<string, typeof imgRows>();
@@ -58,15 +59,14 @@ export async function GET() {
     imgsByProperty.get(img.propertyId)!.push(img);
   }
 
-  // Generera presignade URLs (1 timme)
+  // Objekt med en publik slug använder galleriets beständiga miniatyradresser.
   const latestApproved = await approvedPropertyIds(rows.map((p) => p.id), new Map(rows.map((p) => [p.id, p.updatedAt])));
   const result = await Promise.all(
     rows.filter((p) => latestApproved.has(p.id)).map(async (p) => {
-      const imgs = (imgsByProperty.get(p.id) ?? []).sort((a, b) => (b.isPrimary ? 1 : 0) - (a.isPrimary ? 1 : 0));
+      const imgs = (imgsByProperty.get(p.id) ?? []).slice(0, 6);
       const imageUrls = await Promise.all(
-        imgs.slice(0, 6).map((img) =>
-          // Listkorten är ~350 px breda: 800 px-WebP räcker även för retina; originalet bara som reserv.
-          getSignedUrl(r2, new GetObjectCommand({ Bucket: R2_BUCKET, Key: img.thumbKey ?? img.key }), { expiresIn: 3600 }),
+        imgs.map((img, index) =>
+          p.slug ? publicPropertyImageUrl(p.slug, index + 1, "thumb", img.id) : getSignedUrl(r2, new GetObjectCommand({ Bucket: R2_BUCKET, Key: img.thumbKey ?? img.key }), { expiresIn: 3600 }),
         ),
       );
       // name = redigerbar rubrik (faller tillbaka till deterministiskt SEO-namn).
@@ -76,12 +76,11 @@ export async function GET() {
         { city: p.city, bedrooms: p.bedrooms, beds: p.beds },
         p.slug,
       );
-      return { ...await completePublicDescription(p), name, slug: p.slug ?? p.id, imageUrls };
+      return { ...await completePublicDescription(p), name, slug: p.slug ?? p.id, imageUrls, imageAlts: imgs.map((img) => img.alt) };
     }),
   );
 
   // Delad CDN-cache: fem minuter färskt + fem minuter stale medan Vercel hämtar nytt.
-  // Presignade bildlänkar gäller en timme, så ett cachat svar har alltid giltiga länkar.
   return NextResponse.json(result, {
     headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=300" },
   });

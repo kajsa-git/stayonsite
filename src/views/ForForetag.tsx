@@ -203,7 +203,7 @@ export default function ForForetag() {
           <div className="absolute inset-0 z-0">
             <img
               src="/images/hero-foretag.webp"
-              alt="Möblerat personalboende för företag i Sverige"
+              alt=""
               className="h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/85 to-primary/30" />
@@ -377,8 +377,8 @@ export default function ForForetag() {
         </section>
 
         <section className="py-16 md:py-20">
-          <div className="container mx-auto grid gap-10 px-6 md:px-12 lg:grid-cols-3">
-            <div className="lg:col-span-1">
+          <div className="container mx-auto grid gap-6 px-6 md:px-12 md:grid-cols-2 lg:grid-cols-3">
+            <div className="md:col-span-2 lg:col-span-1 lg:col-start-1 lg:row-start-1">
               <p className="text-sm font-bold uppercase tracking-[0.3em] text-[#ff6300]">
                 Bevis och risk
               </p>
@@ -387,7 +387,13 @@ export default function ForForetag() {
               </h2>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2 lg:col-span-2">
+            <figure className="order-2 space-y-2 md:col-span-2 lg:order-none lg:col-span-1 lg:col-start-1 lg:row-start-2">
+              <img src="/images/separata-sangar-600.webp"
+                srcSet="/images/separata-sangar-600.webp 600w, /images/separata-sangar-1200.webp 1200w"
+                sizes="(min-width: 1024px) 32vw, 100vw" width={1200} height={800} loading="lazy"
+                className="h-auto w-full rounded-lg" alt={t('image.beds.alt')} />
+              <figcaption className="text-sm text-nordic-700">{t('image.beds.caption')}</figcaption>
+            </figure>
               {[
                 {
                   icon: ShieldCheck,
@@ -409,17 +415,16 @@ export default function ForForetag() {
                   title: 'Fallback',
                   text: 'Om ett boende faller bort eller bemanningen ändras behövs sökradie, ersättningsboende och prioriteringsordning redan i planen.',
                 },
-              ].map((item) => {
+              ].map((item, index) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.title} className="rounded-lg border border-nordic-100 bg-white p-6 shadow-sm">
+                  <div key={item.title} className={`rounded-lg border border-nordic-100 bg-white p-6 shadow-sm ${index === 0 ? "order-1" : "order-3"} lg:order-none`}>
                     <Icon className="h-6 w-6 text-[#ff6300]" />
                     <h3 className="mt-4 text-xl font-semibold text-nordic-900">{item.title}</h3>
                     <p className="mt-3 text-sm leading-relaxed text-nordic-700">{item.text}</p>
                   </div>
                 );
               })}
-            </div>
           </div>
         </section>
 

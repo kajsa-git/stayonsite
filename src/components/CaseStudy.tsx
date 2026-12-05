@@ -43,7 +43,7 @@ const CaseStudy = () => {
               src={CASE_IMAGE}
               srcSet="/images/solar-park-saffle-768.webp 768w, /images/solar-park-saffle-1200.webp 1200w, /images/solar-park-saffle.webp 1536w"
               sizes="(max-width: 1024px) 100vw, 45vw"
-              alt="Solpark i Säffle - StayOnSite personalboende för energiprojekt"
+              alt={t('image.solar.alt')}
               loading="lazy"
               decoding="async"
               className="absolute inset-0 w-full h-full"
@@ -104,7 +104,7 @@ const CaseStudy = () => {
               {/* Profile Image */}
               <div className="relative z-10 flex items-center justify-center mb-10">
                 <div className="relative w-32 h-32 rounded-3xl overflow-hidden">
-                  <img src="/images/kajsa.webp" alt="Kajsa - grundare StayOnSite" loading="lazy" className="w-full h-full object-cover" />
+                  <img src="/images/kajsa.webp" alt={t('image.kajsa.alt')} loading="lazy" className="w-full h-full object-cover" />
                 </div>
               </div>
 

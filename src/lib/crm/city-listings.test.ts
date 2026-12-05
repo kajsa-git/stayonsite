@@ -41,14 +41,25 @@ describe("city listings", () => {
   it("links the main image through a stable public address", async () => {
     await state.db.insert(propertyImages).values([
       { id: "first", propertyId: "gavle", key: "gavle/first.jpg", sortOrder: 0 },
-      { id: "main", propertyId: "gavle", key: "gavle/main.jpg", sortOrder: 9, isPrimary: true },
+      { id: "main", propertyId: "gavle", key: "gavle/main.jpg", altText: { sv: "Kök", en: "Kitchen", pl: "Kuchnia" }, sortOrder: 9, isPrimary: true },
     ]);
     await approve("gavle");
 
     expect(await getCityListings("Gavle")).toEqual([{
       slug: "boende-gavle", name: "Boende i Gävle", city: "Gävle", postalCode: "802 86",
-      bedrooms: 5, beds: 8, travel: null, imageUrl: "/boenden/boende-gavle/bilder/1?w=800",
+      bedrooms: 5, beds: 8, travel: null, imageUrl: "/boenden/boende-gavle/bilder/1?w=800&v=main", imageAlt: { sv: "Kök", en: "Kitchen", pl: "Kuchnia" },
     }]);
+  });
+
+  it("keeps a versioned image tied to its property after the cover changes", async () => {
+    await state.db.insert(propertyImages).values([
+      { id: "cover", propertyId: "gavle", key: "exterior.jpg", isPrimary: true },
+      { id: "bed", propertyId: "gavle", key: "bed.jpg", thumbKey: "bed-thumb.webp" },
+    ]);
+    await approve("gavle");
+    expect(await resolvePublicPropertyImageKey("boende-gavle", 1, "thumb", "bed")).toBe("bed-thumb.webp");
+    expect(await resolvePublicPropertyImageKey("boende-gavle", 1, "display", "missing")).toBeNull();
+    expect(await resolvePublicPropertyImageKey("boende-gavle", 1)).toBe("exterior.jpg");
   });
 
   it("keeps listings with no image usable", async () => {

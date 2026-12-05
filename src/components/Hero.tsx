@@ -26,7 +26,7 @@ const Hero = () => {
       <div className="absolute inset-0 z-0">
         <img
           src="/images/hero-home.webp"
-          alt="Möblerat personalboende för byggarbetare i Sverige – StayOnSite"
+          alt={t('image.home.alt')}
           fetchPriority="high"
           className="w-full h-full object-cover object-center"
         />
@@ -35,6 +35,8 @@ const Hero = () => {
       {/* Cinematic Overlays */}
       <div className="absolute inset-0 z-10 bg-gradient-to-r from-primary/90 via-primary/50 to-transparent" />
       <div className="absolute inset-0 z-10 bg-gradient-to-t from-primary/95 via-transparent to-transparent opacity-90" />
+
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[11] bg-[linear-gradient(180deg,rgba(16,30,45,.74)_0%,rgba(16,30,45,.74)_48%,rgba(16,30,45,.30)_82%,transparent)] md:hidden" />
 
       {/* Decorative glow */}
       <div className="absolute inset-0 z-15 pointer-events-none overflow-hidden">
@@ -50,7 +52,7 @@ const Hero = () => {
               {t('hero.title')}
             </h1>
 
-            <p className="max-w-xl text-lg md:text-xl text-white/80 font-light leading-relaxed mb-4 lg:mb-6">
+            <p className="max-w-xl text-lg md:text-xl text-white md:text-white/80 font-light leading-relaxed mb-4 lg:mb-6">
               {t('hero.subtitle')}
             </p>
 
@@ -72,7 +74,7 @@ const Hero = () => {
             {/* Sekundär ingång för husägare — formuläret ovan är B2B-riktat */}
             <Link
               href="/for-husagare"
-              className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-white underline underline-offset-4 decoration-white/30 hover:decoration-accent transition-colors mb-4 lg:mb-10"
+              className="inline-flex items-center gap-2 text-sm text-white md:text-white/70 hover:text-white underline underline-offset-4 decoration-white/30 hover:decoration-accent transition-colors mb-4 lg:mb-10"
             >
               {t('hero.homeownerLink')}
               <ArrowRight size={14} className="text-accent" />

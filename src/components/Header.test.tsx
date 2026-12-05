@@ -40,7 +40,7 @@ describe('public navigation', () => {
     renderHeader('/en/corporate-housing/boden');
     expect(screen.getByRole('link', { name: 'For companies' })).toHaveAttribute('href', '/en/corporate-housing-sweden');
     expect(screen.getByRole('link', { name: 'About us' })).toHaveAttribute('href', '/en/about');
-    expect(screen.getByRole('link', { name: 'StayOnSite' })).toHaveAttribute('href', '/en/corporate-housing-sweden');
+    expect(screen.getByRole('link', { name: 'StayOnSite home' })).toHaveAttribute('href', '/en/corporate-housing-sweden');
   });
 
   it.each([

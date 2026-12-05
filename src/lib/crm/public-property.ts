@@ -1,3 +1,4 @@
+import type { LocalizedString } from "@/types/localized";
 import { approvedPropertyIds } from "./approved-property-content";
 import { completePublicDescription } from "./public-description-translations";
 import { eq } from "drizzle-orm";
@@ -57,6 +58,7 @@ export type PublicPropertyRow = Pick<Property, Exclude<keyof typeof PUBLIC_COLUM
 export type PublicProperty = {
   row: PublicPropertyRow;
   images: string[];
+  imageAlts?: (LocalizedString | null)[];
   mapCoords: { lat: number; lng: number } | null;
   mapArea: string;
 };
@@ -130,7 +132,7 @@ export async function loadPublicProperty(
   }
 
   const imgRows = await db
-    .select({ key: propertyImages.key, displayKey: propertyImages.displayKey })
+    .select({ id: propertyImages.id, altText: propertyImages.altText, key: propertyImages.key, displayKey: propertyImages.displayKey })
     .from(propertyImages)
     .where(eq(propertyImages.propertyId, row.id))
     .orderBy(...galleryOrder);
@@ -138,7 +140,7 @@ export async function loadPublicProperty(
   // Hemsidan får fasta bildadresser (indexerbara, går inte ut); prospekt och
   // erbjudanden behåller presignerade länkar eftersom de inte kräver webbpublicering.
   const images = opts.surface === "web" && row.slug
-    ? imgRows.map((_, i) => publicPropertyImagePath(row.slug as string, i + 1))
+    ? imgRows.map((im, i) => publicPropertyImagePath(row.slug as string, i + 1, "display", im.id))
     : await Promise.all(
         // 1600 px-WebP för galleriet; originalet (kan vara flera MB) bara som reserv.
         imgRows.map((im) => getSignedUrl(r2, new GetObjectCommand({ Bucket: R2_BUCKET, Key: im.displayKey ?? im.key }), { expiresIn: 60 * 60 * 24 * 7 })),
@@ -150,5 +152,5 @@ export async function loadPublicProperty(
   const { publishConsentAt: consent, updatedAt: version, ...publicRow } = row;
   void consent;
   void version;
-  return { row: await completePublicDescription(publicRow), images, mapCoords, mapArea };
+  return { row: await completePublicDescription(publicRow), images, imageAlts: imgRows.map((im) => im.altText), mapCoords, mapArea };
 }

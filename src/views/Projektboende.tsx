@@ -126,8 +126,8 @@ export default function Projektboende() {
         <section className="relative overflow-hidden bg-nordic-900 pt-32 pb-16 text-white md:pt-36 md:pb-20">
           <div className="absolute inset-0">
             <img
-              src="/images/solar-park-saffle-1200.webp"
-              alt="Projektboende för arbetslag vid energiprojekt i Sverige"
+              src="/images/project-housing-illustration.webp"
+              alt=""
               className="h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-nordic-900 via-nordic-900/85 to-nordic-900/35" />

@@ -6,10 +6,11 @@
 // try/catch är avsiktligt tyst: veckobloggens CI bygger med
 // TURSO_DATABASE_URL=file::memory: och stadssidorna får ALDRIG fälla bygget —
 // då blir sektionen bara tom tills nästa riktiga rendering.
+import type { LocalizedString } from "@/types/localized";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { approvedPropertyIds } from "./approved-property-content";
 import { db } from "./db";
-import { publicPropertyImagePath, publicPropertyImageUrl } from "./public-images";
+import { galleryOrder, publicPropertyImagePath, PUBLIC_SITE_ORIGIN } from "./public-images";
 import { properties, propertyImages } from "./schema";
 import { publicDisplayName } from "./slug";
 import { publicTravel, type PublicTravel } from "./property-travel";
@@ -26,6 +27,7 @@ export interface CityListing {
   /** Restid till närmaste arbetsplats, t.ex. ca 5 min till Hitachi Energy Ludvika. */
   travel: PublicTravel | null;
   imageUrl: string | null;
+  imageAlt?: LocalizedString | null;
 }
 
 // Samma diakritik-tåliga jämförelse som matchningen (Mönsterås/Monsteras).
@@ -69,13 +71,18 @@ export async function getCityListings(cityName: string, localities: string[] = [
     // Huvudbilden är alltid nummer 1 i galleriets ordning → fast adress.
     const ids = cityRows.map((r) => r.id);
     const images = await db
-      .select({ propertyId: propertyImages.propertyId })
+      .select({ propertyId: propertyImages.propertyId, id: propertyImages.id, alt: propertyImages.altText })
       .from(propertyImages)
-      .where(inArray(propertyImages.propertyId, ids));
-    const withImages = new Set(images.map((image) => image.propertyId));
+      .where(inArray(propertyImages.propertyId, ids))
+      .orderBy(...galleryOrder);
+    const covers = new Map<string, (typeof images)[number]>();
+    for (const image of images) {
+      if (!covers.has(image.propertyId)) covers.set(image.propertyId, image);
+    }
 
     const approved = await approvedPropertyIds(ids, new Map(cityRows.map((r) => [r.id, r.updatedAt])));
     return cityRows.filter((r) => approved.has(r.id)).slice(0, 12).map((r) => {
+      const cover = covers.get(r.id);
       return {
         slug: r.slug as string,
         name: publicDisplayName(
@@ -88,7 +95,8 @@ export async function getCityListings(cityName: string, localities: string[] = [
         bedrooms: r.bedrooms,
         beds: r.beds,
         travel: publicTravel(r.slug, r.distances),
-        imageUrl: withImages.has(r.id) ? publicPropertyImagePath(r.slug as string, 1, "thumb") : null,
+        imageUrl: cover ? publicPropertyImagePath(r.slug as string, 1, "thumb", cover.id) : null,
+        imageAlt: cover?.alt ?? null,
       };
     });
   } catch {
@@ -99,5 +107,8 @@ export async function getCityListings(cityName: string, localities: string[] = [
 /** Delningsbild för stadssidan: första boendets huvudbild i full storlek, annars undefined (generisk bild). */
 export function cityListingsOgImage(listings: CityListing[]): string | undefined {
   const first = listings.find((l) => l.imageUrl);
-  return first ? publicPropertyImageUrl(first.slug, 1) : undefined;
+  if (!first?.imageUrl) return undefined;
+  const url = new URL(first.imageUrl, PUBLIC_SITE_ORIGIN);
+  url.searchParams.delete("w");
+  return url.href;
 }
