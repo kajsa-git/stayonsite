@@ -6,6 +6,7 @@ import { db } from "../src/lib/crm/db";
 import { properties, propertyImages, type Property } from "../src/lib/crm/schema";
 import { propertyContentHash, type ContentReport } from "../src/lib/crm/property-content-policy";
 import { autoPublishReviewedProperty } from "../src/lib/crm/property-content-review";
+import { uniqueReviewedName } from "../src/lib/crm/publication-seo";
 import { indexProperty } from "../src/lib/crm/search-index";
 const path = process.argv[2];
 if (!path) throw new Error("Audit file required");
@@ -23,7 +24,8 @@ for (const review of audit) {
     if(!p || propertyContentHash(p,images)!==review.sourceHash) return "changed";
     const status=review.report!.reasons.length?"needs_review":"approved";
     if(apply){
-      const safeValues=status==="approved"?review.values??{}:{};
+      const safeValues=status==="approved"?{...review.values}:{};
+      if(safeValues.publicName) safeValues.publicName=await uniqueReviewedName(tx,p,safeValues.publicName);
       const original=p.contentReviewOriginal??Object.fromEntries(["publicName","publicDescription","publicDescriptionEn","publicDescriptionPl","skick","skickEn","skickPl","inclusions","inclusionsEn","inclusionsPl"].map(key=>[key,p[key as keyof Property]]));
       await tx.update(properties).set({...safeValues,contentReviewOriginal:original,contentReviewStatus:status,contentReviewHash:propertyContentHash({...p,...safeValues},images),contentReviewReport:review.report,contentReviewedAt:new Date().toISOString(),updatedAt:new Date().toISOString()}).where(eq(properties.id,p.id));
     }

@@ -410,7 +410,7 @@ export function PropertyEditForm({
             </Labeled>
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Lämna tomt → genereras automatiskt. Adress:{" "}
+            Du kan lämna fälten tomma. Vid granskningen får bostaden automatiskt ett unikt namn. Webbadress:{" "}
             <span className="font-medium text-nordic-700">www.stayonsite.se/boenden/{previewSlug || "…"}</span>
           </p>
         </div>

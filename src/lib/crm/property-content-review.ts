@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { db } from "./db";
 import { R2_BUCKET, r2 } from "./r2";
 import { outboxMessages, owners, properties, propertyImages, type Property } from "./schema";
-import { validatePublicationSeo } from "./publication-seo";
+import { uniqueReviewedName, validatePublicationSeo } from "./publication-seo";
 import { HUS_PUBLICATION_SMS_SOURCE, husPublicationSmsId } from "./hus-publication";
 import { indexProperty } from "./search-index";
 import { translatePropertyText } from "./property-translations";
@@ -164,8 +164,10 @@ export async function autoPublishReviewedProperty(id: string) {
   if (!p.publishConsentAt?.trim() && !p.published) return;
   const problem = await validatePublicationSeo({ ...p, published: true });
   if (problem) {
-    await db.update(properties).set({ contentReviewReport: { ...p.contentReviewReport!, reasons: [problem] }, contentReviewStatus: "needs_review" })
-      .where(and(eq(properties.id, id), eq(properties.contentReviewHash, p.contentReviewHash!)));
+    const updated = await db.update(properties).set({ contentReviewReport: { ...p.contentReviewReport!, reasons: [problem] }, contentReviewStatus: "needs_review" })
+      .where(and(eq(properties.id, id), eq(properties.contentReviewStatus, "approved"), eq(properties.contentReviewHash, p.contentReviewHash!)))
+      .returning({ id: properties.id });
+    if (updated.length) return "needs_review" as const;
     return;
   }
   await db.transaction(async (tx) => {
@@ -185,7 +187,7 @@ export async function reviewPropertyContent(id: string, opts: { force?: boolean;
   const input = await readReviewInput(id);
   if (!input) return "missing";
   if (!opts.force && isCurrentContentApproved(input.property, input.images)) {
-    if (opts.publish !== false) await autoPublishReviewedProperty(id);
+    if (opts.publish !== false) return (await autoPublishReviewedProperty(id)) ?? "approved";
     return "approved";
   }
   if (!opts.force && input.property.contentReviewStatus === "needs_review" && input.property.contentReviewHash === propertyContentHash(input.property, input.images)) return "needs_review";
@@ -206,11 +208,15 @@ export async function reviewPropertyContent(id: string, opts: { force?: boolean;
       const [current] = await tx.select().from(properties).where(eq(properties.id, id));
       const images = await tx.select({ id: propertyImages.id, key: propertyImages.key }).from(propertyImages).where(eq(propertyImages.propertyId, id));
       if (!current || current.contentReviewedAt !== now || propertyContentHash(current, images) !== review.sourceHash) return false;
-      const candidate = { ...current, ...review.values };
+      const values = { ...review.values };
+      if (status === "approved" && values.publicName) {
+        values.publicName = await uniqueReviewedName(tx, current, values.publicName);
+      }
+      const candidate = { ...current, ...values };
       const original = current.contentReviewOriginal ?? Object.fromEntries(["publicName", "publicDescription", "publicDescriptionEn", "publicDescriptionPl", "skick", "skickEn", "skickPl", "inclusions", "inclusionsEn", "inclusionsPl"].map((key) => [key, current[key as keyof Property]]));
       await tx.update(properties).set({
         // Unsafe/unresolved output is never saved as externally approved text.
-        ...(status === "approved" ? review.values : {}),
+        ...(status === "approved" ? values : {}),
         contentReviewOriginal: original, contentReviewStatus: status,
         contentReviewHash: propertyContentHash(status === "approved" ? candidate : current, images),
         contentReviewReport: review.report, contentReviewedAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
@@ -221,9 +227,9 @@ export async function reviewPropertyContent(id: string, opts: { force?: boolean;
       await db.update(properties).set({ contentReviewStatus: "pending" }).where(and(eq(properties.id, id), eq(properties.contentReviewedAt, now)));
       return "pending";
     }
-    if (status === "approved" && opts.publish !== false) await autoPublishReviewedProperty(id);
+    const publicationStatus = status === "approved" && opts.publish !== false ? await autoPublishReviewedProperty(id) : undefined;
     await indexProperty(id);
-    return status;
+    return publicationStatus ?? status;
   } catch (error) {
     const current = await readReviewInput(id);
     await db.update(properties).set({ contentReviewStatus: "retry", contentReviewReport: {

@@ -6,6 +6,7 @@ import { db } from "@/lib/crm/db";
 import { properties, propertyImages } from "@/lib/crm/schema";
 import { propertyContentHash } from "@/lib/crm/property-content-policy";
 import { reviewPropertyContent } from "@/lib/crm/property-content-review";
+import { duplicateNameReviewWhere } from "@/lib/crm/publication-seo";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -27,11 +28,12 @@ export async function GET(req: NextRequest) {
   }
   // Immediate after() checks handle normal intake; this recovers interrupted
   // checks and outages. Bounded, sequential and oldest first.
-  const rows = await db.select({ id: properties.id }).from(properties).where(or(
+  const rows = await db.select({ id: properties.id, status: properties.contentReviewStatus }).from(properties).where(or(
     eq(properties.contentReviewStatus, "pending"), eq(properties.contentReviewStatus, "retry"),
+    duplicateNameReviewWhere(),
     and(eq(properties.contentReviewStatus, "checking"), lt(properties.contentReviewedAt, new Date(Date.now() - 5 * 60_000).toISOString())),
   )).orderBy(properties.contentReviewedAt).limit(3);
   const results = [];
-  for (const row of rows) results.push({ id: row.id, status: await reviewPropertyContent(row.id) });
+  for (const row of rows) results.push({ id: row.id, status: await reviewPropertyContent(row.id, { force: row.status === "needs_review" }) });
   return NextResponse.json({ results });
 }

@@ -50,6 +50,50 @@ beforeEach(async () => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe("automatic property approval", () => {
+  it("resolves the Luleå name collision and keeps the URL and review hash valid on retry", async () => {
+    modelCopy.publicName = "Möblerad lägenhet i Luleå";
+    modelCopy.publicDescription = "Den möblerade lägenheten i Luleå är på 60 m² och har ett sovrum med en separat bädd samt eget kök och badrum.";
+    modelCopy.publicDescriptionEn = "A furnished 60 m² apartment in Luleå with one bedroom, a single bed, a private kitchen and a bathroom.";
+    modelCopy.publicDescriptionPl = "Umeblowane mieszkanie w Luleå o powierzchni 60 m² z jedną sypialnią, pojedynczym łóżkiem, własną kuchnią i łazienką.";
+    await state.db.update(properties).set({ city: "Luleå", bedrooms: 1, beds: 1, squareMeters: 60, slug: "befintlig-lulea" }).where(eq(properties.id, "p1"));
+    await state.db.insert(properties).values({ id: "other", publicName: " MÖBLERAD  LÄGENHET I LULEÅ ", published: true });
+
+    expect(await reviewPropertyContent("p1")).toBe("approved");
+    const expected = { publicName: "Möblerad lägenhet i Luleå · 60 m², 1 sovrum", slug: "befintlig-lulea", published: true };
+    const input = (await readReviewInput("p1"))!;
+    expect(input.property).toMatchObject(expected);
+    expect(isCurrentContentApproved(input.property, input.images)).toBe(true);
+    expect(await reviewPropertyContent("p1", { force: true })).toBe("approved");
+    expect((await readReviewInput("p1"))!.property).toMatchObject(expected);
+  });
+  it("reserves effective draft titles and numbers otherwise identical listings", async () => {
+    modelCopy.publicName = "Företagsboende Boden · 2 sovrum";
+    await state.db.insert(properties).values([
+      { id: "draft", city: "Boden", bedrooms: 2, slug: "oberoende-url" },
+      { id: "d2", publicName: modelCopy.publicName + " · 4 bäddar" },
+      { id: "d3", publicName: modelCopy.publicName + " · 4 bäddar · bostad 2" },
+    ]);
+    expect(await reviewPropertyContent("p1", { publish: false })).toBe("approved");
+    expect((await readReviewInput("p1"))!.property).toMatchObject({
+      publicName: "Företagsboende Boden · 2 sovrum · 4 bäddar · bostad 3", published: false,
+    });
+  });
+  it("keeps duplicate descriptions blocked after resolving the name", async () => {
+    await state.db.insert(properties).values({ id: "other", publicName: copy.publicName, publicDescription: copy.publicDescription, published: true });
+    expect(await reviewPropertyContent("p1")).toBe("needs_review");
+    const { property } = (await readReviewInput("p1"))!;
+    expect(property.publicName).not.toBe(copy.publicName);
+    expect(property.published).toBe(false);
+    expect(property.contentReviewReport?.reasons).toEqual([expect.stringContaining("beskrivningen är identisk")]);
+  });
+  it("only selects legacy name-only blockers for an automatic recheck", async () => {
+    const duplicate = "Det publika namnet används redan av “Boende i Boden”. Ange ett unikt publikt namn före publicering.";
+    const blocked = (id: string, reasons: string[]) => ({ id, contentReviewStatus: "needs_review", contentReviewReport: { images: [], reasons, version: 1 } });
+    await state.db.insert(properties).values([
+      blocked("name-only", [duplicate]), blocked("mixed", [duplicate, "Ort saknas i underlaget."]), blocked("other", ["Bilder saknas."]),
+    ]);
+    expect(await state.db.select({ id: properties.id }).from(properties).where(publicationSeo.duplicateNameReviewWhere())).toEqual([{ id: "name-only" }]);
+  });
   it("never auto-publishes a HUS intake, including older records with automatic publication enabled", async () => {
     await state.db.update(properties).set({ autoPublishEnabled: false, publishConsentName: "Anna Andersson" }).where(eq(properties.id, "p1"));
     await state.db.insert(outboxMessages).values({
