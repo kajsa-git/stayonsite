@@ -547,7 +547,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
 
         {casesForCity(citySlug).map((customerCase) => (
           <div key={customerCase.id} className="border-t border-nordic-100">
-            <CaseStudy caseItem={customerCase} />
+            <CaseStudy caseItem={customerCase} askAboutCity />
           </div>
         ))}
 

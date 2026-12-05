@@ -15,6 +15,8 @@ interface CaseStudyProps {
   caseItem?: CustomerCase;
   /** Länka vidare till ortens stadssida (startsidan; inte på stadssidan själv). */
   linkToCity?: boolean;
+  /** På stadssidan: kontaktkortet frågar om boende på just den orten, inte "annan ort". */
+  askAboutCity?: boolean;
 }
 
 const cityHref = (slug: string, language: string) => {
@@ -23,7 +25,7 @@ const cityHref = (slug: string, language: string) => {
   return `/stad/${slug}`;
 };
 
-const CaseStudy = ({ caseItem, linkToCity = false }: CaseStudyProps) => {
+const CaseStudy = ({ caseItem, linkToCity = false, askAboutCity = false }: CaseStudyProps) => {
   const { t, language } = useLanguage();
   const item = caseItem ?? getCustomerCase(FEATURED_CASE_ID);
   if (!item) return null;
@@ -36,6 +38,14 @@ const CaseStudy = ({ caseItem, linkToCity = false }: CaseStudyProps) => {
       : language === 'pl'
         ? `Zakwaterowanie w ${cityName}`
         : `Boende i ${cityName}`;
+  const contactQuestion =
+    askAboutCity && cityName
+      ? language === 'en'
+        ? `Need accommodation in ${cityName}?`
+        : language === 'pl'
+          ? `Potrzebujesz zakwaterowania w ${cityName}?`
+          : `Behöver du boende i ${cityName}?`
+      : t('case.cta.question');
 
   return (
     <section id="case" className="section-spacing bg-white">
@@ -123,7 +133,7 @@ const CaseStudy = ({ caseItem, linkToCity = false }: CaseStudyProps) => {
 
               <div className="relative z-10 flex-grow flex flex-col">
                 <h3 className="text-2xl md:text-3xl font-display font-bold text-primary mb-4 leading-snug">
-                  {t('case.cta.question')}
+                  {contactQuestion}
                 </h3>
                 <p className="text-primary/60 font-medium mb-10 text-lg">
                   {t('case.cta.description')}
