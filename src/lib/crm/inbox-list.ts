@@ -7,7 +7,7 @@ import { db as defaultDb } from "./db";
 import * as schema from "./schema";
 import { companies, contacts, inboxMessages, landlordSmsReceipts, outboxMessages, owners } from "./schema";
 
-type DB = LibSQLDatabase<typeof schema>;
+type DB = Pick<LibSQLDatabase<typeof schema>, "select" | "all">;
 
 export type InboxItem = typeof inboxMessages.$inferSelect & {
   ownerName: string | null;
@@ -65,6 +65,7 @@ export async function listInbox(opts?: {
   unreadOnly?: boolean;
   waitingSmsOnly?: boolean;
   companyId?: string;
+  phone?: string;
   limit?: number;
   db?: DB;
 }): Promise<InboxItem[]> {
@@ -77,6 +78,7 @@ export async function listInbox(opts?: {
     .where(and(
       ...(unreadOnly ? [eq(inboxMessages.isRead, false), eq(inboxMessages.direction, "in")] : []),
       smsOutbox && waitingSms(smsOutbox),
+      opts?.phone ? eq(inboxMessages.fromPhone, opts.phone) : undefined,
       ...(opts?.companyId ? [eq(inboxMessages.companyId, opts.companyId)] : []),
     ))
     .orderBy(desc(inboxMessages.sentAt)).limit(limit);
@@ -87,7 +89,7 @@ export async function listInbox(opts?: {
   const companyIds = [...new Set(rows.map((r) => r.companyId).filter((v): v is string => !!v))];
 
   const phones = [...new Set(rows.map((r) => r.fromPhone))];
-  const [ownerRows, contactRows, companyRows, sentRows, replyRows] = await Promise.all([
+  const [ownerRows, contactRows, companyRows, sentRows, replyRows, deviceRows] = await Promise.all([
     ownerIds.length ? db.select({ id: owners.id, name: owners.name }).from(owners).where(inArray(owners.id, ownerIds)) : Promise.resolve([]),
     contactIds.length ? db.select({ id: contacts.id, name: contacts.name }).from(contacts).where(inArray(contacts.id, contactIds)) : Promise.resolve([]),
     companyIds.length ? db.select({ id: companies.id, name: companies.name }).from(companies).where(inArray(companies.id, companyIds)) : Promise.resolve([]),
@@ -99,12 +101,17 @@ export async function listInbox(opts?: {
       .orderBy(desc(outboxMessages.sentAt)),
     db.select({ body: outboxMessages.body, status: outboxMessages.status, error: outboxMessages.error, replyToInboxIds: outboxMessages.replyToInboxIds })
       .from(outboxMessages).where(and(inArray(outboxMessages.toPhone, phones), sql`${outboxMessages.replyToInboxIds} IS NOT NULL`, smsOutbox)).orderBy(desc(outboxMessages.createdAt)),
+    opts?.waitingSmsOnly ? db.select({ toPhone: inboxMessages.fromPhone, body: inboxMessages.body, sentAt: inboxMessages.sentAt })
+      .from(inboxMessages).where(and(inArray(inboxMessages.fromPhone, phones), eq(inboxMessages.direction, "out"),
+        mobileService(sql`${inboxMessages.service}`),
+        sql`NOT EXISTS (SELECT 1 FROM ${landlordSmsReceipts} r WHERE r.guid = ${inboxMessages.guid} AND r.conversation_kind <> 'direct')`,
+      )) : [],
   ]);
   const ownerName = new Map(ownerRows.map((r) => [r.id, r.name]));
   const contactName = new Map(contactRows.map((r) => [r.id, r.name]));
   const companyName = new Map(companyRows.map((r) => [r.id, r.name]));
   const sentByPhone = new Map<string, typeof sentRows>();
-  for (const s of sentRows) {
+  for (const s of [...sentRows, ...deviceRows].sort((a, b) => Date.parse(b.sentAt ?? "") - Date.parse(a.sentAt ?? ""))) {
     const history = sentByPhone.get(s.toPhone) ?? [];
     history.push(s);
     sentByPhone.set(s.toPhone, history);

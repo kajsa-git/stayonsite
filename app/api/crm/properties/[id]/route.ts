@@ -18,7 +18,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params;
   // Publiceringsgrindar, HUS-granskning, SEO-kontroll och sidoeffekter bor i
   // src/lib/crm/property-write.ts (delas med MCP-verktygen).
-  const result = await applyPropertyUpdate(id, await req.json());
+  const result = await applyPropertyUpdate(id, await req.json(), { manualPublication: req.nextUrl.searchParams.get("manualPublication") === "1" });
   if (result.ok === false) {
     return NextResponse.json(
       { error: result.error, ...(result.existing ? { existing: result.existing } : {}) },

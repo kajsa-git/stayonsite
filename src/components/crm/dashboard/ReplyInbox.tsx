@@ -12,7 +12,10 @@ import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { OwnerQuickDialog } from "./OwnerQuickDialog";
+import dynamic from "next/dynamic";
 import { PublishFlowDialog } from "./PublishFlowDialog";
+
+const SmsPropertyDialog = dynamic(() => import("./SmsPropertyDialog").then((module) => module.SmsPropertyDialog));
 
 const VISIBLE_ROWS = 5;
 
@@ -48,6 +51,8 @@ export function ReplyInbox({ data, onChanged, error, onRefresh, canMarkWon, onMa
   const [expanded, setExpanded] = useState<string | null>(null);
   const [smsReplyFor, setSmsReplyFor] = useState<string | null>(null);
   const [smsText, setSmsText] = useState("");
+  const [propertyThread, setPropertyThread] = useState<string | null>(null);
+  const propertyFor = groups.find((g) => g.key === propertyThread && g.ownerId);
   const [publishFor, setPublishFor] = useState<ReplyGroup | null>(null);
   const [ownerCardFor, setOwnerCardFor] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -226,6 +231,7 @@ export function ReplyInbox({ data, onChanged, error, onRefresh, canMarkWon, onMa
                       >
                         ↩ Svara SMS
                       </button>
+                      {g.ownerId && <button className={btnPrimary} onClick={() => setPropertyThread(g.key)}>Uppdatera CRM enligt senaste info</button>}
                       {g.ownerId && (
                         <button
                           className="text-[11px] px-2 py-0.5 rounded border border-green-300 bg-green-50 text-green-800 hover:bg-green-100 font-semibold transition-colors"
@@ -330,6 +336,7 @@ export function ReplyInbox({ data, onChanged, error, onRefresh, canMarkWon, onMa
         </div>
       </div>
 
+      {propertyFor && <SmsPropertyDialog group={propertyFor} onClose={() => setPropertyThread(null)} onChanged={onChanged} />}
       {publishFor && publishFor.ownerId && (
         <PublishFlowDialog
           ownerId={publishFor.ownerId}

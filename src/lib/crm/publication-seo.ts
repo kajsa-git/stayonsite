@@ -104,8 +104,8 @@ export function publicationSeoProblem(
   return null;
 }
 
-export async function validatePublicationSeo(candidate: PublicationCandidate): Promise<string | null> {
-  const otherListings = await db
+export async function validatePublicationSeo(candidate: PublicationCandidate, reader: Pick<typeof db, "select"> = db): Promise<string | null> {
+  const otherListings = await reader
     .select({
       id: properties.id,
       publicName: properties.publicName,

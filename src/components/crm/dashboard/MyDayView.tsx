@@ -71,7 +71,7 @@ const CHASE_TOAST: Record<string, string> = {
 // Skrivna för någon som ALDRIG använt systemet — inga interna begrepp utan
 // förklaring. Korten är små (text-xs), håll varje text till 2–3 rader.
 const STEPS = [
-  { emoji: "📥", title: "Att svara på", text: "SMS från kunder och uthyrare, en rad per nummer. Svara och avsluta med ett beslut — återkomst, till avtal eller ny förfrågan — så landar det i kolumnerna nedan. Svarar en uthyrare ja på publicering kan du publicera och skicka länken med ett klick." },
+  { emoji: "📥", title: "Att svara på", text: "SMS från kunder och uthyrare, en rad per nummer. Svara och avsluta med ett beslut — återkomst, till avtal eller ny förfrågan — så landar det i kolumnerna nedan. Öppna uthyrarens bostad med ”Uppdatera CRM enligt senaste info”, godkänn uppgifterna från sms:et och publicera när bostaden är redo." },
   { emoji: "🔁", title: "Förlängningar", text: "Pågående uthyrningar som snart når sitt slutdatum. Fråga kunden om förlängning innan avtalet rinner ut — färdigt SMS finns." },
   { emoji: "📞", title: "Återkomster", text: "Företag du bokat att höra av dig till idag — skälet står på kortet. Avsluta alltid med ett beslut: ny återkomst, avtal/fakturering eller nej." },
   { emoji: "📋", title: "Öppna uppdrag", text: "Företag med aktiv förfrågan men ingen bokad återkomst — utan datum glöms de bort. Boka en återkomst så flyttas de till Återkomster." },

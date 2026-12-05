@@ -57,7 +57,7 @@ export interface RecordPublishConsentInput {
 // A consent is always for the selected properties, never for future properties
 // or every property belonging to an owner. The public proof and the effective
 // flags are committed together. Existing evidence is never overwritten.
-export async function recordPublishConsent(input: RecordPublishConsentInput, opts?: { db?: DB }): Promise<ConsentableProperty[]> {
+export async function recordPublishConsent(input: RecordPublishConsentInput, opts?: { db?: DB; verifyBeforeGrant?: (tx: Pick<DB, "select" | "all">) => Promise<void> }): Promise<ConsentableProperty[]> {
   const db = opts?.db ?? defaultDb;
   const ids = [...new Set(input.propertyIds)];
   if (!ids.length || ids.length !== input.propertyIds.length) throw new PublicationConsentScopeError("Välj bostad.");
@@ -69,6 +69,7 @@ export async function recordPublishConsent(input: RecordPublishConsentInput, opt
       .where(input.ownerId ? and(eq(properties.ownerId, input.ownerId), inArray(properties.id, ids)) : inArray(properties.id, ids));
     if (rows.length !== ids.length) throw new PublicationConsentScopeError("Bostaden ingår inte i länken.");
 
+    await opts?.verifyBeforeGrant?.(tx);
     const stamped: ConsentableProperty[] = [];
     for (const row of rows) {
       const [husMessage] = await tx.select({ id: outboxMessages.id }).from(outboxMessages).where(and(

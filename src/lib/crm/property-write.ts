@@ -30,6 +30,9 @@ export interface PropertyWriteDeps {
   indexOwner?: (id: string) => Promise<unknown>;
   scheduleReview?: (id: string) => void;
   validateSeo?: typeof validatePublicationSeo;
+  manualPublication?: boolean;
+  /** Check a human-reviewed snapshot inside the same transaction as the update. */
+  verifyBeforeUpdate?: (tx: Pick<DB, "select" | "all">, current: Property) => Promise<void>;
 }
 
 // Fält agenten får skriva. Publicering (published/prospektPublished), medgivande och
@@ -96,6 +99,14 @@ export async function createProperty(body: Record<string, unknown>, deps?: Prope
   return { ok: true, row };
 }
 
+export async function isHusProperty(db: Pick<DB, "select">, property: Property) {
+  if (property.publishConsentSource === "hus" || (property.notes ?? "").includes("HUS webbpublicering (")) return true;
+  const [message] = await db.select({ id: outboxMessages.id }).from(outboxMessages).where(and(
+    eq(outboxMessages.id, husPublicationSmsId(property.id)), eq(outboxMessages.source, HUS_PUBLICATION_SMS_SOURCE),
+  )).limit(1);
+  return !!message;
+}
+
 export async function applyPropertyUpdate(
   id: string,
   body: Record<string, unknown>,
@@ -110,10 +121,7 @@ export async function applyPropertyUpdate(
   }
   const [existing] = await db.select().from(properties).where(eq(properties.id, id));
   if (!existing) return fail(404, "Not found");
-  const [husMessage] = await db.select({ id: outboxMessages.id }).from(outboxMessages).where(and(
-    eq(outboxMessages.id, husPublicationSmsId(id)), eq(outboxMessages.source, HUS_PUBLICATION_SMS_SOURCE),
-  )).limit(1);
-  const husIntake = existing.publishConsentSource === "hus" || !!husMessage || (existing.notes ?? "").includes("HUS webbpublicering (");
+  const husIntake = await isHusProperty(db, existing);
   const publishingHus = husIntake && body.published === true && !existing.published;
   const activatingHusProspect = husIntake && body.prospektPublished === true && !existing.prospektPublished;
   if (body.published === true && !existing.published && !existing.publishConsentAt) {
@@ -125,7 +133,7 @@ export async function applyPropertyUpdate(
   const n = await normalized(deps?.normalize ?? normalizePropertyWriteBody, body, existing);
   if ("error" in n) return n.error;
   const values = n.values;
-  if (husIntake) values.autoPublishEnabled = false;
+  if (husIntake || (deps?.manualPublication && !existing.published)) values.autoPublishEnabled = false;
   else if ((body.published === false && existing.published) || (body.prospektPublished === false && existing.prospektPublished)) values.autoPublishEnabled = false;
   else if ((body.published === true && !existing.published) || (body.prospektPublished === true && !existing.prospektPublished)) values.autoPublishEnabled = true;
   const changed = contentChanged(body);
@@ -153,6 +161,7 @@ export async function applyPropertyUpdate(
       // Läs statusen igen i transaktionen så samtidiga sparningar inte startar om kontrollen.
       const [before] = await tx.select().from(properties).where(eq(properties.id, id));
       if (!before) throw new Error("Bostaden finns inte kvar");
+      await deps?.verifyBeforeUpdate?.(tx, before);
       if (publishingHus || activatingHusProspect) {
         const images = await tx.select({ id: propertyImages.id, key: propertyImages.key }).from(propertyImages).where(eq(propertyImages.propertyId, id));
         if (!before.publishConsentAt || !isCurrentContentApproved(before, images)) throw new Error("HUS_REVIEW_CHANGED");

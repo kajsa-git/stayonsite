@@ -39,7 +39,7 @@ export async function startPropertyIntakeFollowUp(
   }).onConflictDoNothing();
 }
 
-function missingIntakeDetails(property: Property, hasContact: boolean, images: ImageIdentity[], today: string) {
+export function missingIntakeFacts(property: Property, hasContact: boolean, today: string) {
   const missing: string[] = [];
   if (!property.address?.trim() || !property.city?.trim() || !hasPropertyPostalCode(property.postalCode)) {
     missing.push("Adress, postnummer och ort");
@@ -58,6 +58,11 @@ function missingIntakeDetails(property: Property, hasContact: boolean, images: I
     missing.push("Tillgänglighet för kommande uthyrning");
   }
 
+  return missing;
+}
+
+function missingIntakeDetails(property: Property, hasContact: boolean, images: ImageIdentity[], today: string) {
+  const missing = missingIntakeFacts(property, hasContact, today);
   if (!images.length) missing.push("Bostadsbilder");
   else if (property.contentReviewStatus === "needs_review") missing.push("Granska uppgifterna och bilderna i CRM");
   else if (!isCurrentContentApproved(property, images)) missing.push("Inväntar kontroll av text och bilder");
