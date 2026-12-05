@@ -7,6 +7,7 @@ import { trackPhoneClick, trackWhatsAppClick, trackEmailClick } from '@/lib/gtag
 import Link from 'next/link';
 import { DATACENTER_PATHS } from '@/data/datacenter';
 import { RELOCATION_PATHS, relocationCopy, toRelocationLocale } from '@/data/relocation';
+import { CORPORATE_APARTMENT_PATHS, corporateApartmentCopy, toCorporateApartmentLocale } from '@/data/corporate-apartments';
 import { OPENAI_PIXEL_ID, OPEN_CONSENT_SETTINGS_EVENT } from '@/lib/openai-pixel';
 // Sajtvid länksignal till de viktigaste stadssidorna (rubriken "Företagsboende per stad"
 // ger sammanhanget) — utan den rankar startsidan i stället för stadssidan på "företagsboende <stad>".
@@ -119,6 +120,11 @@ const Footer = () => {
                 <a href="/projektboende" className="font-light flex items-center hover:text-white transition-colors duration-300">
                   {PROJECT_LABEL[language]}
                 </a>
+              </li>
+              <li>
+                <Link href={CORPORATE_APARTMENT_PATHS[toCorporateApartmentLocale(language)]} className="font-light flex items-center hover:text-white transition-colors duration-300">
+                  {corporateApartmentCopy[toCorporateApartmentLocale(language)].nav}
+                </Link>
               </li>
               <li>
                 <Link href={DATACENTER_PATHS[language]} className="font-light flex items-center hover:text-white transition-colors duration-300">
