@@ -46,16 +46,28 @@ jobs:
           echo "senaste=$senaste" >> "$GITHUB_OUTPUT"
 
           pnpm install --ignore-workspace --frozen-lockfile
+          pnpm list --ignore-workspace --depth 0 --json > ../fore.json
           if [ "$fore" != "$senaste1" ]; then
             pnpm add --ignore-workspace "eve@$senaste1"
           fi
           # Övriga beroenden inom de intervall package.json redan tillåter.
           pnpm update --ignore-workspace ai zod @types/node
+          pnpm list --ignore-workspace --depth 0 --json > ../efter.json
+
+          # "eve 1.9.0 → 1.10.0, @types/node 24.19.2 → 24.19.4": det som faktiskt ändrades.
+          andringar=$(node -e '
+            const las = (f) => { const [p] = JSON.parse(require("fs").readFileSync(f, "utf8"));
+              return Object.fromEntries(Object.entries({ ...p.dependencies, ...p.devDependencies }).map(([n, d]) => [n, d.version])); };
+            const a = las("../fore.json"), b = las("../efter.json");
+            console.log(Object.keys(b).filter((n) => a[n] !== b[n]).map((n) => `${n} ${a[n] ?? "ny"} → ${b[n]}`).join(", "));')
+          echo "andringar=$andringar" >> "$GITHUB_OUTPUT"
 
           if git diff --quiet -- package.json pnpm-lock.yaml; then
             echo "andrat=false" >> "$GITHUB_OUTPUT"
+            echo "Inget att uppdatera."
           else
             echo "andrat=true" >> "$GITHUB_OUTPUT"
+            echo "Uppdaterar: ${andringar:-bara lockfilen}"
           fi
 
       - name: Typkontroll, tester och bygge
@@ -74,7 +86,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package.json pnpm-lock.yaml
-          git commit -m "Kajsas agent: automatisk uppdatering av eve ${{ steps.bump.outputs.fore }} → ${{ steps.bump.outputs.efter }}"
+          git commit -m "Kajsas agent: automatisk uppdatering (${{ steps.bump.outputs.andringar || 'lockfilen' }})"
           for i in 1 2 3; do
             git pull --rebase origin main && git push origin main && exit 0
             sleep 10
@@ -88,7 +100,7 @@ jobs:
         shell: bash
         run: |
           {
-            echo "Den automatiska uppdateringen av eve ${{ steps.bump.outputs.fore }} → ${{ steps.bump.outputs.efter }} klarade inte kontrollerna, så inget har pushats. Agenten kör vidare på den gamla versionen."
+            echo "Den automatiska uppdateringen (${{ steps.bump.outputs.andringar }}) klarade inte kontrollerna, så inget har pushats. Agenten kör vidare på den gamla versionen."
             echo
             echo "Körning: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             echo
@@ -96,7 +108,7 @@ jobs:
             tail -n 80 ../eve-kontroll.log 2>/dev/null || true
             echo '```'
           } > ../arende.md
-          gh issue create --title "Kajsas agent: eve-uppdateringen till ${{ steps.bump.outputs.efter }} behöver en hand" --body-file ../arende.md
+          gh issue create --title "Kajsas agent: uppdateringen (${{ steps.bump.outputs.andringar }}) behöver en hand" --body-file ../arende.md
 
       - name: Ärende om ny huvudversion
         if: always() && steps.bump.outputs.senaste != '' && steps.bump.outputs.senaste != steps.bump.outputs.efter
