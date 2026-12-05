@@ -78,6 +78,7 @@ const CaseStudy = ({ caseItem, linkToCity = false, askAboutCity = false }: CaseS
             <div className="relative z-10 h-full p-8 md:p-14 flex flex-col">
               <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-5 py-1.5 text-[11px] font-bold uppercase tracking-[0.3em] text-white w-fit mb-6">
                 {t('case.tagline')}
+                {cityName && ` · ${cityName}`}
               </span>
               <h2 className="text-3xl md:text-5xl text-white font-display font-bold leading-tight max-w-2xl">{text(item.title)}</h2>
               <p className="text-lg md:text-xl text-white/80 mt-4 font-light">{text(item.subtitle)}</p>
