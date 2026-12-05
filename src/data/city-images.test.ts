@@ -12,7 +12,11 @@ describe('cityImage', () => {
     }
   });
 
+  it('visar Horndals egen miljöbild', () => {
+    expect(cityImage('horndal')).toBe('/images/homeowner-cities/horndal.webp');
+  });
+
   it('ger null för orter utan bild', () => {
-    expect(cityImage('horndal')).toBeNull();
+    expect(cityImage('ort-utan-bild')).toBeNull();
   });
 });

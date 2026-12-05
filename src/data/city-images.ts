@@ -1,9 +1,9 @@
-// Fotobilder per ort (public/images/homeowner-cities/<slug>.webp), 1376×768.
+// Miljöbilder per ort (public/images/homeowner-cities/<slug>.webp), 1376×768.
 // Används på husägarsidorna, i stadssidornas hero och i bildkorten på startsidan.
-// Orter som saknar bild (t.ex. Horndal) faller tillbaka på den neutrala hero-bilden.
+// Orter som saknar bild faller tillbaka på den neutrala hero-bilden.
 const CITY_IMAGE_SLUGS = new Set([
   'boden', 'eskilstuna', 'falun', 'gallivare', 'gavle', 'goteborg', 'halmstad', 'helsingborg',
-  'jonkoping', 'karlstad', 'kiruna', 'linkoping', 'ludvika', 'lulea', 'lund', 'malmo',
+  'horndal', 'jonkoping', 'karlstad', 'kiruna', 'linkoping', 'ludvika', 'lulea', 'lund', 'malmo',
   'monsteras', 'motala', 'norrkoping', 'nykoping', 'orebro', 'ornskoldsvik', 'oskarshamn',
   'ostersund', 'saffle', 'skelleftea', 'stockholm', 'umea', 'uppsala', 'vasteras',
   'vastervik', 'vingaker',
