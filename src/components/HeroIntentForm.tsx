@@ -41,7 +41,11 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
   useEffect(() => {
     const onPrefill = (e: Event) => {
       const value = (e as CustomEvent<string>).detail;
-      if (typeof value === 'string' && value.trim()) setCity(value.trim().slice(0, 100));
+      if (typeof value === 'string' && value.trim()) {
+        setCity(value.trim().slice(0, 100));
+        // Orten är ifylld – nästa fält är antal personer. Fokus utan att störa skrollningen dit.
+        window.setTimeout(() => document.getElementById('hero-people')?.focus({ preventScroll: true }), 400);
+      }
     };
     window.addEventListener(PREFILL_CITY_EVENT, onPrefill);
     return () => window.removeEventListener(PREFILL_CITY_EVENT, onPrefill);

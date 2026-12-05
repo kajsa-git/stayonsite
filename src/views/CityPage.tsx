@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { LocalizedString } from "@/types/localized";
 import type { City } from '@/data/cities';
-import { RATING_VALUE, REVIEW_COUNT } from '@/data/constants';
+import { RATING_VALUE, displayRating, REVIEW_COUNT } from '@/data/constants';
 import { CONTENT_UPDATED } from '@/lib/seo-utils';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Header from '@/components/Header';
@@ -444,7 +444,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                       <Star key={i} className="h-4 w-4 fill-[#ff6300] text-[#ff6300]" />
                     ))}
                   </div>
-                  <span className="font-semibold text-white">{RATING_VALUE}</span>
+                  <span className="font-semibold text-white">{displayRating(language)}</span>
                   <span>({REVIEW_COUNT} {translate('recensioner', 'reviews', 'recenzji')})</span>
                   <span className="hidden sm:inline text-white/30">·</span>
                   <span className="hidden sm:inline">{translate('Sedan 2016', 'Since 2016', 'Od 2016')}</span>

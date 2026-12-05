@@ -37,5 +37,7 @@ export const COMPANY_FACTS = {
 } as const;
 
 export const RATING_VALUE = '4.8';
+/** Betyget som det skrivs i löptext: decimalkomma på svenska och polska. */
+export const displayRating = (language: string) => (language === 'en' ? RATING_VALUE : RATING_VALUE.replace('.', ','));
 export const REVIEW_COUNT = '16';
 export const BEST_RATING = '5';

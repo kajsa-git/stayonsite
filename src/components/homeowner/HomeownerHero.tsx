@@ -39,7 +39,7 @@ const GoogleIcon = () => (
   </svg>
 );
 import { cities } from '@/data/cities';
-import { RATING_VALUE } from '@/data/constants';
+import { displayRating } from '@/data/constants';
 import type { TranslationKey } from '@/data/translations';
 
 interface HomeownerHeroProps {
@@ -464,7 +464,7 @@ const HomeownerHero = ({ cityName, heroImage, subtitle, extraFaqItems, hideFaq }
                     className="flex items-center justify-center gap-2 mt-3 text-xs text-nordic-700 hover:text-nordic-900 transition-colors"
                   >
                     <GoogleIcon />
-                    <span>{RATING_VALUE} på Google</span>
+                    <span>{displayRating('sv')} på Google</span>
                     <span className="flex gap-0.5">
                       {[...Array(5)].map((_, i) => (
                         <Star key={i} size={10} className="fill-yellow-400 text-yellow-400" />

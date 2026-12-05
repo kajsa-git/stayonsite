@@ -9,7 +9,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { trackPhoneClick, trackEmailClick, trackWhatsAppClick } from '@/lib/gtag';
 import { cities } from '@/data/cities';
-import { COMPANY_FACTS, RATING_VALUE, REVIEW_COUNT } from '@/data/constants';
+import { COMPANY_FACTS, RATING_VALUE, displayRating, REVIEW_COUNT } from '@/data/constants';
 import {
   Phone,
   Mail,
@@ -81,11 +81,11 @@ const OmOss = () => {
 
   const stats = [
     {
-      value: RATING_VALUE,
+      value: displayRating(language),
       label: t(
-        `i snittbetyg från ${REVIEW_COUNT} kunder`,
-        `average rating from ${REVIEW_COUNT} clients`,
-        `średnia ocena od ${REVIEW_COUNT} klientów`
+        `snittbetyg på Google (${REVIEW_COUNT} omdömen)`,
+        `average rating on Google (${REVIEW_COUNT} reviews)`,
+        `średnia ocena w Google (${REVIEW_COUNT} opinii)`
       ),
     },
     {
@@ -291,9 +291,9 @@ const OmOss = () => {
             </h2>
             <p className="text-nordic-600 text-center mb-12">
               {t(
-                `${RATING_VALUE} i snittbetyg, baserat på ${REVIEW_COUNT} omdömen`,
+                `${displayRating('sv')} i snittbetyg, baserat på ${REVIEW_COUNT} omdömen`,
                 `${RATING_VALUE} average rating, based on ${REVIEW_COUNT} reviews`,
-                `Średnia ocena ${RATING_VALUE} na podstawie ${REVIEW_COUNT} opinii`
+                `Średnia ocena ${displayRating('pl')} na podstawie ${REVIEW_COUNT} opinii`
               )}
             </p>
             <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">

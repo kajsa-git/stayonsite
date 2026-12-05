@@ -61,7 +61,7 @@ export default {
 					300: '#dbd8cf', // Taupe
 					400: '#a8b6a8', // Sage
 					500: '#587282', // Reverted back to previous color
-					600: '#d0bbac', // Terracotta light
+					600: '#46606f', // Blågrå mellanton (mellan 500 och 700; 6,6:1 mot vitt). Var ljus terrakotta (1,8:1) men användes som brödtext.
 					700: '#053c5e', // Dark blue
 					800: '#5b6a6b', // Deep teal
 					900: '#424343', // Charcoal

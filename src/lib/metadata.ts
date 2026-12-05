@@ -1,3 +1,4 @@
+import { SEO_TITLE_MAX, truncateSeoDescription } from '@/lib/crm/public-seo'
 import type { Metadata } from 'next'
 
 interface BuildMetadataProps {
@@ -45,8 +46,11 @@ export function buildMetadata(props: BuildMetadataProps): Metadata {
   const lang = props.locale || 'sv'
   const defaults = defaultContent[lang]
 
-  const title = props.title || defaults.title
-  const description = props.description || defaults.description
+  const rawTitle = props.title || defaults.title
+  // Varumärkessuffixet tas bort när titeln annars blir längre än Google visar.
+  const title = rawTitle.length > SEO_TITLE_MAX ? rawTitle.replace(/\s+[|–-]\s+StayOnSite$/, '') : rawTitle
+  // Skyddsnät: Google kapar runt 160 tecken – korta vid ordgräns i stället för mitt i ett ord.
+  const description = truncateSeoDescription(props.description || defaults.description)
   const keywords = props.keywords || defaults.keywords
   const ogImage = props.ogImage || 'https://www.stayonsite.se/images/og-image.jpg'
   const canonical = props.canonical

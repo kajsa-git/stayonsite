@@ -29,15 +29,15 @@ const Breadcrumbs = () => {
           
           {pathSegments[0] === 'stad' && pathSegments[1] && (
             <>
-              <ChevronRight className="h-4 w-4 text-gray-400" />
-              <li>
+              <li className="flex items-center gap-2">
+                <ChevronRight className="h-4 w-4 text-gray-400" aria-hidden="true" />
                 <span className="text-gray-600">
                   {language === 'sv' ? 'Städer' : 'Cities'}
                 </span>
               </li>
-              <ChevronRight className="h-4 w-4 text-gray-400" />
-              <li>
-                <span className="text-nordic-600 font-medium">
+              <li className="flex items-center gap-2">
+                <ChevronRight className="h-4 w-4 text-gray-400" aria-hidden="true" />
+                <span className="text-nordic-600 font-medium" aria-current="page">
                   {getCityBySlug(pathSegments[1])?.name || pathSegments[1]}
                 </span>
               </li>

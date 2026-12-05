@@ -17,11 +17,14 @@ export async function generateMetadata({
   const city = getCityBySlug(citySlug)
   if (!city) return {}
 
-  const topIndustries = city.industries.slice(0, 3).join(', ')
+  // Så många branscher som ryms inom ~155 tecken (Google kapar runt 160).
+  const describe = (n: number) =>
+    `Hyr ut din bostad i ${city.name} till företag inom ${city.industries.slice(0, n).join(', ')}. Så fungerar matchning, avtal och betalning.`
+  const description = [3, 2, 1].map(describe).find((d) => d.length <= 155) ?? describe(1)
 
   return buildMetadata({
     title: `Hyr ut din bostad i ${city.name} till företag | StayOnSite`,
-    description: `Hyr ut din bostad i ${city.name} till företag som söker boende för medarbetare inom ${topIndustries}. Se hur matchning, avtal och betalning fungerar.`,
+    description,
     canonical: `https://www.stayonsite.se/for-husagare/${city.slug}`,
     hreflangs: [
       { lang: 'sv', href: `https://www.stayonsite.se/for-husagare/${city.slug}` },

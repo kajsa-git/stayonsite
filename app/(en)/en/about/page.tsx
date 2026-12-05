@@ -2,7 +2,7 @@ import { buildMetadata } from '@/lib/metadata'
 import OmOss from '@/views/OmOss'
 
 export const metadata = buildMetadata({
-  title: 'About StayOnSite - Worker Accommodation & Corporate Housing in Sweden',
+  title: 'About StayOnSite – Corporate Housing in Sweden',
   description: 'StayOnSite arranges furnished housing for construction companies, industrial firms and installation crews across Sweden. Founded 2016, local presence in 30+ cities.',
   canonical: 'https://www.stayonsite.se/en/about',
   hreflangs: [

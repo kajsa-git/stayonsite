@@ -13,6 +13,10 @@ import {
 } from "@/components/ui/carousel";
 import { Expand } from "lucide-react";
 
+// Högst två rader miniatyrer: resten nås i galleriet. Annars laddar mobilen alla
+// bilder direkt (rutnätet hamnar inom webbläsarens förladdningsavstånd).
+const MAX_THUMBS = 6;
+
 export function ProspektGallery({
   images,
   imageAlts,
@@ -83,14 +87,19 @@ export function ProspektGallery({
 
         {rest.length > 0 && (
           <div className="grid grid-cols-3 gap-2">
-            {rest.map((url, i) => (
+            {rest.slice(0, MAX_THUMBS).map((url, i) => (
               <button
                 key={i}
                 type="button"
                 aria-label={buttonLabel(i + 1)}
                 onClick={(event) => openAt(i + 1, event.currentTarget)}
-                className="group overflow-hidden rounded-xl border bg-nordic-100"
+                className="group relative overflow-hidden rounded-xl border bg-nordic-100"
               >
+                {i === MAX_THUMBS - 1 && rest.length > MAX_THUMBS && (
+                  <span aria-hidden="true" className="absolute inset-0 z-10 flex items-center justify-center bg-black/55 text-lg font-semibold text-white">
+                    +{rest.length - MAX_THUMBS}
+                  </span>
+                )}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={url.startsWith("/boenden/") && url.includes("?v=") ? `${url}&w=800` : url}

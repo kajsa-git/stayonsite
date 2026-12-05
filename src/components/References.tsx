@@ -1,7 +1,7 @@
 'use client'
 
 import { useLanguage } from '@/contexts/LanguageContext';
-import { RATING_VALUE, REVIEW_COUNT, BEST_RATING } from '@/data/constants';
+import { RATING_VALUE, displayRating, REVIEW_COUNT, BEST_RATING } from '@/data/constants';
 import { Star } from 'lucide-react';
 import Autoplay from 'embla-carousel-autoplay';
 import {
@@ -141,7 +141,7 @@ const References = () => {
               className="inline-flex items-center gap-2 text-sm text-nordic-600 hover:text-nordic-900 transition-colors font-light"
             >
               <GoogleIcon />
-              <span>{RATING_VALUE} {ON_GOOGLE[language]}</span>
+              <span>{displayRating(language)} {ON_GOOGLE[language]}</span>
               <span className="flex gap-0.5">
                 {[...Array(5)].map((_, i) => (
                   <Star key={i} size={12} className="fill-yellow-400 text-yellow-400" />
