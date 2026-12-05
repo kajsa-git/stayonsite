@@ -1,7 +1,8 @@
-// Miljöbilder per ort (public/images/homeowner-cities/<slug>.webp), 1376×768.
-// Används på husägarsidorna, i stadssidornas hero och i bildkorten på startsidan.
-// Orter som saknar bild faller tillbaka på den neutrala hero-bilden.
-const CITY_IMAGE_SLUGS = new Set([
+import briefs from './city-image-briefs.json';
+
+// Befintliga bilder från före införandet av lokala motivreferenser.
+// Nya orter registreras i city-image-briefs.json.
+const existingImages = new Set([
   'boden', 'borlange', 'eskilstuna', 'falun', 'gallivare', 'gavle', 'goteborg', 'halmstad',
   'helsingborg', 'horndal', 'jonkoping', 'kalmar', 'karlskoga', 'karlstad', 'kiruna', 'linkoping',
   'ludvika', 'lulea', 'lund', 'malmo', 'monsteras', 'motala', 'norrkoping', 'norrtalje',
@@ -11,5 +12,7 @@ const CITY_IMAGE_SLUGS = new Set([
 ]);
 
 export function cityImage(slug: string): string | null {
-  return CITY_IMAGE_SLUGS.has(slug) ? `/images/homeowner-cities/${slug}.webp` : null;
+  return existingImages.has(slug) || Object.hasOwn(briefs, slug)
+    ? `/images/homeowner-cities/${slug}.webp`
+    : null;
 }

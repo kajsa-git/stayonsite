@@ -68,19 +68,6 @@ const CHASE_TOAST: Record<string, string> = {
   off_market: "Objektet markerat som av marknaden",
 };
 
-// Skrivna för någon som ALDRIG använt systemet — inga interna begrepp utan
-// förklaring. Korten är små (text-xs), håll varje text till 2–3 rader.
-const STEPS = [
-  { emoji: "📥", title: "Att svara på", text: "SMS från kunder och uthyrare, en rad per nummer. Svara och avsluta med ett beslut — återkomst, till avtal eller ny förfrågan — så landar det i kolumnerna nedan. Öppna uthyrarens bostad med ”Uppdatera CRM enligt senaste info”, godkänn uppgifterna från sms:et och publicera när bostaden är redo." },
-  { emoji: "🔁", title: "Förlängningar", text: "Pågående uthyrningar som snart når sitt slutdatum. Fråga kunden om förlängning innan avtalet rinner ut — färdigt SMS finns." },
-  { emoji: "📞", title: "Återkomster", text: "Företag du bokat att höra av dig till idag — skälet står på kortet. Avsluta alltid med ett beslut: ny återkomst, avtal/fakturering eller nej." },
-  { emoji: "📋", title: "Öppna uppdrag", text: "Företag med aktiv förfrågan men ingen bokad återkomst — utan datum glöms de bort. Boka en återkomst så flyttas de till Återkomster." },
-  { emoji: "📝", title: "Avtal", text: "Affärer där kunden tackat ja men det skarpa avtalet återstår. Markera skickat och sedan signerat — då flyttas affären vidare." },
-  { emoji: "🧾", title: "Ska faktureras", text: "Affärer med signerat avtal. Skicka fakturan och markera som fakturerad — då är affären i hamn." },
-  { emoji: "☎️", title: "Följ upp uthyrare", text: "Uthyrare (husägare med bostäder) som vi väntar på något ifrån — bilder, pris, ok att publicera eller godkänt publiceringsmedgivande. Kortet visar vad som väntas; ring eller SMS:a och bocka av." },
-  { emoji: "✉️", title: "Utkast", text: "Sparade meddelanden som aldrig skickades — skicka eller släng dem." },
-];
-
 // Kanoniska status-etiketter + färger (delas med övriga vyer).
 const STATUS_LABEL = REQUEST_STATUS_LABEL;
 const STATUS_STYLE = REQUEST_STATUS_STYLE;
@@ -203,7 +190,6 @@ const fetcher = swrFetcher;
 export function MyDayView() {
   const router = useRouter();
   const today = todayStockholm();
-  const [showHelp, setShowHelp] = useState(true);
   const [verse, setVerse] = useState<{ text: string; ref: string } | null>(null);
   const [blessCount, setBlessCount] = useState(0);
   const [greeting, setGreeting] = useState(GREETINGS[0]);
@@ -218,20 +204,10 @@ export function MyDayView() {
   }
 
   useEffect(() => {
-    if (localStorage.getItem("crm_minday_help") === "hidden") setShowHelp(false);
     setGreeting(GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
     const saved = Number(localStorage.getItem(`crm_bless_${today}`) || 0);
     if (saved > 0) setBlessCount(saved);
   }, [today]);
-
-  function dismissHelp() {
-    localStorage.setItem("crm_minday_help", "hidden");
-    setShowHelp(false);
-  }
-  function openHelp() {
-    localStorage.removeItem("crm_minday_help");
-    setShowHelp(true);
-  }
 
   const { data, mutate, isLoading, error } = useSWR<QueueData>("/api/crm/queues", fetcher, { refreshInterval: 15000 });
   const queues = data ?? { followUps: [], openWithoutFollowUp: [], agreements: [], toInvoice: [], chaseLandlords: [], rentalReviews: [], renewals: [] };
@@ -633,18 +609,11 @@ export function MyDayView() {
 
   return (
     <div className="max-w-[1600px] mx-auto p-6">
-      <div className="mb-6 flex items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-nordic-900">Min dag</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {format(new Date(), "EEEE d MMMM yyyy", { locale: sv })}
-          </p>
-        </div>
-        {!showHelp && (
-          <button onClick={openHelp} className="text-xs text-muted-foreground hover:text-foreground underline shrink-0">
-            Så funkar Min dag
-          </button>
-        )}
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-nordic-900">Min dag</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          {format(new Date(), "EEEE d MMMM yyyy", { locale: sv })}
+        </p>
       </div>
 
       {error && (
@@ -687,30 +656,6 @@ export function MyDayView() {
             <b className="tabular-nums text-rose-600">{todayStats.lost}</b>{" "}
             <span className="text-muted-foreground">förlorade</span>
           </span>
-        </div>
-      )}
-
-      {showHelp && (
-        <div className="mb-8 rounded-xl border border-amber-200 bg-amber-50/60 p-4 relative">
-          <button onClick={dismissHelp} className="absolute top-3 right-3 text-amber-700/70 hover:text-amber-900" title="Dölj">
-            <X className="h-4 w-4" />
-          </button>
-          <p className="text-sm font-semibold text-amber-900 mb-1">Så funkar din dag 👋</p>
-          <p className="text-xs text-amber-800/90 mb-3">
-            Min dag samlar allt som väntar på dig just idag. Varje kort är ett företag eller en uthyrare —
-            jobba dig igenom kolumnerna, klicka på ett kort för att öppna det, eller använd snabbvalen
-            direkt på kortet. Målet: tom lista och ett beslut på varje kort.
-          </p>
-          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-            {STEPS.map((s) => (
-              <div key={s.title} className="rounded-lg bg-white/70 border border-amber-100 p-2.5">
-                <div className="text-sm font-medium text-nordic-900 mb-0.5">
-                  <span className="mr-1">{s.emoji}</span>{s.title}
-                </div>
-                <p className="text-xs text-muted-foreground leading-snug">{s.text}</p>
-              </div>
-            ))}
-          </div>
         </div>
       )}
 

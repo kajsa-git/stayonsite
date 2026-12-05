@@ -58,6 +58,10 @@ When adding new UI text: add the key to `translations.ts` with all three languag
 
 `src/data/cities.ts` (~2800 lines) contains all city entries with localized names, descriptions, FAQ, projects, neighborhoods, testimonials, and SEO metadata. City pages are rendered by `src/views/CityPage.tsx` receiving `citySlug` and `locale` as props. Adding a city here + rebuilding auto-generates the sitemap entry with hreflangs.
 
+Create the hero image in the same change as each new city. Choose a named place locals would recognise, such as a bridge, square or distinctive waterfront. Verify the viewpoint against a reference from the municipality, visitor centre or an identified photographer. For an AI illustration, use the reference when composing the scene and compare the landmark and surroundings at desktop and mobile crops.
+
+Register the city slug in `src/data/city-image-briefs.json` with `motif` (the named place and viewpoint) and `reference` (the HTTPS source page). Generate the image with ImageGen or use a photo cleared for publication and include any required credit. Run `node scripts/prepare-city-images.mjs <slug> <local-image-file>` to prepare the WebP. The optional `imageUrl` is a direct URL to a cleared, publishable image that the build can fetch if the local image is missing. Commit the image and brief with the page. `pnpm city:images` checks all published cities, and `pnpm build` runs the same check.
+
 ### Blog System
 
 - Articles are full TSX components in `src/views/blogg/` using `BlogLayout` wrapper

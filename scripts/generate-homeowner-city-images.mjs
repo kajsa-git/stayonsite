@@ -5,19 +5,16 @@
  * Usage: GEMINI_API_KEY=... node scripts/generate-homeowner-city-images.mjs
  */
 
-import { execSync } from 'child_process';
-import { existsSync, renameSync, readdirSync } from 'fs';
-import path from 'path';
-
-const API_KEY = process.env.GEMINI_API_KEY;
-if (!API_KEY) {
-  console.error('Error: GEMINI_API_KEY not set');
-  process.exit(1);
-}
+import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { prepareCityImages, saveCityImage } from './prepare-city-images.mjs';
 
 const OUTPUT_DIR = path.resolve('public/images/homeowner-cities');
 
-// City descriptions for image prompts
+// Original image prompts, kept for regenerating the earlier images.
 const cities = [
   { slug: 'stockholm', prompt: 'Stockholm archipelago, waterfront residential area with traditional Swedish buildings, Gamla Stan visible in distance' },
   { slug: 'goteborg', prompt: 'Gothenburg residential neighborhood, typical Swedish row houses near harbor, west coast atmosphere' },
@@ -53,73 +50,36 @@ const cities = [
   { slug: 'ornskoldsvik', prompt: 'Örnsköldsvik residential area, Ångermanland coast, High Coast landscape, northern town' },
 ];
 
-const BASE_PROMPT = 'Photorealistic Swedish residential neighborhood scene. Well-maintained homes, warm inviting atmosphere, golden hour light. No people, no text. High quality architectural photography style.';
+const briefs = JSON.parse(await readFile(new URL('../src/data/city-image-briefs.json', import.meta.url), 'utf8'));
+const prompts = new Map(cities.map(city => [city.slug, city.prompt]));
+for (const [slug, brief] of Object.entries(briefs)) {
+  prompts.set(slug, brief.motif);
+}
 
-async function generateImage(city) {
-  const outPath = path.join(OUTPUT_DIR, `${city.slug}.webp`);
-
-  if (existsSync(outPath)) {
-    console.log(`⏭  ${city.slug} — already exists, skipping`);
-    return;
+for (const [slug, motif] of prompts) {
+  const target = path.join(OUTPUT_DIR, slug + '.webp');
+  if (existsSync(target)) continue;
+  const brief = briefs[slug];
+  if (brief?.imageUrl) {
+    await prepareCityImages({ [slug]: brief });
+    continue;
   }
-
-  const prompt = `${BASE_PROMPT} Location: ${city.prompt}.`;
-  console.log(`🎨 Generating ${city.slug}...`);
-
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error(`För ${slug}: skapa bilden med ImageGen eller ange GEMINI_API_KEY för bildgeneratorn.`);
+  }
+  const prompt = `Photorealistic neighbourhood illustration for ${slug}, Sweden. Show this identifiable local place and viewpoint: ${motif}. Preserve its distinctive shape and surroundings in a central mobile crop. Natural light, no lettering or logos.`;
+  const dir = await mkdtemp(path.join(tmpdir(), 'stayonsite-city-'));
   try {
-    execSync(
-      `npx @giorgioliapakis/nanobanana generate "${prompt.replace(/"/g, '\\"')}" -o "${OUTPUT_DIR}" --aspect 16:9`,
-      {
-        env: { ...process.env, GEMINI_API_KEY: API_KEY },
-        stdio: 'pipe',
-        timeout: 120000,
-      }
-    );
-
-    // Nanobanana outputs PNG with auto-generated filename, rename to city slug
-    const files = readdirSync(OUTPUT_DIR)
-      .filter(f => f.endsWith('.png') && !cities.some(c => f === `${c.slug}.png` || f === `${c.slug}.webp`))
-      .sort((a, b) => {
-        const statA = new Date(0); // fallback
-        const statB = new Date(0);
-        return statB.getTime() - statA.getTime();
-      });
-
-    // Find the newest PNG that isn't already named as a city
-    const allPngs = readdirSync(OUTPUT_DIR).filter(f => f.endsWith('.png'));
-    if (allPngs.length > 0) {
-      const newest = allPngs[allPngs.length - 1];
-      const pngPath = path.join(OUTPUT_DIR, newest);
-      const targetPng = path.join(OUTPUT_DIR, `${city.slug}.png`);
-      if (pngPath !== targetPng) {
-        renameSync(pngPath, targetPng);
-      }
-      // Convert to webp using sharp or cwebp
-      try {
-        execSync(`npx sharp-cli -i "${targetPng}" -o "${outPath}" --quality 80`, { stdio: 'pipe' });
-      } catch {
-        // Fallback: just rename png
-        renameSync(targetPng, outPath);
-      }
-      // Clean up png if webp exists
-      if (existsSync(outPath) && existsSync(targetPng)) {
-        try { execSync(`rm "${targetPng}"`, { stdio: 'pipe' }); } catch {}
-      }
+    execFileSync('pnpm', ['dlx', '@giorgioliapakis/nanobanana@1.0.0', 'generate', prompt, '-o', dir, '--aspect', '16:9'], { timeout: 180000, stdio: 'inherit' });
+    const files = (await readdir(dir)).filter(name => /\.(png|jpe?g|webp)$/i.test(name));
+    if (files.length !== 1) throw new Error(`Förväntade en genererad bild för ${slug}, fick ${files.length}.`);
+    const source = path.join(dir, files[0]);
+    if (brief) {
+      await prepareCityImages({ [slug]: brief }, { slug, input: source });
+    } else {
+      await saveCityImage(source, target);
     }
-
-    console.log(`✅ ${city.slug} done`);
-  } catch (err) {
-    console.error(`❌ ${city.slug} failed:`, err.message?.slice(0, 200));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 }
-
-// Run sequentially to avoid rate limits
-async function main() {
-  console.log(`Generating ${cities.length} city images...`);
-  for (const city of cities) {
-    await generateImage(city);
-  }
-  console.log('Done!');
-}
-
-main();

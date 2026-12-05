@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --port 8080",
-    "build": "next build --webpack",
+    "build": "pnpm city:images && next build --webpack",
+    "city:images": "node scripts/prepare-city-images.mjs && vitest run src/data/city-images.test.ts",
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest",
