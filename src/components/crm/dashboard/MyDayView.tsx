@@ -175,7 +175,6 @@ interface QueueData {
   agreements: CompanyCard[];
   toInvoice: CompanyCard[];
   chaseLandlords: ChaseRow[];
-  waitingLandlords?: ChaseRow[];
   rentalReviews: ChaseRow[];
   renewals: RenewalRow[];
 }
@@ -798,24 +797,6 @@ export function MyDayView() {
             renderItem={(item) => landlordCard(item)}
           />
         </div>
-      )}
-
-      {!!queues.waitingLandlords?.length && (
-        <details className="my-4 rounded-lg border p-3">
-          <summary className="cursor-pointer text-sm font-medium">
-            Väntar eller äldre återkomster ({queues.waitingLandlords.length}) · räknas inte i din kö
-          </summary>
-          <div className="mt-3">
-            <QueueSection
-              title="Väntar eller äldre återkomster"
-              emoji="🕒"
-              items={queues.waitingLandlords}
-              initialLimit={5}
-              emptyText="Inga väntande ärenden"
-              renderItem={(item) => landlordCard(item)}
-            />
-          </div>
-        </details>
       )}
 
       <div className="mt-12 flex justify-end items-end gap-3 pr-2">
