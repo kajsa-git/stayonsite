@@ -40,7 +40,7 @@ export const customerCases: CustomerCase[] = [
       position: '75% center',
     },
     title: {
-      sv: '20 sängar vid OKG. 6 till samma dag.',
+      sv: '20 bäddar vid OKG. 6 till samma dag.',
       en: '20 beds at OKG. 6 more the same day.',
       pl: '20 łóżek przy OKG. 6 kolejnych tego samego dnia.',
     },
@@ -51,7 +51,7 @@ export const customerCases: CustomerCase[] = [
     },
     timeline: [
       {
-        title: { sv: 'Start · 20 sängar', en: 'Start · 20 beds', pl: 'Start · 20 łóżek' },
+        title: { sv: 'Start · 20 bäddar', en: 'Start · 20 beds', pl: 'Start · 20 łóżek' },
         description: {
           sv: 'Hela laget fick bo nära OKG.',
           en: 'The whole team stayed close to OKG.',
