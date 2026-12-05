@@ -1,3 +1,4 @@
+import { ensureLandlordReminderSchema, saveManualLandlordReminder } from "./landlord-day-queue";
 // Skapa och uppdatera kunder, kontakter, uthyrare, förfrågningar och matchningar.
 // En implementation av whitelists, normalisering och sidoeffekter, delad av CRM:ets
 // API-routes och MCP-verktygen (Kajsas agent) — så att agenten följer samma regler
@@ -135,7 +136,7 @@ export const OWNER_FIELDS = [
 export async function updateOwner(
   id: string,
   body: Record<string, unknown>,
-  opts?: { db?: DB; indexOwner?: Index; indexProperty?: Index; reindexProperties?: boolean },
+  opts?: { db?: DB; indexOwner?: Index; indexProperty?: Index; reindexProperties?: boolean; manualFollowUpActor?: string },
 ): Promise<WriteOutcome<Owner>> {
   const db = opts?.db ?? defaultDb;
   const data = pick(body, OWNER_FIELDS);
@@ -151,11 +152,15 @@ export async function updateOwner(
   }
   if ("phone" in data) data.phone = normalizePhoneForStorage(data.phone as string | null);
 
-  const [row] = await db
-    .update(owners)
-    .set({ ...data, updatedAt: new Date().toISOString() })
-    .where(eq(owners.id, id))
-    .returning();
+  const values = { ...data, updatedAt: new Date().toISOString() };
+  const writesDate = "followUpDate" in data;
+  if (writesDate) await ensureLandlordReminderSchema(db);
+  const [row] = writesDate ? await db.transaction(async (tx) => {
+    const rows = await tx.update(owners).set(values).where(eq(owners.id, id)).returning();
+    if (rows.length) await saveManualLandlordReminder(tx, "owner", id,
+      typeof data.followUpDate === "string" ? data.followUpDate : null, opts?.manualFollowUpActor);
+    return rows;
+  }) : await db.update(owners).set(values).where(eq(owners.id, id)).returning();
   if (!row) return fail(404, "Not found");
 
   const indexOwner = opts?.indexOwner ?? defaultIndexOwner;

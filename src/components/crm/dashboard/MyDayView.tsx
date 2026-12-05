@@ -2,10 +2,10 @@
 
 import { format } from "date-fns";
 import { sv } from "date-fns/locale";
-import useSWR from "swr";
+import useSWR, { mutate as mutateGlobal } from "swr";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CalendarClock, Check, EyeOff, FileSignature, LogIn, LogOut, MessageSquare, NotebookPen, Phone, Send, Undo2, X } from "lucide-react";
+import { ArrowRight, CalendarClock, Check, FileSignature, LogIn, LogOut, MessageSquare, NotebookPen, Phone, Send, Undo2, X } from "lucide-react";
 import { PhoneActions } from "@/components/crm/PhoneActions";
 import { toast } from "@/components/ui/use-toast";
 import { useQueueCounts } from "@/hooks/crm/useQueueCounts";
@@ -61,12 +61,7 @@ const GREETINGS = [
   "Frid över din dag 🕊️",
 ];
 
-const CHASE_TOAST: Record<string, string> = {
-  snooze3: "Uppskjuten 3 dagar",
-  snooze7: "Uppskjuten 7 dagar",
-  answered: "Markerad: fick svar",
-  off_market: "Objektet markerat som av marknaden",
-};
+
 
 // Kanoniska status-etiketter + färger (delas med övriga vyer).
 const STATUS_LABEL = REQUEST_STATUS_LABEL;
@@ -171,8 +166,8 @@ interface ChaseRow {
   earliestDate: string | null;
   earliestTime: string | null;
   reason: string | null;
-  /** Bostadskortet bär även uthyrarens återkomst — snabbvalen flyttar båda. */
-  includesOwnerFollowUp?: boolean;
+  reminderId?: string;
+  kind?: "manual" | "action" | "waiting";
 }
 
 interface QueueData {
@@ -181,6 +176,7 @@ interface QueueData {
   agreements: CompanyCard[];
   toInvoice: CompanyCard[];
   chaseLandlords: ChaseRow[];
+  waitingLandlords?: ChaseRow[];
   rentalReviews: ChaseRow[];
   renewals: RenewalRow[];
 }
@@ -238,6 +234,19 @@ export function MyDayView() {
     { refreshInterval: 30000 },
   ).data;
 
+  function landlordCard(item: ChaseRow) {
+    return (
+      <ChaseCard
+        key={`${item.source}:${item.reminderId ?? item.propertyId ?? item.ownerId}`}
+        item={{ ...item, hasReply: !!item.ownerId && replyOwnerIds.has(item.ownerId) }}
+        today={today}
+        onOpen={() => router.push(item.source === "owner" ? `/crm/uthyrare/${item.ownerId}` : `/crm/properties?id=${item.propertyId}`)}
+        onAction={(action) => chaseAction(item, action)}
+        onSendSms={(body) => chaseSendSms(item, body)}
+      />
+    );
+  }
+
   async function chaseAction(item: ChaseRow, action: string) {
     try {
       if (item.source === "rentalReview") {
@@ -251,28 +260,23 @@ export function MyDayView() {
         return;
       }
       const isOwner = item.source === "owner";
-      if (isOwner && (!item.ownerId || !["snooze3", "snooze7"].includes(action))) return;
-      const res = await fetch(isOwner ? `/api/crm/owners/${item.ownerId}` : `/api/crm/properties/${item.propertyId}/chase`, {
-        method: isOwner ? "PATCH" : "POST",
+      const id = isOwner ? item.ownerId : item.reminderId;
+      if (!id || !["snooze3", "snooze7", "answered"].includes(action)) return;
+      const date = action === "answered" ? null : plusDays(action === "snooze7" ? 7 : 3);
+      // Ändra bara den här återkomsten; ägarens övriga rundor och matchningar
+      // kan avse något helt annat.
+      const res = await fetch(isOwner ? `/api/crm/owners/${id}` : `/api/crm/outreach/${id}`, {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(isOwner ? { followUpDate: plusDays(action === "snooze7" ? 7 : 3) } : { action }),
+        body: JSON.stringify({
+          ...(isOwner ? { followUpDate: date } : { nextFollowUpDate: date }),
+          manualFollowUp: !!date,
+        }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      // Hopslaget kort: uthyrarens egen återkomst följer med, annars dyker den upp igen som eget kort.
-      if (!isOwner && item.includesOwnerFollowUp && item.ownerId && action !== "off_market") {
-        const ownerRes = await fetch(`/api/crm/owners/${item.ownerId}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(
-            action === "answered"
-              ? { followUpDate: null, followUpTime: null, followUpReason: null }
-              : { followUpDate: plusDays(action === "snooze7" ? 7 : 3) },
-          ),
-        });
-        if (!ownerRes.ok) throw new Error(String(ownerRes.status));
-      }
       mutate();
-      toast({ title: CHASE_TOAST[action] ?? "Sparat" });
+      void mutateGlobal("/api/crm/queue-counts");
+      toast({ title: date ? "Egen återkomst bokad" : "Återkomsten borttagen" });
     } catch {
       toast({ title: "Kunde inte spara", variant: "destructive" });
     }
@@ -538,7 +542,7 @@ export function MyDayView() {
     await crmFetchJson(`/api/crm/owners/${ownerId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ followUpDate: plusDays(days) }),
+      body: JSON.stringify({ followUpDate: plusDays(days), manualFollowUp: true }),
     });
     mutate();
     toast({ title: days === 1 ? "Återkomst imorgon" : `Återkomst om ${days} dagar` });
@@ -791,19 +795,28 @@ export function MyDayView() {
             emoji="☎️"
             items={queues.chaseLandlords}
             initialLimit={5}
-            emptyText="Inget att följa upp"
-            renderItem={(item) => (
-              <ChaseCard
-                key={`${item.source}:${item.propertyId ?? item.ownerId}`}
-                item={{ ...item, hasReply: !!item.ownerId && replyOwnerIds.has(item.ownerId) }}
-                today={today}
-                onOpen={() => router.push(item.source === "owner" ? `/crm/uthyrare/${item.ownerId}` : `/crm/properties?id=${item.propertyId}`)}
-                onAction={(action) => chaseAction(item, action)}
-                onSendSms={(body) => chaseSendSms(item, body)}
-              />
-            )}
+            emptyText="Inga egna återkomster eller ärenden att granska"
+            renderItem={(item) => landlordCard(item)}
           />
         </div>
+      )}
+
+      {!!queues.waitingLandlords?.length && (
+        <details className="my-4 rounded-lg border p-3">
+          <summary className="cursor-pointer text-sm font-medium">
+            Väntar eller äldre återkomster ({queues.waitingLandlords.length}) · räknas inte i din kö
+          </summary>
+          <div className="mt-3">
+            <QueueSection
+              title="Väntar eller äldre återkomster"
+              emoji="🕒"
+              items={queues.waitingLandlords}
+              initialLimit={5}
+              emptyText="Inga väntande ärenden"
+              renderItem={(item) => landlordCard(item)}
+            />
+          </div>
+        </details>
       )}
 
       <DraftsPanel />
@@ -1215,10 +1228,6 @@ function ChaseCard({
   const [smsOpen, setSmsOpen] = useState(false);
   const [smsText, setSmsText] = useState("");
   async function act(action: string) {
-    if (
-      action === "off_market" &&
-      !window.confirm("Markera objektet som av marknaden? Det slutar visas som ledigt.")
-    ) return;
     setBusy(true);
     await onAction(action);
     setBusy(false);
@@ -1243,6 +1252,8 @@ function ChaseCard({
             💬 Har svarat — se Att svara på
           </span>
         )}
+        {item.kind === "manual" && <span className="text-xs font-medium text-primary-700">Egen återkomst</span>}
+        {item.kind === "action" && <span className="text-xs font-medium text-primary-700">Behöver din åtgärd</span>}
         {item.reason && (
           <div className="mt-1.5 flex items-start gap-1.5 text-[13px] leading-snug text-nordic-900">
             <ArrowRight className="mt-[3px] h-3.5 w-3.5 shrink-0 text-[#ff6300] transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -1281,14 +1292,14 @@ function ChaseCard({
         {/* Ringd/Flytta: en etikett, två knappar */}
         <span className="inline-flex items-center overflow-hidden rounded border border-input text-[11px]">
           <span className="px-1.5 py-0.5 text-nordic-500 bg-nordic-100/60 border-r border-input">
-            {item.source !== "property" ? "Flytta" : "Ringd"}
+            {item.source === "rentalReview" ? "Flytta" : "Boka återkomst"}
           </span>
           {(["snooze3", "snooze7"] as const).map((a, i) => (
             <button
               key={a}
               onClick={() => act(a)}
               disabled={busy}
-              title={item.source !== "property" ? `Flytta återkomsten ${a === "snooze3" ? 3 : 7} dagar` : `Ringd — ny påminnelse om ${a === "snooze3" ? 3 : 7} dagar`}
+              title={`Boka återkomst om ${a === "snooze3" ? 3 : 7} dagar`}
               className={`px-1.5 py-0.5 bg-white text-muted-foreground hover:bg-nordic-100 transition-colors active:scale-[0.96] disabled:opacity-40 ${i ? "border-l border-input" : ""}`}
             >
               +{a === "snooze3" ? 3 : 7} d
@@ -1296,17 +1307,11 @@ function ChaseCard({
           ))}
           {item.source === "rentalReview" && <button onClick={() => act("snooze2months")} disabled={busy} className="px-1.5 py-0.5 bg-white text-muted-foreground hover:bg-nordic-100 border-l border-input disabled:opacity-40">+2 mån</button>}
         </span>
-        {item.source === "property" && (
-          <>
-            <QBtn disabled={busy} onClick={() => act("answered")}>
-              <Check className="h-3 w-3" />
-              Fick svar
-            </QBtn>
-            <QBtn disabled={busy} onClick={() => act("off_market")}>
-              <EyeOff className="h-3 w-3" />
-              Av marknaden
-            </QBtn>
-          </>
+        {item.source !== "rentalReview" && (
+          <QBtn disabled={busy} onClick={() => act("answered")}>
+            <Check className="h-3 w-3" />
+            Ta bort återkomst
+          </QBtn>
         )}
         <QBtn disabled={busy} onClick={onOpen} title="Öppna och skriv en anteckning">
           <NotebookPen className="h-3 w-3" />

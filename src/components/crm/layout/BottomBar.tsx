@@ -32,7 +32,7 @@ export function BottomBar() {
         <span className="font-semibold text-foreground">{counts.toInvoice}</span> ska faktureras
       </button>
       <button className="hover:text-foreground transition-colors" onClick={() => router.push("/crm")}>
-        <span className="font-semibold text-foreground">{counts.chaseLandlords}</span> jaga hyresvärdar
+        <span className="font-semibold text-foreground">{counts.chaseLandlords}</span> uthyrare att hantera
       </button>
 
       <span className="ml-auto text-muted-foreground/70">Så arbetar vi:</span>

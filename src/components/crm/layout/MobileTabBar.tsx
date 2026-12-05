@@ -120,7 +120,7 @@ export function MobileTabBar() {
               <QueueStat value={counts.openWithoutFollowUp} label="öppna uppdrag" onClick={() => go("/crm")} />
               <QueueStat value={counts.agreements} label="avtal" onClick={() => go("/crm")} />
               <QueueStat value={counts.toInvoice} label="ska faktureras" onClick={() => go("/crm")} />
-              <QueueStat value={counts.chaseLandlords} label="jaga hyresvärdar" onClick={() => go("/crm")} />
+              <QueueStat value={counts.chaseLandlords} label="uthyrare att hantera" onClick={() => go("/crm")} />
             </div>
           </div>
 

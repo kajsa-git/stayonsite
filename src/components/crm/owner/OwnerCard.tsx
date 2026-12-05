@@ -177,7 +177,7 @@ export function OwnerCard({ ownerId }: { ownerId: string }) {
           <InlineField label="E-post" value={owner.email ?? ""} placeholder="namn@…" onSave={(v) => saveField({ email: v || null })} />
           <InlineField label="Kontaktperson" value={owner.contactPerson ?? ""} onSave={(v) => saveField({ contactPerson: v || null })} />
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(5.5rem,0.6fr)] gap-2">
-            <InlineField label="Återkomst" value={owner.followUpDate ?? ""} type="date" onSave={(v) => saveField({ followUpDate: v || null })} />
+            <InlineField label="Återkomst" value={owner.followUpDate ?? ""} type="date" onSave={(v) => saveField({ followUpDate: v || null, manualFollowUp: !!v })} />
             <InlineField label="Tid" value={owner.followUpTime ?? ""} type="time" disabled={!owner.followUpDate} onSave={(v) => saveField({ followUpTime: v || null })} />
             <div className="col-span-2"><InlineField label="Anledning" value={owner.followUpReason ?? ""} onSave={(v) => saveField({ followUpReason: v || null })} /></div>
           </div>

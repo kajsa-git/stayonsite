@@ -10,13 +10,16 @@ import { computeQueueCounts } from "./queue-counts";
 
 const state = vi.hoisted(() => ({ db: null as unknown as TestDB }));
 vi.mock("./db", () => ({ get db() { return state.db; } }));
-vi.mock("./auth", () => ({ requireApprovedSession: vi.fn(async () => ({ user: { email: "test@example.com" } })) }));
+vi.mock("./auth", () => ({ requireApprovedSession: vi.fn(async () => ({ user: { id: "kajsa", email: "test@example.com" } })) }));
 vi.mock("./search-index", () => ({ indexProperty: vi.fn(async () => {}), indexOwner: vi.fn(async () => {}), indexRequest: vi.fn(async () => {}) }));
 vi.mock("./schedule-property-review", () => ({ schedulePropertyReview: vi.fn() }));
 import { GET as listProperties, POST as createProperty } from "../../../app/api/crm/properties/route";
 import { PATCH as patchProperty } from "../../../app/api/crm/properties/[id]/route";
 import { POST as postponeReview } from "../../../app/api/crm/properties/[id]/rental-review/route";
 import { GET as getQueues } from "../../../app/api/crm/queues/route";
+import { GET as getQueueCounts } from "../../../app/api/crm/queue-counts/route";
+import { PATCH as patchOutreach } from "../../../app/api/crm/outreach/[id]/route";
+import { PATCH as patchOwner } from "../../../app/api/crm/owners/[id]/route";
 import { applyRequestUpdate } from "./request-update";
 
 let cleanup: () => void;
@@ -91,13 +94,36 @@ describe("uppföljning av uthyrda bostäder", () => {
     const queues = await (await getQueues()).json();
     expect(queues.rentalReviews).toEqual([expect.objectContaining({ propertyId: "p1", source: "rentalReview" })]);
     const counts = await computeQueueCounts({ db: state.db, today });
-    expect(counts.chaseLandlords).toBe(queues.chaseLandlords.length + queues.rentalReviews.length);
+    expect(counts.chaseLandlords).toBe(queues.chaseLandlords.length);
     const response = await postponeReview(req({ action: "snooze2months" }, "POST"), context());
     expect(await response.json()).toMatchObject({ checkOn: addMonthsYmd(today, 2) });
     expect((await state.db.select().from(properties).where(eq(properties.id, "p1")))[0].status).toBe("rented");
     expect((await state.db.select().from(owners))[0].followUpDate).toBe("2026-11-04");
     expect((await state.db.select().from(ownerOutreach))[0].nextFollowUpDate).toBe("2026-11-04");
     expect(await dueRentalReviews(state.db, today)).toHaveLength(0);
+    expect(await state.db.select().from(outboxMessages)).toHaveLength(0);
+  });
+
+  it("sparar en egen återkomst via CRM och ändrar endast den valda raden", async () => {
+    const today = todayStockholm();
+    await state.db.update(owners).set({ followUpDate: today }).where(eq(owners.id, "o1"));
+    await state.db.update(ownerOutreach).set({ nextFollowUpDate: today }).where(eq(ownerOutreach.id, "outreach"));
+    expect((await (await getQueues()).json()).waitingLandlords).toHaveLength(2);
+
+    expect((await patchOwner(req({ followUpDate: today, manualFollowUp: true }), context("o1"))).status).toBe(200);
+    expect((await patchOutreach(req({ nextFollowUpDate: today, manualFollowUp: true }), context("outreach"))).status).toBe(200);
+    const scheduled = await (await getQueues()).json();
+    expect(scheduled.chaseLandlords).toEqual(expect.arrayContaining([
+      expect.objectContaining({ kind: "manual", reminderId: "o1" }),
+      expect.objectContaining({ kind: "manual", reminderId: "outreach" }),
+    ]));
+    expect((await (await getQueueCounts()).json()).chaseLandlords).toBe(2);
+
+    expect((await patchOutreach(req({ nextFollowUpDate: null }), context("outreach"))).status).toBe(200);
+    const after = await (await getQueues()).json();
+    expect(after.chaseLandlords).toEqual([expect.objectContaining({ kind: "manual", reminderId: "o1" })]);
+    expect((await (await getQueueCounts()).json()).chaseLandlords).toBe(1);
+    expect((await state.db.select().from(properties).where(eq(properties.id, "p2")))[0].status).toBe("available");
     expect(await state.db.select().from(outboxMessages)).toHaveLength(0);
   });
 

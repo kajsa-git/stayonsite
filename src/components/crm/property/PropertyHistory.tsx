@@ -101,7 +101,7 @@ export function PropertyHistory({ property }: { property: Property }) {
   const openRound = rounds.find((r) => isOpen(r.status)) ?? null;
   const concluded = rounds.filter((r) => TERMINAL.includes(r.status));
 
-  async function patchRound(id: string, patch: Partial<OwnerOutreach>, successMsg?: string) {
+  async function patchRound(id: string, patch: Partial<OwnerOutreach> & { manualFollowUp?: boolean }, successMsg?: string) {
     const res = await fetch(`/api/crm/outreach/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -293,7 +293,7 @@ function OpenRoundCard({
   onDelete,
 }: {
   round: OwnerOutreach;
-  onPatch: (id: string, patch: Partial<OwnerOutreach>, successMsg?: string) => Promise<void>;
+  onPatch: (id: string, patch: Partial<OwnerOutreach> & { manualFollowUp?: boolean }, successMsg?: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
 }) {
   const [date, setDate] = useState(round.nextFollowUpDate ?? "");
@@ -345,7 +345,7 @@ function OpenRoundCard({
             type="date"
             className={FIELD_CLS}
             value={date}
-            onChange={(e) => { setDate(e.target.value); if (!e.target.value) setTime(""); onPatch(round.id, { nextFollowUpDate: e.target.value || null }); }}
+            onChange={(e) => { setDate(e.target.value); if (!e.target.value) setTime(""); onPatch(round.id, { nextFollowUpDate: e.target.value || null, manualFollowUp: !!e.target.value }); }}
           />
         </div>
         <div className="flex flex-col gap-1">

@@ -1,3 +1,4 @@
+import { hasManualLandlordReminder } from "./landlord-day-queue";
 import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { z } from "zod";
@@ -339,6 +340,7 @@ async function markOwnerForFollowUp(ownerId: string, input: PropertyIntakeInput)
   const [owner] = await db.select().from(owners).where(eq(owners.id, ownerId));
   if (!owner) return;
 
+  const keepBooked = await hasManualLandlordReminder(db, "owner", owner.id, owner.followUpDate);
   await db
     .update(owners)
     .set({
@@ -349,7 +351,7 @@ async function markOwnerForFollowUp(ownerId: string, input: PropertyIntakeInput)
       contactPerson: input.ownerContactPerson ?? owner.contactPerson,
       phone: input.ownerPhone || owner.phone,
       email: input.ownerEmail ?? owner.email,
-      ...(input.husPublication
+      ...(keepBooked ? {} : input.husPublication
         ? (["Ny husägare från webb", "Nytt bostadsintag från webb"].includes(owner.followUpReason ?? "")
           ? { followUpDate: null, followUpTime: null, followUpReason: null }
           : {})
@@ -463,7 +465,9 @@ export async function createPropertyIntake(
     eq(ownerOutreach.propertyId, property.id), isNull(ownerOutreach.concludedAt),
   )).limit(1) : [];
   if (existingOutreach) {
-    await db.update(ownerOutreach).set({ nextFollowUpDate: today(), nextFollowUpTime: null, nextFollowUpReason: "Nytt bostadsintag: granska uppgifter och bilder" }).where(eq(ownerOutreach.id, existingOutreach.id));
+    if (!await hasManualLandlordReminder(db, "round", existingOutreach.id, existingOutreach.nextFollowUpDate)) {
+      await db.update(ownerOutreach).set({ nextFollowUpDate: today(), nextFollowUpTime: null, nextFollowUpReason: "Nytt bostadsintag: granska uppgifter och bilder" }).where(eq(ownerOutreach.id, existingOutreach.id));
+    }
   } else {
     await db.insert(ownerOutreach).values({
       id: nanoid(), propertyId: property.id, ownerId: property.ownerId, status: "ej_kontaktad",

@@ -2,10 +2,11 @@ import { requireApprovedSession } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
 import { plusDaysStockholm, todayStockholm } from "@/lib/crm/date";
 import { hasSignedMoveInContract } from "@/lib/crm/move-checklists";
-import { companies, contacts, emails, inboxMessages, matches, notes, owners, ownerOutreach, properties, requests } from "@/lib/crm/schema";
+import { companies, contacts, emails, inboxMessages, notes, requests } from "@/lib/crm/schema";
 import { and, asc, eq, gte, inArray, isNotNull, isNull, lte, max, or, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { dueRentalReviews } from "@/lib/crm/rental-review";
+import { dueLandlordReminders } from "@/lib/crm/landlord-day-queue";
 
 const ACTIVE_STATUSES = ["incoming", "matching"] as const;
 const OPEN_STATUSES = ["incoming", "matching", "won"] as const;
@@ -26,7 +27,7 @@ export async function GET() {
   const today = todayStockholm();
 
   // Wave 1: alla köer + chase-data parallellt
-  const [followUpCompanies, activeRequestRows, wonRequestRows, chaseOwners, ownerFollowUps, renewalRows, rentalReviewRows] = await Promise.all([
+  const [followUpCompanies, activeRequestRows, wonRequestRows, landlordReminders, renewalRows, rentalReviewRows] = await Promise.all([
     // Återkomster: företag med återkomst idag eller försenad
     db
       .select()
@@ -47,35 +48,7 @@ export async function GET() {
       .from(requests)
       .where(eq(requests.status, "won")),
 
-    // Chase: öppna kontaktrundor vars nästa-uppföljning passerat.
-    // (Förslags-jakten togs bort 2026-07-13 — skickat erbjudande sätter i stället
-    // återkomst på KUNDEN; når vi inte uthyraren avböjs förslaget helt enkelt.)
-    db
-      .select({
-        propertyId: ownerOutreach.propertyId,
-        address: properties.address,
-        ownerId: owners.id,
-        ownerName: owners.name,
-        ownerPhone: owners.phone,
-        ownerFollowUpDate: ownerOutreach.nextFollowUpDate,
-        ownerFollowUpTime: ownerOutreach.nextFollowUpTime,
-        ownerReason: ownerOutreach.nextFollowUpReason,
-      })
-      .from(ownerOutreach)
-      .leftJoin(properties, eq(ownerOutreach.propertyId, properties.id))
-      .leftJoin(owners, eq(properties.ownerId, owners.id))
-      .where(
-        and(
-          isNull(ownerOutreach.concludedAt),
-          lte(ownerOutreach.nextFollowUpDate, today),
-        ),
-      ),
-
-    // Återkomster på själva uthyraren är separata från en bostads kontaktrunda.
-    db.select({
-      ownerId: owners.id, ownerName: owners.name, ownerPhone: owners.phone,
-      date: owners.followUpDate, time: owners.followUpTime, reason: owners.followUpReason,
-    }).from(owners).where(lte(owners.followUpDate, today)),
+    dueLandlordReminders(db, today, session.user?.id),
 
     // Förlängningar: vunna/fakturerade affärer vars slutdatum är inom −7…+30 dagar.
     // Löpande avtal (endDateOngoing) har inget slut att bevaka.
@@ -223,66 +196,8 @@ export async function GET() {
     }))
     .filter((c) => c.openRequests.length > 0);
 
-  // Dedupa chase-rader per objekt
-  type Acc = {
-    propertyId: string;
-    address: string | null;
-    ownerId: string | null;
-    ownerName: string | null;
-    ownerPhone: string | null;
-    followUps: { date: string; time: string | null; reason: string | null }[];
-    includesOwnerFollowUp: boolean;
-  };
-  const byProperty = new Map<string, Acc>();
-  const ensure = (id: string): Acc => {
-    let e = byProperty.get(id);
-    if (!e) {
-      e = { propertyId: id, address: null, ownerId: null, ownerName: null, ownerPhone: null, followUps: [], includesOwnerFollowUp: false };
-      byProperty.set(id, e);
-    }
-    return e;
-  };
-  for (const o of chaseOwners) {
-    const e = ensure(o.propertyId);
-    e.address ??= o.address ?? null;
-    e.ownerId ??= o.ownerId ?? null;
-    e.ownerName ??= o.ownerName ?? null;
-    e.ownerPhone ??= o.ownerPhone ?? null;
-    if (o.ownerFollowUpDate) e.followUps.push({ date: o.ownerFollowUpDate, time: o.ownerFollowUpTime, reason: o.ownerReason });
-  }
-  // Ett kort per uthyrare: har uthyraren både en förfallen återkomst på kortet och en
-  // förfallen kontaktrunda, viks återkomsten in i (första) bostadskortet i stället för
-  // att ligga som ett eget kort bredvid. Snabbvalen flyttar då båda datumen.
-  const dueOwnerFollowUp = new Map(ownerFollowUps.map((o) => [o.ownerId, o]));
-  const mergedOwnerIds = new Set<string>();
-  for (const e of byProperty.values()) {
-    const o = e.ownerId ? dueOwnerFollowUp.get(e.ownerId) : undefined;
-    if (!o || mergedOwnerIds.has(o.ownerId)) continue;
-    mergedOwnerIds.add(o.ownerId);
-    e.includesOwnerFollowUp = true;
-    if (o.date) e.followUps.push({ date: o.date, time: o.time, reason: o.reason });
-  }
-  const chaseLandlords = [
-    ...[...byProperty.values()].map((e) => {
-      const next = [...e.followUps].sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "99:99").localeCompare(b.time ?? "99:99"))[0];
-      return {
-        source: "property" as const, propertyId: e.propertyId, address: e.address,
-        ownerId: e.ownerId, ownerName: e.ownerName, ownerPhone: e.ownerPhone,
-        earliestDate: next?.date ?? null, earliestTime: next?.time ?? null,
-        reason: next?.reason ?? e.followUps.find((f) => f.reason)?.reason ?? null,
-        includesOwnerFollowUp: e.includesOwnerFollowUp,
-      };
-    }),
-    ...ownerFollowUps.filter((o) => !mergedOwnerIds.has(o.ownerId)).map((o) => ({
-      source: "owner" as const, propertyId: null, address: null,
-      ownerId: o.ownerId, ownerName: o.ownerName, ownerPhone: o.ownerPhone,
-      earliestDate: o.date, earliestTime: o.time, reason: o.reason,
-    })),
-  ].sort((a, b) =>
-    (a.source === b.source ? 0 : a.source === "property" ? -1 : 1)
-    || (a.earliestDate ?? "").localeCompare(b.earliestDate ?? "")
-    || (a.earliestTime ?? "99:99").localeCompare(b.earliestTime ?? "99:99"),
-  );
+  const chaseLandlords = landlordReminders.filter((row) => row.kind !== "waiting");
+  const waitingLandlords = landlordReminders.filter((row) => row.kind === "waiting");
 
   // Förlängningar: hoppa över företag som redan har en INPLANERAD framtida återkomst
   // (då är kontakten redan schemalagd — dubbelnag hjälper ingen).
@@ -311,5 +226,5 @@ export async function GET() {
     earliestDate: r.checkOn, earliestTime: null,
     reason: "Uthyrd – kontrollera om tillgängligheten har ändrats",
   }));
-  return NextResponse.json({ followUps, openWithoutFollowUp, agreements, toInvoice, chaseLandlords, rentalReviews, renewals });
+  return NextResponse.json({ followUps, openWithoutFollowUp, agreements, toInvoice, chaseLandlords, waitingLandlords, rentalReviews, renewals });
 }

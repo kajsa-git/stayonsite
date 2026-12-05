@@ -1,3 +1,4 @@
+import { ensureLandlordReminderSchema, saveManualLandlordReminder } from "@/lib/crm/landlord-day-queue";
 import { requireApprovedSession } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
 import { ownerOutreach } from "@/lib/crm/schema";
@@ -46,7 +47,15 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "No fields to update" }, { status: 400 });
   }
 
-  const [row] = await db.update(ownerOutreach).set(patch).where(eq(ownerOutreach.id, id)).returning();
+  const writesDate = "nextFollowUpDate" in patch;
+  if (writesDate) await ensureLandlordReminderSchema(db);
+  const [row] = writesDate ? await db.transaction(async (tx) => {
+    const rows = await tx.update(ownerOutreach).set(patch).where(eq(ownerOutreach.id, id)).returning();
+    if (rows.length) await saveManualLandlordReminder(tx, "round", id,
+      typeof patch.nextFollowUpDate === "string" ? patch.nextFollowUpDate : null,
+      body.manualFollowUp === true ? session.user?.id : undefined);
+    return rows;
+  }) : await db.update(ownerOutreach).set(patch).where(eq(ownerOutreach.id, id)).returning();
   if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json(row);
 }

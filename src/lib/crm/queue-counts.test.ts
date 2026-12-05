@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { computeQueueCounts } from "./queue-counts";
+import { dueLandlordReminders, ensureLandlordReminderSchema, saveManualLandlordReminder } from "./landlord-day-queue";
 import { companies, inboxMessages, outboxMessages, ownerOutreach, owners, properties, requests } from "./schema";
 import { createTestDb, type TestDB } from "./test-db";
 
@@ -48,7 +49,7 @@ describe("computeQueueCounts", () => {
       openWithoutFollowUp: 1,
       agreements: 1,
       toInvoice: 1,
-      chaseLandlords: 1,
+      chaseLandlords: 0,
       moveSchedule: 2, // r-won inflytt 07-16 + r-inv avflytt 07-20, båda ≤ 2026-07-22
       replies: 1,
       drafts: 1,
@@ -62,15 +63,40 @@ describe("computeQueueCounts", () => {
     expect(c.renewals).toBe(0);
   });
 
-  it("viker in uthyrarens återkomst i bostadens kontaktrunda — ett kort per uthyrare", async () => {
+  it("skiljer egna återkomster från äldre eller väntande kort", async () => {
+    await ensureLandlordReminderSchema(db);
+    await saveManualLandlordReminder(db, "round", "or1", "2026-07-14", "kajsa");
     await db.update(owners).set({ followUpDate: TODAY, followUpTime: "16:30" }).where(eq(owners.id, "o1"));
+    const list = await dueLandlordReminders(db, TODAY, "kajsa");
+    expect(list.map(({ kind, reminderId }) => [kind, reminderId])).toEqual([["manual", "or1"], ["waiting", "o1"]]);
+    expect((await computeQueueCounts({ db, today: TODAY, actorId: "kajsa" })).chaseLandlords).toBe(1);
+    expect((await computeQueueCounts({ db, today: TODAY, actorId: "another" })).chaseLandlords).toBe(0);
+    await db.update(ownerOutreach).set({ nextFollowUpDate: "2026-07-13" }).where(eq(ownerOutreach.id, "or1"));
+    expect((await computeQueueCounts({ db, today: TODAY, actorId: "kajsa" })).chaseLandlords).toBe(0);
+    expect((await dueLandlordReminders(db, TODAY, "kajsa")).map((row) => row.kind)).toEqual(["waiting", "waiting"]);
+  });
+
+  it("räknar nya webbintag där någon behöver granska men inte när kontakten väntar", async () => {
+    await db.insert(owners).values([{ id: "o2", name: "Ny", followUpDate: TODAY, followUpReason: "Ny husägare från webb" }]);
+    await db.update(owners).set({ followUpDate: TODAY, followUpReason: "Nytt bostadsintag från webb" }).where(eq(owners.id, "o1"));
+    await db.update(ownerOutreach).set({ nextFollowUpReason: "Nytt bostadsintag: granska uppgifter och bilder" }).where(eq(ownerOutreach.id, "or1"));
+    await db.update(properties).set({ contentReviewStatus: "needs_review" }).where(eq(properties.id, "p1"));
+    expect((await dueLandlordReminders(db, TODAY)).map(({ kind, reminderId }) => [kind, reminderId]))
+      .toEqual([["action", "or1"], ["action", "o2"]]);
+    expect((await computeQueueCounts({ db, today: TODAY })).chaseLandlords).toBe(2);
+
+    await db.update(properties).set({ contentReviewStatus: "checking" }).where(eq(properties.id, "p1"));
     expect((await computeQueueCounts({ db, today: TODAY })).chaseLandlords).toBe(1);
-    await db.update(owners).set({ followUpDate: "2026-07-16" }).where(eq(owners.id, "o1"));
+    await db.update(properties).set({ contentReviewStatus: "approved", published: true }).where(eq(properties.id, "p1"));
     expect((await computeQueueCounts({ db, today: TODAY })).chaseLandlords).toBe(1);
   });
 
-  it("räknar uthyrarens återkomst som eget kort när ingen kontaktrunda är förfallen", async () => {
-    await db.insert(owners).values([{ id: "o2", name: "Annan uthyrare", followUpDate: TODAY }]);
-    expect((await computeQueueCounts({ db, today: TODAY })).chaseLandlords).toBe(2);
+  it("räknar en uttryckligen bokad återkomst även om gamla anledningen var webbintag", async () => {
+    await ensureLandlordReminderSchema(db);
+    await db.update(owners).set({ followUpDate: TODAY, followUpReason: "Ny husägare från webb" }).where(eq(owners.id, "o1"));
+    await saveManualLandlordReminder(db, "owner", "o1", TODAY, "kajsa");
+    expect((await dueLandlordReminders(db, TODAY, "kajsa")).find((row) => row.reminderId === "o1")?.kind).toBe("manual");
+    await saveManualLandlordReminder(db, "owner", "o1", null);
+    expect((await dueLandlordReminders(db, TODAY, "kajsa")).find((row) => row.reminderId === "o1")?.kind).toBe("action");
   });
 });

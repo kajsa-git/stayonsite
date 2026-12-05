@@ -25,7 +25,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const { id } = await params;
   // Whitelist, klockslag, telefonnormalisering och sökindex bor i src/lib/crm/entity-write.ts.
-  const result = await updateOwner(id, await req.json());
+  const body = await req.json();
+  const result = await updateOwner(id, body, {
+    manualFollowUpActor: body.manualFollowUp === true ? session.user?.id : undefined,
+  });
   if (result.ok === false) return NextResponse.json({ error: result.error }, { status: result.status });
   return NextResponse.json(result.row);
 }

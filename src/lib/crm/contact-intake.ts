@@ -1,3 +1,4 @@
+import { hasManualLandlordReminder } from "./landlord-day-queue";
 import { desc, eq, or } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { todayStockholm } from "./date";
@@ -347,13 +348,13 @@ async function markOwnerForWebFollowUp(
   submission: WebSubmission,
   contact: { email: string | null; phone: string | null },
 ): Promise<Owner> {
+  const keepBooked = await hasManualLandlordReminder(db, "owner", owner.id, owner.followUpDate);
   const [updated] = await db
     .update(owners)
     .set({
       email: contact.email ?? owner.email,
       phone: contact.phone ?? owner.phone,
-      followUpDate: today(),
-      followUpReason: "Ny husägare från webb",
+      ...(keepBooked ? {} : { followUpDate: today(), followUpTime: null, followUpReason: "Ny husägare från webb" }),
       notes: appendNote(owner.notes, sourceNotes(submission, [
         clean(submission.fields.bedrooms) ? `Sovrum: ${clean(submission.fields.bedrooms)}` : null,
         clean(submission.fields.postalCode) ? `Postnummer: ${clean(submission.fields.postalCode)}` : null,

@@ -1,3 +1,4 @@
+import { hasManualLandlordReminder } from "../landlord-day-queue";
 // Svarsmotorns körning: nya inkommande meddelanden → kontext → modell → regler →
 // utskick, utkast eller överlämning till Kajsa. Plus uppföljningar och inlärning
 // av Kajsas ändringar i utkasten.
@@ -199,7 +200,8 @@ async function notifyKajsa(db: DB, party: Party, reason: string): Promise<void> 
   }
   if (party.ownerId) {
     const [o] = await db.select({ followUpDate: owners.followUpDate }).from(owners).where(eq(owners.id, party.ownerId));
-    if (o && (!o.followUpDate || o.followUpDate > today)) {
+    if (o && (!o.followUpDate || o.followUpDate > today) &&
+      !await hasManualLandlordReminder(db, "owner", party.ownerId, o.followUpDate)) {
       await db.update(owners).set({ followUpDate: today, followUpTime: time, followUpReason: label }).where(eq(owners.id, party.ownerId));
     }
     // Anteckning på bostaden när uthyraren bara har en – annars vet vi inte vilken det gäller.

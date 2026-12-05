@@ -7,5 +7,5 @@ export async function GET() {
   const session = await requireApprovedSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  return NextResponse.json(await computeQueueCounts());
+  return NextResponse.json(await computeQueueCounts({ actorId: session.user?.id }));
 }

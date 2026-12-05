@@ -6,8 +6,8 @@ import { addDaysYmd, todayStockholm } from "./date";
 import { db as defaultDb } from "./db";
 import { hasSignedMoveInContract } from "./move-checklists";
 import * as schema from "./schema";
-import { companies, inboxMessages, outboxMessages, owners, ownerOutreach, properties, requests } from "./schema";
-import { dueRentalReviews } from "./rental-review";
+import { companies, inboxMessages, outboxMessages, requests } from "./schema";
+import { dueLandlordReminders } from "./landlord-day-queue";
 
 type DB = LibSQLDatabase<typeof schema>;
 
@@ -23,7 +23,7 @@ export interface QueueCounts {
   renewals: number;
 }
 
-export async function computeQueueCounts(opts?: { db?: DB; today?: string }): Promise<QueueCounts> {
+export async function computeQueueCounts(opts?: { db?: DB; today?: string; actorId?: string }): Promise<QueueCounts> {
   const db = opts?.db ?? defaultDb;
   // Samma svenska "idag" som /api/crm/queues, så badge-räknarna och kö-kolumnerna
   // aldrig glider isär runt midnatt.
@@ -31,7 +31,7 @@ export async function computeQueueCounts(opts?: { db?: DB; today?: string }): Pr
   // Markör-fönster: flyttar den närmaste veckan (overdue räknas också).
   const horizon = addDaysYmd(today, 7);
 
-  const [followUps, openWithoutFollowUpRows, wonRows, chaseOwnerProps, dueOwners, moveRows, unreadReplies, draftRows, renewalRows, rentalReviewRows] = await Promise.all([
+  const [followUps, openWithoutFollowUpRows, wonRows, landlordReminders, moveRows, unreadReplies, draftRows, renewalRows] = await Promise.all([
     db.select({ id: companies.id }).from(companies).where(lte(companies.followUpDate, today)),
 
     // Öppna uppdrag: företag med incoming/matching + followUpDate IS NULL
@@ -52,15 +52,7 @@ export async function computeQueueCounts(opts?: { db?: DB; today?: string }): Pr
       .from(requests)
       .where(eq(requests.status, "won")),
 
-    // Förslags-jakten borttagen 2026-07-13 — bara kontaktrundorna jagar uthyrare.
-    db
-      .select({ propertyId: ownerOutreach.propertyId, ownerId: properties.ownerId })
-      .from(ownerOutreach)
-      .leftJoin(properties, eq(ownerOutreach.propertyId, properties.id))
-      .where(and(isNull(ownerOutreach.concludedAt), lte(ownerOutreach.nextFollowUpDate, today))),
-
-    db.select({ id: owners.id }).from(owners).where(lte(owners.followUpDate, today)),
-
+    dueLandlordReminders(db, today, opts?.actorId),
 
     // In-/avflyttningar att hantera: aktiva uppdrag med datum.
     db
@@ -97,17 +89,7 @@ export async function computeQueueCounts(opts?: { db?: DB; today?: string }): Pr
           isNull(requests.moveOutDoneAt),
         ),
       ),
-    dueRentalReviews(db, today),
   ]);
-
-  const chaseProps = new Set<string>();
-  const chaseOwnerIds = new Set<string>();
-  for (const o of chaseOwnerProps) {
-    chaseProps.add(o.propertyId);
-    if (o.ownerId) chaseOwnerIds.add(o.ownerId);
-  }
-  // Samma regel som /api/crm/queues: uthyrarens återkomst viks in i bostadskortet.
-  const ownOwnerCards = dueOwners.filter((o) => !chaseOwnerIds.has(o.id)).length;
 
   const agreementCompanies = new Set<string>();
   const toInvoiceCompanies = new Set<string>();
@@ -128,7 +110,7 @@ export async function computeQueueCounts(opts?: { db?: DB; today?: string }): Pr
     openWithoutFollowUp: openWithoutFollowUpRows.length,
     agreements: agreementCompanies.size,
     toInvoice: toInvoiceCompanies.size,
-    chaseLandlords: chaseProps.size + ownOwnerCards + rentalReviewRows.length,
+    chaseLandlords: landlordReminders.filter((row) => row.kind !== "waiting").length,
     moveSchedule,
     replies: unreadReplies.length,
     drafts: draftRows.length,
