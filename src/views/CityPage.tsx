@@ -104,6 +104,27 @@ const LOCAL_GUIDES: Record<string, LocalGuide[]> = {
       description: 'Så hänger revisionsdatum, inpassering och inflyttning ihop när ni planerar boendet.',
     },
   ],
+  osthammar: [
+    {
+      href: '/blogg/boende-karnkraftverk-revision-projekt',
+      title: 'Boende vid kärnkraftverk',
+      description: 'Så hänger revisionsdatum, inpassering och inflyttning ihop när ni planerar boendet.',
+    },
+  ],
+  varberg: [
+    {
+      href: '/blogg/boende-karnkraftverk-revision-projekt',
+      title: 'Boende vid kärnkraftverk',
+      description: 'Så hänger revisionsdatum, inpassering och inflyttning ihop när ni planerar boendet.',
+    },
+  ],
+  smedjebacken: [
+    {
+      href: '/blogg/personalboende-dalarna-falun-borlange-ludvika',
+      title: 'Personalboende i Dalarna',
+      description: 'Jämför Falun, Borlänge och Ludvika utifrån arbetsplats och aktuell projekttidplan.',
+    },
+  ],
   gavle: [
     {
       href: '/blogg/foretagsbostader-gavle-rattscentrum-nyhamn-guide-2026',

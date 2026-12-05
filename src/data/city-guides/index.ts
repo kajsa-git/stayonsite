@@ -11,6 +11,9 @@ import { norrtaljeGuide } from './norrtalje';
 import { sandvikenGuide } from './sandviken';
 import { vaggerydGuide } from './vaggeryd';
 import { vaxjoGuide } from './vaxjo';
+import { osthammarGuide } from './osthammar';
+import { varbergGuide } from './varberg';
+import { smedjebackenGuide } from './smedjebacken';
 import type { GuideCityContent } from './common';
 
 export const cityGuideContent = {
@@ -27,4 +30,7 @@ export const cityGuideContent = {
   sandviken: sandvikenGuide,
   vaggeryd: vaggerydGuide,
   vaxjo: vaxjoGuide,
+  osthammar: osthammarGuide,
+  varberg: varbergGuide,
+  smedjebacken: smedjebackenGuide,
 } satisfies Record<string, GuideCityContent>;

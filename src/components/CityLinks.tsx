@@ -22,6 +22,8 @@ const FEATURED: { slug: string; hook: Record<AvailableLanguages, string> }[] = [
   { slug: 'ludvika', hook: { sv: 'Hitachi Energy och nätutbyggnad', en: 'Hitachi Energy and grid expansion', pl: 'Hitachi Energy i rozbudowa sieci' } },
   { slug: 'vasteras', hook: { sv: 'Hitachi Energy och Mälarenergi', en: 'Hitachi Energy and Mälarenergi', pl: 'Hitachi Energy i Mälarenergi' } },
   { slug: 'oskarshamn', hook: { sv: 'OKG i Simpevarp och industrin', en: 'OKG in Simpevarp and local industry', pl: 'OKG w Simpevarp i przemysł' } },
+  { slug: 'osthammar', hook: { sv: 'Forsmark och SKB:s slutförvar', en: 'Forsmark and the SKB repository', pl: 'Forsmark i składowisko SKB' } },
+  { slug: 'varberg', hook: { sv: 'Ringhals revisioner och avveckling', en: 'Ringhals outages and decommissioning', pl: 'Remonty i likwidacja Ringhals' } },
   { slug: 'monsteras', hook: { sv: 'Södra Cell och industriservice', en: 'Södra Cell and industrial services', pl: 'Södra Cell i usługi przemysłowe' } },
 ];
 

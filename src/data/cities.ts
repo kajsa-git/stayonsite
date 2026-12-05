@@ -71,6 +71,8 @@ export interface City {
   nearby: string[];
   /** Orter i samma kommun vars publicerade boenden också visas på stadssidan. */
   listingLocalities?: string[];
+  /** Egen svensk sidtitel när arbetsplatsen är det folk söker på (t.ex. Forsmark), annars standardmallen. */
+  metaTitle?: string;
 }
 
 export const cities: City[] = [
@@ -449,7 +451,7 @@ export const cities: City[] = [
         answer: ls('Ja, kontrakten i Uppsala har 30 dagars flexibilitet så ni kan justera bemanning.', 'Yes, Uppsala agreements carry 30-day flexibility so you can adjust staffing.', 'Tak, umowy w Uppsali mają 30-dniową elastyczność, abyście mogli zmieniać obsadę.')
       }
     ],
-    nearby: ['stockholm', 'vasteras']
+    nearby: ['stockholm', 'osthammar']
   },
   {
     slug: 'vasteras',
@@ -2458,7 +2460,7 @@ export const cities: City[] = [
         )
       }
     ],
-    nearby: ['helsingborg', 'jonkoping']
+    nearby: ['varberg', 'helsingborg']
   },
   {
     slug: 'falun',
@@ -2678,7 +2680,7 @@ export const cities: City[] = [
         )
       }
     ],
-    nearby: ['falun', 'karlstad']
+    nearby: ['smedjebacken', 'falun']
   },
   {
     slug: 'nykoping',
@@ -2998,9 +3000,52 @@ export const cities: City[] = [
     ),
     listingLocalities: ['Braås', 'Rottne', 'Lammhult', 'Ingelstad', 'Gemla', 'Åryd', 'Alvesta'],
     ...cityGuideContent.vaxjo
-  }
+  },
+  {
+    slug: 'osthammar',
+    name: 'Östhammar',
+    metaTitle: 'Personalboende vid Forsmark – Östhammar & Öregrund | StayOnSite',
+    region: 'Uppsala län',
+    population: '22 000',
+    coordinates: [60.2585, 18.3727],
+    keywords: lk(
+      ['personalboende forsmark', 'boende forsmark', 'boende revision forsmark', 'personalboende östhammar', 'företagsboende östhammar', 'boende östhammar', 'boende öregrund', 'personalboende öregrund', 'boende gimo', 'boende skb slutförvar', 'montörboende forsmark', 'byggboende forsmark'],
+      ['accommodation forsmark', 'forsmark contractor accommodation', 'worker accommodation osthammar', 'corporate housing osthammar', 'forsmark outage housing', 'spent fuel repository forsmark accommodation'],
+      ['zakwaterowanie forsmark', 'noclegi forsmark', 'kwatery pracownicze östhammar', 'noclegi dla pracowników forsmark szwecja']
+    ),
+    listingLocalities: ['Öregrund', 'Gimo', 'Alunda', 'Hargshamn', 'Österbybruk', 'Forsmark'],
+    ...cityGuideContent.osthammar
+  },
+  {
+    slug: 'varberg',
+    name: 'Varberg',
+    metaTitle: 'Personalboende vid Ringhals – Varberg & Väröbacka | StayOnSite',
+    region: 'Hallands län',
+    population: '68 000',
+    coordinates: [57.1057, 12.2502],
+    keywords: lk(
+      ['personalboende ringhals', 'boende ringhals', 'boende revision ringhals', 'personalboende varberg', 'företagsboende varberg', 'företagsbostäder varberg', 'företagslägenhet varberg', 'boende väröbacka', 'boende varberg', 'montörboende ringhals', 'byggboende varberg'],
+      ['accommodation ringhals', 'ringhals contractor accommodation', 'worker accommodation varberg', 'corporate housing varberg', 'ringhals outage housing'],
+      ['zakwaterowanie ringhals', 'noclegi ringhals', 'kwatery pracownicze varberg', 'noclegi dla pracowników varberg szwecja']
+    ),
+    listingLocalities: ['Väröbacka', 'Värö', 'Bua', 'Tångaberg', 'Frillesås', 'Veddige', 'Träslövsläge'],
+    ...cityGuideContent.varberg
+  },
+  {
+    slug: 'smedjebacken',
+    name: 'Smedjebacken',
+    region: 'Dalarnas län',
+    population: '11 000',
+    coordinates: [60.1406, 15.4122],
+    keywords: lk(
+      ['personalboende smedjebacken', 'boende smedjebacken', 'företagsboende smedjebacken', 'boende ecodatacenter smedjebacken', 'boende datacenter smedjebacken', 'boende söderbärke', 'boende ovako smedjebacken', 'montörboende smedjebacken', 'byggboende smedjebacken'],
+      ['corporate housing smedjebacken', 'ecodatacenter smedjebacken accommodation', 'worker accommodation smedjebacken', 'contractor housing smedjebacken'],
+      ['zakwaterowanie smedjebacken', 'noclegi ecodatacenter smedjebacken', 'kwatery pracownicze smedjebacken']
+    ),
+    listingLocalities: ['Söderbärke', 'Vad', 'Morgårdshammar'],
+    ...cityGuideContent.smedjebacken
+  },
 ];
-
 export const citySlugs = cities.map((city) => city.slug);
 
 export const getCityBySlug = (slug: string): City | undefined => {

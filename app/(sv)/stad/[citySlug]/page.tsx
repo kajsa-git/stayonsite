@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ citySlug:
   const pl = `https://www.stayonsite.se/pl/zakwaterowanie/${city.slug}`
 
   return buildMetadata({
-    title: `Företagsboende & företagsbostäder i ${city.name} | StayOnSite`,
+    title: city.metaTitle ?? `Företagsboende & företagslägenheter i ${city.name} | StayOnSite`,
     description: city.pageContent
       ? getLocalizedText(city.pageContent.metadataDescription, 'sv')
       : `Möblerade företagsbostäder, personalboende och företagslägenheter i ${city.name} från 5 900 kr/mån. Boendeplan med adresser och priser inom 24 timmar.`,
