@@ -12,6 +12,7 @@ vi.mock("./search-index", () => ({
 }));
 import { mapWebSubmissionToCrm, type WebSubmission } from "./contact-intake";
 import { companies, contacts, requests } from "./schema";
+import { todayStockholm } from "./date";
 
 let cleanup: () => void;
 beforeEach(async () => {
@@ -45,6 +46,37 @@ describe("återkommande webbförfrågan", () => {
 
     const [k] = await state.db.select().from(contacts).where(eq(contacts.id, "k1"));
     expect(k).toMatchObject({ name: "Anna Andersson", phone: "+46701111111" });
+  });
+
+  it("lägger en återkommande kund i Återkomster idag när återkomsten låg längre fram", async () => {
+    await state.db.update(companies).set({ followUpDate: "2099-01-01", followUpTime: "09:00", followUpReason: "Väntar svar" }).where(eq(companies.id, "c1"));
+    await state.db.insert(contacts).values({ id: "k1", companyId: "c1", email: "anna@gmail.com", isPrimary: true });
+
+    await mapWebSubmissionToCrm(quickInquiry({ email: "anna@gmail.com", phone: "0706842162" }));
+
+    const [c] = await state.db.select().from(companies).where(eq(companies.id, "c1"));
+    expect(c.followUpDate).toBe(todayStockholm());
+    expect(c.followUpTime).toMatch(/^\d{2}:\d{2}$/);
+    expect(c.followUpReason).toMatch(/^Ny webbförfrågan #\d+$/);
+  });
+
+  it("rör inte en återkomst som redan är försenad", async () => {
+    await state.db.update(companies).set({ followUpDate: "2020-01-01", followUpReason: "Ring om avtalet" }).where(eq(companies.id, "c1"));
+    await state.db.insert(contacts).values({ id: "k1", companyId: "c1", email: "anna@gmail.com", isPrimary: true });
+
+    await mapWebSubmissionToCrm(quickInquiry({ email: "anna@gmail.com", phone: "0706842162" }));
+
+    const [c] = await state.db.select().from(companies).where(eq(companies.id, "c1"));
+    expect(c).toMatchObject({ followUpDate: "2020-01-01", followUpReason: "Ring om avtalet" });
+  });
+
+  it("ett nytt bolag hamnar i Återkomster idag", async () => {
+    const result = await mapWebSubmissionToCrm(quickInquiry({ email: "ny@gmail.com", phone: "0701234567" }));
+
+    const id = result && "company" in result ? result.company.id : "";
+    const [c] = await state.db.select().from(companies).where(eq(companies.id, id));
+    expect(c.followUpDate).toBe(todayStockholm());
+    expect(c.followUpReason).toMatch(/^Ny webbförfrågan #\d+$/);
   });
 
   it("fyller i mejl när matchningen sker på telefon", async () => {

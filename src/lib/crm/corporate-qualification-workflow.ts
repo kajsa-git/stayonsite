@@ -9,7 +9,7 @@ import {
   corporateQualificationRecipient,
   type CorporateQualificationSubmissionLike,
 } from "./corporate-qualification-email";
-import { addDaysYmd, todayStockholm } from "./date";
+import { addDaysYmd, timeStockholm, todayStockholm } from "./date";
 import { db } from "./db";
 import {
   gmailAutomationUserId,
@@ -315,7 +315,7 @@ export async function sendCorporateQualificationEmail(args: {
     }
 
     const stateStatus = args.submission.formType === "project-brief" ? "complete" : "pending";
-    const followUpDate = nextBusinessDay(todayStockholm());
+    const requestRef = `#${request.requestNumber ?? request.id}`;
     await db.transaction(async (tx) => {
       await tx.insert(emails).values({
         id: nanoid(),
@@ -359,10 +359,15 @@ export async function sendCorporateQualificationEmail(args: {
         ].join("\n"),
         source: "crm",
       });
+      // Speed to lead: en ny förfrågan ska synas i Återkomster direkt, så att
+      // Kajsa kan ringa medan kvalificeringsmejlet väntar på svar. Hon bokar
+      // själv nästa återkomst efter samtalet.
       await tx.update(companies).set({
-        followUpDate,
-        followUpReason: stateStatus === "complete" ? "Projektbrief inkommet – granska" : "Väntar svar på kvalificeringsmejl",
-        followUpTime: "09:00",
+        followUpDate: todayStockholm(),
+        followUpReason: stateStatus === "complete"
+          ? `Projektbrief inkommet ${requestRef} – granska och ring`
+          : `Ny förfrågan ${requestRef} – ring direkt (kvalificeringsmejl skickat)`,
+        followUpTime: timeStockholm(),
         updatedAt: now,
       }).where(eq(companies.id, company.id));
     });

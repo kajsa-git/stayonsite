@@ -11,6 +11,11 @@ export function todayStockholm(now = new Date()): string {
   return now.toLocaleDateString("en-CA", { timeZone: TZ });
 }
 
+// Klockslag i svensk tid som "HH:MM" (samma format som followUpTime).
+export function timeStockholm(now = new Date()): string {
+  return now.toLocaleTimeString("sv-SE", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
 // Ett YYYY-MM-DD-datum + n dagar. Räknas på en UTC-midnatt av datumet så att
 // själva additionen är DST-/tidszonsoberoende.
 export function addDaysYmd(ymd: string, n: number): string {

@@ -1,7 +1,7 @@
 import { hasManualLandlordReminder } from "./landlord-day-queue";
 import { desc, eq, or } from "drizzle-orm";
 import { nanoid } from "nanoid";
-import { todayStockholm } from "./date";
+import { timeStockholm, todayStockholm } from "./date";
 import { cleanScrapedSiteName, normalizeCompanyName, privatePersonLabel } from "./company-name";
 import { db } from "./db";
 import { normalizePhoneForStorage } from "./phone-links";
@@ -218,8 +218,6 @@ async function ensureCompanyAndContact({
       name: await companyNameFor({ companyName, name: name ?? null, email, phone }),
       leadSource: "webb",
       languages: [submission.locale],
-      followUpDate: today(),
-      followUpReason: "Ny webbförfrågan",
     })
     .returning();
 
@@ -250,6 +248,25 @@ export function quickBriefExtras(f: Record<string, string | undefined>) {
   const budgetAmount = int(clean(f.budget)?.replace(/[^\d]/g, "")) || null;
   const budgetCurrency: "SEK" | "EUR" = clean(f.budget_valuta) === "EUR" ? "EUR" : "SEK";
   return { startDate, budgetAmount, budgetCurrency };
+}
+
+// Speed to lead: en ny webbförfrågan ska synas i Återkomster direkt — även från
+// en återkommande kund vars återkomst ligger längre fram. En återkomst som redan
+// förfaller idag eller är försenad lämnas orörd; kortet syns ändå i listan.
+async function surfaceNewRequestInFollowUps(company: Company, requestNumber: number): Promise<Company> {
+  const todayYmd = today();
+  if (company.followUpDate && company.followUpDate <= todayYmd) return company;
+  const [updated] = await db
+    .update(companies)
+    .set({
+      followUpDate: todayYmd,
+      followUpTime: timeStockholm(),
+      followUpReason: `Ny webbförfrågan #${requestNumber}`,
+      updatedAt: new Date().toISOString(),
+    })
+    .where(eq(companies.id, company.id))
+    .returning();
+  return updated ?? company;
 }
 
 async function nextRequestNumber() {
@@ -311,13 +328,15 @@ async function createCompanyRequest(
     })
     .returning();
 
+  const updatedCompany = await surfaceNewRequestInFollowUps(company, requestNumber);
+
   await Promise.all([
     indexCompany(company.id),
     contact ? indexContact(contact.id) : Promise.resolve(),
     indexRequest(request.id),
   ]);
 
-  return { company, contact, request };
+  return { company: updatedCompany, contact, request };
 }
 
 async function findOwner(email: string | null, phone: string | null, fallbackPhone?: string | null, submittedName?: string | null): Promise<Owner | null> {
