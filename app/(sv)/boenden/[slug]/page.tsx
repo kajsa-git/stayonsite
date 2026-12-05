@@ -13,6 +13,7 @@ import { eq } from "drizzle-orm"
 import { loadPublicProperty } from "@/lib/crm/public-property"
 import { publicDisplayName } from "@/lib/crm/slug"
 import { publicPropertyDescription, publicPropertyTitle, truncateSeoDescription } from "@/lib/crm/public-seo"
+import { publicTravel, travelText } from "@/lib/crm/property-travel"
 import { getCityForLocality } from "@/data/cities"
 import { publicPropertyImageUrl } from "@/lib/crm/public-images"
 import { WebsitePropertyShowcase } from "@/components/prospekt/WebsitePropertyShowcase"
@@ -22,6 +23,11 @@ import { isHusTestProperty } from "@/lib/crm/test-property"
 export const dynamic = "force-dynamic"
 
 const BASE = "https://www.stayonsite.se"
+
+function travelOf(slug: string | null, distances: Parameters<typeof publicTravel>[1]) {
+  const travel = publicTravel(slug, distances)
+  return travel ? travelText(travel) : null
+}
 
 // Lätt uppslag för metadata (ingen bild-presignering/geokodning) — slug först, id som fallback.
 async function lookupForMeta(idOrSlug: string) {
@@ -81,7 +87,7 @@ export async function generateMetadata(
     ? await db.select({ id: propertyImages.id }).from(propertyImages).where(eq(propertyImages.propertyId, p.id)).limit(1)
     : []
   return buildMetadata({
-    title: `${publicPropertyTitle({ name, city: p.city, bedrooms: p.bedrooms, beds: p.beds, distances: p.distances })} | StayOnSite`,
+    title: `${publicPropertyTitle({ name, city: p.city, bedrooms: p.bedrooms, beds: p.beds, travel: travelOf(p.slug, p.distances) })} | StayOnSite`,
     description,
     ...(firstImage && p.slug ? { ogImage: publicPropertyImageUrl(p.slug, 1) } : {}),
     canonical,

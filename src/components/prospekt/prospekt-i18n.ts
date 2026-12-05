@@ -17,6 +17,8 @@ export const T: Record<Lang, {
   condition: string;
   included: string;
   distancesTitle: string;
+  approx: string;
+  approxTravelNote: string;
   mapTitle: string;
   ctaTitle: string;
   ctaSub: string;
@@ -39,6 +41,8 @@ export const T: Record<Lang, {
     condition: "Skick",
     included: "Vad ingår",
     distancesTitle: "Avstånd",
+    approx: "ca",
+    approxTravelNote: "Ungefärlig körtid med bil från bostadens område.",
     mapTitle: "Karta",
     ctaTitle: "Intresserad av den här bostaden?",
     ctaSub: "Hör av dig till StayOnSite så hjälper vi dig vidare — ofta med svar inom 24 timmar.",
@@ -61,6 +65,8 @@ export const T: Record<Lang, {
     condition: "Condition",
     included: "What's included",
     distancesTitle: "Distances",
+    approx: "approx.",
+    approxTravelNote: "Approximate driving time from the property’s area.",
     mapTitle: "Map",
     ctaTitle: "Interested in this property?",
     ctaSub: "Get in touch with StayOnSite and we'll help you further — usually a reply within 24 hours.",
@@ -83,6 +89,8 @@ export const T: Record<Lang, {
     condition: "Stan",
     included: "Co jest wliczone",
     distancesTitle: "Odległości",
+    approx: "ok.",
+    approxTravelNote: "Przybliżony czas jazdy samochodem z okolicy obiektu.",
     mapTitle: "Mapa",
     ctaTitle: "Zainteresowany tym mieszkaniem?",
     ctaSub: "Skontaktuj się ze StayOnSite, a pomożemy Ci dalej — zwykle odpowiadamy w ciągu 24 godzin.",

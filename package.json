@@ -16,7 +16,8 @@
     "gbp:authorize": "node scripts/gbp/authorize.mjs",
     "gbp:dry-run": "node scripts/gbp/publish.mjs --dry-run",
     "gbp:discover": "node scripts/gbp/publish.mjs --discover",
-    "db:studio": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs studio"
+    "db:studio": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs studio",
+    "travel-times": "tsx --env-file=.env.local scripts/compute-travel-times.ts"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.2",

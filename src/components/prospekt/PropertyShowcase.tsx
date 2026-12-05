@@ -5,6 +5,7 @@ import { ProspektMap } from "@/components/prospekt/ProspektMap";
 import { T, type Lang } from "@/components/prospekt/prospekt-i18n";
 import { translateInclusion } from "@/components/prospekt/inclusion-i18n";
 import { localizedPropertyDescription } from "@/lib/property-description";
+import { publicTravel } from "@/lib/crm/property-travel";
 
 const editorial = { fontFamily: "var(--font-playfair), Georgia, serif" } as const;
 
@@ -42,6 +43,8 @@ export function PropertyShowcase({
       ? sourceInclusions
       : base.map((sv, i) => localInclusions?.[i]?.trim() || translateInclusion(sv, lang));
   const distances = (p.distances ?? []).filter((d) => d.label?.trim());
+  // Utan handinmatade avstånd: förberäknad ungefärlig körtid till närmaste arbetsplats.
+  const approxTravel = distances.length ? null : publicTravel(p.slug, null);
 
   // Utrustning från granskade CRM-fält (ingår i innehållskontrollens hash). Bara ja-svar
   // visas – okänt eller nej utelämnas. Poster som redan står i "Vad ingår" hoppas över.
@@ -188,6 +191,19 @@ export function PropertyShowcase({
               </li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {approxTravel && (
+        <div>
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{tr.distancesTitle}</h2>
+          <ul className="divide-y rounded-xl border bg-white">
+            <li className="flex items-center justify-between gap-3 px-4 py-2.5 text-[15px] text-nordic-900">
+              <span>{approxTravel.label}</span>
+              <span className="font-semibold tabular-nums text-[#ff6300]">{tr.approx} {approxTravel.minutes} min</span>
+            </li>
+          </ul>
+          <p className="mt-2 text-xs text-muted-foreground">{tr.approxTravelNote}</p>
         </div>
       )}
 

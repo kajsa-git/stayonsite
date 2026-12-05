@@ -1,0 +1,348 @@
+{
+ "generatedAt": "2026-12-05",
+ "method": "Körtid med bil från postnummerområdet (OSM Nominatim + OSRM). Ungefärlig.",
+ "travel": {
+  "foretagsboende-boden-2-sovrum-2": {
+   "worksite": "stegra-boden",
+   "label": "Stegra Boden",
+   "minutes": 16,
+   "km": 9.4
+  },
+  "foretagsboende-boden-3-sovrum-2": {
+   "worksite": "stegra-boden",
+   "label": "Stegra Boden",
+   "minutes": 11,
+   "km": 6.6
+  },
+  "foretagsboende-boden-4-sovrum-4": {
+   "worksite": "stegra-boden",
+   "label": "Stegra Boden",
+   "minutes": 5,
+   "km": 2.1
+  },
+  "foretagsboende-boden-6-sovrum-4": {
+   "worksite": "stegra-boden",
+   "label": "Stegra Boden",
+   "minutes": 5,
+   "km": 2.1
+  },
+  "foretagsboende-boden-6-sovrum-5": {
+   "worksite": "stegra-boden",
+   "label": "Stegra Boden",
+   "minutes": 5,
+   "km": 2.1
+  },
+  "foretagsboende-boden-7-sovrum": {
+   "worksite": "stegra-boden",
+   "label": "Stegra Boden",
+   "minutes": 10,
+   "km": 5.5
+  },
+  "foretagsboende-boden-8-sovrum": {
+   "worksite": "stegra-boden",
+   "label": "Stegra Boden",
+   "minutes": 5,
+   "km": 2.1
+  },
+  "foretagsboende-boden-8-sovrum-2": {
+   "worksite": "stegra-boden",
+   "label": "Stegra Boden",
+   "minutes": 8,
+   "km": 4.5
+  },
+  "foretagsboende-borlange-3-sovrum": {
+   "worksite": "ssab-borlange",
+   "label": "SSAB Borlänge",
+   "minutes": 9,
+   "km": 2.8
+  },
+  "foretagsboende-figeholm-2-sovrum": {
+   "worksite": "okg",
+   "label": "OKG Simpevarp",
+   "minutes": 12,
+   "km": 7.5
+  },
+  "foretagsboende-gavle-1-sovrum": {
+   "worksite": "gavle-hamn",
+   "label": "Gävle hamn",
+   "minutes": 14,
+   "km": 8.3
+  },
+  "foretagsboende-gavle-10-sovrum": {
+   "worksite": "microsoft-gavle",
+   "label": "Microsofts datacenter i Gävle",
+   "minutes": 12,
+   "km": 6.6
+  },
+  "foretagsboende-gavle-3-sovrum-4": {
+   "worksite": "microsoft-gavle",
+   "label": "Microsofts datacenter i Gävle",
+   "minutes": 13,
+   "km": 8.2
+  },
+  "foretagsboende-gavle-4-sovrum-2": {
+   "worksite": "gavle-hamn",
+   "label": "Gävle hamn",
+   "minutes": 13,
+   "km": 9
+  },
+  "foretagsboende-gavle-4-sovrum-3": {
+   "worksite": "microsoft-gavle",
+   "label": "Microsofts datacenter i Gävle",
+   "minutes": 14,
+   "km": 8.6
+  },
+  "foretagsboende-gavle-5-sovrum": {
+   "worksite": "microsoft-gavle",
+   "label": "Microsofts datacenter i Gävle",
+   "minutes": 12,
+   "km": 7.1
+  },
+  "foretagsboende-gavle-6-sovrum-4": {
+   "worksite": "microsoft-gavle",
+   "label": "Microsofts datacenter i Gävle",
+   "minutes": 14,
+   "km": 9.3
+  },
+  "foretagsboende-hallstahammar-1-sovrum": {
+   "worksite": "kraftvarme-vasteras",
+   "label": "Kraftvärmeverket Västerås",
+   "minutes": 22,
+   "km": 22.2
+  },
+  "foretagsboende-kiruna-4-sovrum-4": {
+   "worksite": "lkab-kiruna",
+   "label": "LKAB Kiruna",
+   "minutes": 9,
+   "km": 5
+  },
+  "foretagsboende-kiruna-4-sovrum-5": {
+   "worksite": "lkab-kiruna",
+   "label": "LKAB Kiruna",
+   "minutes": 12,
+   "km": 7.4
+  },
+  "foretagsboende-ludvika-1-sovrum": {
+   "worksite": "hitachi-ludvika",
+   "label": "Hitachi Energy Ludvika",
+   "minutes": 3,
+   "km": 1.2
+  },
+  "foretagsboende-ludvika-1-sovrum-2": {
+   "worksite": "hitachi-ludvika",
+   "label": "Hitachi Energy Ludvika",
+   "minutes": 24,
+   "km": 9.8
+  },
+  "foretagsboende-ludvika-1-sovrum-3": {
+   "worksite": "hitachi-ludvika",
+   "label": "Hitachi Energy Ludvika",
+   "minutes": 6,
+   "km": 2.8
+  },
+  "foretagsboende-ludvika-6-sovrum": {
+   "worksite": "hitachi-ludvika",
+   "label": "Hitachi Energy Ludvika",
+   "minutes": 20,
+   "km": 16.5
+  },
+  "foretagsboende-ludvika-7-sovrum": {
+   "worksite": "hitachi-ludvika",
+   "label": "Hitachi Energy Ludvika",
+   "minutes": 3,
+   "km": 1.2
+  },
+  "foretagsboende-lulea-2": {
+   "worksite": "ssab-lulea",
+   "label": "SSAB Luleå",
+   "minutes": 12,
+   "km": 8
+  },
+  "foretagsboende-lulea-3-sovrum-3": {
+   "worksite": "ssab-lulea",
+   "label": "SSAB Luleå",
+   "minutes": 10,
+   "km": 6.3
+  },
+  "foretagsboende-lulea-4-sovrum-2": {
+   "worksite": "ssab-lulea",
+   "label": "SSAB Luleå",
+   "minutes": 9,
+   "km": 5.3
+  },
+  "foretagsboende-lulea-4-sovrum-3": {
+   "worksite": "ssab-lulea",
+   "label": "SSAB Luleå",
+   "minutes": 13,
+   "km": 9.2
+  },
+  "foretagsboende-lulea-5-sovrum": {
+   "worksite": "ssab-lulea",
+   "label": "SSAB Luleå",
+   "minutes": 13,
+   "km": 9.3
+  },
+  "foretagsboende-monsteras-2-sovrum-2": {
+   "worksite": "sodra-monsteras",
+   "label": "Södra Cell Mönsterås",
+   "minutes": 4,
+   "km": 1.2
+  },
+  "foretagsboende-monsteras-3-sovrum-2": {
+   "worksite": "sodra-monsteras",
+   "label": "Södra Cell Mönsterås",
+   "minutes": 14,
+   "km": 11
+  },
+  "foretagsboende-monsteras-3-sovrum-5": {
+   "worksite": "sodra-monsteras",
+   "label": "Södra Cell Mönsterås",
+   "minutes": 14,
+   "km": 11
+  },
+  "foretagsboende-monsteras-4-baddar": {
+   "worksite": "sodra-monsteras",
+   "label": "Södra Cell Mönsterås",
+   "minutes": 17,
+   "km": 14.9
+  },
+  "foretagsboende-monsteras-4-sovrum": {
+   "worksite": "sodra-monsteras",
+   "label": "Södra Cell Mönsterås",
+   "minutes": 31,
+   "km": 25.4
+  },
+  "foretagsboende-monsteras-oskarshamn-7-sovrum": {
+   "worksite": "sodra-monsteras",
+   "label": "Södra Cell Mönsterås",
+   "minutes": 23,
+   "km": 19.7
+  },
+  "foretagsboende-nykoping-6-sovrum-2": {
+   "worksite": "skavsta",
+   "label": "Skavsta flygplats",
+   "minutes": 12,
+   "km": 6.8
+  },
+  "foretagsboende-oskarshamn-11-sovrum": {
+   "worksite": "okg",
+   "label": "OKG Simpevarp",
+   "minutes": 29,
+   "km": 26.1
+  },
+  "foretagsboende-oskarshamn-2": {
+   "worksite": "okg",
+   "label": "OKG Simpevarp",
+   "minutes": 28,
+   "km": 26.9
+  },
+  "foretagsboende-oskarshamn-3": {
+   "worksite": "okg",
+   "label": "OKG Simpevarp",
+   "minutes": 29,
+   "km": 27.3
+  },
+  "foretagsboende-oskarshamn-3-sovrum": {
+   "worksite": "okg",
+   "label": "OKG Simpevarp",
+   "minutes": 31,
+   "km": 27.2
+  },
+  "foretagsboende-oskarshamn-3-sovrum-4": {
+   "worksite": "okg",
+   "label": "OKG Simpevarp",
+   "minutes": 29,
+   "km": 27.3
+  },
+  "foretagsboende-sandviken-9-sovrum": {
+   "worksite": "microsoft-gavle",
+   "label": "Microsofts datacenter i Gävle",
+   "minutes": 26,
+   "km": 27.9
+  },
+  "foretagsboende-skutskar-3-sovrum-2": {
+   "worksite": "microsoft-gavle",
+   "label": "Microsofts datacenter i Gävle",
+   "minutes": 21,
+   "km": 16.6
+  },
+  "foretagsboende-smedjebacken-5-sovrum-2": {
+   "worksite": "hitachi-ludvika",
+   "label": "Hitachi Energy Ludvika",
+   "minutes": 21,
+   "km": 17
+  },
+  "foretagsboende-smedjebacken-5-sovrum-3": {
+   "worksite": "hitachi-ludvika",
+   "label": "Hitachi Energy Ludvika",
+   "minutes": 20,
+   "km": 16.5
+  },
+  "foretagsboende-staffanstorp-4-sovrum": {
+   "worksite": "ess-lund",
+   "label": "ESS Lund",
+   "minutes": 26,
+   "km": 18.7
+  },
+  "foretagsboende-torshalla-1-sovrum": {
+   "worksite": "volvo-eskilstuna",
+   "label": "Volvo CE Eskilstuna",
+   "minutes": 9,
+   "km": 6.1
+  },
+  "foretagsboende-umea-5-sovrum": {
+   "worksite": "nus-umea",
+   "label": "Norrlands universitetssjukhus",
+   "minutes": 19,
+   "km": 16.8
+  },
+  "foretagsboende-vasteras-4-sovrum-2": {
+   "worksite": "kraftvarme-vasteras",
+   "label": "Kraftvärmeverket Västerås",
+   "minutes": 6,
+   "km": 3.5
+  },
+  "foretagsboende-vasteras-4-sovrum-3": {
+   "worksite": "kraftvarme-vasteras",
+   "label": "Kraftvärmeverket Västerås",
+   "minutes": 8,
+   "km": 4
+  },
+  "foretagsboende-vasteras-4-sovrum-5": {
+   "worksite": "hitachi-vasteras",
+   "label": "Hitachi Energy Västerås",
+   "minutes": 6,
+   "km": 3.3
+  },
+  "foretagsboende-vasteras-5-sovrum": {
+   "worksite": "kraftvarme-vasteras",
+   "label": "Kraftvärmeverket Västerås",
+   "minutes": 8,
+   "km": 4
+  },
+  "foretagsboende-vasteras-5-sovrum-2": {
+   "worksite": "hitachi-vasteras",
+   "label": "Hitachi Energy Västerås",
+   "minutes": 8,
+   "km": 4.5
+  },
+  "foretagsboende-vasteras-5-sovrum-3": {
+   "worksite": "kraftvarme-vasteras",
+   "label": "Kraftvärmeverket Västerås",
+   "minutes": 4,
+   "km": 1.7
+  },
+  "foretagsboende-vasteras-5-sovrum-4": {
+   "worksite": "hitachi-vasteras",
+   "label": "Hitachi Energy Västerås",
+   "minutes": 14,
+   "km": 9
+  },
+  "lagenhet-3001-pa-svartbyvagen-i-boden": {
+   "worksite": "stegra-boden",
+   "label": "Stegra Boden",
+   "minutes": 10,
+   "km": 5.5
+  }
+ }
+}

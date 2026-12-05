@@ -72,19 +72,18 @@ export function nearestTravel(distances: PublicDistance[] | null | undefined): {
   return nearest ? { minutes: Math.round(nearest.minutes), label: nearest.label.trim() } : null;
 }
 
-export function nearestTravelText(distances: PublicDistance[] | null | undefined): string | null {
-  const nearest = nearestTravel(distances);
-  return nearest ? `${nearest.minutes} min till ${nearest.label}` : null;
-}
 
 export function publicPropertyTitle(
-  facts: Pick<PublicSeoFacts, "name" | "city" | "bedrooms" | "beds"> & { distances?: PublicDistance[] | null },
+  facts: Pick<PublicSeoFacts, "name" | "city" | "bedrooms" | "beds"> & {
+    /** Färdig restidstext, t.ex. "ca 30 min till OKG Simpevarp" (se property-travel.ts). */
+    travel?: string | null;
+  },
 ): string {
   const name = facts.name.trim();
   const lower = name.toLowerCase();
   const city = facts.city?.trim();
   const withCity = city && !lower.includes(city.toLowerCase()) ? `${name}, ${city}` : name;
-  const travel = /\bmin\b/.test(lower) ? null : nearestTravelText(facts.distances);
+  const travel = /\bmin\b/.test(lower) ? null : facts.travel ?? null;
   const counts = /\bsovrum\b|\bbädd(ar)?\b/.test(lower)
     ? []
     : ([

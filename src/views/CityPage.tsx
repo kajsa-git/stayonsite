@@ -54,7 +54,7 @@ interface CityListingItem {
   postalCode: string | null;
   bedrooms: number | null;
   beds: number | null;
-  travel?: { minutes: number; label: string } | null;
+  travel?: { minutes: number; label: string; approximate: boolean } | null;
   imageUrl: string | null;
 }
 
@@ -727,7 +727,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                           </div>
                           {l.travel && (
                             <p className="mt-3 text-sm font-medium text-nordic-900">
-                              {translate(`${l.travel.minutes} min till ${l.travel.label}`, `${l.travel.minutes} min to ${l.travel.label}`, `${l.travel.minutes} min do ${l.travel.label}`)}
+                              {translate(`${l.travel.approximate ? 'ca ' : ''}${l.travel.minutes} min till ${l.travel.label}`, `${l.travel.approximate ? 'approx. ' : ''}${l.travel.minutes} min to ${l.travel.label}`, `${l.travel.approximate ? 'ok. ' : ''}${l.travel.minutes} min do ${l.travel.label}`)}
                             </p>
                           )}
                           <p className="text-sm text-[#ff6300] font-medium mt-4 inline-flex items-center gap-1">

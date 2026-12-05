@@ -1,0 +1,464 @@
+{
+ "postalcode=441%2037&country=Sweden": {
+  "lat": 57.9347769,
+  "lng": 12.5468512
+ },
+ "postalcode=424%2055&country=Sweden": {
+  "lat": 57.7797817,
+  "lng": 12.060915
+ },
+ "postalcode=424%2036&country=Sweden": {
+  "lat": 57.7787714,
+  "lng": 12.0417562
+ },
+ "postalcode=124%2071&country=Sweden": {
+  "lat": 59.2679096,
+  "lng": 18.012735
+ },
+ "postalcode=961%2047&country=Sweden": {
+  "lat": 65.7719117,
+  "lng": 21.7235769
+ },
+ "postalcode=961%2037&country=Sweden": {
+  "lat": 65.8259419,
+  "lng": 21.7360021
+ },
+ "postalcode=961%2040&country=Sweden": {
+  "lat": 65.8068607,
+  "lng": 21.7652343
+ },
+ "postalcode=961%2068&country=Sweden": null,
+ "postalcode=961%2068&city=Boden&country=Sweden": {
+  "lat": 65.8275004,
+  "lng": 21.6964105
+ },
+ "postalcode=961%2067&country=Sweden": {
+  "lat": 65.8269785,
+  "lng": 21.7162098
+ },
+ "postalcode=784%2036&country=Sweden": {
+  "lat": 60.4773524,
+  "lng": 15.4437681
+ },
+ "postalcode=507%2090&country=Sweden": {
+  "lat": 57.7461663,
+  "lng": 13.0241669
+ },
+ "postalcode=182%2035&country=Sweden": {
+  "lat": 59.4127095,
+  "lng": 18.0067892
+ },
+ "postalcode=572%2095&country=Sweden": {
+  "lat": 57.3829371,
+  "lng": 16.5776783
+ },
+ "postalcode=362%2057&country=Sweden": null,
+ "postalcode=362%2057&city=Fridafors&country=Sweden": {
+  "lat": 56.4059327,
+  "lng": 14.6564761
+ },
+ "postalcode=805%2095&country=Sweden": {
+  "lat": 60.7382925,
+  "lng": 17.2994678
+ },
+ "postalcode=802%2067&country=Sweden": {
+  "lat": 60.6687148,
+  "lng": 17.1242081
+ },
+ "postalcode=804%2033&country=Sweden": {
+  "lat": 60.662219,
+  "lng": 17.2129465
+ },
+ "postalcode=806%2036&country=Sweden": {
+  "lat": 60.6942689,
+  "lng": 17.1028
+ },
+ "postalcode=804%2034&country=Sweden": {
+  "lat": 60.6640896,
+  "lng": 17.2162559
+ },
+ "postalcode=802%2086&country=Sweden": {
+  "lat": 60.6751321,
+  "lng": 17.1761909
+ },
+ "postalcode=804%2031&country=Sweden": {
+  "lat": 60.6700806,
+  "lng": 17.2279952
+ },
+ "postalcode=423%2063&country=Sweden": {
+  "lat": 57.774412,
+  "lng": 11.8395531
+ },
+ "postalcode=414%2050&country=Sweden": {
+  "lat": 57.6866471,
+  "lng": 11.908069
+ },
+ "postalcode=749%2051&country=Sweden": {
+  "lat": 59.581361,
+  "lng": 17.3248879
+ },
+ "postalcode=734%2040&country=Sweden": {
+  "lat": 59.6154303,
+  "lng": 16.2110444
+ },
+ "postalcode=302%2075&country=Sweden": null,
+ "postalcode=302%2075&city=Halmstad&country=Sweden": {
+  "lat": 56.6739826,
+  "lng": 12.8574827
+ },
+ "postalcode=165%2072&country=Sweden": {
+  "lat": 59.3775268,
+  "lng": 17.8053339
+ },
+ "postalcode=314%2034&country=Sweden": null,
+ "postalcode=314%2034&city=Hyltebruk&country=Sweden": {
+  "lat": 56.9999142,
+  "lng": 13.2403039
+ },
+ "postalcode=619%2034&country=Sweden": null,
+ "postalcode=619%2034&city=Trosa&country=Sweden": {
+  "lat": 58.833056,
+  "lng": 17.5
+ },
+ "postalcode=811%2095&country=Sweden": {
+  "lat": 60.7219613,
+  "lng": 16.6019078
+ },
+ "postalcode=553%2012&country=Sweden": {
+  "lat": 57.791016,
+  "lng": 14.1457785
+ },
+ "postalcode=432%2069&country=Sweden": null,
+ "postalcode=432%2069&city=Karl%20Gustav%2CVarberg&country=Sweden": null,
+ "city=Karl%20Gustav%2CVarberg&country=Sweden": null,
+ "postalcode=691%2044&country=Sweden": {
+  "lat": 59.3108755,
+  "lng": 14.5066539
+ },
+ "postalcode=654%2050&country=Sweden": {
+  "lat": 59.3989203,
+  "lng": 13.5587298
+ },
+ "postalcode=654%2063&country=Sweden": {
+  "lat": 59.3924363,
+  "lng": 13.5144053
+ },
+ "postalcode=981%2037&country=Sweden": {
+  "lat": 67.8537898,
+  "lng": 20.2537026
+ },
+ "postalcode=981%2045&country=Sweden": null,
+ "postalcode=981%2045&city=Kiruna&country=Sweden": {
+  "lat": 67.8496111,
+  "lng": 20.30625
+ },
+ "postalcode=164%2046&country=Sweden": null,
+ "postalcode=164%2046&city=Kista&country=Sweden": {
+  "lat": 59.403311,
+  "lng": 17.9442849
+ },
+ "postalcode=164%2047&country=Sweden": null,
+ "postalcode=164%2047&city=Kista%2C%20Stockholms%20L%C3%A4n&country=Sweden": null,
+ "city=Kista%2C%20Stockholms%20L%C3%A4n&country=Sweden": null,
+ "postalcode=291%2046&country=Sweden": {
+  "lat": 56.0436622,
+  "lng": 14.1827809
+ },
+ "postalcode=582%2036&country=Sweden": {
+  "lat": 58.4166951,
+  "lng": 15.5989089
+ },
+ "postalcode=587%2054&country=Sweden": {
+  "lat": 58.3938798,
+  "lng": 15.6264203
+ },
+ "postalcode=583%2094&country=Sweden": {
+  "lat": 58.2438365,
+  "lng": 15.4997821
+ },
+ "postalcode=772%2031&country=Sweden": null,
+ "postalcode=772%2031&city=Ludvika&country=Sweden": {
+  "lat": 60.1503771,
+  "lng": 15.1813989
+ },
+ "postalcode=771%2092&country=Sweden": {
+  "lat": 60.2079427,
+  "lng": 15.1557453
+ },
+ "postalcode=771%2042&country=Sweden": {
+  "lat": 60.1257394,
+  "lng": 15.177233
+ },
+ "postalcode=777%2030&country=Sweden": {
+  "lat": 60.1396415,
+  "lng": 15.4145382
+ },
+ "postalcode=771%2065&country=Sweden": null,
+ "postalcode=771%2065&city=Ludvika&country=Sweden": {
+  "lat": 60.1503771,
+  "lng": 15.1813989
+ },
+ "postalcode=973%2041&country=Sweden": {
+  "lat": 65.5995433,
+  "lng": 22.1269094
+ },
+ "postalcode=977%2053&country=Sweden": null,
+ "postalcode=977%2053&city=Lule%C3%A5&country=Sweden": {
+  "lat": 65.5831187,
+  "lng": 22.1459535
+ },
+ "postalcode=974%2041&country=Sweden": {
+  "lat": 65.5888564,
+  "lng": 22.211624
+ },
+ "postalcode=973%2042&country=Sweden": {
+  "lat": 65.6071262,
+  "lng": 22.1121504
+ },
+ "postalcode=976%2034&country=Sweden": {
+  "lat": 65.6202353,
+  "lng": 22.1740195
+ },
+ "city=Malm%C3%B6&country=Sweden": {
+  "lat": 55.6052931,
+  "lng": 13.0001566
+ },
+ "postalcode=195%2051&country=Sweden": {
+  "lat": 59.6178284,
+  "lng": 17.8389084
+ },
+ "postalcode=383%2091&country=Sweden": {
+  "lat": 57.1041751,
+  "lng": 16.5821476
+ },
+ "postalcode=383%2092&country=Sweden": {
+  "lat": 57.0380638,
+  "lng": 16.4360902
+ },
+ "postalcode=572%2074&country=Sweden": {
+  "lat": 57.1649377,
+  "lng": 16.4599845
+ },
+ "postalcode=384%2073&country=Sweden": {
+  "lat": 57.1379315,
+  "lng": 16.2541524
+ },
+ "postalcode=384%2031&country=Sweden": {
+  "lat": 56.9821862,
+  "lng": 16.3337378
+ },
+ "postalcode=945%2091&country=Sweden": {
+  "lat": 65.4176044,
+  "lng": 21.5215764
+ },
+ "postalcode=603%2055&country=Sweden": {
+  "lat": 58.5810595,
+  "lng": 16.1890614
+ },
+ "postalcode=602%2047&country=Sweden": {
+  "lat": 58.5908357,
+  "lng": 16.1764153
+ },
+ "postalcode=611%2092&country=Sweden": {
+  "lat": 58.7580648,
+  "lng": 16.9784899
+ },
+ "postalcode=794%2031&country=Sweden": {
+  "lat": 61.1196091,
+  "lng": 14.6087034
+ },
+ "postalcode=572%2030&country=Sweden": {
+  "lat": 57.2665185,
+  "lng": 16.4474074
+ },
+ "postalcode=572%2031&country=Sweden": {
+  "lat": 57.2640155,
+  "lng": 16.4395095
+ },
+ "postalcode=572%2058&country=Sweden": null,
+ "postalcode=572%2058&city=Oskarshamn&country=Sweden": {
+  "lat": 57.2632811,
+  "lng": 16.4443478
+ },
+ "postalcode=572%2035&country=Sweden": {
+  "lat": 57.2615197,
+  "lng": 16.470922
+ },
+ "postalcode=572%2037&country=Sweden": null,
+ "postalcode=572%2037&city=Oskarshamn&country=Sweden": {
+  "lat": 57.2632811,
+  "lng": 16.4443478
+ },
+ "postalcode=831%2046&country=Sweden": {
+  "lat": 63.1621866,
+  "lng": 14.6702024
+ },
+ "postalcode=144%2061&country=Sweden": {
+  "lat": 59.1965865,
+  "lng": 17.7510382
+ },
+ "postalcode=661%2033&country=Sweden": {
+  "lat": 59.1277536,
+  "lng": 12.8856693
+ },
+ "postalcode=661%2042&country=Sweden": {
+  "lat": 59.1315606,
+  "lng": 12.9295716
+ },
+ "postalcode=811%2035&country=Sweden": {
+  "lat": 60.6431747,
+  "lng": 16.7967619
+ },
+ "postalcode=127%2041&country=Sweden": {
+  "lat": 59.2793398,
+  "lng": 17.875789
+ },
+ "postalcode=931%2053&country=Sweden": null,
+ "postalcode=931%2053&city=Skellefte%C3%A5&country=Sweden": {
+  "lat": 64.7520185,
+  "lng": 20.959339
+ },
+ "postalcode=814%2092&country=Sweden": {
+  "lat": 60.6479577,
+  "lng": 17.3755524
+ },
+ "postalcode=777%2032&country=Sweden": {
+  "lat": 60.1446495,
+  "lng": 15.4057089
+ },
+ "postalcode=170%2076&country=Sweden": {
+  "lat": 59.3810377,
+  "lng": 18.0380782
+ },
+ "postalcode=245%2093&country=Sweden": {
+  "lat": 55.6578854,
+  "lng": 13.1859177
+ },
+ "postalcode=114%2028&country=Sweden": {
+  "lat": 59.3496089,
+  "lng": 18.0700505
+ },
+ "postalcode=111%2022&country=Sweden": {
+  "lat": 59.33411,
+  "lng": 18.0578221
+ },
+ "postalcode=133%2043&country=Sweden": {
+  "lat": 59.2929754,
+  "lng": 18.2470014
+ },
+ "postalcode=127%2042&country=Sweden": {
+  "lat": 59.2696625,
+  "lng": 17.8782502
+ },
+ "postalcode=812%2031&country=Sweden": {
+  "lat": 60.5821859,
+  "lng": 16.520828
+ },
+ "postalcode=662%2050&country=Sweden": {
+  "lat": 59.1848376,
+  "lng": 12.5513324
+ },
+ "postalcode=790%2023&country=Sweden": {
+  "lat": 60.7923842,
+  "lng": 16.0448167
+ },
+ "postalcode=815%2091&country=Sweden": {
+  "lat": 60.30695,
+  "lng": 17.4383873
+ },
+ "postalcode=644%2036&country=Sweden": {
+  "lat": 59.4440917,
+  "lng": 16.4467399
+ },
+ "postalcode=523%2078&country=Sweden": null,
+ "postalcode=523%2078&city=Tr%C3%A4det&country=Sweden": {
+  "lat": 57.9856336,
+  "lng": 13.5319224
+ },
+ "postalcode=142%2066&country=Sweden": {
+  "lat": 59.2282327,
+  "lng": 18.1239217
+ },
+ "postalcode=913%2031&country=Sweden": {
+  "lat": 63.7095731,
+  "lng": 20.3627973
+ },
+ "postalcode=756%2044&country=Sweden": {
+  "lat": 59.8321763,
+  "lng": 17.6343309
+ },
+ "postalcode=754%2049&country=Sweden": {
+  "lat": 59.8700521,
+  "lng": 17.6958594
+ },
+ "postalcode=755%2092&country=Sweden": {
+  "lat": 59.8465254,
+  "lng": 17.5291215
+ },
+ "postalcode=567%2091&country=Sweden": {
+  "lat": 57.5348375,
+  "lng": 14.1945923
+ },
+ "postalcode=664%2050&country=Sweden": {
+  "lat": 59.3788489,
+  "lng": 13.1829308
+ },
+ "postalcode=724%2061&country=Sweden": {
+  "lat": 59.6094647,
+  "lng": 16.5361867
+ },
+ "city=V%C3%A4ster%C3%A5s&country=Sweden": {
+  "lat": 59.6110992,
+  "lng": 16.5463679
+ },
+ "postalcode=723%2041&country=Sweden": {
+  "lat": 59.6176113,
+  "lng": 16.5935872
+ },
+ "postalcode=723%2035&country=Sweden": null,
+ "postalcode=723%2035&city=V%C3%A4ster%C3%A5s&country=Sweden": {
+  "lat": 59.6110992,
+  "lng": 16.5463679
+ },
+ "postalcode=722%2043&country=Sweden": {
+  "lat": 59.6425461,
+  "lng": 16.5346747
+ },
+ "postalcode=724%2066&country=Sweden": {
+  "lat": 59.5952602,
+  "lng": 16.5006992
+ },
+ "postalcode=723%2048&country=Sweden": {
+  "lat": 59.576573,
+  "lng": 16.6114204
+ },
+ "postalcode=137%2034&country=Sweden": {
+  "lat": 59.1245402,
+  "lng": 18.0971747
+ },
+ "postalcode=593%2038&country=Sweden": {
+  "lat": 57.7704212,
+  "lng": 16.6471222
+ },
+ "postalcode=593%2036&country=Sweden": {
+  "lat": 57.7537852,
+  "lng": 16.6258414
+ },
+ "postalcode=352%2034&country=Sweden": {
+  "lat": 56.868382,
+  "lng": 14.8162158
+ },
+ "postalcode=610%2031&country=Sweden": {
+  "lat": 58.6268966,
+  "lng": 16.5723335
+ },
+ "postalcode=643%2091&country=Sweden": null,
+ "postalcode=643%2091&city=Ving%C3%A5ker&country=Sweden": {
+  "lat": 59.043147,
+  "lng": 15.8724376
+ },
+ "city=Boden&country=Sweden": {
+  "lat": 65.8275004,
+  "lng": 21.6964105
+ }
+}
