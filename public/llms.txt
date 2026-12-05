@@ -44,17 +44,16 @@ StayOnSite specializes in housing for these sectors:
 - Bridge and tunnel projects
 - Solar park installations
 
-## Verification status
+## Verified facts (confirmed by StayOnSite, December 2026)
 
-The following exact public claims should be confirmed by StayOnSite's owner before being used as hard facts in procurement documents, schema, ads or AI answers:
+- 40 dedicated city pages; housing is also arranged in other locations on request
+- Google rating 4.8 (16 reviews)
+- 100+ homeowners and 500+ arranged accommodations since 2016
+- First reply to an inquiry: usually within a couple of hours
+- Housing plan with addresses and prices: normally within 24 hours
+- Homeowners who register a property are usually called by Kajsa the same day
 
-- exact number of active cities and the difference between city pages, historical deliveries and currently available supply
-- current review source, review count and policy for review/aggregateRating schema
-- historical customer and accommodation counts, including what "arranged accommodation" means
-- any fixed response-time promise, 24-hour housing plan promise or 48-hour move-in case claim
-- price-from claims, what is included, measurement period and price drivers
-- minimum contract length, payment terms, deposit, damage handling and notice period
-- named customer cases, quotes and reference status with publication consent
+Not to be used as fixed promises without confirmation from StayOnSite: price-from levels and exactly what is included, contract terms (minimum length, payment terms, deposit, notice period), move-in lead times for urgent cases, and named customer cases.
 
 ## Market context
 
@@ -104,7 +103,7 @@ Northern Sweden (Norrbotten/Västerbotten) needs an estimated 100,000+ new inhab
 ## Coverage
 
 Dedicated city pages across Sweden:
-Stockholm, Göteborg, Malmö, Uppsala, Västerås, Örebro, Linköping, Norrköping, Helsingborg, Jönköping, Gävle, Luleå, Umeå, Boden, Oskarshamn, Motala, Västervik, Vingåker, Säffle, Skellefteå, Karlstad, Östersund, Eskilstuna, Lund, Kiruna, Gällivare, Halmstad, Falun, Ludvika, Nyköping, Örnsköldsvik.
+Stockholm, Göteborg, Malmö, Uppsala, Västerås, Örebro, Linköping, Norrköping, Helsingborg, Jönköping, Gävle, Luleå, Umeå, Boden, Oskarshamn, Mönsterås, Horndal, Motala, Västervik, Vingåker, Säffle, Skellefteå, Karlstad, Östersund, Eskilstuna, Lund, Kiruna, Gällivare, Halmstad, Falun, Ludvika, Nyköping, Örnsköldsvik, Borlänge, Kalmar, Karlskoga, Norrtälje, Sandviken, Vaggeryd, Växjö.
 
 We also arrange housing in locations outside these cities on request.
 
