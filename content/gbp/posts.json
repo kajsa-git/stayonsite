@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-09",
   "posts": [
     {
       "id": "campaign-gavle-personalboende",
@@ -120,6 +120,17 @@
       "summary": "Ny guide: Hyra ut hus till företag i Säffle 2026 – lönar det sig när VA-satsningen och E45-bygget behöver projektpersonal?\n\nÄger du hus i Säffle? Så hyr du ut till företag med projektpersonal under VA-satsningen och E45-bygget – avtal, skatt, standard och prissättning.\n\nVi har samlat det viktigaste för företag och bostadsägare som planerar personalboende, projektboende eller företagsuthyrning. Bilden visar ett exempel på möblerat företagsboende i Gävle.",
       "targetPath": "/blogg/hyra-ut-hus-till-foretag-saffle-2026",
       "image": "/images/gbp/gavle-company-housing-kitchen.jpg",
+      "imageDescription": "Exempel på möblerat företagsboende i Gävle.",
+      "callToAction": "LEARN_MORE"
+    },
+    {
+      "id": "blog-foretagsbostader-lulea-planering-projekt-2027",
+      "lane": "article",
+      "publishAfter": "2026-12-09",
+      "languageCode": "sv-SE",
+      "summary": "Ny guide: Företagsbostäder i Luleå 2027: så planerar byggföretag boendet inför arbetena vid Luleå C\n\nProjekt i Luleå 2027? Så väljer ni företagsbostäder: ledtider, lägen, vinterkrav och avtal inför järnvägsarbetena vid Luleå C.\n\nVi har samlat det viktigaste för företag och bostadsägare som planerar personalboende, projektboende eller företagsuthyrning. Bilden visar ett exempel på möblerat företagsboende i Gävle.",
+      "targetPath": "/blogg/foretagsbostader-lulea-planering-projekt-2027",
+      "image": "/images/gbp/gavle-project-housing-hallway.jpg",
       "imageDescription": "Exempel på möblerat företagsboende i Gävle.",
       "callToAction": "LEARN_MORE"
     }

@@ -2410,6 +2410,70 @@ export const blogPosts: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: 'foretagsbostader-lulea-planering-projekt-2027',
+    title: {
+      sv: 'Företagsbostäder i Luleå 2027: så planerar byggföretag boendet inför arbetena vid Luleå C',
+      en: 'Corporate Housing in Luleå 2027: How Contractors Should Plan Crew Accommodation for the Luleå C Rail Works',
+      pl: 'Mieszkania firmowe w Luleå 2027: jak firmy budowlane powinny zaplanować zakwaterowanie przy pracach na Luleå C',
+    },
+    description: {
+      sv: 'Projekt i Luleå 2027? Så väljer ni företagsbostäder: ledtider, lägen, vinterkrav och avtal inför järnvägsarbetena vid Luleå C.',
+      en: 'Project in Luleå in 2027? How to choose corporate housing: lead times, locations, winter needs and contracts for the Luleå C rail works.',
+      pl: 'Projekt w Luleå w 2027? Jak wybrać mieszkania firmowe: terminy, lokalizacje, wymagania zimowe i umowy przy pracach kolejowych Luleå C.',
+    },
+    author: 'Kajsa Sihlén',
+    publishedDate: '2026-12-09',
+    category: 'Guide',
+    tags: ['företagsbostäder', 'Luleå', 'projektboende', 'Norrbotniabanan', 'montörboende', 'Norrbotten'],
+    readingTime: 8,
+    audience: 'foretag',
+    keyTakeaways: [
+      'Trafikverket har tilldelat Infranord bangårdsombyggnaden av Luleå C, uppdelad i sju byggdelar varav tre är optioner.',
+      'Ombyggnaden av Luleå C startar 2027 och ska vara klar 2030. Personbangården byggs om 2028–2030.',
+      'Byggdelarna omfattar sammanlagt närmare 17 000 spårmeter och 46 växlar, bland annat trimningsåtgärder på Luleå malmbangård.',
+      'Luleå kommun plogar bostadsgator vid 4–6 centimeter nysnö med en åtgärdstid på 12 timmar. Gårdsplan och uppfart är fastighetsägarens ansvar.',
+      'Trafikverket presenterade den 28 september 2026 alternativa linjer för Norrbotniabanan mellan Rosviksbodarna och Notviken. Linjen är inte vald.',
+    ],
+    faq: [
+      {
+        q: 'När ska vi boka företagsbostäder i Luleå inför 2027?',
+        a: 'Skicka en skarp förfrågan när ni har fått tilldelning eller kontrakt, och be gärna om en preliminär plan redan när ni lämnar anbud. Ju tidigare ni hör av er, desto större är chansen att få bostäder nära arbetsplatsen.',
+      },
+      {
+        q: 'Är Norrbotniabanans sträckning genom Luleå bestämd?',
+        a: 'Nej. Trafikverket presenterade alternativa linjer den 28 september 2026, och den slutliga linjen är inte vald. Ombyggnaden av Luleå C är däremot redan upphandlad.',
+      },
+      {
+        q: 'Vad kostar personalboende i Luleå?',
+        a: 'Det beror på läge, standard och period. Hos StayOnSite kostar boendet från 5 900 kr per person och månad, och det exakta priset sätts per projekt.',
+      },
+      {
+        q: 'Kan vi blanda blockbokning och enskilda bostäder?',
+        a: 'Ja. Ett vanligt upplägg är att blockboka för den fasta grundstyrkan och boka enskilda bostäder för specialister och underentreprenörer under kortare perioder.',
+      },
+    ],
+    sources: [
+      {
+        title: 'Trafikverket – Trafikverket storsatsar på Luleå C',
+        publisher: 'Trafikverket',
+        url: 'https://www.trafikverket.se/om-oss/nyheter/lansnyheter/norrbotten/2026/trafikverket-storsatsar-pa-lulea-c/',
+        checkedDate: '2026-12-09',
+      },
+      {
+        title: 'Riksdagen – Nationell planering för transportinfrastrukturen 2026–2037 (skr. 2025/26:259)',
+        publisher: 'Sveriges riksdag',
+        url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/regeringens-skrivelse/nationell-planering-for-transportinfrastrukturen_hd03259/html/',
+        checkedDate: '2026-12-09',
+      },
+      {
+        title: 'Trafikverket – Så kan Norrbotniabanan dras mellan Rosviksbodarna och Notviken',
+        publisher: 'Trafikverket',
+        url: 'https://www.trafikverket.se/vara-projekt/projekt-som-stracker-sig-over-flera-lan/norrbotniabanan/nyheter-norrbotniabanan/2026/sa-kan-norrbotniabanan-dras-mellan-rosviksbodarna-och-notviken/',
+        checkedDate: '2026-12-09',
+      },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {
