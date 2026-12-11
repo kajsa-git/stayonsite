@@ -11,8 +11,8 @@ export function classifyDelivery(rows, pending) {
   return "unknown";
 }
 
-// HUS publication links were explicitly requested as SMS. Other CRM traffic
+// Publication links were explicitly requested as SMS. Other CRM traffic
 // retains the existing history-based choice between iMessage and SMS.
 export function shouldForceSms(source, historicalPreference) {
-  return source === "hus_publication" || historicalPreference === true;
+  return source === "hus_publication" || source === "intake_publication" || historicalPreference === true;
 }

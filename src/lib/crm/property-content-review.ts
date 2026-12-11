@@ -7,6 +7,7 @@ import { R2_BUCKET, r2 } from "./r2";
 import { outboxMessages, owners, properties, propertyImages, type Property } from "./schema";
 import { uniqueReviewedName, validatePublicationSeo } from "./publication-seo";
 import { HUS_PUBLICATION_SMS_SOURCE, husPublicationSmsId } from "./hus-publication";
+import { registerPublicationSms } from "./intake-publication-sms";
 import { indexProperty } from "./search-index";
 import { translatePropertyText } from "./property-translations";
 import {
@@ -171,7 +172,8 @@ export async function autoPublishReviewedProperty(id: string) {
     return;
   }
   await db.transaction(async (tx) => {
-    await tx.update(properties).set({ published: true, prospektPublished: true, updatedAt: new Date().toISOString() })
+    const [before] = await tx.select({ published: properties.published }).from(properties).where(eq(properties.id, id));
+    const [saved] = await tx.update(properties).set({ published: true, prospektPublished: true, updatedAt: new Date().toISOString() })
       .where(and(
         eq(properties.id, id),
         eq(properties.contentReviewStatus, "approved"),
@@ -179,7 +181,8 @@ export async function autoPublishReviewedProperty(id: string) {
         eq(properties.slug, p.slug!),
         eq(properties.autoPublishEnabled, true),
         or(eq(properties.published, true), sql`length(trim(${properties.publishConsentAt})) > 0`),
-      ));
+      )).returning();
+    if (saved && !before?.published) await registerPublicationSms(tx, saved);
   });
 }
 

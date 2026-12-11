@@ -3,7 +3,7 @@ import { HOMEOWNER_REGISTRATION_URL } from "./homeowner-lead-email";
 // Deterministiska SMS-mallar för utkast-knapparna i Min dag. Medvetet INTE
 // AI-genererade: samma knapp ger alltid samma text, i Kajsas etablerade ton
 // (länk-SMS-formuleringen är samma som godkändes i kampanjen 2026-07-06).
-// Alla mallar används som UTKAST — inget skickas utan godkännande i utkastpanelen.
+// Kvitton på registrering och publicering används även av de automatiska utskicken.
 
 // "Anna Andersson FÄ" → "Anna". Tomt/na → neutral hälsning utan namn.
 export function firstNameOf(name: string | null | undefined): string | null {
@@ -22,6 +22,16 @@ const greet = (name: string | null | undefined) => {
 // i SMS (verifierat 2026-07-08: error 4 med https, levererat med www).
 export function publishedLinkSms(ownerName: string | null | undefined, slug: string): string {
   return `${greet(ownerName)} Tack för ditt svar 😊 Nu ligger ditt boende ute på vår hemsida: www.stayonsite.se/boenden/${slug}\nExakt adress visas inte publikt. Hör av dig om du vill ändra eller lägga till något. /Kajsa, StayOnSite`;
+}
+
+// Publiceringsbekräftelse för bostäder registrerade på stayonsite.se.
+export function intakePublishedLinkSms(name: string | null, slug: string): string {
+  return `${greet(name)} Nu finns din bostad på vår hemsida.
+www.stayonsite.se/boenden/${slug}
+
+Titta gärna igenom bilderna och beskrivningen och svara här om du vill ändra något. Vi hör av oss när vi får en förfrågan som passar din bostad.
+
+Hälsningar, Kajsa på StayOnSite`;
 }
 
 // Erbjudandelänk till företagskontakt — kundens personliga sida med förslag,

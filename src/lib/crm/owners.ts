@@ -34,7 +34,7 @@ export type OwnerView = {
   rating: number | null;
 };
 
-export type PropertyWithOwner = Property & OwnerView & { rentalReviewCheckOn?: string | null };
+export type PropertyWithOwner = Property & OwnerView & { rentalReviewCheckOn?: string | null; websiteIntake?: boolean };
 
 // Kanonisk uppsättning objekt-statusar (speglar UI och sökindex). Valideras vid skrivning.
 export const VALID_PROPERTY_STATUSES = ["available", "reserved", "rented", "off_market"] as const;
@@ -94,6 +94,7 @@ function hasOwnerPayload(body: Record<string, unknown>) {
 function stripForPropertyWrite(body: Record<string, unknown>): Partial<Property> {
   const copy = { ...body };
   delete copy.createOwner;
+  delete copy.websiteIntake;
   delete copy.autoPublishEnabled;
   for (const key of Object.keys(copy)) if (key.startsWith("contentReview") || key === "contentReviewedAt") delete copy[key];
   for (const key of OWNER_IDENTITY_KEYS) delete copy[key];

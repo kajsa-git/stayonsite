@@ -79,7 +79,7 @@ export function PropertyPublicControls({
                 /* feltoast visas av onUpdate */
                 return;
               }
-              if (publishing && approved && websiteStatusAllowed && !husIntake) await maybeOfferConfirmSms();
+              if (publishing && approved && websiteStatusAllowed && !husIntake && !property.websiteIntake) await maybeOfferConfirmSms();
             }}
             disabled={(!approved || !property.publishConsentAt) && !property.published}
             className={toggleCls(isPublic)}
@@ -102,6 +102,7 @@ export function PropertyPublicControls({
           )}
         </div>
 
+        {property.websiteIntake && !property.published && <p className="text-xs text-muted-foreground">När bostaden är publicerad får uthyraren ett sms med länken och kan svara med ändringar.</p>}
         {husIntake && !property.published && <p className="text-xs text-muted-foreground">Granska bostaden först. När du publicerar skickas länken till uthyraren via sms.</p>}
 
         {/* Prospekt-länk (delbar säljlänk — oberoende av hemsidan och status) */}

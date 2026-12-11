@@ -70,6 +70,7 @@ export function SmsPublicationPanel({ group, propertyId, proof, objection, conse
           <Button size="sm" disabled={busy || !sms || !proof} onClick={() => act("consent")}>{action === "consent" ? "Sparar…" : "Bekräfta och spara medgivandet"}</Button>
         </div>}
         {!data.live && data.imageCount > 0 && !data.reviewed && <Button variant="outline" size="sm" disabled={busy || data.reviewStatus === "checking"} onClick={() => act("review")}>{action === "review" ? "Kontrollerar…" : "Kontrollera text och bilder"}</Button>}
+        {data.websiteIntake && !data.live && <p className="text-xs text-muted-foreground">Vid publicering får uthyraren ett sms om bostadslänken inte redan har skickats.</p>}
         {data.publicationSms && !data.blockers.length && !objection && <p className="rounded bg-nordic-50 p-2 text-xs">Sms som köas till {data.publicationSms.phone} när du publicerar: ”{data.publicationSms.body}”</p>}
         {!data.live && <div><Button size="sm" disabled={busy || !proof || !!objection || !!data.blockers.length} onClick={() => act("publish")}>
           {action === "publish" ? "Publicerar…" : data.publicationSms ? "Publicera och köa länk-sms" : "Publicera på hemsidan"}

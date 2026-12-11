@@ -11,7 +11,7 @@ import { applyPropertyUpdate, type PropertyWriteDeps } from "./property-write";
 import { validatePublicationSeo } from "./publication-seo";
 import { hasWebsitePropertyStatus } from "./publication";
 import { recordPublishConsent } from "./publish-consent";
-import { outboxMessages, owners, properties, propertyImages, propertyNotes, type Property } from "./schema";
+import { outboxMessages, owners, properties, propertyImages, propertyIntakeNotifications, propertyNotes, type Property } from "./schema";
 import { previewRequest, publicationSmsSignature, readMessages, SmsUpdateError } from "./sms-property-update";
 import type { SourceSms } from "./sms-property-facts";
 
@@ -31,9 +31,10 @@ function consentVersion(property: Property, messages: SourceSms[]) {
 }
 
 async function assess(reader: Reader, p: Property, messages: SourceSms[]) {
-  const [images, [notice]] = await Promise.all([
+  const [images, [notice], [webIntake]] = await Promise.all([
     reader.select({ id: propertyImages.id, key: propertyImages.key }).from(propertyImages).where(eq(propertyImages.propertyId, p.id)),
     reader.select({ status: outboxMessages.status, phone: outboxMessages.toPhone }).from(outboxMessages).where(and(eq(outboxMessages.id, husPublicationSmsId(p.id)), eq(outboxMessages.source, HUS_PUBLICATION_SMS_SOURCE))),
+    reader.select({ id: propertyIntakeNotifications.propertyId }).from(propertyIntakeNotifications).where(eq(propertyIntakeNotifications.propertyId, p.id)),
   ]);
   const consent = !!p.publishConsentAt?.trim();
   const reviewed = isCurrentContentApproved(p, images);
@@ -59,6 +60,7 @@ async function assess(reader: Reader, p: Property, messages: SourceSms[]) {
   return { version, consentVersion: consentVersion(p, messages), blockers: [...new Set(blockers)], intake: missingIntakeFacts(p, true, todayStockholm()),
     consent, reviewed, reviewStatus: p.contentReviewStatus, imageCount: images.length, description: p.publicDescription,
     live: !!p.published && reviewed && hasWebsitePropertyStatus(p.status, p.publishConsentAt), slug: p.slug,
+    websiteIntake: !!webIntake,
     publicationSms: !p.published && notice?.status === "pending_publication" ? { phone: notice.phone, body: husPublishedLinkSms(p.id) } : null };
 }
 export type SmsPublicationState = Awaited<ReturnType<typeof assess>>;

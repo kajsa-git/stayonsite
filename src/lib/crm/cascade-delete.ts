@@ -1,7 +1,8 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "./schema";
-import { HUS_PUBLICATION_SMS_SOURCE, husPublicationSmsId } from "./hus-publication";
+import { husPublicationSmsId } from "./hus-publication";
+import { intakePublicationId } from "./intake-publication-sms";
 import { LANDLORD_SMS_SOURCE } from "./landlord-sms-source";
 
 const {
@@ -117,8 +118,7 @@ export async function deletePropertyDeep(tx: Tx, propertyId: string): Promise<vo
   await tx.delete(rentalReviews).where(eq(rentalReviews.propertyId, propertyId));
   // Do not leave an unsent link to an object that no longer exists.
   await tx.delete(outboxMessages).where(and(
-    eq(outboxMessages.id, husPublicationSmsId(propertyId)),
-    eq(outboxMessages.source, HUS_PUBLICATION_SMS_SOURCE),
+    inArray(outboxMessages.id, [husPublicationSmsId(propertyId), intakePublicationId(propertyId)]),
     inArray(outboxMessages.status, ["pending_publication", "queued"]),
   ));
   await tx.delete(propertyNotes).where(eq(propertyNotes.propertyId, propertyId));

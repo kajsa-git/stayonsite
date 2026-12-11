@@ -5,6 +5,7 @@ import { db } from "@/lib/crm/db";
 import { reportMessageStatus } from "@/lib/crm/message-status";
 import { outboxMessages, properties } from "@/lib/crm/schema";
 import { HUS_PUBLICATION_SMS_SOURCE, OLD_HUS_PUBLICATION_SENTENCE } from "@/lib/crm/hus-publication";
+import { claimIntakePublicationSms, INTAKE_PUBLICATION_SOURCE } from "@/lib/crm/intake-publication-sms";
 import { LANDLORD_SMS_SOURCE } from "@/lib/crm/landlord-sms-source";
 import { and, asc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { ensureReplyEngineSchema } from "@/lib/crm/reply-engine/store";
@@ -37,7 +38,7 @@ export async function GET(req: NextRequest) {
   const wantWhatsapp = req.nextUrl.searchParams.get("channel") === "whatsapp";
   const isWhatsapp = sql`EXISTS (SELECT 1 FROM crm_outbox_channels c WHERE c.outbox_id = ${outboxMessages.id} AND c.channel = 'whatsapp')`;
   const channelFilter = wantWhatsapp ? isWhatsapp : sql`NOT ${isWhatsapp}`;
-  const eligible = and(channelFilter, sql`${outboxMessages.source} <> ${LANDLORD_SMS_SOURCE}`,
+  const eligible = and(channelFilter, sql`${outboxMessages.source} <> ${INTAKE_PUBLICATION_SOURCE}`, sql`${outboxMessages.source} <> ${LANDLORD_SMS_SOURCE}`,
     or(sql`${outboxMessages.source} <> ${HUS_PUBLICATION_SMS_SOURCE}`, validHusListing));
   const staleCutoff = new Date(Date.now() - 15 * 60_000).toISOString().replace("T", " ").slice(0, 19);
   const candidates = await db
@@ -46,9 +47,8 @@ export async function GET(req: NextRequest) {
     .where(and(eligible, or(eq(outboxMessages.status, "queued"), and(eq(outboxMessages.status, "sending"), lt(outboxMessages.createdAt, staleCutoff)))))
     .orderBy(asc(outboxMessages.createdAt))
     .limit(10);
-  if (candidates.length === 0) return NextResponse.json([]);
 
-  const claimed = await db
+  const claimed = candidates.length ? await db
     .update(outboxMessages)
     .set({ status: "sending" })
     .where(and(
@@ -58,7 +58,15 @@ export async function GET(req: NextRequest) {
       // after selection, and a different agent may already have claimed it.
       or(eq(outboxMessages.status, "queued"), and(eq(outboxMessages.status, "sending"), lt(outboxMessages.createdAt, staleCutoff))),
     ))
-    .returning();
+    .returning() : [];
+  if (!wantWhatsapp) {
+    try {
+      claimed.push(...await claimIntakePublicationSms(db, 10 - claimed.length));
+    } catch (error) {
+      if (!claimed.length) throw error;
+      console.error("Kunde inte hämta publicerings-sms", error);
+    }
+  }
   return NextResponse.json(claimed);
 }
 

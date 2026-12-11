@@ -2,7 +2,7 @@ import { createProperty } from "@/lib/crm/property-write";
 import { requireApprovedSession } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
 import { mergeOwnerIntoProperty } from "@/lib/crm/owners";
-import { owners, properties, propertyImages, rentalReviews } from "@/lib/crm/schema";
+import { owners, properties, propertyImages, propertyIntakeNotifications, rentalReviews } from "@/lib/crm/schema";
 import { R2_BUCKET, r2 } from "@/lib/crm/r2";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -16,8 +16,9 @@ export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams.get("q");
   const ownerId = req.nextUrl.searchParams.get("ownerId");
   let query = db
-    .select({ property: properties, owner: owners, rentalReviewCheckOn: rentalReviews.checkOn })
+    .select({ property: properties, owner: owners, intakeId: propertyIntakeNotifications.propertyId, rentalReviewCheckOn: rentalReviews.checkOn })
     .from(properties)
+    .leftJoin(propertyIntakeNotifications, eq(properties.id, propertyIntakeNotifications.propertyId))
     .leftJoin(owners, eq(properties.ownerId, owners.id))
     .leftJoin(rentalReviews, eq(properties.id, rentalReviews.propertyId));
 
@@ -43,7 +44,7 @@ export async function GET(req: NextRequest) {
   }
 
   const rows = await query;
-  const merged = rows.map((row) => ({ ...mergeOwnerIntoProperty(row), rentalReviewCheckOn: row.rentalReviewCheckOn }));
+  const merged = rows.map((row) => ({ ...mergeOwnerIntoProperty(row), websiteIntake: !!row.intakeId, rentalReviewCheckOn: row.rentalReviewCheckOn }));
 
   // Bifoga en liten presignerad thumbnail (första bilden) per objekt för listvyn.
   const ids = merged.map((p) => p.id);

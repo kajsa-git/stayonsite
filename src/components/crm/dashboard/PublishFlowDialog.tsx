@@ -1,9 +1,6 @@
 "use client";
 
-// JA-flödet: när en uthyrare svarat ja öppnas denna dialog från Svar-panelen.
-// Per objekt: generera publik beskrivning (AI) → publicera → länk-SMS som UTKAST.
-// "Kör hela flödet" gör alla tre stegen i följd. Inget SMS skickas härifrån —
-// utkastet godkänns separat i Utkast-panelen.
+// Publiceringsflöde för en uthyrare som har svarat ja. Webbregistreringar får länken automatiskt.
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/use-toast";
 import { crmErrorMessage, crmFetchJson, swrFetcher } from "@/lib/crm/fetcher";
@@ -15,6 +12,7 @@ import useSWR from "swr";
 
 interface PropRow {
   id: string;
+  websiteIntake?: boolean;
   address: string | null;
   city: string | null;
   status: string | null;
@@ -161,7 +159,9 @@ export function PublishFlowDialog({
       if (what === "all") {
         await ensureDescription(p);
         const { slug, isPublic } = await publish(p);
-        if (isPublic && slug && ownerPhone) {
+        if (isPublic && p.websiteIntake) {
+          toast({ title: "Publicerad. Bostadslänken hanteras automatiskt för webbregistreringen." });
+        } else if (isPublic && slug && ownerPhone) {
           openSmsEditor(p, slug);
           toast({ title: "Beskrivning + publicering klar — justera SMS:et och skicka" });
         } else if (isPublic && slug) {
@@ -233,13 +233,13 @@ export function PublishFlowDialog({
                   >
                     Publicera
                   </button>
-                  <button
+                  {!p.websiteIntake && <button
                     className={btn}
                     disabled={busyId !== null || !isPublic || !p.slug || !ownerPhone}
                     onClick={() => run(p, "sms")}
                   >
                     Skicka länk-SMS
-                  </button>
+                  </button>}
                   {isPublic && p.slug && (
                     <a
                       className="text-[11px] text-nordic-600 underline ml-auto"

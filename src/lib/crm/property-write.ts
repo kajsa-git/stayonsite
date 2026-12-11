@@ -7,6 +7,7 @@ import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { nanoid } from "nanoid";
 import { db as defaultDb } from "./db";
 import { HUS_PUBLICATION_SMS_SOURCE, husPublicationSmsId, husPublishedLinkSms } from "./hus-publication";
+import { registerPublicationSms } from "./intake-publication-sms";
 import { isValidPropertyStatus, normalizePropertyWriteBody } from "./owners";
 import { contentChanged, isCurrentContentApproved } from "./property-content-policy";
 import { startPropertyIntakeFollowUp } from "./property-intake-follow-up";
@@ -170,6 +171,7 @@ export async function applyPropertyUpdate(
         .set({ ...values, updatedAt: new Date().toISOString() })
         .where(eq(properties.id, id)).returning();
       await syncRentalReview(tx, before, saved);
+      if (!husIntake && !before.published && saved.published) await registerPublicationSms(tx, saved);
       if (publishingHus && saved.published && saved.slug && saved.publishConsentAt && hasWebsitePropertyStatus(saved.status, saved.publishConsentAt)) {
         await tx.update(outboxMessages).set({ status: "queued", body: husPublishedLinkSms(id), createdAt: sql`datetime('now')` })
           .where(and(eq(outboxMessages.id, husPublicationSmsId(id)), eq(outboxMessages.source, HUS_PUBLICATION_SMS_SOURCE), eq(outboxMessages.status, "pending_publication")));
