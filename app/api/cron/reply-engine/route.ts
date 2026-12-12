@@ -6,8 +6,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-// Svarsmotorn. Anropas av GitHub Actions (.github/workflows/reply-engine.yml) med
-// samma hemlighet som mejlsynken, direkt efter att nya SMS kommit in, och av
+// Svarsmotorn. Anropas av Cloudflare med QUALIFICATION_SYNC_SECRET,
+// direkt efter att nya SMS kommit in och av
 // "Kör nu" i CRM:et med en vanlig inloggning.
 async function authorized(req: NextRequest): Promise<boolean> {
   const header = req.headers.get("authorization");

@@ -1,34 +1,3 @@
 {
-  "git": { "deploymentEnabled": false },
-  "regions": ["dub1"],
-  "crons": [
-    { "path": "/api/cron/property-intake-notifications", "schedule": "*/5 * * * *" },
-    { "path": "/api/cron/email-sync", "schedule": "*/15 5-20 * * *" },
-    { "path": "/api/cron/landlord-dialog-replies", "schedule": "*/5 * * * *" },
-    { "path": "/api/cron/landlord-dialog-replies-full", "schedule": "17 * * * *" },
-    { "path": "/api/cron/landlord-sms-replies", "schedule": "*/5 * * * *" },
-    { "path": "/api/cron/landlord-images", "schedule": "*/5 * * * *" },
-    { "path": "/api/cron/agreement-reminders", "schedule": "0 7 * * *" },
-    { "path": "/api/cron/fortnox-keepalive", "schedule": "0 8 * * 1" },
-    { "path": "/api/cron/property-review", "schedule": "0 6 * * *" },
-    { "path": "/api/cron/owner-dedupe", "schedule": "30 5 * * *" }
-  ],
-  "headers": [
-    {
-      "source": "/_next/static/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
-      ]
-    },
-    {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.google.com https://www.google.se https://www.googleadservices.com https://pagead2.googlesyndication.com https://maps.googleapis.com https://maps.gstatic.com https://places.googleapis.com https://www.clarity.ms https://*.clarity.ms https://bzrcdn.openai.com https://connect.facebook.net; img-src 'self' data: https: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://maps.gstatic.com; connect-src 'self' https://www.google-analytics.com https://www.googletagmanager.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://region1.google-analytics.com https://region1.analytics.google.com https://analytics.google.com https://www.googleadservices.com https://pagead2.googlesyndication.com https://www.google.com https://www.google.se https://*.vercel-insights.com https://*.vercel-analytics.com https://maps.googleapis.com https://maps.gstatic.com https://places.googleapis.com https://*.clarity.ms https://c.bing.com https://bzr.openai.com https://bzrcdn.openai.com https://connect.facebook.net https://www.facebook.com; frame-src https://www.google.com https://td.doubleclick.net https://www.googleadservices.com;" }
-      ]
-    }
-  ]
+  "git": { "deploymentEnabled": false }
 }

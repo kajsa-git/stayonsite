@@ -7,6 +7,16 @@ const config = JSON.parse(readFileSync(new URL("../../../wrangler.jsonc", import
 const env = { CRON_SECRET:"cron-test", QUALIFICATION_SYNC_SECRET:"sync-test" };
 const triggers = [...new Set(jobs.map(job => job.schedule))];
 
+test("Cloudflare is the only scheduler for CRM jobs", () => {
+  const file = path => readFileSync(new URL("../../../" + path, import.meta.url), "utf8");
+  const vercel = JSON.parse(file("vercel.json"));
+  assert.equal(vercel.git.deploymentEnabled, false);
+  assert.equal(vercel.crons?.length ?? 0, 0);
+  for (const name of ["email-sync", "qualification-replies", "reply-engine", "eve-update"]) {
+    assert.doesNotMatch(file(".github/workflows/" + name + ".yml"), /^\s*schedule:/m);
+  }
+});
+
 test("the 12 jobs have the right UTC days, triggers and authorization", async () => {
   const seen = new Set();
   for (const cron of triggers) {

@@ -1,10 +1,7 @@
 name: Svarsmotorn
 
 on:
-  schedule:
-    # Var 5:e minut kl. 05–20 UTC (06–21 vintertid, 07–22 sommartid). Motorn agerar
-    # själv bara 07–21 svensk tid; nya SMS hanteras dessutom direkt när de kommer in.
-    - cron: "*/5 5-20 * * *"
+  # Ordinarie körningar hanteras av Cloudflare i scripts/cloudflare/schedules.mjs.
   workflow_dispatch:
 
 concurrency:

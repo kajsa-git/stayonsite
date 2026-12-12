@@ -14,7 +14,7 @@ const nextConfig = {
     },
   } : {}),
   // Removed 'output: export' to support CRM API routes and Server Components.
-  // Vercel handles SSR Next.js apps natively; existing generateStaticParams() pages still pre-render.
+  // OpenNext runs the dynamic routes in Workers. Static routes are generated during the build.
   trailingSlash: false,
   // Språkroten saknar egen startsida: skicka /en och /pl till respektive huvudsida i stället för 404.
   async redirects() {

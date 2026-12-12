@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import next from "./.open-next/worker.js";
-import config from "./vercel.json" with { type: "json" };
+import securityHeaders from "./scripts/cloudflare/headers.json" with { type: "json" };
 import { executeSchedule } from "./scripts/cloudflare/schedules.mjs";
 
 function crm(env) {
@@ -34,7 +34,7 @@ const worker = {
     clean.headers.set("x-forwarded-proto", "https");
     const result = await crm(env).fetch(clean);
     const response = new Response(result.body, result);
-    for (const {key, value} of config.headers.find(rule => rule.source === "/(.*)").headers)
+    for (const {key, value} of securityHeaders)
       response.headers.set(key, value);
     if (!live) response.headers.set("X-Robots-Tag", "noindex");
     return response;

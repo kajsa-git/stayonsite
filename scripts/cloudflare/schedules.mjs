@@ -1,12 +1,15 @@
-import config from "../../vercel.json" with { type: "json" };
-
-// Use weekday names. Cloudflare numbers days from Sunday = 1, GitHub and
-// Vercel from Sunday = 0. Keep credentials and UTC hours for each endpoint.
+// All times UTC. Use named weekdays to avoid the different numeric conventions.
 export const jobs = [
-  ...config.crons.map(job => ({
-    ...job,
-    schedule: job.schedule.replace(/ 1$/, " MON"),
-  })),
+  { path: "/api/cron/property-intake-notifications", schedule: "*/5 * * * *" },
+  { path: "/api/cron/email-sync", schedule: "*/15 5-20 * * *" },
+  { path: "/api/cron/landlord-dialog-replies", schedule: "*/5 * * * *" },
+  { path: "/api/cron/landlord-dialog-replies-full", schedule: "17 * * * *" },
+  { path: "/api/cron/landlord-sms-replies", schedule: "*/5 * * * *" },
+  { path: "/api/cron/landlord-images", schedule: "*/5 * * * *" },
+  { path: "/api/cron/agreement-reminders", schedule: "0 7 * * *" },
+  { path: "/api/cron/fortnox-keepalive", schedule: "0 8 * * MON" },
+  { path: "/api/cron/property-review", schedule: "0 6 * * *" },
+  { path: "/api/cron/owner-dedupe", schedule: "30 5 * * *" },
   { path: "/api/cron/reply-engine", schedule: "*/5 5-20 * * *", qualification: true },
   { path: "/api/cron/qualification-replies", schedule: "*/15 6-16 * * MON-FRI", qualification: true },
 ];

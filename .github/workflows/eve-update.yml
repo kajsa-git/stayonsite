@@ -1,12 +1,7 @@
 name: Uppdatera Kajsas agent (eve)
 
-# Varje måndag: lyfter eve till senaste 1.x och övriga beroenden inom sina intervall,
-# kör typkontroll, tester och bygge. Är allt grönt pushas det till main och Vercel
-# driftsätter kajsas-agent. Går något sönder pushas ingenting och ett ärende öppnas.
-# En ny huvudversion (eve 2) installeras aldrig automatiskt, bara ett ärende.
 on:
-  schedule:
-    - cron: '0 5 * * 1'
+  # Avvecklad agent. Inga automatiska uppdateringar.
   workflow_dispatch:
 
 jobs:

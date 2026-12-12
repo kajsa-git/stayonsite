@@ -1,10 +1,7 @@
 name: Kvalificeringssvar till CRM
 
 on:
-  schedule:
-    # Var 15:e minut under svensk arbetsdag. GitHub använder UTC; intervallet
-    # täcker 08–18 sommartid och 07–17 vintertid.
-    - cron: "*/15 6-16 * * 1-5"
+  # Ordinarie körningar hanteras av Cloudflare i scripts/cloudflare/schedules.mjs.
   workflow_dispatch:
 
 concurrency:

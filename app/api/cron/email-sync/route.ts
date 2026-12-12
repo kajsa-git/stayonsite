@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// Schemat i vercel.json använder CRON_SECRET. Manuell körning finns i GitHub Actions
+// Schemat i Cloudflare använder CRON_SECRET. Manuell körning finns i GitHub Actions
 // och via "Synka nu" i Min dag med en godkänd inloggning.
 async function authorized(req: NextRequest): Promise<boolean> {
   const header = req.headers.get("authorization");
