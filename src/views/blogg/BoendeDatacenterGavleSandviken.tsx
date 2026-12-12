@@ -74,9 +74,13 @@ const BoendeDatacenterGavleSandviken = () => {
       <p>
         Valbo ligger mellan Gävle och Sandviken och kan därför fungera när ett lag arbetar vid mer än en
         anläggning, eller när ni inte vet än vilken hall som blir nästa etapp. Kontrollera restiden från
-        den konkreta bostaden till rätt infart, vid de tider laget börjar och slutar. Fler lägen och
-        publicerade bostäder finns på vår sida om{' '}
-        <Link href="/stad/gavle">företagsboende i Gävle</Link>.
+        den konkreta bostaden till rätt infart vid de tider laget börjar och slutar.
+      </p>
+      <p>
+        För arbete i Ersbo kan ni börja med <Link href="/stad/gavle#homes">boenden i Gävle</Link>.
+        Ska laget till Tuna, jämför med <Link href="/stad/sandviken#homes">hus i Sandviken</Link>.
+        För Stackbo kan ett <Link href="/boenden/foretagsboende-valbo-3-sovrum" prefetch={false}>hus med tre sovrum i Valbo</Link>
+        {' '}vara ett alternativ för en mindre grupp. Vi kontrollerar tillgänglighet för era datum.
       </p>
 
       <h2>Bemanningen ändras mellan etapperna</h2>

@@ -73,6 +73,8 @@ export interface City {
   listingLocalities?: string[];
   /** Egen svensk sidtitel när arbetsplatsen är det folk söker på (t.ex. Forsmark), annars standardmallen. */
   metaTitle?: string;
+  /** Svensk sökbeskrivning för orter utan utökad stadsguide. */
+  metaDescription?: string;
 }
 
 export const cities: City[] = [
@@ -975,6 +977,7 @@ export const cities: City[] = [
   },
   {
     slug: 'gavle',
+    metaTitle: 'Företagsboende i Gävle – hus för industri och datacenter | StayOnSite',
     name: 'Gävle',
     region: 'Gävleborgs län',
     population: '103 000',
@@ -988,6 +991,7 @@ export const cities: City[] = [
   },
   {
     slug: 'boden',
+    metaTitle: 'Företagsboende i Boden – möblerade hus för jobb vid Stegra | StayOnSite',
     name: 'Boden',
     region: 'Norrbottens län',
     population: '28 000',
@@ -1001,6 +1005,8 @@ export const cities: City[] = [
   },
   {
     slug: 'saffle',
+    metaTitle: 'Företagsboende i Säffle – möblerade hus för montörer | StayOnSite',
+    metaDescription: 'Behöver ni hus eller lägenheter i Säffle? Se hur vi ordnade boende för 45 montörer och få förslag utifrån era datum, sovrum och servicebilar.',
     name: 'Säffle',
     region: 'Värmlands län',
     population: '16 000',
@@ -1441,6 +1447,7 @@ export const cities: City[] = [
   },
   {
     slug: 'lulea',
+    metaTitle: 'Företagsboende i Luleå – hus och lägenheter för arbetslag | StayOnSite',
     name: 'Luleå',
     region: 'Norrbottens län',
     population: '78 000',
@@ -1454,6 +1461,7 @@ export const cities: City[] = [
   },
   {
     slug: 'oskarshamn',
+    metaTitle: 'Företagsboende i Oskarshamn – hus för arbete vid OKG | StayOnSite',
     name: 'Oskarshamn',
     region: 'Kalmar län',
     population: '27 000',
@@ -1496,6 +1504,8 @@ export const cities: City[] = [
   },
   {
     slug: 'umea',
+    metaTitle: 'Företagsboende i Umeå – möblerade hus och lägenheter | StayOnSite',
+    metaDescription: 'Jämför företagslägenheter och hus i Umeå för arbete vid sjukhuset eller längs Norrbotniabanan. Få förslag för ert arbetslag från tre månader.',
     name: 'Umeå',
     region: 'Västerbottens län',
     population: '130 000',

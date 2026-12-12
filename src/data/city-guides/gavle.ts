@@ -8,7 +8,7 @@ export const gavleGuide = defineGuide({
     'Need furnished corporate housing in Gävle for a project team? The port, Billerud’s mill and regional datacenter assignments call for different locations and transport arrangements. StayOnSite helps compare houses and apartments by the actual worksite, private bedrooms, parking and staffing across project phases.',
     'Potrzebujesz umeblowanego zakwaterowania firmowego w Gävle dla ekipy? Port, zakład Billerud i projekty centrów danych w regionie wymagają różnych lokalizacji oraz transportu. StayOnSite pomaga porównać domy i mieszkania według miejsca pracy, własnych sypialni, parkingu i obsady poszczególnych etapów.',
   ),
-  metadata: ls('Företagsboende i Gävle för hamn, industri och datacenter. Jämför områden, se publicerade bostäder och planera sovrum, skift och transport för arbetslaget.', 'Corporate housing in Gävle for port, industry and datacenter projects. Compare areas, explore properties and plan bedrooms, shifts and transport.', 'Zakwaterowanie firmowe w Gävle dla portu, przemysłu i centrów danych. Porównaj okolice i obiekty. Zaplanuj sypialnie, zmiany oraz transport.'),
+  metadata: ls('Se möblerade hus och lägenheter i Gävle. Jämför boende för arbetslag i Ersbo, Stackbo och vid hamnen. Be om pris för er period.', 'Corporate housing in Gävle for port, industry and datacenter projects. Compare areas, explore properties and plan bedrooms, shifts and transport.', 'Zakwaterowanie firmowe w Gävle dla portu, przemysłu i centrów danych. Porównaj okolice i obiekty. Zaplanuj sypialnie, zmiany oraz transport.'),
   projects: [
     {
       name: ls('Gävle Hamn', 'Port of Gävle', 'Port Gävle'),

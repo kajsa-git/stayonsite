@@ -8,7 +8,7 @@ export const luleaGuide = defineGuide({
     'Planning worker accommodation in Luleå for a longer assignment? Worksites on Svartön, Hertsöfältet and elsewhere in the municipality involve different journeys and shift arrangements. StayOnSite helps compare furnished corporate apartments and houses by site entrance, private bedrooms, parking and the full project period.',
     'Planujesz dłuższy pobyt pracowników w Luleå? Zakłady na Svartön, Hertsöfältet i w innych częściach gminy oznaczają różne dojazdy i układy zmian. StayOnSite pomaga porównać umeblowane mieszkania i domy według wjazdu do zakładu, własnych sypialni, parkingu i całego okresu projektu.',
   ),
-  metadata: ls('Företagsboende och personalboende i Luleå. Jämför områden för Svartön, Hertsöfältet och industrin. Planera sovrum, vinterparkering och längre uppdrag.', 'Corporate housing in Luleå. Compare areas for Svartön, Hertsöfältet and industrial projects. Plan bedrooms, winter parking and longer assignments.', 'Noclegi pracownicze w Luleå. Porównaj okolice dla Svartön, Hertsöfältet i przemysłu. Zaplanuj sypialnie, zimowy parking i dłuższe zlecenia.'),
+  metadata: ls('Behöver ni personalboende för arbete på Svartön eller Hertsöfältet? Se möblerade bostäder i Luleå och få förslag med sovrum och plats för servicebilar.', 'Corporate housing in Luleå. Compare areas for Svartön, Hertsöfältet and industrial projects. Plan bedrooms, winter parking and longer assignments.', 'Noclegi pracownicze w Luleå. Porównaj okolice dla Svartön, Hertsöfältet i przemysłu. Zaplanuj sypialnie, zimowy parking i dłuższe zlecenia.'),
   projects: [
     {
       name: ls('Svartön: SSAB, LKAB och hamnen', 'Svartön: SSAB, LKAB and the port', 'Svartön: SSAB, LKAB i port'),

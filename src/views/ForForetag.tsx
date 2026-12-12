@@ -18,6 +18,7 @@ import Footer from '@/components/Footer';
 import FloatingPhoneButton from '@/components/FloatingPhoneButton';
 import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
 import ProjectBriefForm from '@/components/ProjectBriefForm';
+import ProjectHousingExamples from '@/components/ProjectHousingExamples';
 import CityLinks from '@/components/CityLinks';
 import HeroIntentForm from '@/components/HeroIntentForm';
 import SEO from '@/components/SEO';
@@ -92,6 +93,10 @@ const featuredCities = [
   { slug: 'saffle', name: 'Säffle' },
   { slug: 'umea', name: 'Umeå' },
   { slug: 'ornskoldsvik', name: 'Örnsköldsvik' },
+  { slug: 'sandviken', name: 'Sandviken' },
+  { slug: 'skelleftea', name: 'Skellefteå' },
+  { slug: 'osthammar', name: 'Östhammar' },
+  { slug: 'varberg', name: 'Varberg' },
 ];
 
 const faqItems = [
@@ -228,20 +233,19 @@ export default function ForForetag() {
                   Företagsbostäder och personalboende för bygg, industri och montage
                 </h1>
                 <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/78 md:text-xl">
-                  StayOnSite samordnar möblerade boenden för arbetslag i svenska projekt där tid,
-                  restid, parkering, fakturering och förändrad bemanning behöver fungera tillsammans.
+                  {t('housingExamples.companyIntro')}
                 </p>
               </div>
               <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
                 <HeroIntentForm />
               </div>
               <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-                <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex flex-col flex-wrap gap-3 sm:flex-row">
                   <a
-                    href="#projektbrief"
+                    href="#boendeexempel"
                     className="inline-flex h-12 items-center justify-center rounded-full bg-[#ff6300] px-6 font-semibold text-white transition hover:bg-[#e25200]"
                   >
-                    Skicka projektbrief
+                    {t('housingExamples.examples')}
                   </a>
                   <Link
                     href="/projektboende"
@@ -253,44 +257,37 @@ export default function ForForetag() {
                 </div>
               </div>
             </div>
-
-            <div className="mt-10 rounded-lg border border-white/20 bg-white/10 p-5 backdrop-blur-md">
-              <h2 className="text-xl font-semibold">Passar särskilt när</h2>
-              <ul className="mt-4 grid gap-3 text-sm text-white/80 md:grid-cols-2">
-                <li className="flex gap-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
-                  Ni behöver boende för 10-100 personer, ofta i flera projektfaser.
-                </li>
-                <li className="flex gap-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
-                  Projektorten har begränsat hotell- eller lägenhetshotellsutbud.
-                </li>
-                <li className="flex gap-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
-                  Ni vill samla bostäder, kontaktvägar och fakturering i ett flöde.
-                </li>
-                <li className="flex gap-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-orange-700" />
-                  Bemanning, rotation och parkeringsbehov kan ändras under projektet.
-                </li>
-              </ul>
-            </div>
           </div>
         </section>
 
-        <section className="border-b border-nordic-100 bg-nordic-50 py-12">
-          <div className="container mx-auto grid gap-4 px-6 md:grid-cols-4 md:px-12">
-            {[
-              ['Bäst för', COMPANY_FACTS.bestFit],
-              ['Geografi', COMPANY_FACTS.coverage],
-              ['Svar bygger på', 'Projektbrief, tillgänglighet, sökradie, boendekrav och avtalsmodell.'],
-              ['Fakta uppdaterad', COMPANY_FACTS.factsUpdated],
-            ].map(([label, value]) => (
-              <div key={label} className="rounded-lg border border-nordic-100 bg-white p-5">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-nordic-500">{label}</p>
-                <p className="mt-3 text-sm leading-relaxed text-nordic-800">{value}</p>
-              </div>
-            ))}
+        <ProjectHousingExamples />
+
+        <section className="border-t border-nordic-100 bg-white py-16 md:py-20">
+          <div className="container mx-auto px-6 md:px-12">
+            <div className="max-w-3xl">
+              <p className="text-sm font-bold uppercase tracking-[0.3em] text-orange-700">Orter</p>
+              <h2 className="mt-3 text-3xl font-bold text-nordic-900 md:text-4xl">
+                Företagsbostäder per ort
+              </h2>
+              <p className="mt-4 text-nordic-700">
+                Ortssidorna visar publicerade bostäder, lokala projekt och vad som brukar
+                styra restid och pris på platsen. Saknas er ort utgår vi från projektbriefen.
+              </p>
+            </div>
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {featuredCities.map((city) => (
+                <li key={city.slug}>
+                  <Link
+                    href={`/stad/${city.slug}`}
+                    prefetch={false}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-nordic-100 bg-white px-4 py-3 font-medium text-nordic-900 transition hover:border-[#ff6300]/60 hover:text-[#ff6300]"
+                  >
+                    Företagsbostäder i {city.name}
+                    <ArrowRight className="h-4 w-4 shrink-0 text-orange-700" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -490,34 +487,6 @@ export default function ForForetag() {
                 ))}
               </div>
             </div>
-          </div>
-        </section>
-
-        <section className="border-t border-nordic-100 bg-white py-16 md:py-20">
-          <div className="container mx-auto px-6 md:px-12">
-            <div className="max-w-3xl">
-              <p className="text-sm font-bold uppercase tracking-[0.3em] text-orange-700">Orter</p>
-              <h2 className="mt-3 text-3xl font-bold text-nordic-900 md:text-4xl">
-                Företagsbostäder per ort
-              </h2>
-              <p className="mt-4 text-nordic-700">
-                Ortssidorna visar publicerade bostäder, lokala projekt och vad som brukar
-                styra restid och pris på platsen. Saknas er ort utgår vi från projektbriefen.
-              </p>
-            </div>
-            <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {featuredCities.map((city) => (
-                <li key={city.slug}>
-                  <Link
-                    href={`/stad/${city.slug}`}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-nordic-100 bg-white px-4 py-3 font-medium text-nordic-900 transition hover:border-[#ff6300]/60 hover:text-[#ff6300]"
-                  >
-                    Företagsbostäder i {city.name}
-                    <ArrowRight className="h-4 w-4 shrink-0 text-orange-700" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 

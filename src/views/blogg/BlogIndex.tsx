@@ -34,7 +34,7 @@ const BlogIndex = () => {
       description: tr('blog.datacenter.text'),
       href: DATACENTER_PATHS[language],
       label: tr('blog.datacenter.link'),
-      slugs: language === 'en' ? [] : ['datacenter-montorboende-guide-2026', 'personalboende-dalarna-falun-borlange-ludvika'],
+      slugs: language === 'en' ? [] : ['boende-datacenter-gavle-sandviken', 'datacenter-montorboende-guide-2026', 'personalboende-dalarna-falun-borlange-ludvika'],
     },
     {
       title: tr('blog.planning.title'),

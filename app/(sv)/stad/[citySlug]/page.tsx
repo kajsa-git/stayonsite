@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ citySlug:
     title: city.metaTitle ?? `Företagsboende & företagslägenheter i ${city.name} | StayOnSite`,
     description: city.pageContent
       ? getLocalizedText(city.pageContent.metadataDescription, 'sv')
-      : `Möblerade företagsbostäder, personalboende och företagslägenheter i ${city.name} från 5 900 kr/mån. Boendeplan med adresser och priser inom 24 timmar.`,
+      : city.metaDescription ?? `Möblerade företagsbostäder, personalboende och företagslägenheter i ${city.name} från 5 900 kr/mån. Boendeplan med adresser och priser inom 24 timmar.`,
     keywords: getLocalizedKeywords(city.keywords, 'sv').join(', ') + ', StayOnSite',
     canonical: sv,
     hreflangs: [

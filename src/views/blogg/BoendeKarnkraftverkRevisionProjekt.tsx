@@ -102,6 +102,13 @@ const BoendeKarnkraftverkRevisionProjekt = () => {
         <Link href="/blogg/boende-norrsundet-foretag">boende i Norrsundet för företag</Link>.
       </p>
 
+      <h2>Forsmark och Ringhals</h2>
+      <p>
+        Båda anläggningarna erbjuder logi. I vår guide till{' '}
+        <Link href="/blogg/boende-forsmark-ringhals">boende vid Forsmark och Ringhals</Link>
+        {' '}kan ni jämföra det med att hyra en egen bostad under ett längre uppdrag.
+      </p>
+
       <h2>Det här behöver arbetslaget av bostaden</h2>
       <ul>
         <li>

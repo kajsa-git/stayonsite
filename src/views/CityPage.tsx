@@ -80,18 +80,57 @@ interface LocalGuide {
   description: string;
 }
 
+const stegraGuide: LocalGuide = {
+  href: '/blogg/boende-stegra-boden',
+  title: 'Boende för arbete vid Stegra i Boden',
+  description: 'Jämför Svartbyn, Sävast och centrala Boden utifrån skift och samåkning.',
+};
+const railwayGuide: LocalGuide = {
+  href: '/blogg/boende-norrbotniabanan-malmbanan',
+  title: 'Boende längs Norrbotniabanan och Malmbanan',
+  description: 'Så väljer ni bostadsort när arbetslaget flyttar mellan etapper.',
+};
+const coastalGuide: LocalGuide = {
+  href: '/blogg/boende-forsmark-ringhals',
+  title: 'Personalboende vid Forsmark och Ringhals',
+  description: 'Jämför anläggningarnas logi med ett eget hus för hela arbetslaget.',
+};
+const datacenterGuide: LocalGuide = {
+  href: '/blogg/boende-datacenter-gavle-sandviken',
+  title: 'Boende vid datacenterbyggen i Gävle och Sandviken',
+  description: 'Jämför lägen för Ersbo, Stackbo och Tuna och dela upp behovet per etapp.',
+};
+
 const LOCAL_GUIDES: Record<string, LocalGuide[]> = {
   boden: [
+    stegraGuide,
+    railwayGuide,
     {
       href: '/blogg/lagenhetshotell-eller-foretagsbostad-2026',
       title: 'Lägenhetshotell eller företagsbostad?',
       description: 'Jämför alternativen utifrån hyresperiod, rumsfördelning och service.',
     },
   ],
+  lulea: [
+    {
+      href: '/blogg/personalboende-ssab-lulea',
+      title: 'Personalboende vid SSAB i Luleå',
+      description: 'Planera rum och servicebilar på Svartön när startdatum och bemanning kan ändras.',
+    },
+    {
+      href: '/blogg/foretagsbostader-lulea-planering-projekt-2027',
+      title: 'Boende vid ombyggnaden av Luleå C',
+      description: 'Så planerar ni inflyttning och vinterparkering inför uppdrag vid stationen.',
+    },
+  ],
+  umea: [railwayGuide],
+  gallivare: [railwayGuide],
+  skelleftea: [railwayGuide],
+  sandviken: [datacenterGuide],
   oskarshamn: [
     {
       href: '/blogg/personalboende-okg-oskarshamn-guide',
-      title: 'Planera personalboende vid OKG',
+      title: 'Personalboende vid OKG inför 2027',
       description: 'Checklista för skift, restid, parkering och ansvar vid arbete i Simpevarp.',
     },
     {
@@ -106,6 +145,7 @@ const LOCAL_GUIDES: Record<string, LocalGuide[]> = {
     },
   ],
   osthammar: [
+    coastalGuide,
     {
       href: '/blogg/boende-karnkraftverk-revision-projekt',
       title: 'Boende vid kärnkraftverk',
@@ -113,6 +153,7 @@ const LOCAL_GUIDES: Record<string, LocalGuide[]> = {
     },
   ],
   varberg: [
+    coastalGuide,
     {
       href: '/blogg/boende-karnkraftverk-revision-projekt',
       title: 'Boende vid kärnkraftverk',
@@ -137,11 +178,7 @@ const LOCAL_GUIDES: Record<string, LocalGuide[]> = {
       title: 'Boende i Norrsundet för företag',
       description: 'Läs om personalboende i Norrsundet och vad ni bör stämma av inför er förfrågan.',
     },
-    {
-      href: '/blogg/boende-datacenter-gavle-sandviken',
-      title: 'Boende vid datacenterbyggen i Gävle och Sandviken',
-      description: 'Ersbo, Stackbo eller Tuna: välj läge efter anläggning och dela upp behovet per etapp.',
-    },
+    datacenterGuide,
   ],
   falun: [
     {
@@ -171,7 +208,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
 
   useEffect(() => {
     setLanguage(locale);
-    window.scrollTo(0, 0);
+    if (!window.location.hash) window.scrollTo(0, 0);
   }, [citySlug, locale, setLanguage]);
 
   if (!city) {

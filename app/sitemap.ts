@@ -67,13 +67,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${BASE}/for-foretag`,
-      lastModified: today,
+      lastModified: '2026-12-12',
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${BASE}/projektboende`,
-      lastModified: today,
+      lastModified: '2026-12-12',
       changeFrequency: 'weekly',
       priority: 0.85,
     },
@@ -174,6 +174,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const cityPages: MetadataRoute.Sitemap = cities.flatMap((city) => {
     const cityUpdated = city.pageContent?.updatedAt ?? today
+    const svUpdated = ['boden', 'lulea', 'gavle', 'sandviken', 'oskarshamn', 'umea', 'saffle',
+      'gallivare', 'skelleftea', 'osthammar', 'varberg'].includes(city.slug)
+      ? [cityUpdated, '2026-12-12'].sort()[1] : cityUpdated
     const sv = `${BASE}/stad/${city.slug}`
     const en = `${BASE}/en/corporate-housing/${city.slug}`
     const pl = `${BASE}/pl/zakwaterowanie/${city.slug}`
@@ -181,7 +184,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return [
       {
         url: sv,
-        lastModified: cityUpdated,
+        lastModified: svUpdated,
         changeFrequency: 'monthly' as const,
         priority: 0.9,
         alternates: {

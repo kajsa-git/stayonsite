@@ -7,15 +7,13 @@ import {
   CalendarClock,
   Car,
   CircleAlert,
-  MapPinned,
-  Route,
-  Users,
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingPhoneButton from '@/components/FloatingPhoneButton';
 import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
 import ProjectBriefForm from '@/components/ProjectBriefForm';
+import ProjectHousingExamples from '@/components/ProjectHousingExamples';
 import HeroIntentForm from '@/components/HeroIntentForm';
 import SEO from '@/components/SEO';
 import { COMPANY_FACTS } from '@/data/constants';
@@ -72,7 +70,7 @@ const structuredData = [
     '@id': `${COMPANY_FACTS.url}/projektboende#service`,
     name: 'Projektboende för bygg, industri och montage',
     description:
-      'Projektboende för arbetslag i Sverige med boendeplan, kapacitetsplan, sökradie, rotation, parkering och riskplan per projektfas.',
+      'Möblerade hus och lägenheter för arbetslag i Sverige från tre månader. Vi planerar boende per projektort, skift och etapp.',
     provider: {
       '@type': 'Organization',
       '@id': `${COMPANY_FACTS.url}/#organization`,
@@ -150,22 +148,20 @@ export default function Projektboende() {
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-x-10">
               <div className="min-w-0">
                 <p className="mb-4 text-xs font-bold uppercase tracking-[0.35em] text-white/60">
-                  Boendeplan · kapacitet · riskplan
+                  {t('housingExamples.projectLabel')}
                 </p>
                 <h1 className="font-heading text-4xl font-bold leading-tight tracking-tight md:text-6xl">
                   Projektboende för arbetslag i hela Sverige
                 </h1>
                 <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/78 md:text-xl">
-                  När ett bygg-, industri- eller montageprojekt bemannas i faser behövs mer
-                  än en ledig lägenhet. Projektboendet ska bära tidsplan, restid, rotation,
-                  fordon och risk om utbudet ändras.
+                  {t('housingExamples.projectIntro')}
                 </p>
               </div>
               <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
                 <HeroIntentForm />
               </div>
               <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-                <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="flex flex-col flex-wrap gap-3 sm:flex-row">
                   <a
                     href="#projektbrief"
                     className="inline-flex h-12 items-center justify-center rounded-full bg-[#ff6300] px-6 font-semibold text-white transition hover:bg-[#e25200]"
@@ -173,10 +169,10 @@ export default function Projektboende() {
                     Skicka projektbrief
                   </a>
                   <Link
-                    href="/for-foretag"
+                    href="#boendeexempel"
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 font-semibold text-white transition hover:bg-white/15"
                   >
-                    {t('navigation.companyHousing')}
+                    {t('housingExamples.examples')}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -185,41 +181,7 @@ export default function Projektboende() {
           </div>
         </section>
 
-        <section className="border-b border-nordic-100 bg-white py-14">
-          <div className="container mx-auto grid gap-5 px-6 md:grid-cols-4 md:px-12">
-            {[
-              {
-                icon: MapPinned,
-                title: 'En eller flera orter',
-                text: 'Samordna boendeplanen över en arbetsplats, en region eller flera parallella projektorter.',
-              },
-              {
-                icon: Users,
-                title: 'Faser och bemanning',
-                text: 'Planera 10-50, 50-100 eller 100+ personer med upp- och nedtrappning.',
-              },
-              {
-                icon: Route,
-                title: '30/60/90 minuter',
-                text: 'Välj sökradie efter skift, vägstandard, fordon, parkering och lokal tillgång.',
-              },
-              {
-                icon: CircleAlert,
-                title: 'Riskplan',
-                text: 'Definiera fallback om ett boende faller bort eller teamets storlek ändras.',
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title} className="rounded-lg border border-nordic-100 bg-nordic-50 p-5">
-                  <Icon className="h-6 w-6 text-orange-700" />
-                  <h2 className="mt-4 text-lg font-semibold text-nordic-900">{item.title}</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-nordic-700">{item.text}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <ProjectHousingExamples project />
 
         <section className="py-16 md:py-20">
           <div className="container mx-auto grid gap-10 px-6 md:px-12 lg:grid-cols-[0.8fr_1.2fr]">
@@ -228,12 +190,27 @@ export default function Projektboende() {
                 Projektplanering
               </p>
               <h2 className="mt-3 text-3xl font-bold text-nordic-900 md:text-4xl">
-                Tidslinjen börjar innan bostäderna bokas
+                {t('housingExamples.locations')}
               </h2>
-              <p className="mt-4 text-nordic-700">
-                Målet är inte bara att hitta bäddar, utan att skapa en boendeplan som
-                håller när projektet går från etablering till toppbemanning och avslut.
-              </p>
+              <p className="mt-4 text-nordic-700">{t('housingExamples.phases')}</p>
+              <ul className="mt-5 space-y-3">
+                {[
+                  ['boden', 'Boden · Stegra'],
+                  ['lulea', 'Luleå · SSAB'],
+                  ['gavle', 'Gävle · Ersbo'],
+                  ['sandviken', 'Sandviken · Tuna'],
+                  ['oskarshamn', 'Oskarshamn · OKG'],
+                  ['osthammar', 'Östhammar · Forsmark'],
+                  ['varberg', 'Varberg · Ringhals'],
+                ].map(([slug, label]) => (
+                  <li key={slug}>
+                    <Link href={`/stad/${slug}`} prefetch={false}
+                      className="font-semibold text-nordic-900 underline decoration-orange-500 underline-offset-4">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">

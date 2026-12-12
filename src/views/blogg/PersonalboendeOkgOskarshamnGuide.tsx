@@ -8,10 +8,29 @@ const PersonalboendeOkgOskarshamnGuide = () => {
   return (
     <BlogLayout post={post}>
       <p>
-        Företag som söker <strong>boende vid OKG</strong> behöver lösa mer än antal bäddar.
-        Restid till Simpevarp, skiftider, parkering, tvätt och vem som får bo var påverkar både
-        arbetsmiljön och projektets logistik. Den här guiden hjälper entreprenörer att göra en
-        tydlig boendebrief innan de begär offert på personalboende i Oskarshamn.
+        Ska ni arbeta vid OKG under 2027? Utgå från de nätter ert lag behöver
+        bo i Oskarshamn eller Figeholm. En del behöver komma före första skiftet
+        och andra stannar kvar efter att huvuddelen av arbetet är klart.
+      </p>
+      <h2>Så planerar ni boendet inför en revision 2027</h2>
+      <p>
+        Be beställaren bekräfta datumen för just er entreprenad. OKG:s{' '}
+        <a href="https://www.mynewsdesk.com/se/okg/pressreleases/oskarshamn-3-o3-aater-i-drift-3457278">besked om återstarten av Oskarshamn 3</a>
+        {' '}gäller 2026. Lägg in ett preliminärt och ett bekräftat datum i er plan
+        och stäm av när ni senast får ändra inflyttningen eller förlänga hyran.
+      </p>
+      <p>
+        Om åtta montörer lämnar på fredag morgon och åtta nya kommer på torsdag
+        kväll behöver ni 16 sovplatser den natten. Behöver varje person eget rum
+        ska även antalet sovrum räcka under bytet. Fråga om en separat lösning
+        för den natten innan ni hyr dubbelt under en hel månad.
+      </p>
+      <p>
+        I ett tidigare uppdrag ordnade vi först 20 bäddar nära OKG. En månad
+        senare behövdes sex till och plats för bilarna. Läs om{' '}
+        <Link href="/stad/oskarshamn#case">uppdraget vid OKG</Link> eller
+        se <Link href="/stad/oskarshamn#homes">möblerade bostäder i Oskarshamn och Figeholm</Link>.
+        StayOnSite förmedlar bostäder från tre månader.
       </p>
 
       <h2>Varför efterfrågan kring OKG kommer i tydliga toppar</h2>
