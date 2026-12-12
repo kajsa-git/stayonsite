@@ -46,7 +46,7 @@
     "binding": "IMAGES"
   },
   "vars": {
-    "CRM_GENERATION": "final-20261212-01",
+    "CRM_GENERATION": "final-20261212-02",
     "LIVE": "true",
     "JOBS_ENABLED": "true"
   },
