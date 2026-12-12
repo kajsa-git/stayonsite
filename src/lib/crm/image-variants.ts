@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import { encodeImage } from "@/lib/crm/image-codec";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { R2_BUCKET, r2 } from "./r2";
 
@@ -15,7 +15,7 @@ export function variantKey(originalKey: string, width: number): string {
 }
 
 export async function renderImageVariant(bytes: Buffer, width: number): Promise<Buffer> {
-  return sharp(bytes).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+  return encodeImage(bytes, "webp", 78, width);
 }
 
 // Best-effort: en misslyckad variant får aldrig stoppa uppladdningen. Läsarna

@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { db } from "./db";
+import { workerStorage } from "./cloudflare-sqlite";
 import { isSwedishCountry } from "./owners";
 import { R2_BUCKET, r2 } from "./r2";
 import { galleryOrder, publicPropertyImagePath } from "./public-images";
@@ -94,13 +95,22 @@ async function geocodeArea(
   const headers = { "User-Agent": "StayOnSite/1.0 (kajsa@stayonsite.se)" };
   for (const params of buildAreaGeocodeQueries(postalCode, city, country)) {
     try {
+      const kv = workerStorage()?.kv;
+      const key = "geocode:v1:" + params;
+      const saved = kv?.get(key) as { lat:number; lng:number } | undefined;
+      if (saved) return saved;
       const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&${params}`, {
         headers,
         cache: "force-cache",
       });
       if (!res.ok) continue;
       const j = (await res.json()) as { lat: string; lon: string }[];
-      if (Array.isArray(j) && j[0]) return { lat: parseFloat(j[0].lat), lng: parseFloat(j[0].lon) };
+      if (Array.isArray(j) && j[0]) {
+        const point = { lat: parseFloat(j[0].lat), lng: parseFloat(j[0].lon) };
+        if (!Number.isFinite(point.lat) || !Number.isFinite(point.lng)) continue;
+        kv?.put(key, point);
+        return point;
+      }
     } catch {
       /* prova nästa variant */
     }

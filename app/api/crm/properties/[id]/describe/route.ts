@@ -5,7 +5,7 @@ import { R2_BUCKET, r2 } from "@/lib/crm/r2";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { asc, desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
-import sharp from "sharp";
+import { encodeImage } from "@/lib/crm/image-codec";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         try {
           const obj = await r2.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: im.key }));
           const raw = Buffer.from(await obj.Body!.transformToByteArray());
-          const jpeg = await sharp(raw).rotate().resize({ width: 1024, withoutEnlargement: true }).jpeg({ quality: 72 }).toBuffer();
+          const jpeg = await encodeImage(raw, "jpeg", 72, 1024);
           return { type: "image", source: { type: "base64", media_type: "image/jpeg", data: jpeg.toString("base64") } };
         } catch (e) {
           console.error(`describe: hoppar över bild ${im.key}:`, e);

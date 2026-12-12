@@ -36,4 +36,15 @@ describe("prepareOgBackground", () => {
 
     await expect(prepareOgBackground("https://example.com/image.avif", "image.avif", fetcher)).resolves.toBeNull();
   });
+
+  it("embeds a resized JPEG for WebP originals", async () => {
+    const image = await sharp({
+      create: { width: 2000, height: 1000, channels: 3, background: "#0a2f4f" },
+    }).webp().toBuffer();
+    const fetcher = vi.fn().mockResolvedValue(new Response(new Uint8Array(image)));
+    const data = await prepareOgBackground("https://example.com/image.webp", "photo.WEBP", fetcher);
+    expect(data).toMatch(/^data:image\/jpeg;base64,/);
+    const meta = await sharp(Buffer.from(data!.split(",")[1], "base64")).metadata();
+    expect([meta.format, meta.width, meta.height]).toEqual(["jpeg", 1600, 800]);
+  });
 });

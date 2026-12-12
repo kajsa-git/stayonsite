@@ -1,4 +1,4 @@
-import { approvedPropertyIds } from "@/lib/crm/approved-property-content"
+import { cache } from "react"
 import type { Metadata } from "next"
 import { notFound, permanentRedirect } from "next/navigation"
 import Header from "@/components/Header"
@@ -6,18 +6,17 @@ import Footer from "@/components/Footer"
 import SEO from "@/components/SEO"
 import { buildMetadata } from "@/lib/metadata"
 import { db } from "@/lib/crm/db"
-import { properties, propertyImages } from "@/lib/crm/schema"
+import { properties } from "@/lib/crm/schema"
 import { eq } from "drizzle-orm"
 import { loadPublicProperty } from "@/lib/crm/public-property"
 import { publicDisplayName } from "@/lib/crm/slug"
 import { fitPropertyTitle, publicPropertyDescription, truncateSeoDescription } from "@/lib/crm/public-seo"
 import { publicTravel, travelText } from "@/lib/crm/property-travel"
 import { getCityForLocality } from "@/data/cities"
-import { galleryOrder, publicPropertyImageUrl } from "@/lib/crm/public-images"
 import { WebsitePropertyShowcase } from "@/components/prospekt/WebsitePropertyShowcase"
 import { ListingLinks } from "@/components/prospekt/ListingLinks"
 import { PropertyInquiry } from "@/components/prospekt/PropertyInquiry"
-import { hasCurrentPublicAvailability, hasWebsitePropertyStatus } from "@/lib/crm/publication"
+import { hasCurrentPublicAvailability } from "@/lib/crm/publication"
 import { isHusTestProperty } from "@/lib/crm/test-property"
 
 export const dynamic = "force-dynamic"
@@ -29,41 +28,26 @@ function travelOf(slug: string | null, distances: Parameters<typeof publicTravel
   return travel ? travelText(travel) : null
 }
 
-// Lätt uppslag för metadata (ingen bild-presignering/geokodning) — slug först, id som fallback.
-async function lookupForMeta(idOrSlug: string) {
-  const cols = {
-    id: properties.id,
-    updatedAt: properties.updatedAt,
-    published: properties.published,
-    publishConsentAt: properties.publishConsentAt,
-    status: properties.status,
-    slug: properties.slug,
-    publicName: properties.publicName,
-    city: properties.city,
-    squareMeters: properties.squareMeters,
-    bedrooms: properties.bedrooms,
-    beds: properties.beds,
-    distances: properties.distances,
-    postalCode: properties.postalCode,
-    publicDescription: properties.publicDescription,
-    notes: properties.notes,
-  }
-  const bySlug = await db.select(cols).from(properties).where(eq(properties.slug, idOrSlug)).limit(1)
-  const [row] = bySlug.length
-    ? bySlug
-    : await db.select(cols).from(properties).where(eq(properties.id, idOrSlug)).limit(1)
-  return row ?? null
-}
+// Request-local only: metadata and HTML use the very same approved gallery.
+// Do not cache across visitors or after a publication/consent change.
+const lookup = cache(async (slug: string) => {
+  const data = await loadPublicProperty(slug, { surface: "web" })
+  if (!data) return null
+  const [internal] = await db.select({ notes: properties.notes })
+    .from(properties).where(eq(properties.id, data.row.id)).limit(1)
+  return { data, testOnly: isHusTestProperty(internal?.notes) }
+})
 
 export async function generateMetadata(
   { params }: { params: Promise<{ slug: string }> },
 ): Promise<Metadata> {
   const { slug } = await params
-  const p = await lookupForMeta(slug)
-  if (!p || !p.published || !hasWebsitePropertyStatus(p.status, p.publishConsentAt) || !(await approvedPropertyIds([p.id], new Map([[p.id, p.updatedAt]]))).has(p.id)) {
+  const result = await lookup(slug)
+  if (!result) {
     return buildMetadata({ title: "Våra boenden | StayOnSite", noindex: true, locale: "sv" })
   }
-  if (isHusTestProperty(p.notes)) {
+  const { row: p, images } = result.data
+  if (result.testOnly) {
     return buildMetadata({ title: "Test av bostadsregistrering | StayOnSite", noindex: true, locale: "sv" })
   }
   const name = publicDisplayName(
@@ -83,13 +67,10 @@ export async function generateMetadata(
       beds: p.beds,
     }),
   )
-  const [firstImage] = p.slug
-    ? await db.select({ id: propertyImages.id }).from(propertyImages).where(eq(propertyImages.propertyId, p.id)).orderBy(...galleryOrder).limit(1)
-    : []
   return buildMetadata({
     title: fitPropertyTitle({ name, city: p.city, bedrooms: p.bedrooms, beds: p.beds, travel: travelOf(p.slug, p.distances) }),
     description,
-    ...(firstImage && p.slug ? { ogImage: publicPropertyImageUrl(p.slug, 1, "display", firstImage.id) } : {}),
+    ...(p.slug && images[0]?.startsWith("/boenden/") ? { ogImage: BASE + images[0] } : {}),
     canonical,
     hreflangs: [
       { lang: "sv", href: canonical },
@@ -103,12 +84,12 @@ export default async function BoendeDetailPage(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params
-  const data = await loadPublicProperty(slug, { surface: "web" })
-  if (!data) notFound()
+  const result = await lookup(slug)
+  if (!result) notFound()
+  const { data, testOnly } = result
 
   const { row: p, images } = data
   if (p.slug && slug !== p.slug) permanentRedirect(`/boenden/${p.slug}`)
-  const testOnly = isHusTestProperty((await lookupForMeta(p.id))?.notes)
 
   const name = publicDisplayName(
     p.publicName,

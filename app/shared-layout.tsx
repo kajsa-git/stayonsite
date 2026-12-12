@@ -44,8 +44,7 @@ export function SharedBody({ children }: { children: React.ReactNode }) {
       <MetaPixelScript />
       <OpenAIPixelScript />
       <ClarityScript />
-      <Analytics />
-      <SpeedInsights />
+      {process.env.NEXT_PUBLIC_HOSTING !== 'cloudflare' && <><Analytics /><SpeedInsights /></>}
     </body>
   )
 }

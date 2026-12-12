@@ -434,7 +434,7 @@ export const propertyImages = sqliteTable("crm_property_images", {
   sortOrder: integer("sort_order").default(0),
   isPrimary: integer("is_primary", { mode: "boolean" }).default(false), // huvudbild i prospekt/OG
   createdAt: text("created_at").default(sql`(datetime('now'))`),
-});
+}, (t) => [index("crm_property_images_property_id_idx").on(t.propertyId)]);
 
 // A durable notification for each StayOnSite web intake. The intake and this
 // row are committed together, so an abandoned browser cannot lose the notice.

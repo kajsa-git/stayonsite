@@ -18,7 +18,9 @@
     "gbp:dry-run": "node scripts/gbp/publish.mjs --dry-run",
     "gbp:discover": "node scripts/gbp/publish.mjs --discover",
     "db:studio": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs studio",
-    "travel-times": "tsx --env-file=.env.local scripts/compute-travel-times.ts"
+    "travel-times": "tsx --env-file=.env.local scripts/compute-travel-times.ts",
+    "cf:build": "CF_BUILD=1 NEXT_PUBLIC_HOSTING=cloudflare opennextjs-cloudflare build && node scripts/cf-clean-env.mjs && opennextjs-cloudflare populateCache local",
+    "cf:deploy": "pnpm cf:build && OPEN_NEXT_DEPLOY=true wrangler deploy --keep-vars"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.2",
@@ -77,7 +79,7 @@
     "lucide-react": "^0.462.0",
     "mcp-handler": "1.1.0",
     "nanoid": "^5.1.11",
-    "next": "^16.1.7",
+    "next": "^16.5.1",
     "next-auth": "5.0.0-beta.31",
     "next-themes": "^0.3.0",
     "react": "^18.3.1",
@@ -97,6 +99,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.9.0",
+    "@opennextjs/cloudflare": "1.21.0",
     "@tailwindcss/typography": "^0.5.15",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
@@ -117,6 +120,7 @@
     "tsx": "4.21.0",
     "typescript": "^5.5.3",
     "typescript-eslint": "^8.0.1",
-    "vitest": "^4.0.8"
+    "vitest": "^4.0.8",
+    "wrangler": "4.173.1"
   }
 }

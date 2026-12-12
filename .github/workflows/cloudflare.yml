@@ -1,0 +1,65 @@
+name: Cloudflare production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Biweekly Blog Article"]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - run: pnpm install --frozen-lockfile
+      - run: node --test scripts/cloudflare/tests/schedules.test.mjs
+      - run: pnpm test --run
+      - run: pnpm cf:build
+        env:
+          TURSO_DATABASE_URL: 'file::memory:'
+          NEXT_PUBLIC_GADS_CALL_LABEL: ${{ secrets.NEXT_PUBLIC_GADS_CALL_LABEL }}
+          NEXT_PUBLIC_GADS_EMAIL_LABEL: ${{ secrets.NEXT_PUBLIC_GADS_EMAIL_LABEL }}
+          NEXT_PUBLIC_GADS_FORM_LABEL: ${{ secrets.NEXT_PUBLIC_GADS_FORM_LABEL }}
+          NEXT_PUBLIC_GADS_ID: ${{ secrets.NEXT_PUBLIC_GADS_ID }}
+          NEXT_PUBLIC_GADS_WHATSAPP_LABEL: ${{ secrets.NEXT_PUBLIC_GADS_WHATSAPP_LABEL }}
+          NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ secrets.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}
+          NEXT_PUBLIC_OPENAI_PIXEL_ID: ${{ secrets.NEXT_PUBLIC_OPENAI_PIXEL_ID }}
+          NEXT_PUBLIC_FB_PIXEL_ID: ${{ secrets.NEXT_PUBLIC_FB_PIXEL_ID }}
+      # Individual Workers Editor can publish code on this Worker only.
+      # DNS, routes, migrations and schedules are managed separately.
+      - name: Publish the tested version
+        env:
+          OPEN_NEXT_DEPLOY: 'true'
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKER_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          tag="ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          pnpm exec wrangler versions upload --keep-vars --tag "$tag"
+          pnpm exec wrangler versions deploy --version-tag "$tag" --percentage 100 --yes

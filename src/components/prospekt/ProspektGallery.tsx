@@ -41,7 +41,6 @@ export function ProspektGallery({
 
   useEffect(() => {
     if (!api) return;
-    setCurrent(api.selectedScrollSnap());
     const onSelect = () => setCurrent(api.selectedScrollSnap());
     api.on("select", onSelect);
     return () => {
@@ -54,6 +53,7 @@ export function ProspektGallery({
   const openAt = (i: number, button: HTMLButtonElement) => {
     opener.current = button;
     setStartIndex(i);
+    setCurrent(i);
     setOpen(true);
   };
 
@@ -77,7 +77,6 @@ export function ProspektGallery({
             fullBleed ? "-mx-5 rounded-none" : "rounded-2xl border"
           }`}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={hero} alt={altFor(0)} fetchPriority="high" className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
           <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">
             <Expand className="h-3.5 w-3.5" />
@@ -100,7 +99,6 @@ export function ProspektGallery({
                     +{rest.length - MAX_THUMBS}
                   </span>
                 )}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={url.startsWith("/boenden/") && url.includes("?v=") ? `${url}&w=800` : url}
                   alt={altFor(i + 1)}
@@ -121,8 +119,9 @@ export function ProspektGallery({
             <CarouselContent>
               {images.map((url, i) => (
                 <CarouselItem key={i} className="flex items-center justify-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url} alt={altFor(i)} className="max-h-[80vh] w-auto rounded-lg object-contain" />
+                  {(Math.abs(i - current) <= 1 || Math.abs(i - current) === images.length - 1) && (
+                    <img src={url} alt={altFor(i)} className="max-h-[80vh] w-auto rounded-lg object-contain" />
+                  )}
                 </CarouselItem>
               ))}
             </CarouselContent>

@@ -71,8 +71,8 @@ export default function Integritetspolicy() {
           <Section title="Vilka som får ta del av uppgifterna">
             <p>
               När vi föreslår en bostad för ett företag delar vi de uppgifter som behövs för uthyrningen. Vi använder
-              också leverantörer som hanterar uppgifter för vår räkning: Vercel (drift av webbplatsen), Turso
-              (databas), Cloudflare (lagring av bilder), Resend (e-post), Fortnox (fakturering) och Anthropic
+              Cloudflare för webbplatsen, databasen och lagring av bilder. Vi använder även Resend
+              (e-post), Fortnox (fakturering) och Anthropic
               (AI-stöd för att granska bilder och texter och föreslå svar på meddelanden).
             </p>
             <p>

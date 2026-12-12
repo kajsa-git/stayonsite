@@ -4,6 +4,8 @@ const eslintConfig = [
   {
     ignores: [
       ".next/**",
+      ".open-next/**",
+      ".wrangler/**",
       "out/**",
       "node_modules/**",
       "stayonsite-quick-lodgings-finder/**",

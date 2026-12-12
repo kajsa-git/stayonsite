@@ -61,3 +61,8 @@ tmp/
 .article-recovery/
 .claude/skills/shadcn
 scripts/*backup*.json
+
+# Cloudflare
+/.open-next/
+.wrangler/
+.dev.vars*

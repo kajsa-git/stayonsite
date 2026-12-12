@@ -6,7 +6,7 @@ import { owners, properties, propertyImages, propertyIntakeNotifications, rental
 import { R2_BUCKET, r2 } from "@/lib/crm/r2";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { and, asc, desc, eq, inArray, like, or } from "drizzle-orm";
+import { and, eq, like, or, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {
@@ -16,7 +16,17 @@ export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams.get("q");
   const ownerId = req.nextUrl.searchParams.get("ownerId");
   let query = db
-    .select({ property: properties, owner: owners, intakeId: propertyIntakeNotifications.propertyId, rentalReviewCheckOn: rentalReviews.checkOn })
+    .select({
+      property: properties, owner: owners, intakeId: propertyIntakeNotifications.propertyId,
+      rentalReviewCheckOn: rentalReviews.checkOn,
+      // One indexed lookup per listing. Do not copy the full gallery into JS.
+      thumbnail: sql<string | null>`(
+        select coalesce(${propertyImages.thumbKey}, ${propertyImages.key})
+        from ${propertyImages} where ${propertyImages.propertyId} = ${properties.id}
+        order by ${propertyImages.isPrimary} desc, ${propertyImages.sortOrder}, ${propertyImages.createdAt}
+        limit 1
+      )`,
+    })
     .from(properties)
     .leftJoin(propertyIntakeNotifications, eq(properties.id, propertyIntakeNotifications.propertyId))
     .leftJoin(owners, eq(properties.ownerId, owners.id))
@@ -44,24 +54,13 @@ export async function GET(req: NextRequest) {
   }
 
   const rows = await query;
-  const merged = rows.map((row) => ({ ...mergeOwnerIntoProperty(row), websiteIntake: !!row.intakeId, rentalReviewCheckOn: row.rentalReviewCheckOn }));
-
-  // Bifoga en liten presignerad thumbnail (första bilden) per objekt för listvyn.
-  const ids = merged.map((p) => p.id);
-  const firstKeyByProp = new Map<string, string>();
-  if (ids.length) {
-    const imgs = await db
-      .select({ propertyId: propertyImages.propertyId, key: propertyImages.key })
-      .from(propertyImages)
-      .where(inArray(propertyImages.propertyId, ids))
-      .orderBy(desc(propertyImages.isPrimary), asc(propertyImages.sortOrder), asc(propertyImages.createdAt));
-    for (const im of imgs) if (!firstKeyByProp.has(im.propertyId)) firstKeyByProp.set(im.propertyId, im.key);
-  }
   const withThumbs = await Promise.all(
-    merged.map(async (p) => {
-      const key = firstKeyByProp.get(p.id);
+    rows.map(async (row) => {
+      const key = row.thumbnail;
       return {
-        ...p,
+        ...mergeOwnerIntoProperty(row),
+        websiteIntake: !!row.intakeId,
+        rentalReviewCheckOn: row.rentalReviewCheckOn,
         thumbnailUrl: key
           ? await getSignedUrl(r2, new GetObjectCommand({ Bucket: R2_BUCKET, Key: key }), { expiresIn: 3600 })
           : null,

@@ -1,0 +1,11 @@
+{
+  "name": "sos-local-db-test",
+  "main":"transaction.ts",
+  "compatibility_date":"2026-12-01",
+  "compatibility_flags":["nodejs_compat"],
+  "workers_dev":false,
+  "preview_urls":false,
+  "alias":{"@libsql/client":"@libsql/client/web","drizzle-orm/libsql":"drizzle-orm/libsql/web"},
+  "durable_objects":{"bindings":[{"name":"TEST","class_name":"DbTest"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["DbTest"]}]
+}

@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import { encodeImage, imageInfo } from "@/lib/crm/image-codec";
 import { z } from "zod";
 
 const resultSchema = z.object({ suitable: z.boolean(), reason: z.string().max(400) }).strict();
@@ -6,8 +6,7 @@ const resultSchema = z.object({ suitable: z.boolean(), reason: z.string().max(40
 // Photos are checked before entering the property's normal image gallery.
 // Images that cannot be confidently classified remain private for review.
 export async function inspectLandlordImage(bytes: Buffer, fileName: string): Promise<{ decision: "accept" | "review" | "ignore"; reason: string }> {
-  const image = sharp(bytes, { limitInputPixels: 60_000_000 });
-  const meta = await image.metadata();
+  const meta = await imageInfo(bytes);
   if (!meta.width || !meta.height) return { decision: "review", reason: "Bildens storlek kunde inte läsas." };
   const long = Math.max(meta.width, meta.height);
   const short = Math.min(meta.width, meta.height);
@@ -16,7 +15,7 @@ export async function inspectLandlordImage(bytes: Buffer, fileName: string): Pro
   }
   if (long < 800 || short < 450) return { decision: "review", reason: "Bilden är liten och behöver en manuell kvalitetskontroll." };
   if (!process.env.ANTHROPIC_API_KEY) throw new Error("Bildkontrollens AI-nyckel saknas.");
-  const jpeg = await image.rotate().resize({ width: 768, height: 768, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 72 }).toBuffer();
+  const jpeg = await encodeImage(bytes, "jpeg", 72, 768, 768);
   const response = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST", signal: AbortSignal.timeout(25_000),
     headers: { "content-type": "application/json", "anthropic-version": "2023-06-01", "x-api-key": process.env.ANTHROPIC_API_KEY },

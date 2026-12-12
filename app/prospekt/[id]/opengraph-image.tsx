@@ -18,6 +18,16 @@ export const alt = "StayOnSite – Bostadsförslag";
 
 const NAVY = "#0a2f4f";
 
+async function loadLogo() {
+  const assets = Reflect.get(globalThis, Symbol.for("__cloudflare-context__"))?.env?.ASSETS;
+  if (!assets) return readFile(join(process.cwd(), "public/stayonsite-logo-white.png"));
+  const result = await assets.fetch("https://www.stayonsite.se/stayonsite-logo-white.png");
+  if (!result.ok || result.headers.get("content-type")?.split(";")[0] !== "image/png") {
+    throw new Error("Missing logo asset");
+  }
+  return Buffer.from(await result.arrayBuffer());
+}
+
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
@@ -39,7 +49,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     .from(properties)
     .where(eq(properties.id, id));
 
-  const logoBytes = await readFile(join(process.cwd(), "public/stayonsite-logo-white.png"));
+  const logoBytes = await loadLogo();
   const logoSrc = `data:image/png;base64,${logoBytes.toString("base64")}`;
   const logoH = 60;
   const logoW = Math.round((logoH * 1820) / 480);

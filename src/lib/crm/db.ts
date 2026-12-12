@@ -1,5 +1,6 @@
 import { createClient, type Client } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
+import { workerStorage, sqliteClient } from "./cloudflare-sqlite";
 import * as schema from "./schema";
 
 // Lazy libSQL-klient: createClient() validerar URL:en synkront, så om den körs
@@ -14,6 +15,8 @@ import * as schema from "./schema";
 let client: Client | null = null;
 
 function getClient(): Client {
+  const storage = workerStorage();
+  if (storage) return sqliteClient(storage) as unknown as Client;
   if (!client) {
     client = createClient({
       url: process.env.TURSO_DATABASE_URL!,
@@ -38,3 +41,15 @@ const lazyClient = new Proxy({} as Client, {
 });
 
 export const db = drizzle(lazyClient, { schema });
+const nodeTransaction = db.transaction.bind(db);
+// A native storage transaction includes every SQL call in its callback,
+// including reads between dependent writes. Never emulate BEGIN over HTTP.
+db.transaction = (callback, config) => {
+  const storage = workerStorage();
+  if (!storage) return nodeTransaction(callback, config);
+  return storage.transaction(async () => {
+    const tx = Object.create(db);
+    tx.rollback = () => { throw new Error("Transaction rolled back"); };
+    return callback(tx);
+  });
+};

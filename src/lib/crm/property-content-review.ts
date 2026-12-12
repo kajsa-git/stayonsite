@@ -1,7 +1,7 @@
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { and, eq, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import sharp from "sharp";
+import { encodeImage } from "@/lib/crm/image-codec";
 import { db } from "./db";
 import { R2_BUCKET, r2 } from "./r2";
 import { outboxMessages, owners, properties, propertyImages, type Property } from "./schema";
@@ -87,7 +87,7 @@ export async function inspectPropertyContent(id: string, opts: { onImageChecks?:
         const object = await r2.send(new GetObjectCommand({ Bucket: R2_BUCKET, Key: image.key }), { abortSignal: AbortSignal.timeout(15_000) });
         if (!object.Body || (object.ContentLength ?? 0) > 20 * 1024 * 1024) throw new Error("unreadable");
         const raw = Buffer.from(await object.Body.transformToByteArray());
-        const jpeg = await sharp(raw).rotate().resize({ width: 768, height: 768, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 70 }).toBuffer();
+        const jpeg = await encodeImage(raw, "jpeg", 70, 768, 768);
         blocks.push({ type: "text", text: `Bild-id: ${image.id}` }, { type: "image", source: { type: "base64", media_type: "image/jpeg", data: jpeg.toString("base64") } });
         loaded.push(image);
       } catch {
