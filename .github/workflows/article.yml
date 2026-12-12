@@ -131,11 +131,4 @@ jobs:
           git push origin main
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
-      # Push med GITHUB_TOKEN triggar inte indexnow.yml, så den nya artikeln
-      # skickas till IndexNow här när Vercel hunnit publicera den.
-      - name: Ping IndexNow
-        if: steps.push.outputs.pushed == 'true'
-        run: |
-          echo "Väntar 120s på Vercel-deploy innan IndexNow-submit..."
-          sleep 120
-          node scripts/indexnow-submit.mjs --all
+      # cloudflare.yml publicerar main efter detta flöde. IndexNow väntar på Cloudflare.

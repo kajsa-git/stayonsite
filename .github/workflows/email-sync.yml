@@ -1,7 +1,7 @@
 name: Mejlsynk till CRM
 
 on:
-  # Den ordinarie synken schemaläggs i vercel.json.
+  # Ordinarie synk körs av Cloudflare via scripts/cloudflare/schedules.mjs.
   workflow_dispatch:
 
 concurrency:
