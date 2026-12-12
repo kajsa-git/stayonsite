@@ -2,8 +2,8 @@ import { buildMetadata } from '@/lib/metadata'
 import Projektboende from '@/views/Projektboende'
 
 export const metadata = buildMetadata({
-  title: 'Projektboende för bygg, industri och montage | StayOnSite',
-  description: 'Projektboende för arbetslag i Sverige. Planera boende per ort, fas, antal personer, sökradie, parkering, rotation, kostnad och risk.',
+  title: 'Projektboende för arbetslag – från tre månader | StayOnSite',
+  description: 'Behöver ni projektboende för bygg, industri eller montage? Se hur vi ordnade 20 bäddar vid OKG och sex till när laget växte. Begär offert för era etapper.',
   canonical: 'https://www.stayonsite.se/projektboende',
   hreflangs: [
     { lang: 'sv', href: 'https://www.stayonsite.se/projektboende' },

@@ -55,7 +55,16 @@ import BoendeDatacenterGavleSandviken from '@/views/blogg/BoendeDatacenterGavleS
 import HyraUtHusForetagSaffle2026 from '@/views/blogg/HyraUtHusForetagSaffle2026'
 import ForetagsbostaderLulea2027 from '@/views/blogg/ForetagsbostaderLulea2027'
 
+import BoendeStegraBoden from '@/views/blogg/BoendeStegraBoden'
+import PersonalboendeSsabLulea from '@/views/blogg/PersonalboendeSsabLulea'
+import BoendeForsmarkRinghals from '@/views/blogg/BoendeForsmarkRinghals'
+import BoendeNorrbotniabananMalmbanan from '@/views/blogg/BoendeNorrbotniabananMalmbanan'
+
 const componentMap: Record<string, React.ComponentType> = {
+  'boende-stegra-boden': BoendeStegraBoden,
+  'personalboende-ssab-lulea': PersonalboendeSsabLulea,
+  'boende-forsmark-ringhals': BoendeForsmarkRinghals,
+  'boende-norrbotniabanan-malmbanan': BoendeNorrbotniabananMalmbanan,
   'boende-karnkraftverk-revision-projekt': BoendeKarnkraftverkRevisionProjekt,
   'boende-datacenter-gavle-sandviken': BoendeDatacenterGavleSandviken,
   'boende-figeholm-okg-clab': BoendeFigeholmOkgClab,

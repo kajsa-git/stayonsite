@@ -13,7 +13,7 @@ export const oskarshamnGuide = defineGuide({
     'Noclegi pracownicze w Oskarshamn powinny odpowiadać miejscu rozpoczęcia dnia pracy. Zlecenia przy OKG lub Clab w Simpevarp oznaczają inne dojazdy niż praca przy Scania lub w mieście. StayOnSite pomaga porównać umeblowane domy i mieszkania w Oskarshamn z opcjami w Figeholm, Fårbo i Mönsterås.',
   ),
   metadata: ls(
-    'Personalboende och företagsbostäder i Oskarshamn. Jämför lägen för OKG, Clab och industri, se bostäder och planera sovrum, skift och parkering.',
+    'Söker ni boende för arbete vid OKG eller Clab? Jämför möblerade hus i Oskarshamn och Figeholm. Ange skift, antal sovrum och datum för offert.',
     'Corporate housing in Oskarshamn. Compare areas for OKG, Clab and industrial assignments, explore properties and plan bedrooms, shifts and parking.',
     'Noclegi pracownicze w Oskarshamn. Porównaj lokalizacje do pracy przy OKG, Clab i w przemyśle. Zaplanuj sypialnie, zmiany i parking.',
   ),

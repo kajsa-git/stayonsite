@@ -13,7 +13,7 @@ export const bodenGuide = defineGuide({
     'Szukasz zakwaterowania dla pracowników w Boden? StayOnSite pomaga porównać umeblowane domy i mieszkania według miejsca pracy, oddzielnych sypialni i terminu projektu. Przewodnik obejmuje park przemysłowy w Svartbyn, zlecenia w centrum Boden i zespoły dojeżdżające między Boden a Luleå.',
   ),
   metadata: ls(
-    'Företagsboende i Boden för arbetslag. Jämför Svartbyn, centrum och Sävast, se publicerade bostäder och planera sovrum, parkering och projektperiod.',
+    'Se möblerade hus och lägenheter i Boden för arbetslag vid Stegra och i Svartbyn. Jämför sovrum och parkering. Begär förslag för era datum.',
     'Corporate housing in Boden for project teams. Compare Svartbyn, central Boden and Sävast, explore properties and plan bedrooms, parking and project dates.',
     'Zakwaterowanie firmowe w Boden. Porównaj Svartbyn, centrum i Sävast. Sprawdź obiekty i zaplanuj sypialnie, parking oraz terminy projektu.',
   ),

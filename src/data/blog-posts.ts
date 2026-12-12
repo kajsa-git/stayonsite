@@ -72,6 +72,166 @@ const RENTAL_REFORM_SOURCES: BlogSource[] = [
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: 'boende-stegra-boden',
+    title: {
+      sv: 'Boende för arbete vid Stegra i Boden',
+      en: 'Housing for contractors working at Stegra in Boden',
+      pl: 'Zakwaterowanie dla ekip pracujących przy projekcie Stegra w Boden',
+    },
+    description: {
+      sv: 'Jämför Svartbyn, Sävast och centrala Boden för arbete vid Stegra. Så räknar ni på restid, sovrum och parkering för arbetslaget.',
+      en: 'Compare Svartbyn, Sävast and central Boden for work at Stegra. Plan travel, bedrooms and parking for your crew.',
+      pl: 'Porównaj Svartbyn, Sävast i centrum Boden. Zaplanuj dojazdy, sypialnie i parking dla ekipy pracującej przy projekcie Stegra.',
+    },
+    author: 'Kajsa Sihlén',
+    publishedDate: '2026-12-12',
+    category: 'Lokal guide',
+    tags: ['Boden', 'Stegra', 'Svartbyn', 'företagsboende', 'industri'],
+    readingTime: 2,
+    audience: 'foretag',
+    keyTakeaways: [
+      'Jämför resan från bostaden till den plats där laget samlas före skiftet.',
+      'Räkna med hämtningar och bytestider när flera montörer delar bil.',
+    ],
+    sources: [
+      {
+        title: 'Anläggningen i Boden',
+        publisher: 'Stegra',
+        url: 'https://stegra.com/sv/the-boden-plant',
+        checkedDate: '2026-12-12',
+      },
+      {
+        title: 'Första etappen av nya vägen till Boden Industrial Park klar',
+        publisher: 'Bodens kommun',
+        url: 'https://boden.se/samhalle-och-utveckling/samhallsutveckling/bodenxt/bodenxt-nyheter/2026-10-01-forsta-etappen-av-nya-vagen-till-boden-industrial-park-klar',
+        checkedDate: '2026-12-12',
+      },
+    ],
+  },
+  {
+    slug: 'personalboende-ssab-lulea',
+    title: {
+      sv: 'Personalboende vid SSAB i Luleå',
+      en: 'Crew accommodation near SSAB in Luleå',
+      pl: 'Zakwaterowanie pracowników przy SSAB w Luleå',
+    },
+    description: {
+      sv: 'Planera boende för arbete vid SSAB på Svartön. Jämför hus i Luleå, räkna på skiftbyten och stäm av villkoren om byggstarten flyttas.',
+      en: 'Plan housing near SSAB in Luleå. Compare houses, allow for shift changes and check the terms if project dates move.',
+      pl: 'Zaplanuj zakwaterowanie przy SSAB w Luleå. Porównaj domy i ustal warunki na wypadek zmiany daty rozpoczęcia prac.',
+    },
+    author: 'Kajsa Sihlén',
+    publishedDate: '2026-12-12',
+    category: 'Lokal guide',
+    tags: ['Luleå', 'Svartön', 'SSAB', 'personalboende', 'industri'],
+    readingTime: 2,
+    audience: 'foretag',
+    keyTakeaways: [
+      'Dela upp boendebehovet i bekräftade veckor och möjliga tillägg.',
+      'Be om skriftliga villkor för senare inflytt innan ni bokar en bostad för hela etappen.',
+    ],
+    sources: [
+      {
+        title: 'Omställningen i Luleå',
+        publisher: 'SSAB',
+        url: 'https://www.ssab.com/sv-se/ssab-koncern/om-ssab/produktionsorter-i-sverige/lulea/omstallning',
+        checkedDate: '2026-12-12',
+      },
+      {
+        title: 'Information om byggarbetsplatsen i Luleå',
+        publisher: 'SSAB',
+        url: 'https://www.ssab.com/sv-se/ssab-koncern/om-ssab/produktionsorter-i-sverige/lulea/information-om-situationen-i-lulea',
+        checkedDate: '2026-12-12',
+      },
+      {
+        title: 'Aktuellt på Svartön',
+        publisher: 'Luleå kommun',
+        url: 'https://skolor.lulea.se/special/lulea-industripark/aktuellt-pa-svarton.html',
+        checkedDate: '2026-12-12',
+      },
+    ],
+  },
+  {
+    slug: 'boende-forsmark-ringhals',
+    title: {
+      sv: 'Boende vid Forsmark och Ringhals för entreprenörer',
+      en: 'Contractor housing near Forsmark and Ringhals',
+      pl: 'Noclegi dla wykonawców przy Forsmark i Ringhals',
+    },
+    description: {
+      sv: 'Jämför anläggningarnas logi med möblerade hus för arbete vid Forsmark och Ringhals. Så väljer ni ort, antal rum och period för arbetslaget.',
+      en: 'Compare on-site lodging and furnished houses near Forsmark and Ringhals. Choose a location and plan rooms for the whole crew.',
+      pl: 'Porównaj noclegi na miejscu z wynajmem domów przy Forsmark i Ringhals. Wybierz miejscowość i ustal liczbę pokoi dla ekipy.',
+    },
+    author: 'Kajsa Sihlén',
+    publishedDate: '2026-12-12',
+    category: 'Lokal guide',
+    tags: ['Forsmark', 'Ringhals', 'Östhammar', 'Varberg', 'personalboende', 'kärnkraft'],
+    readingTime: 2,
+    audience: 'foretag',
+    keyTakeaways: [
+      'Kontrollera först vilka boendealternativ uppdragsgivaren erbjuder för era datum.',
+      'Vid längre uppdrag kan ett eget hus passa ett arbetslag som vill laga mat tillsammans och ha kvar sina rum mellan arbetspassen.',
+    ],
+    sources: [
+      {
+        title: 'Boende och fritid på Forsmark',
+        publisher: 'Vattenfall',
+        url: 'https://karnkraft.vattenfall.se/forsmark/entreprenor/boende-och-fritid/',
+        checkedDate: '2026-12-12',
+      },
+      {
+        title: 'Boende och fritid på Ringhals',
+        publisher: 'Vattenfall',
+        url: 'https://karnkraft.vattenfall.se/ringhals/entreprenor/boende-och-fritid',
+        checkedDate: '2026-12-12',
+      },
+    ],
+  },
+  {
+    slug: 'boende-norrbotniabanan-malmbanan',
+    title: {
+      sv: 'Boende längs Norrbotniabanan och Malmbanan',
+      en: 'Crew housing along Norrbotniabanan and Malmbanan',
+      pl: 'Noclegi przy liniach Norrbotniabanan i Malmbanan',
+    },
+    description: {
+      sv: 'Välj boende för järnvägsarbete mellan Umeå och Skellefteå eller Boden och Gällivare. Jämför en fast bostad med att flytta laget mellan etapper.',
+      en: 'Compare a single base and separate stays for railway projects between Umeå and Skellefteå or Boden and Gällivare.',
+      pl: 'Porównaj jedną bazę i kilka miejsc zakwaterowania dla ekip kolejowych na trasach Umeå–Skellefteå oraz Boden–Gällivare.',
+    },
+    author: 'Kajsa Sihlén',
+    publishedDate: '2026-12-12',
+    category: 'Lokal guide',
+    tags: ['Norrbotniabanan', 'Malmbanan', 'Umeå', 'Skellefteå', 'Boden', 'Gällivare', 'järnväg'],
+    readingTime: 2,
+    audience: 'foretag',
+    keyTakeaways: [
+      'Ange var servicebilarna hämtas och var laget samlas för varje etapp.',
+      'Jämför extra körtid med kostnaden för en flytt och eventuell dubbel hyra under bytet.',
+    ],
+    sources: [
+      {
+        title: 'Byggstart norr om Sävar',
+        publisher: 'Trafikverket',
+        url: 'https://www.trafikverket.se/vara-projekt/projekt-som-stracker-sig-over-flera-lan/norrbotniabanan/nyheter-norrbotniabanan/2025/klart-for-byggstart-norr-om-savar/',
+        checkedDate: '2026-12-12',
+      },
+      {
+        title: 'Entreprenad vid Risön i Skellefteå',
+        publisher: 'Trafikverket',
+        url: 'https://www.trafikverket.se/vara-projekt/projekt-som-stracker-sig-over-flera-lan/norrbotniabanan/nyheter-norrbotniabanan/2026/entreprenor-klar-for-arbeten-med-norrbotniabanan-vid-rison/',
+        checkedDate: '2026-12-12',
+      },
+      {
+        title: 'Malmbanan mellan Boden och Gällivare',
+        publisher: 'Trafikverket',
+        url: 'https://www.trafikverket.se/vara-projekt/projekt-i-norrbottens-lan/malmbanan-boden--gallivare-kontaktlednings--och-hjalpkraftsupprustning/',
+        checkedDate: '2026-12-12',
+      },
+    ],
+  },
+  {
     slug: 'boende-karnkraftverk-revision-projekt',
     title: {
       sv: 'Boende vid kärnkraftverk: planera för revision och projekt',
@@ -154,12 +314,13 @@ export const blogPosts: BlogPost[] = [
       pl: 'Zakwaterowanie przy budowie centrów danych w Gävle i Sandviken',
     },
     description: {
-      sv: 'Boende för arbetslag vid datacenterbyggena i Ersbo, Stackbo och Tuna. Jämför Gävle, Valbo och Sandviken utifrån anläggning och etapp. Företagsboende från tre månader.',
+      sv: 'Jämför boende i Gävle, Valbo och Sandviken för arbete vid Ersbo, Stackbo och Tuna. Möblerade bostäder för arbetslag från tre månader.',
       en: 'Crew accommodation for the data centre sites at Ersbo, Stackbo and Tuna. Compare Gävle, Valbo and Sandviken by site and project phase. Stays from three months.',
       pl: 'Zakwaterowanie ekip przy budowie centrów danych w Ersbo, Stackbo i Tuna. Porównaj Gävle, Valbo i Sandviken według obiektu i etapu. Pobyty od trzech miesięcy.',
     },
     author: 'Kajsa Sihlén',
     publishedDate: '2026-11-12',
+    updatedDate: '2026-12-12',
     category: 'Lokal guide',
     tags: ['datacenter', 'Gävle', 'Sandviken', 'Valbo', 'personalboende', 'montörboende'],
     readingTime: 4,
@@ -377,18 +538,18 @@ export const blogPosts: BlogPost[] = [
   {
     slug: 'personalboende-okg-oskarshamn-guide',
     title: {
-      sv: 'Personalboende vid OKG i Oskarshamn: guide för entreprenörer',
+      sv: 'Personalboende vid OKG i Oskarshamn inför 2027',
       en: 'Worker accommodation near OKG in Oskarshamn: contractor guide',
       pl: 'Zakwaterowanie przy OKG w Oskarshamn: poradnik dla wykonawców',
     },
     description: {
-      sv: 'Planera boende vid OKG och i Oskarshamn utifrån skift, restid, parkering och tillträdeskrav. Praktisk checklista för montörer och revisionsteam.',
+      sv: 'Planera boende för arbete vid OKG 2027. Jämför Oskarshamn och Figeholm, räkna på överlappande skift och se vilka datum ni behöver bekräfta.',
       en: 'Plan accommodation near OKG and in Oskarshamn around shifts, travel, parking and access requirements. A practical contractor checklist.',
       pl: 'Zaplanuj noclegi przy OKG i w Oskarshamn pod kątem zmian, dojazdu, parkingu i wymogów dostępu. Praktyczna lista kontrolna.',
     },
     author: 'Kajsa Sihlén',
     publishedDate: '2026-09-06',
-    updatedDate: '2026-11-12',
+    updatedDate: '2026-12-12',
     category: 'Lokal guide',
     tags: ['Oskarshamn', 'OKG', 'personalboende', 'montörboende', 'kärnkraft'],
     readingTime: 7,
@@ -414,6 +575,12 @@ export const blogPosts: BlogPost[] = [
       },
     ],
     sources: [
+      {
+        title: 'Oskarshamn 3 (O3) åter i drift',
+        publisher: 'OKG',
+        url: 'https://www.mynewsdesk.com/se/okg/pressreleases/oskarshamn-3-o3-aater-i-drift-3457278',
+        checkedDate: '2026-12-12',
+      },
       {
         title: 'Bostad och fritid',
         publisher: 'OKG',

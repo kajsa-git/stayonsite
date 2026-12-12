@@ -48,7 +48,7 @@ const CaseStudy = ({ caseItem, linkToCity = false, askAboutCity = false }: CaseS
       : t('case.cta.question');
 
   return (
-    <section id="case" className="section-spacing bg-white">
+    <section id="case" className="section-spacing scroll-mt-28 bg-white">
       <div className="container mx-auto px-6 md:px-12">
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr,400px] items-stretch">
           {/* Case Content Side */}

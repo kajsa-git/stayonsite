@@ -2,6 +2,7 @@ import { billingTranslations } from "./billing-translations";
 import { blogTranslations } from './blog-translations';
 import { datacenterTranslations } from './datacenter-translations';
 import { cityGuideTranslations } from './city-guide-translations';
+import { projectHousingTranslations } from './project-housing-translations';
 export type AvailableLanguages = "sv" | "en" | "pl";
 
 export type TranslationKey =
@@ -17,6 +18,7 @@ export type TranslationKey =
   | keyof typeof blogTranslations.sv
   | keyof typeof datacenterTranslations.sv
   | keyof typeof cityGuideTranslations.sv
+  | keyof typeof projectHousingTranslations.sv
   | keyof typeof billingTranslations.sv
   | "crm.companyTable.city"
   | "crm.companyTable.persons"
@@ -492,6 +494,7 @@ export const translations: Record<
     ...blogTranslations.sv,
     ...datacenterTranslations.sv,
     ...cityGuideTranslations.sv,
+    ...projectHousingTranslations.sv,
     "image.home.alt": "Ett arbetslag i varselkläder går längs en gata med bostadshus.",
     "image.solar.alt": "Rader av solpaneler vid skogsbrynet i kvällsljus.",
     "image.kajsa.alt": "Kajsa Sihlén, grundare av StayOnSite.",
@@ -1075,6 +1078,7 @@ export const translations: Record<
     ...blogTranslations.en,
     ...datacenterTranslations.en,
     ...cityGuideTranslations.en,
+    ...projectHousingTranslations.en,
     "image.home.alt": "A work crew in high-visibility clothing walks past apartment buildings.",
     "image.solar.alt": "Rows of solar panels at the edge of a forest in the evening light.",
     "image.kajsa.alt": "Kajsa Sihlén, founder of StayOnSite.",
@@ -1662,6 +1666,7 @@ export const translations: Record<
     ...blogTranslations.pl,
     ...datacenterTranslations.pl,
     ...cityGuideTranslations.pl,
+    ...projectHousingTranslations.pl,
     "image.home.alt": "Ekipa w odzieży odblaskowej idzie ulicą obok budynków mieszkalnych.",
     "image.solar.alt": "Rzędy paneli słonecznych na skraju lasu w wieczornym świetle.",
     "image.kajsa.alt": "Kajsa Sihlén, założycielka StayOnSite.",
