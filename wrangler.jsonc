@@ -6,7 +6,7 @@
     "nodejs_compat",
     "global_fetch_strictly_public"
   ],
-  "workers_dev": true,
+  "workers_dev": false,
   "preview_urls": false,
   "assets": {
     "directory": ".open-next/assets",
@@ -46,10 +46,33 @@
     "binding": "IMAGES"
   },
   "vars": {
-    "CRM_GENERATION": "live-20261212-1710",
+    "CRM_GENERATION": "final-20261212-01",
     "LIVE": "true",
-    "JOBS_ENABLED": "false"
+    "JOBS_ENABLED": "true"
   },
   "minify": true,
-  "keep_names": true
+  "keep_names": true,
+  "routes": [
+    {
+      "pattern": "stayonsite.se/*",
+      "zone_name": "stayonsite.se"
+    },
+    {
+      "pattern": "www.stayonsite.se/*",
+      "zone_name": "stayonsite.se"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/5 * * * *",
+      "*/15 5-20 * * *",
+      "17 * * * *",
+      "0 7 * * *",
+      "0 8 * * MON",
+      "0 6 * * *",
+      "30 5 * * *",
+      "*/5 5-20 * * *",
+      "*/15 6-16 * * MON-FRI"
+    ]
+  }
 }

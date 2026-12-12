@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": false },
   "regions": ["dub1"],
   "crons": [
     { "path": "/api/cron/property-intake-notifications", "schedule": "*/5 * * * *" },
