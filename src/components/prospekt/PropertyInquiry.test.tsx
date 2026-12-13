@@ -21,9 +21,9 @@ vi.mock('@/lib/contact-form', () => ({ submitContactForm: mocks.submit, getConta
 import { PropertyInquiry } from './PropertyInquiry';
 
 function fill(phone: string) {
-  fireEvent.change(screen.getByLabelText('Antal personer'), { target: { value: '3' } });
-  fireEvent.change(screen.getByLabelText('E-post'), { target: { value: 'arbetsledare@bygg.se' } });
-  fireEvent.change(screen.getByLabelText('Telefon'), { target: { value: phone } });
+  fireEvent.change(screen.getByLabelText('Antal personer *'), { target: { value: '3' } });
+  fireEvent.change(screen.getByLabelText('E-post *'), { target: { value: 'arbetsledare@bygg.se' } });
+  fireEvent.change(screen.getByLabelText('Telefon *'), { target: { value: phone } });
   fireEvent.submit(screen.getByRole('button', { name: /Skicka förfrågan/ }).closest('form')!);
 }
 
@@ -60,9 +60,9 @@ describe('PropertyInquiry', () => {
 
   it('kräver antal personer i siffror', () => {
     render(<PropertyInquiry name="Hus" place="Boden" slug="hus-boden" />);
-    fireEvent.change(screen.getByLabelText('Antal personer'), { target: { value: 'abc' } });
-    fireEvent.change(screen.getByLabelText('E-post'), { target: { value: 'a@b.se' } });
-    fireEvent.change(screen.getByLabelText('Telefon'), { target: { value: '070-123 45 67' } });
+    fireEvent.change(screen.getByLabelText('Antal personer *'), { target: { value: 'abc' } });
+    fireEvent.change(screen.getByLabelText('E-post *'), { target: { value: 'a@b.se' } });
+    fireEvent.change(screen.getByLabelText('Telefon *'), { target: { value: '070-123 45 67' } });
     fireEvent.submit(screen.getByRole('button', { name: /Skicka förfrågan/ }).closest('form')!);
     expect(mocks.submit).not.toHaveBeenCalled();
     expect(screen.getByRole('alert')).toHaveTextContent('antal personer');

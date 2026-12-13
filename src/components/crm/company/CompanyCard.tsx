@@ -21,7 +21,7 @@ import { ReviewRequestSnippet } from "../ReviewRequestSnippet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/use-toast";
-import { crmFetch, crmErrorMessage, swrFetcher } from "@/lib/crm/fetcher";
+import { crmFetch, crmErrorMessage } from "@/lib/crm/fetcher";
 import {
   Dialog,
   DialogContent,
@@ -29,7 +29,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { Company, Email, Request } from "@/lib/crm/schema";
+import type { Company, Request } from "@/lib/crm/schema";
 import { LOST_REASONS } from "@/lib/crm/lost-reasons";
 import { format } from "date-fns";
 import { sv } from "date-fns/locale";
@@ -38,7 +38,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { formatRequestSearchAreas } from "@/lib/crm/request-search-areas";
 import { REQUEST_STATUS_LABEL } from "@/lib/crm/request-status";
-import useSWR from "swr";
+import { HistoryPanel } from "@/components/crm/dashboard/CaseHistory";
 
 
 const CLOSED_STATUSES = ["invoiced", "lost", "archived"];
@@ -71,8 +71,6 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showRequestChoices, setShowRequestChoices] = useState(false);
-  const { data: caseEmails = [] } = useSWR<Email[]>(workMode ? `/api/crm/emails?companyId=${encodeURIComponent(companyId)}` : null, swrFetcher);
-  const { data: caseSms = [] } = useSWR<{ body: string; sentAt: string; direction: string }[]>(workMode ? `/api/crm/inbox?companyId=${encodeURIComponent(companyId)}&limit=1` : null, swrFetcher, { refreshInterval: 15000 });
   const [followUpOpen, setFollowUpOpen] = useState(false);
   const [requestForm, setRequestForm] = useState<{ open: boolean; request: Request | null }>({
     open: false,
@@ -402,8 +400,9 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
       .sort()
       .pop() ?? null;
 
-  const primaryContact =
-    (company.contacts ?? []).find((c) => c.isPrimary) ?? (company.contacts ?? [])[0] ?? null;
+  const primaryContact = project?.contactId
+    ? company.contacts?.find(c => c.id === project.contactId) ?? null
+    : company.contacts?.find(c => c.isPrimary) ?? company.contacts?.[0] ?? null;
 
   const hasActiveRequests = (company.requests ?? []).some(
     (r) => r.status === "incoming" || r.status === "matching"
@@ -416,11 +415,6 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
     setShowRequestChoices(true);
     requestsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  const recent = [
-    ...caseEmails.map((message) => ({ at: message.sentAt, label: message.direction === "in" ? "Mejl från kunden" : "Mejl till kunden", body: message.body })),
-    ...caseSms.map((message) => ({ at: message.sentAt, label: message.direction === "in" ? "SMS från kunden" : "SMS till kunden", body: message.body })),
-    ...(company.notes ?? []).filter((note) => note.createdAt).map((note) => ({ at: note.createdAt!, label: `Logg · ${note.channel}`, body: note.content })),
-  ].filter((entry) => !Number.isNaN(new Date(entry.at).getTime())).sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())[0];
   const searchAreaRequests = (company.requests ?? [])
     .filter((r) => SEARCH_AREA_STATUSES.includes(r.status) || r.id === selectedRequestId)
     .filter((r) => formatRequestSearchAreas(r))
@@ -482,12 +476,9 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
               <p>{callback.followUpReason}</p>
             </div>
           ) : <p className="text-sm text-muted-foreground">{t("crm.day.noDate")}</p>}
-          {workMode && recent && (
-            <details className="mt-2 text-xs text-muted-foreground">
-              <summary className="cursor-pointer">Senaste registrerade: {recent.label} · {format(new Date(recent.at), "d MMM HH:mm", { locale: sv })}</summary>
-              <p className="mt-1 whitespace-pre-wrap break-words text-nordic-800">{recent.body}</p>
-            </details>
-          )}
+          {workMode && <div className="mt-3">
+            <HistoryPanel kind={project ? "request" : "company"} id={project?.id ?? companyId} />
+          </div>}
           {workMode && <CaseDrafts contacts={company.contacts ?? []} />}
 
           {/* Beslutsknapparna — riktiga knappstorlekar även på desktop, det här

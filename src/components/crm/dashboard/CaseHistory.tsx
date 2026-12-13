@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import type { HistoryEntry } from "@/lib/crm/day-history";
+import type { HistoryEntry, HistoryTarget } from "@/lib/crm/day-history";
 import { swrFetcher } from "@/lib/crm/fetcher";
 import type { DayItem } from "./day-items";
 
@@ -27,18 +27,23 @@ function HistoryLine({ row, owner }: { row: HistoryEntry; owner: boolean }) {
 
 export function CaseHistory({ item }: { item: DayItem }) {
   const request = item.project?.id ?? item.renewal?.requestId;
-  const [kind, id] = request ? ["request", request] : item.owner?.propertyId ? ["property", item.owner.propertyId]
+  const [kind, id]: [HistoryTarget, string | undefined | null] = request ? ["request", request] : item.owner?.propertyId ? ["property", item.owner.propertyId]
     : item.owner?.ownerId ? ["owner", item.owner.ownerId] : ["company", item.company?.id];
+  return id ? <HistoryPanel kind={kind} id={id} /> : null;
+}
+
+export function HistoryPanel({ kind, id }: { kind: HistoryTarget; id: string }) {
+  const owner = kind === "owner" || kind === "property";
   const { data, error, mutate } = useSWR<HistoryEntry[]>(id ? `/api/crm/day-history?kind=${kind}&id=${encodeURIComponent(id)}` : null, swrFetcher, { refreshInterval: 30000 });
   if (!id) return null;
   if (error) return <p role="alert">{t("crm.day.noHistory")} <Button variant="link" onClick={() => mutate()}>{t("crm.day.retry")}</Button></p>;
   if (!data) return <Skeleton className="h-20" />;
   if (!data.length) return <p className="text-sm text-muted-foreground">{t("crm.day.noContact")}</p>;
   return <section aria-label={t("crm.day.contact")} className="rounded-xl bg-muted/60 p-4">
-    <HistoryLine row={data[0]} owner={!!item.owner} />
+    <HistoryLine row={data[0]} owner={owner} />
     {data.length > 1 && <details className="mt-2">
       <summary className="cursor-pointer py-1 text-sm font-medium underline underline-offset-4">{t("crm.day.history")}</summary>
-      <div className="mt-2 flex flex-col gap-4">{data.slice(1).map((r,i) => <HistoryLine key={i} row={r} owner={!!item.owner} />)}</div>
+      <div className="mt-2 flex flex-col gap-4">{data.slice(1).map((r,i) => <HistoryLine key={i} row={r} owner={owner} />)}</div>
     </details>}
   </section>;
 }
