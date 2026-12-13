@@ -86,7 +86,12 @@ export async function exchangeFortnoxCode(code: string, db: DB = defaultDb) {
 }
 
 export async function refreshFortnoxKeepAlive(db: DB = defaultDb) {
+  // Only an existing connection can be renewed. Keep reporting broken connections.
+  const [connection] = await db.select({ provider: integrations.provider })
+    .from(integrations).where(eq(integrations.provider, PROVIDER));
+  if (!connection) return { skipped: "not_connected" } as const;
   await getFortnoxAccessToken(db, { forceRefresh: true });
+  return { skipped: false } as const;
 }
 
 export async function getFortnoxConnectionStatus(db: DB = defaultDb) {

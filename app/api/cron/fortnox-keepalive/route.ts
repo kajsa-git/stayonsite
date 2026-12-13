@@ -16,6 +16,6 @@ export async function GET(req: NextRequest) {
   if (!(await authorized(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  await refreshFortnoxKeepAlive();
-  return NextResponse.json({ success: true });
+  const result = await refreshFortnoxKeepAlive();
+  return NextResponse.json({ success: true, ...result });
 }

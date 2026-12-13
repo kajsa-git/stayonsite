@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildInvoicePeriods, createFortnoxInvoiceDraftPatch, normalizeOrgNr } from "./fortnox";
+import { buildInvoicePeriods, createFortnoxInvoiceDraftPatch, normalizeOrgNr, refreshFortnoxKeepAlive } from "./fortnox";
 import { companies, integrations, matches, properties, requests } from "./schema";
 import { createTestDb, type TestDB } from "./test-db";
 
@@ -21,6 +21,49 @@ describe("Fortnox invoice helpers", () => {
 
   it("normaliserar organisationsnummer för matchning", () => {
     expect(normalizeOrgNr("559213-7102")).toBe("5592137102");
+  });
+});
+
+describe("refreshFortnoxKeepAlive", () => {
+  let db: TestDB;
+  let cleanup: () => void;
+
+  beforeEach(async () => {
+    ({ db, cleanup } = await createTestDb("crm-fortnox-keepalive"));
+    vi.stubEnv("FORTNOX_CLIENT_ID", "test");
+    vi.stubEnv("FORTNOX_CLIENT_SECRET", "test");
+    vi.stubGlobal("fetch", vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    cleanup();
+  });
+
+  it("hoppar över en oanvänd koppling utan att kontakta Fortnox", async () => {
+    expect(await refreshFortnoxKeepAlive(db)).toEqual({ skipped: "not_connected" });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await db.select().from(integrations)).toHaveLength(0);
+  });
+
+  it("rapporterar fortfarande fel när en befintlig anslutning nekas", async () => {
+    await db.insert(integrations).values({ provider: "fortnox", refreshToken: "old" });
+    vi.mocked(fetch).mockResolvedValueOnce(new Response("denied", { status: 401 }));
+    await expect(refreshFortnoxKeepAlive(db)).rejects.toMatchObject({ status: 401 });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("förnyar en befintlig anslutning utan att skapa fakturor", async () => {
+    await db.insert(integrations).values({ provider: "fortnox", refreshToken: "old" });
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({
+      access_token: "test-access", refresh_token: "new", expires_in: 3600,
+    }));
+    expect(await refreshFortnoxKeepAlive(db)).toEqual({ skipped: false });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith("https://apps.fortnox.se/oauth-v1/token", expect.anything());
+    const [saved] = await db.select().from(integrations);
+    expect(saved.refreshToken).toBe("new");
   });
 });
 
