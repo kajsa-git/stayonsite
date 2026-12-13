@@ -63,8 +63,9 @@ const submissionSchema = z.discriminatedUnion("formType", [
       antal_personer: z.string().regex(/^\d{1,4}$/),
       email: z.string().min(3).max(200).refine(isValidEmail),
       phone: z.string().min(6).max(50).refine(isValidPhone),
-      // Valfritt: företagsnamn, hyresperiod, önskad inflytt och budget per månad.
       company: z.string().min(1).max(200).optional(),
+      hyrestid: z.string().trim().max(60).optional(),
+      arbetsplats: z.string().trim().max(300).optional(),
       rentalPeriod: z.string().min(1).max(60).optional(),
       contractParty: z.string().min(1).max(60).optional(),
       fran: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -90,19 +91,21 @@ const submissionSchema = z.discriminatedUnion("formType", [
     phone: z.string().min(6).max(50).refine(isValidPhone),
     message: z.string().min(10).max(4000),
   })}),
-  // Homeowner: supports both old (phone+city) and new (name+email+phone+bedrooms, postalCode optional)
+  // City pages send the full contact plus city. The legacy shape must
+  // never match by silently discarding the other submitted fields.
   z.object({ ...base, formType: z.literal("homeowner"), fields: z.union([
-    z.object({
-      phone: z.string().min(6).max(50).refine(isValidPhone),
-      city: z.string().min(2).max(100),
-    }),
     z.object({
       name: z.string().min(1).max(200),
       email: z.string().min(3).max(200).refine(isValidEmail),
       phone: z.string().min(6).max(50).refine(isValidPhone),
       bedrooms: z.string().regex(/^\d{1,2}$/),
       postalCode: z.string().min(3).max(10).optional(),
+      city: z.string().min(2).max(100).optional(),
     }),
+    z.object({
+      phone: z.string().min(6).max(50).refine(isValidPhone),
+      city: z.string().min(2).max(100),
+    }).strict(),
   ])}),
   z.object({ ...base, formType: z.literal("lp-homeowner"), fields: z.object({
     phone: z.string().min(6).max(50).refine(isValidPhone),

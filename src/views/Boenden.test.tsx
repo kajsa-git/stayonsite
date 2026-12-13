@@ -27,6 +27,13 @@ const inventory = [
   listing('unknown-location', null, null),
 ];
 const fetchMock = vi.fn();
+const submit = vi.hoisted(() => vi.fn().mockResolvedValue({ success: true }));
+vi.mock('@/lib/contact-form', () => ({ submitContactForm: submit }));
+vi.mock('@/hooks/use-utm-capture', () => ({ useUtmCapture: () => ({}) }));
+vi.mock('@/lib/gtag', () => ({
+  trackFormStart: vi.fn(), trackFormSubmit: vi.fn(), trackFormPhoneError: vi.fn(),
+  trackEmailClick: vi.fn(), trackPhoneClick: vi.fn(), trackSmsClick: vi.fn(),
+}));
 
 function renderListings() {
   return render(
@@ -43,6 +50,7 @@ const cards = () => screen.queryAllByRole('heading', { level: 3, name: /^Boende 
 const setSearch = (value: string) => fireEvent.change(search(), { target: { value } });
 
 beforeEach(() => {
+  submit.mockClear();
   fetchMock.mockReset().mockResolvedValue({ ok: true, json: async () => inventory });
   vi.stubGlobal('fetch', fetchMock);
 });
@@ -72,6 +80,28 @@ describe('public accommodation search', () => {
     expect(cards().map(card => card.textContent)).toEqual(['Boende gavle-unknown']);
     setSearch('unknown-location');
     expect(cards().map(card => card.textContent)).toEqual(['Boende unknown-location']);
+  });
+
+  it('opens the selected home’s inquiry with its own link and retains the search after closing', async () => {
+    renderListings();
+    await screen.findByRole('heading', { name: 'Boende boden-0' });
+    setSearch('Gavle');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Jag är intresserad' })[1]);
+    const dialog = within(await screen.findByRole('dialog', { name: 'Boende gavle-unknown' }));
+    expect(dialog.getByRole('link', { name: 'Mejla' })).toHaveAttribute('href', expect.stringContaining('gavle-unknown'));
+    expect(submit).not.toHaveBeenCalled();
+    fireEvent.change(dialog.getByLabelText('Antal personer *'), { target: { value: '5' } });
+    fireEvent.change(dialog.getByLabelText('E-post *'), { target: { value: 'test@example.com' } });
+    fireEvent.change(dialog.getByLabelText('Telefon *'), { target: { value: '0701234567' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Skicka förfrågan' }));
+    expect(await dialog.findByRole('status')).toHaveTextContent('Tack!');
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit).toHaveBeenCalledWith(expect.objectContaining({
+      source: 'property-inquiry',
+      fields: expect.objectContaining({ ort: 'Gävle', objekt: 'Boende gavle-unknown (stayonsite.se/boenden/gavle-unknown)' }),
+    }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Stäng förfrågan' }));
+    expect(search()).toHaveValue('Gavle');
   });
 
   it('combines capacity with location and excludes unconfirmed capacity', async () => {
@@ -111,7 +141,9 @@ describe('public accommodation search', () => {
     expect(screen.getByText('Inga boenden matchar din sökning')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Få hjälp att hitta boende' })).toHaveAttribute('href', '#hero-inquiry');
     const directory = screen.getByRole('region', { name: 'Alla boenden per ort' });
-    expect(within(directory).getByRole('link', { name: 'Alla orters boenden', hidden: true })).toHaveAttribute('href', '/boenden/directory-only');
+    expect(within(directory).getAllByRole('link', { hidden: true })).toHaveLength(inventory.length);
+    expect(within(directory).getByRole('link', { name: 'Boende lulea', hidden: true })).toHaveAttribute('href', '/boenden/lulea');
+    expect(within(directory).queryByText('Alla orters boenden')).not.toBeInTheDocument();
   });
 
   it('reports an API error instead of empty inventory and retries without losing the search', async () => {
@@ -119,6 +151,7 @@ describe('public accommodation search', () => {
     renderListings();
     const retry = await screen.findByRole('button', { name: 'Försök igen' });
     expect(screen.queryByText('Inga lediga boenden just nu')).not.toBeInTheDocument();
+    expect(screen.getByText('Alla orters boenden')).toHaveAttribute('href', '/boenden/directory-only');
     setSearch('Gavle');
     fireEvent.click(retry);
     await screen.findByRole('heading', { name: 'Boende gavle' });

@@ -1,3 +1,4 @@
+import { validYmd } from "./rental-review-date";
 import { remindRequest } from "./request-follow-ups";
 import { hasManualLandlordReminder } from "./landlord-day-queue";
 import { desc, eq, or } from "drizzle-orm";
@@ -245,8 +246,9 @@ async function ensureCompanyAndContact({
 // Bara SEK-budget sparas i budgetMax; EUR hamnar i anteckningen med valutan.
 export function quickBriefExtras(f: Record<string, string | undefined>) {
   const moveIn = clean(f.fran);
-  const startDate = moveIn && /^\d{4}-\d{2}-\d{2}$/.test(moveIn) ? moveIn : null;
-  const budgetAmount = int(clean(f.budget)?.replace(/[^\d]/g, "")) || null;
+  const startDate = validYmd(moveIn) ? moveIn : null;
+  const budget = clean(f.budget);
+  const budgetAmount = budget && /^\d{1,9}$/.test(budget) ? int(budget) || null : null;
   const budgetCurrency: "SEK" | "EUR" = clean(f.budget_valuta) === "EUR" ? "EUR" : "SEK";
   return { startDate, budgetAmount, budgetCurrency };
 }
@@ -265,9 +267,18 @@ async function createCompanyRequest(
   const email = clean(f.email) ?? (clean(f.kontakt)?.includes("@") ? clean(f.kontakt) : null);
   const phone = clean(f.phone) ?? (clean(f.kontakt)?.includes("@") ? null : clean(f.kontakt));
   const contactName = clean(f.contactName) ?? clean(f.name);
-  const companyName = clean(f.company);
+  const isProjectBrief = submission.formType === "project-brief";
+  const companyName = clean(f.company) ?? clean(f.legalCompany);
   const message = clean(f.message);
-  const { startDate, budgetAmount, budgetCurrency } = quickBriefExtras(f);
+  const workplace = clean(f.arbetsplats);
+  const rentalPeriod = clean(f.rentalPeriod) ?? clean(f.hyrestid);
+  // A project brief allows ranges, foreign currencies and per-person amounts.
+  // Keep the original budget in the note. Only the quick form has a monthly total.
+  const { startDate, budgetAmount, budgetCurrency } = quickBriefExtras(
+    isProjectBrief ? { fran: f.moveInDate } : f,
+  );
+  const end = clean(f.endDate);
+  const endDate = validYmd(end) && startDate && end >= startDate ? end : null;
 
   const { company, contact } = await ensureCompanyAndContact({
     email,
@@ -286,8 +297,10 @@ async function createCompanyRequest(
       companyId: company.id,
       contactId: contact?.id ?? null,
       city,
+      addressQuery: workplace,
       persons,
       startDate,
+      endDate,
       budgetMax: budgetCurrency === "SEK" ? budgetAmount : null,
       gclid: submission.adsConsent === "granted" ? clean(submission.utmParams?.gclid) : null,
       gclidCapturedAt: submission.adsConsent === "granted" && submission.utmParams?.gclid
@@ -300,9 +313,10 @@ async function createCompanyRequest(
         projectBriefNote(submission),
         companyName && !normalizeCompanyName(companyName) ? `Angivet i fältet Företag: ${companyName}` : null,
         clean(f.contractParty) ? `Avtalspart: ${clean(f.contractParty)}` : null,
-        clean(f.rentalPeriod) ? `Hyresperiod: ${clean(f.rentalPeriod)}` : null,
+        rentalPeriod ? `Hyresperiod: ${rentalPeriod}` : null,
+        workplace ? `Arbetsplats: ${workplace}` : null,
         clean(f.objekt) ? `Gäller boende: ${clean(f.objekt)}` : null,
-        startDate ? `Önskad inflytt: ${startDate}` : null,
+        !isProjectBrief && startDate ? `Önskad inflytt: ${startDate}` : null,
         budgetAmount ? `Budget per månad: ${budgetAmount.toLocaleString("sv-SE")} ${budgetCurrency}` : null,
         message ? `Meddelande:\n${message}` : null,
         email ? `E-post: ${email}` : null,

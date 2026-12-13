@@ -10,6 +10,7 @@ vi.mock("./db", () => ({ get db() { return state.db; } }));
 vi.mock("./r2", () => ({ R2_BUCKET: "test", r2: {} }));
 
 import { GET } from "../../../app/api/listings/route";
+import sitemap from "../../../app/sitemap";
 import { loadPublicProperty } from "./public-property";
 import { getPublicListingLinks } from "./public-listing-links";
 import { HUS_TEST_MARKER, isHusTestProperty } from "./test-property";
@@ -61,6 +62,25 @@ describe("public website publication", () => {
       expect(row).not.toHaveProperty("publishConsentAt");
     }
     expect((await getPublicListingLinks()).map((row) => row.slug).sort()).toEqual(["available", "no-status-consented", "off-market", "rented", "reserved-consented"]);
+  });
+
+  it("reflects publication and removal on the next list, directory, sitemap and detail read", async () => {
+    const id = "unpublished";
+    const path = "/boenden/" + id;
+    for (const published of [true, false]) {
+      await state.db.update(properties).set({ published }).where(eq(properties.id, id));
+      const response = await GET();
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+      const listings = await response.json() as { slug: string }[];
+      expect(listings.some(row => row.slug === id)).toBe(published);
+      expect((await getPublicListingLinks()).some(row => row.slug === id)).toBe(published);
+      expect((await sitemap()).some(row => new URL(row.url).pathname === path)).toBe(published);
+      expect(!!(await loadPublicProperty(id, { surface: "web" }))).toBe(published);
+    }
+    await state.db.update(properties).set({ published: false });
+    const empty = await GET();
+    expect(empty.headers.get("Cache-Control")).toBe("no-store");
+    expect(await empty.json()).toEqual([]);
   });
 
   it("applies the same gates to direct property links", async () => {

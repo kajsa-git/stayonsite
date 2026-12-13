@@ -14,6 +14,10 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
+// Recheck CRM publication on every list refresh, including an empty result.
+// Individual versioned images keep their own cache policy.
+const listingHeaders = { "Cache-Control": "no-store" };
+
 export async function GET() {
   const candidates = await db
     .select({
@@ -42,7 +46,7 @@ export async function GET() {
 
   const approved = await approvedPropertyIds(candidates.map((p) => p.id), new Map(candidates.map((p) => [p.id, p.updatedAt])));
   const rows = candidates.filter((p) => approved.has(p.id));
-  if (rows.length === 0) return NextResponse.json([]);
+  if (rows.length === 0) return NextResponse.json([], { headers: listingHeaders });
 
   // Hämta primärbilder för alla publicerade objekt
   const ids = rows.map((r) => r.id);
@@ -80,8 +84,5 @@ export async function GET() {
     }),
   );
 
-  // Delad CDN-cache: fem minuter färskt + fem minuter stale medan Vercel hämtar nytt.
-  return NextResponse.json(result, {
-    headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=300" },
-  });
+  return NextResponse.json(result, { headers: listingHeaders });
 }

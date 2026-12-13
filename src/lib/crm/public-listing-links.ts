@@ -19,6 +19,7 @@ export async function getPublicListingLinks(): Promise<PublicListingLink[]> {
     const rows = await db
       .select({
         id: properties.id,
+        updatedAt: properties.updatedAt,
         slug: properties.slug,
         publicName: properties.publicName,
         city: properties.city,
@@ -29,7 +30,7 @@ export async function getPublicListingLinks(): Promise<PublicListingLink[]> {
       .where(and(eq(properties.published, true), websiteStatusWhere(), isNotNull(properties.slug)))
       .orderBy(asc(properties.city), asc(properties.publicName));
 
-    const approved = await approvedPropertyIds(rows.map((row) => row.id));
+    const approved = await approvedPropertyIds(rows.map((row) => row.id), new Map(rows.map((row) => [row.id, row.updatedAt])));
     return rows.filter((row) => approved.has(row.id)).map((row) => ({
       slug: row.slug as string,
       name: publicDisplayName(

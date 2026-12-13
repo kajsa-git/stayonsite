@@ -228,7 +228,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .select({ id: properties.id, slug: properties.slug, updatedAt: properties.updatedAt })
       .from(properties)
       .where(and(eq(properties.published, true), websiteStatusWhere(), isNotNull(properties.slug)))
-    const approved = await approvedPropertyIds(rows.map((r) => r.id));
+    const approved = await approvedPropertyIds(rows.map((r) => r.id), new Map(rows.map((r) => [r.id, r.updatedAt])));
     boendePages = rows.filter((r) => approved.has(r.id)).map((r) => ({
       url: `${BASE}/boenden/${r.slug}`,
       lastModified: (r.updatedAt ?? today).slice(0, 10),

@@ -119,7 +119,9 @@ const labelClass = 'mb-1.5 block text-xs font-semibold text-nordic-800';
  * Förfrågan direkt på objektsidan: kort formulär (skapar förfrågan i CRM:et med boendet
  * angivet), spårade kontaktknappar och en fast knapp på mobil som leder hit.
  */
-export function PropertyInquiry({ name, place, slug }: { name: string; place: string; slug: string | null }) {
+export function PropertyInquiry({ name, place, slug, inDialog = false }: {
+  name: string; place: string; slug: string | null; inDialog?: boolean;
+}) {
   const { language } = useLanguage();
   const c = COPY[language];
   const { toast } = useToast();
@@ -194,7 +196,7 @@ export function PropertyInquiry({ name, place, slug }: { name: string; place: st
     <>
       <section
         id={PROPERTY_INQUIRY_ID}
-        aria-labelledby="boende-forfragan-title"
+        aria-labelledby={sent ? undefined : "boende-forfragan-title"}
         className="scroll-mt-28 rounded-2xl border border-nordic-200 bg-white p-5 shadow-md sm:p-6"
       >
         {sent ? (
@@ -205,7 +207,7 @@ export function PropertyInquiry({ name, place, slug }: { name: string; place: st
           </div>
         ) : (
           <>
-            <div className="mb-4 flex items-center gap-3 border-b border-nordic-100 pb-4">
+            <div className={`mb-4 flex items-center gap-3 border-b border-nordic-100 pb-4 ${inDialog ? 'pr-5' : ''}`}>
               <img
                 src="/images/kajsa.webp"
                 alt="Kajsa Sihlén"
@@ -215,7 +217,7 @@ export function PropertyInquiry({ name, place, slug }: { name: string; place: st
                 className="h-10 w-10 shrink-0 rounded-full object-cover border border-nordic-200"
               />
               <div className="min-w-0">
-                <h2 id="boende-forfragan-title" className="text-base font-bold text-primary leading-snug">{c.title(place)}</h2>
+                <h2 id="boende-forfragan-title" className="text-base font-bold text-primary leading-snug break-words">{inDialog ? name : c.title(place)}</h2>
                 <p className="mt-0.5 text-xs text-nordic-600">{c.intro}</p>
               </div>
             </div>
@@ -302,7 +304,7 @@ export function PropertyInquiry({ name, place, slug }: { name: string; place: st
           <p className="mt-2.5 text-xs tabular-nums text-nordic-500">076-249 84 86 · kajsa@stayonsite.se</p>
         </div>
       </section>
-      {!sent && <MobileStickyFormCTA targetId={PROPERTY_INQUIRY_ID} primaryLabel={c.sticky} phoneLabel={c.stickyPhone} />}
+      {!sent && !inDialog && <MobileStickyFormCTA targetId={PROPERTY_INQUIRY_ID} primaryLabel={c.sticky} phoneLabel={c.stickyPhone} />}
     </>
   );
 }

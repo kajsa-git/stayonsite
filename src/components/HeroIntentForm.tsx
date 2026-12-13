@@ -676,6 +676,7 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
                     id="hero-site"
                     name="arbetsplats"
                     type="text"
+                    maxLength={300}
                     value={site}
                     onChange={(e) => setSite(e.target.value)}
                     placeholder={c.sitePlaceholder}

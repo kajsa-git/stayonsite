@@ -48,6 +48,9 @@ export type TranslationKey =
   | "listingSearch.title"
   | "listingSearch.heroTitle"
   | "listingSearch.availabilityNote"
+  | "listingSearch.interested"
+  | "listingSearch.closeInquiry"
+  | "listingSearch.otherCities"
   | "listingSearch.label"
   | "listingSearch.placeholder"
   | "listingSearch.clearSearch"
@@ -548,6 +551,9 @@ export const translations: Record<
     "listingSearch.title": "Hitta boende för ert team",
     "listingSearch.heroTitle": "Företagsboenden i Sverige",
     "listingSearch.availabilityNote": "Kontakta oss så bekräftar vi aktuell tillgänglighet.",
+    "listingSearch.interested": "Jag är intresserad",
+    "listingSearch.closeInquiry": "Stäng förfrågan",
+    "listingSearch.otherCities": "Övriga Sverige",
     "listingSearch.label": "Sök ort, postnummer eller boende",
     "listingSearch.placeholder": "T.ex. Boden, 961 40…",
     "listingSearch.clearSearch": "Rensa sökning",
@@ -1133,6 +1139,9 @@ export const translations: Record<
     "listingSearch.title": "Find accommodation for your team",
     "listingSearch.heroTitle": "Our accommodation",
     "listingSearch.availabilityNote": "Contact us to confirm current availability.",
+    "listingSearch.interested": "I’m interested",
+    "listingSearch.closeInquiry": "Close inquiry",
+    "listingSearch.otherCities": "Rest of Sweden",
     "listingSearch.label": "Search location, postcode or property",
     "listingSearch.placeholder": "E.g. Boden, 961 40…",
     "listingSearch.clearSearch": "Clear search",
@@ -1722,6 +1731,9 @@ export const translations: Record<
     "listingSearch.title": "Znajdź zakwaterowanie dla swojego zespołu",
     "listingSearch.heroTitle": "Nasze zakwaterowanie",
     "listingSearch.availabilityNote": "Skontaktuj się z nami, aby potwierdzić aktualną dostępność.",
+    "listingSearch.interested": "Zapytaj o to mieszkanie",
+    "listingSearch.closeInquiry": "Zamknij formularz",
+    "listingSearch.otherCities": "Pozostałe miejscowości w Szwecji",
     "listingSearch.label": "Szukaj miejscowości, kodu pocztowego lub obiektu",
     "listingSearch.placeholder": "Np. Boden, 961 40…",
     "listingSearch.clearSearch": "Wyczyść wyszukiwanie",
