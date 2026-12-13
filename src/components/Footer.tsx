@@ -35,17 +35,17 @@ const Footer = () => {
   const { t, language } = useLanguage();
   const currentYear = new Date().getFullYear();
   const cityCol = cityColumn[language] ?? cityColumn.sv;
-  return <footer id="contact" className="bg-nordic-800 text-white nordic-texture border-t border-nordic-700">
-      <div className="container mx-auto px-6 md:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 md:gap-16">
-          <div className="space-y-6">
-            <p className="text-sm uppercase tracking-[0.4em] text-white/60">StayOnSite</p>
-            <p className="text-white/80">
+  return <footer id="contact" className="bg-primary text-white border-t border-white/10">
+      <div className="container mx-auto px-6 md:px-8 py-14 md:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-12">
+          <div className="space-y-5">
+            <img src="/stayonsite-logo-white.png" alt="StayOnSite" className="h-7 w-auto" />
+            <p className="text-sm leading-relaxed text-white/80">
               {t('footer.description')}
             </p>
-            <p className="text-white/80">{t('footer.minimumStay')}</p>
+            <p className="text-sm font-medium text-white/90">{t('footer.minimumStay')}</p>
             <div className="flex flex-wrap gap-3">
-              <Button asChild className="rounded-full bg-[#ff6300] hover:bg-[#e25200] text-white h-11 px-5">
+              <Button asChild className="rounded-lg bg-accent hover:bg-[#cc4700] text-white font-semibold h-11 px-5">
                 <a href="tel:+46762498486" onClick={trackPhoneClick}>
                   <Phone size={16} className="mr-2" />
                   {t('nav.call')}
@@ -54,7 +54,7 @@ const Footer = () => {
               <Button
                 asChild
                 variant="outline"
-                className="rounded-full border-white/40 bg-white/10 hover:bg-white/20 text-white h-11 px-5"
+                className="rounded-lg border-white/30 bg-white/10 hover:bg-white/20 text-white h-11 px-5"
               >
                 <a href="https://wa.me/46762498486" onClick={trackWhatsAppClick} target="_blank" rel="noreferrer">
                   <MessageCircle size={16} className="mr-2" />
@@ -65,36 +65,36 @@ const Footer = () => {
           </div>
           
           <div>
-            <h3 className="text-xl font-semibold mb-6 text-white">{t('footer.contact')}</h3>
-            <address className="not-italic space-y-6">
+            <h3 className="text-base font-semibold uppercase tracking-wider mb-5 text-white/90">{t('footer.contact')}</h3>
+            <address className="not-italic space-y-4 text-sm">
               <div className="flex items-center">
-                <div className="mr-4 w-10 h-10 rounded-full flex items-center justify-center border border-white/40">
-                  <Phone size={18} className="text-orange-700" />
+                <div className="mr-3.5 w-9 h-9 rounded-lg flex items-center justify-center bg-white/10 border border-white/15">
+                  <Phone size={16} className="text-[#ff8547]" />
                 </div>
-                <a href="tel:+46762498486" onClick={trackPhoneClick} className="font-medium hover:text-[#ff6300] transition-colors duration-300">
+                <a href="tel:+46762498486" onClick={trackPhoneClick} className="font-semibold tabular-nums hover:text-[#ff8547] transition-colors">
                   +46 76-249 84 86
                 </a>
               </div>
               <div className="flex items-center">
-                <div className="mr-4 w-10 h-10 rounded-full flex items-center justify-center border border-white/40">
-                  <Mail size={18} className="text-orange-700" />
+                <div className="mr-3.5 w-9 h-9 rounded-lg flex items-center justify-center bg-white/10 border border-white/15">
+                  <Mail size={16} className="text-[#ff8547]" />
                 </div>
-                <a href="mailto:info@stayonsite.se" onClick={trackEmailClick} className="font-medium hover:text-[#ff6300] transition-colors duration-300">
+                <a href="mailto:info@stayonsite.se" onClick={trackEmailClick} className="font-semibold hover:text-[#ff8547] transition-colors">
                   info@stayonsite.se
                 </a>
               </div>
               <div className="flex items-center">
-                <div className="mr-4 w-10 h-10 rounded-full flex items-center justify-center border border-white/40">
-                  <MapPin size={18} className="text-orange-700" />
+                <div className="mr-3.5 w-9 h-9 rounded-lg flex items-center justify-center bg-white/10 border border-white/15">
+                  <MapPin size={16} className="text-[#ff8547]" />
                 </div>
-                <span className="font-light text-white/80">{t('footer.location')}</span>
+                <span className="text-white/80">{t('footer.location')}</span>
               </div>
             </address>
           </div>
           
           <div>
-            <h3 className="text-xl font-semibold mb-6 text-white">{t('footer.quickLinks')}</h3>
-            <ul className="grid grid-cols-1 gap-4">
+            <h3 className="text-base font-semibold uppercase tracking-wider mb-5 text-white/90">{t('footer.quickLinks')}</h3>
+            <ul className="grid grid-cols-1 gap-2.5 text-sm text-white/80">
               <li>
                 <a href="/#references" className="font-light flex items-center hover:text-white transition-colors duration-300">
                   {t('nav.references')}
@@ -178,8 +178,8 @@ const Footer = () => {
           </div>
 
           <div>
-            <h3 className="text-xl font-semibold mb-6 text-white">{cityCol.heading}</h3>
-            <ul className="grid grid-cols-1 gap-4">
+            <h3 className="text-base font-semibold uppercase tracking-wider mb-5 text-white/90">{cityCol.heading}</h3>
+            <ul className="grid grid-cols-1 gap-2.5 text-sm text-white/80">
               {popularCities.map((city) => (
                 <li key={city.slug}>
                   <a href={cityCol.href(city.slug)} className="font-light flex items-center hover:text-white transition-colors duration-300">

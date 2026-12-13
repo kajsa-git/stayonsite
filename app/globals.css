@@ -4,42 +4,42 @@
 
 @layer base {
   :root {
-    /* Base Colors - Cleaner/Crisper */
+    /* Base Colors - Warm architectural crispness */
     --background: 0 0% 100%;
-    --foreground: 224 71% 4%; /* Near black with blue tint */
+    --foreground: 204 46% 12%; /* Deep ink navy */
 
     /* Cards & Surfaces */
     --card: 0 0% 100%;
-    --card-foreground: 224 71% 4%;
+    --card-foreground: 204 46% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71% 4%;
+    --popover-foreground: 204 46% 12%;
 
-    /* Primary - More sophisticated steel blue/grey */
-    --primary: 215 28% 17%;
+    /* Primary - Brand Maritime Navy (synced with StayOnSite logo) */
+    --primary: 204 80% 15%;
     --primary-foreground: 210 20% 98%;
 
-    /* Secondary - Warm light grey */
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Secondary - Warm Limestone */
+    --secondary: 45 20% 95%;
+    --secondary-foreground: 204 46% 12%;
 
-    /* Muted - Subtle backgrounds */
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* Muted - Subtle warm surfaces */
+    --muted: 45 20% 95%;
+    --muted-foreground: 204 20% 40%;
 
-    /* Accent - Refined Orange (Golden Orange) */
-    --accent: 28 91% 54%;
-    --accent-foreground: 210 40% 98%;
+    /* Accent - Unified Safety Orange (WCAG AA with white text) */
+    --accent: 21 100% 45%;
+    --accent-foreground: 0 0% 100%;
 
     /* System Colors */
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 210 20% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 28 91% 54%;
+    --border: 42 18% 87%;
+    --input: 42 16% 82%;
+    --ring: 21 100% 45%;
 
-    --radius: 1rem; /* Softer corners for premium feel */
+    --radius: 0.75rem;
   }
 
   .dark {
@@ -81,7 +81,7 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-inter), "Inter", sans-serif;
-    font-weight: 300;
+    font-weight: 400;
   }
 
   h1,
@@ -91,7 +91,7 @@
   h5,
   h6 {
     font-family: var(--font-montserrat), "Montserrat", sans-serif;
-    @apply tracking-tight font-medium;
+    @apply tracking-tight font-semibold;
   }
 
   /* Smooth scrolling */
@@ -116,7 +116,7 @@
 
   /* Global Section Spacing */
   .section-spacing {
-    @apply py-24 md:py-40;
+    @apply py-14 md:py-20;
   }
 
   /* Refined Button Base */

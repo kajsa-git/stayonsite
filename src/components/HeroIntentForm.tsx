@@ -6,36 +6,185 @@ import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { isValidEmail, isValidPhoneNumber } from '@/lib/contact';
-import { isPlaceholderCompanyName } from '@/lib/crm/company-name';
-import { trackFormPhoneError, trackFormStart, trackFormSubmit } from '@/lib/gtag';
+import { trackFormPhoneError, trackFormStart, trackFormSubmit, trackPhoneClick } from '@/lib/gtag';
 import { useUtmCapture } from '@/hooks/use-utm-capture';
 import {
   getContactFormErrorMessage,
   submitContactForm,
 } from '@/lib/contact-form';
-import { CheckCircle2, Send, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Info, Loader2, Phone, Send } from 'lucide-react';
+import type { AvailableLanguages } from '@/data/translations';
 
 /** Ortssöket på startsidan fyller i orten här när orten saknar egen sida. */
 export const PREFILL_CITY_EVENT = 'stayonsite:prefill-city';
 
 interface HeroIntentFormProps {
   defaultCity?: string;
+  /** Företagsnamn visas alltid i steg 2; prop behålls för bakåtkompatibilitet. */
   showCompany?: boolean;
 }
 
-const HeroIntentForm = ({ defaultCity = '', showCompany = false }: HeroIntentFormProps) => {
+type DurationChoice = '3-6' | '6-12' | '12+' | 'short';
+
+const QUICK_CITIES = ['Boden', 'Luleå', 'Oskarshamn', 'Gävle'] as const;
+
+const PEOPLE_PRESETS = [
+  { label: '1–5', value: '4' },
+  { label: '6–15', value: '10' },
+  { label: '16–40', value: '25' },
+  { label: '40+', value: '50' },
+] as const;
+
+const COPY: Record<
+  AvailableLanguages,
+  {
+    subtitle: string;
+    subtitleCity: (city: string) => string;
+    stepOf: (step: number) => string;
+    durationLabel: string;
+    durations: Record<DurationChoice, string>;
+    continueBtn: string;
+    backBtn: string;
+    editBtn: string;
+    companyLabel: string;
+    companyPlaceholder: string;
+    optionalToggle: string;
+    siteLabel: string;
+    sitePlaceholder: string;
+    cityError: string;
+    peopleError: string;
+    shortStayTitle: string;
+    shortStayBody: string;
+    shortStayBack: string;
+    trustLine: string;
+    trustStrong: string;
+    successTitle: string;
+    successNext: string;
+    sendError: string;
+    peopleUnit: string;
+  }
+> = {
+  sv: {
+    subtitle: 'Konkreta bostäder med pris och restid till arbetsplatsen',
+    subtitleCity: (city) => `Vi kollar aktuellt utbud i ${city} och återkommer med förslag`,
+    stepOf: (step) => `Steg ${step} / 2`,
+    durationLabel: 'Uppskattad hyrestid',
+    durations: {
+      '3-6': '3–6 mån',
+      '6-12': '6–12 mån',
+      '12+': '12+ mån',
+      short: 'Under 3 mån / Privat',
+    },
+    continueBtn: 'Fortsätt till kontaktuppgifter',
+    backBtn: 'Tillbaka',
+    editBtn: 'Ändra',
+    companyLabel: 'Företag',
+    companyPlaceholder: 'Ert företag AB',
+    optionalToggle: '+ Lägg till inflyttningsdatum eller arbetsplats (valfritt)',
+    siteLabel: 'Arbetsplats / projekt',
+    sitePlaceholder: 't.ex. Stegra, OKG, Scania',
+    cityError: 'Ange vilken ort projektet ligger i.',
+    peopleError: 'Ange hur många personer som behöver boende.',
+    shortStayTitle: 'Vi hyr ut till företag på minst 3 månader',
+    shortStayBody:
+      'StayOnSite förmedlar personalboende till företag vid projekt på 3 månader eller längre. För kortare företagsbehov med minst 4 personer kan du ringa oss direkt — för privat boende rekommenderar vi hotell eller Qasa/Blocket.',
+    shortStayBack: 'Vi söker företagsboende (3+ månader)',
+    trustStrong: 'Kajsa & teamet',
+    trustLine: 'återkommer oftast inom ett par timmar, alltid inom 24h. Ej bindande.',
+    successTitle: 'Tack! Vi kollar utbudet direkt.',
+    successNext: 'Vi återkommer med konkreta boendeförslag inom 24 timmar. Bråttom? Ring 076-249 84 86.',
+    sendError: 'Kunde inte skicka formuläret',
+    peopleUnit: 'pers',
+  },
+  en: {
+    subtitle: 'Concrete homes with pricing and commute time to your site',
+    subtitleCity: (city) => `We check current availability in ${city} and send options`,
+    stepOf: (step) => `Step ${step} / 2`,
+    durationLabel: 'Estimated stay',
+    durations: {
+      '3-6': '3–6 mo',
+      '6-12': '6–12 mo',
+      '12+': '12+ mo',
+      short: 'Under 3 mo / Private',
+    },
+    continueBtn: 'Continue to contact details',
+    backBtn: 'Back',
+    editBtn: 'Edit',
+    companyLabel: 'Company',
+    companyPlaceholder: 'Your company name',
+    optionalToggle: '+ Add move-in date or project site (optional)',
+    siteLabel: 'Project site / facility',
+    sitePlaceholder: 'e.g. Stegra, OKG, data centre',
+    cityError: 'Enter the town or area for your project.',
+    peopleError: 'Enter how many people need accommodation.',
+    shortStayTitle: 'Corporate housing for stays of 3+ months',
+    shortStayBody:
+      'StayOnSite arranges furnished staff housing for companies on projects of 3 months or longer. For shorter company stays with 4+ workers, please call us directly. We do not arrange private or tourist stays.',
+    shortStayBack: 'We need corporate housing (3+ months)',
+    trustStrong: 'Kajsa & the team',
+    trustLine: 'usually reply within a few hours, always within 24h. No obligation.',
+    successTitle: 'Thank you! We are checking availability now.',
+    successNext: 'We will return with housing options within 24 hours. Urgent? Call +46 76-249 84 86.',
+    sendError: 'Could not send the form',
+    peopleUnit: 'people',
+  },
+  pl: {
+    subtitle: 'Konkretne oferty z ceną i czasem dojazdu na budowę',
+    subtitleCity: (city) => `Sprawdzimy aktualne domy i mieszkania w ${city}`,
+    stepOf: (step) => `Krok ${step} / 2`,
+    durationLabel: 'Planowany okres najmu',
+    durations: {
+      '3-6': '3–6 mies.',
+      '6-12': '6–12 mies.',
+      '12+': '12+ mies.',
+      short: 'Krócej niż 3 mies. / Prywatnie',
+    },
+    continueBtn: 'Przejdź do danych kontaktowych',
+    backBtn: 'Wstecz',
+    editBtn: 'Zmień',
+    companyLabel: 'Firma',
+    companyPlaceholder: 'Nazwa firmy',
+    optionalToggle: '+ Dodaj datę przyjazdu lub miejsce projektu (opcjonalnie)',
+    siteLabel: 'Miejsce pracy / projekt',
+    sitePlaceholder: 'np. Stegra, OKG, stocznia',
+    cityError: 'Podaj miejscowość projektu.',
+    peopleError: 'Podaj liczbę pracowników.',
+    shortStayTitle: 'Zakwaterowanie firmowe na minimum 3 miesiące',
+    shortStayBody:
+      'StayOnSite organizuje kwatery pracownicze dla firm na okres co najmniej 3 miesięcy. Przy krótszym projekcie dla min. 4 osób zadzwoń do nas bezpośrednio. Nie pośredniczymy w najmie prywatnym.',
+    shortStayBack: 'Szukamy zakwaterowania firmowego (3+ mies.)',
+    trustStrong: 'Kajsa i zespół',
+    trustLine: 'odpowiadają zazwyczaj w kilka godzin, zawsze w ciągu 24h. Bez zobowiązań.',
+    successTitle: 'Dziękujemy! Sprawdzamy dostępne obiekty.',
+    successNext: 'Wrócimy z propozycjami w ciągu 24 godzin. Pilne? Zadzwoń +46 76-249 84 86.',
+    sendError: 'Nie udało się wysłać formularza',
+    peopleUnit: 'os.',
+  },
+};
+
+const inputClass =
+  'h-11 w-full rounded-lg border border-nordic-300 bg-white px-3.5 text-base font-medium text-nordic-900 placeholder:text-nordic-400 focus-visible:border-accent focus-visible:ring-accent';
+
+const labelClass = 'mb-1.5 block text-xs font-semibold text-nordic-800';
+
+const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
   const { t, language } = useLanguage();
+  const c = COPY[language] ?? COPY.sv;
   const { toast } = useToast();
   const utmParams = useUtmCapture();
 
+  const [step, setStep] = useState<1 | 2>(1);
   const [city, setCity] = useState(defaultCity);
   const [people, setPeople] = useState('');
+  const [duration, setDuration] = useState<DurationChoice>('3-6');
   const [company, setCompany] = useState('');
-  const [rentalPeriod, setRentalPeriod] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [moveIn, setMoveIn] = useState('');
-  const [budget, setBudget] = useState('');
+  const [site, setSite] = useState('');
+
+  const [cityError, setCityError] = useState('');
+  const [peopleError, setPeopleError] = useState('');
   const [emailError, setEmailError] = useState('');
   const [phoneError, setPhoneError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,8 +195,10 @@ const HeroIntentForm = ({ defaultCity = '', showCompany = false }: HeroIntentFor
     const onPrefill = (e: Event) => {
       const value = (e as CustomEvent<string>).detail;
       if (typeof value === 'string' && value.trim()) {
+        setStep(1);
+        setDuration((prev) => (prev === 'short' ? '3-6' : prev));
         setCity(value.trim().slice(0, 100));
-        // Orten är ifylld – nästa fält är antal personer. Fokus utan att störa skrollningen dit.
+        setCityError('');
         window.setTimeout(() => document.getElementById('hero-people')?.focus({ preventScroll: true }), 400);
       }
     };
@@ -61,20 +212,55 @@ const HeroIntentForm = ({ defaultCity = '', showCompany = false }: HeroIntentFor
     trackFormStart();
   };
 
+  const goToStep2 = () => {
+    handleFormFocus();
+    const cleanCity = city.trim();
+    const cleanPeople = people.replace(/[^\d]/g, '').slice(0, 4);
+
+    let hasErr = false;
+    if (!cleanCity) {
+      setCityError(c.cityError);
+      hasErr = true;
+    } else {
+      setCityError('');
+    }
+    if (!cleanPeople || Number(cleanPeople) <= 0) {
+      setPeopleError(c.peopleError);
+      hasErr = true;
+    } else {
+      setPeopleError('');
+    }
+    if (hasErr) {
+      const targetId = !cleanCity ? 'hero-city' : 'hero-people';
+      document.getElementById(targetId)?.focus();
+      return;
+    }
+    setPeople(cleanPeople);
+    setStep(2);
+    window.setTimeout(() => {
+      document.getElementById('hero-company')?.focus({ preventScroll: true });
+    }, 50);
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (duration === 'short') return;
+    if (step === 1) {
+      goToStep2();
+      return;
+    }
+
     setEmailError('');
     setPhoneError('');
 
     const formData = new FormData(e.currentTarget);
-    const cityValue = String(formData.get('ort') ?? city).trim();
-    const peopleValue = String(formData.get('antal_personer') ?? people).replace(/[^\d]/g, '').slice(0, 4);
+    const cityValue = city.trim();
+    const peopleValue = people.replace(/[^\d]/g, '').slice(0, 4);
     const companyValue = String(formData.get('company') ?? company).trim();
-    const periodValue = String(formData.get('rentalPeriod') ?? rentalPeriod).trim();
     const emailValue = String(formData.get('email') ?? email).trim();
     const phoneValue = String(formData.get('phone') ?? phone).trim();
     const moveInValue = String(formData.get('fran') ?? moveIn).trim();
-    const budgetValue = String(formData.get('budget') ?? budget).replace(/[^\d]/g, '').slice(0, 9);
+    const siteValue = String(formData.get('arbetsplats') ?? site).trim();
 
     let hasError = false;
     if (!isValidEmail(emailValue)) {
@@ -106,32 +292,21 @@ const HeroIntentForm = ({ defaultCity = '', showCompany = false }: HeroIntentFor
         fields: {
           ort: cityValue,
           antal_personer: peopleValue,
+          hyrestid: c.durations[duration],
+          ...(companyValue ? { company: companyValue } : {}),
           email: emailValue,
           phone: phoneValue,
-          ...(companyValue ? { company: companyValue, contractParty: 'Företag' } : {}),
-          ...(periodValue ? { rentalPeriod: periodValue } : {}),
           ...(moveInValue ? { fran: moveInValue } : {}),
-          ...(budgetValue ? { budget: budgetValue, budget_valuta: language === 'sv' ? 'SEK' : 'EUR' } : {}),
+          ...(siteValue ? { arbetsplats: siteValue } : {}),
         },
         utmParams,
       });
       setFormSuccess(true);
-      const isQualifiedForBidding =
-        (!showCompany || !isPlaceholderCompanyName(companyValue)) &&
-        periodValue !== 'Under 3 månader';
-      if (isQualifiedForBidding) {
-        trackFormSubmit({ email: emailValue, phone: phoneValue });
-      }
+      trackFormSubmit({ email: emailValue, phone: phoneValue });
       toast({ title: t('heroForm.success') });
-      // Tack-läget ligger kvar (se InquiryForm).
     } catch (error) {
       toast({
-        title:
-          language === 'sv'
-            ? 'Kunde inte skicka formuläret'
-            : language === 'pl'
-            ? 'Nie udało się wysłać formularza'
-            : 'Could not send the form',
+        title: c.sendError,
         description: getContactFormErrorMessage(
           error instanceof Error ? error.message : undefined,
           language
@@ -145,208 +320,387 @@ const HeroIntentForm = ({ defaultCity = '', showCompany = false }: HeroIntentFor
 
   if (formSuccess) {
     return (
-      <div id="hero-inquiry" role="status" className="scroll-mt-28 w-full max-w-xl lg:max-w-none bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 text-center">
-        <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
-          <CheckCircle2 size={24} className="text-green-400" />
+      <div
+        id="hero-inquiry"
+        role="status"
+        className="scroll-mt-28 w-full max-w-xl lg:max-w-none rounded-2xl border border-nordic-200 bg-white p-6 md:p-7 text-center text-nordic-900 shadow-2xl"
+      >
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+          <CheckCircle2 size={26} aria-hidden="true" />
         </div>
-        <p className="text-white font-semibold text-lg">{t('heroForm.success')}</p>
+        <p className="text-lg font-bold text-primary">{c.successTitle}</p>
+        <p className="mt-2 text-sm leading-relaxed text-nordic-600">{c.successNext}</p>
       </div>
     );
   }
 
   return (
-    <div id="hero-inquiry" className="scroll-mt-28 w-full max-w-xl lg:max-w-none bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 md:p-5">
-      <h2 id="hero-inquiry-title" className="mb-4 text-xl font-semibold text-white">{t('inquiry.title')}</h2>
-      <form aria-labelledby="hero-inquiry-title" onSubmit={handleSubmit} onFocus={handleFormFocus} className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 md:gap-4">
-          {/* Ort */}
-          <div className="sm:col-span-8">
-            <label htmlFor="hero-city" className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5 ml-1">
-              {t('heroForm.city')}
-            </label>
-            <Input
-              id="hero-city"
-              name="ort"
-              type="text"
-              required
-              autoComplete="address-level2"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              placeholder={t('heroForm.cityPlaceholder')}
-              className="h-12 w-full bg-white/90 text-primary border-0 rounded-xl placeholder:text-primary/40 font-medium"
-            />
-          </div>
-
-          {/* Antal */}
-          <div className="sm:col-span-4">
-            <label htmlFor="hero-people" className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5 ml-1">
-              {t('heroForm.people')}
-            </label>
-            <Input
-              id="hero-people"
-              name="antal_personer"
-              type="text"
-              required
-              inputMode="numeric"
-              pattern="[0-9]*"
-              value={people}
-              onChange={(e) => setPeople(e.target.value)}
-              placeholder={t('heroForm.peoplePlaceholder')}
-              className="h-12 w-full bg-white/90 text-primary border-0 rounded-xl placeholder:text-primary/40 font-medium"
-            />
-          </div>
-
-          {showCompany && (
-            <>
-              <div className="sm:col-span-7">
-                <label htmlFor="hero-company" className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5 ml-1">
-                  Företag
-                </label>
-                <Input
-                  id="hero-company"
-                  name="company"
-                  type="text"
-                  required
-                  autoComplete="organization"
-                  value={company}
-                  onChange={(e) => setCompany(e.target.value)}
-                  placeholder="Ert företag AB"
-                  className="h-12 w-full bg-white/90 text-primary border-0 rounded-xl placeholder:text-primary/40 font-medium"
-                />
-              </div>
-              <div className="sm:col-span-5">
-                <label htmlFor="hero-period" className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5 ml-1">
-                  Hyresperiod
-                </label>
-                <select
-                  id="hero-period"
-                  name="rentalPeriod"
-                  required
-                  value={rentalPeriod}
-                  onChange={(e) => setRentalPeriod(e.target.value)}
-                  className="h-12 w-full bg-white/90 text-primary border-0 rounded-xl px-3 text-sm font-medium"
-                >
-                  <option value="">Välj period…</option>
-                  <option value="3–6 månader">3–6 månader</option>
-                  <option value="6–12 månader">6–12 månader</option>
-                  <option value="Över 12 månader">Över 12 månader</option>
-                  <option value="Under 3 månader">Under 3 månader</option>
-                </select>
-              </div>
-            </>
-          )}
-
-          {/* E-post */}
-          <div className="sm:col-span-8">
-            <label htmlFor="hero-email" className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5 ml-1">
-              {t('heroForm.email')}
-            </label>
-            <Input
-              id="hero-email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              inputMode="email"
-              aria-invalid={Boolean(emailError)}
-              aria-describedby={emailError ? 'hero-email-error' : undefined}
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (emailError) setEmailError('');
-              }}
-              placeholder={t('heroForm.emailPlaceholder')}
-              className={`h-12 w-full bg-white/90 text-primary border-0 rounded-xl placeholder:text-primary/40 font-medium ${emailError ? 'ring-2 ring-red-400' : ''}`}
-            />
-            {emailError && (
-              <p id="hero-email-error" className="text-red-300 text-xs mt-1 ml-1">
-                {emailError}
-              </p>
-            )}
-          </div>
-
-          {/* Telefon */}
-          <div className="sm:col-span-4">
-            <label htmlFor="hero-phone" className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5 ml-1">
-              {t('heroForm.phone')}
-            </label>
-            <Input
-              id="hero-phone"
-              name="phone"
-              type="tel"
-              required
-              autoComplete="tel"
-              inputMode="tel"
-              aria-invalid={Boolean(phoneError)}
-              aria-describedby={phoneError ? 'hero-phone-error' : undefined}
-              value={phone}
-              onChange={(e) => {
-                setPhone(e.target.value);
-                if (phoneError) setPhoneError('');
-              }}
-              placeholder={t('heroForm.phonePlaceholder')}
-              className={`h-12 w-full bg-white/90 text-primary border-0 rounded-xl placeholder:text-primary/40 font-medium ${phoneError ? 'ring-2 ring-red-400' : ''}`}
-            />
-            {phoneError && (
-              <p id="hero-phone-error" role="alert" className="text-red-300 text-xs mt-1 ml-1">
-                {phoneError}
-              </p>
-            )}
-          </div>
-
-          {/* Inflytt (valfritt) */}
-          <div className="sm:col-span-6">
-            <label htmlFor="hero-move-in" className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5 ml-1">
-              {t('heroForm.moveIn')}
-            </label>
-            <Input
-              id="hero-move-in"
-              name="fran"
-              type="date"
-              value={moveIn}
-              onChange={(e) => setMoveIn(e.target.value)}
-              className="h-12 w-full bg-white/90 text-primary border-0 rounded-xl font-medium"
-            />
-          </div>
-
-          {/* Budget (valfritt) */}
-          <div className="sm:col-span-6">
-            <label htmlFor="hero-budget" className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5 ml-1">
-              {t('heroForm.budget')}
-            </label>
-            <Input
-              id="hero-budget"
-              name="budget"
-              type="text"
-              inputMode="numeric"
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              placeholder={t('heroForm.budgetPlaceholder')}
-              className="h-12 w-full bg-white/90 text-primary border-0 rounded-xl placeholder:text-primary/40 font-medium"
-            />
-          </div>
-        </div>
-
-        {/* Submit */}
-        <div className="space-y-2">
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="h-12 w-full bg-accent hover:bg-accent text-[#182331] font-bold rounded-xl shadow-lg shadow-accent/30 transition-all hover:scale-[1.01] active:scale-[0.99] whitespace-nowrap"
-          >
-            {isSubmitting ? (
-              <Loader2 size={18} className="animate-spin" />
-            ) : (
-              <span className="flex items-center gap-2">
-                {t('heroForm.submit')}
-                <Send size={16} />
-              </span>
-            )}
-          </Button>
-          <p className="text-center text-xs leading-relaxed text-white/70">
-            {t('companyForm.durationNote')}
+    <div
+      id="hero-inquiry"
+      className="scroll-mt-28 w-full max-w-xl lg:max-w-none overflow-hidden rounded-2xl border border-nordic-200/80 bg-white text-nordic-900 shadow-[0_24px_60px_rgba(8,46,71,0.28)]"
+    >
+      {/* Card header */}
+      <div className="flex items-start justify-between gap-3 border-b border-nordic-100 bg-nordic-50 px-5 py-4 md:px-6">
+        <div className="min-w-0">
+          <h2 id="hero-inquiry-title" className="text-base md:text-lg font-bold text-primary leading-snug">
+            {t('inquiry.title')}
+          </h2>
+          <p className="mt-0.5 text-xs text-nordic-600">
+            {defaultCity ? c.subtitleCity(defaultCity) : c.subtitle}
           </p>
         </div>
+        <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-primary">
+          {c.stepOf(step)}
+        </span>
+      </div>
+
+      <form
+        aria-labelledby="hero-inquiry-title"
+        onSubmit={handleSubmit}
+        onFocus={handleFormFocus}
+        noValidate
+        className="p-5 md:p-6"
+      >
+        {step === 1 ? (
+          <div className="space-y-4">
+            {/* Ort */}
+            <div>
+              <label htmlFor="hero-city" className={labelClass}>
+                {t('heroForm.city')}
+              </label>
+              <Input
+                id="hero-city"
+                name="ort"
+                type="text"
+                required
+                autoComplete="address-level2"
+                aria-invalid={Boolean(cityError)}
+                aria-describedby={cityError ? 'hero-city-error' : undefined}
+                value={city}
+                onChange={(e) => {
+                  setCity(e.target.value);
+                  if (cityError) setCityError('');
+                }}
+                placeholder={t('heroForm.cityPlaceholder')}
+                className={`${inputClass} ${cityError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+              />
+              {cityError && (
+                <p id="hero-city-error" role="alert" className="mt-1 text-xs font-medium text-red-700">
+                  {cityError}
+                </p>
+              )}
+              {!defaultCity && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {QUICK_CITIES.map((qc) => (
+                    <button
+                      key={qc}
+                      type="button"
+                      onClick={() => {
+                        setCity(qc);
+                        setCityError('');
+                      }}
+                      className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                        city.toLowerCase() === qc.toLowerCase()
+                          ? 'bg-primary text-white'
+                          : 'bg-nordic-100 text-nordic-800 hover:bg-nordic-200'
+                      }`}
+                    >
+                      {qc}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Antal personer */}
+            <div>
+              <label htmlFor="hero-people" className={labelClass}>
+                {t('heroForm.people')}
+              </label>
+              <div className="grid grid-cols-12 gap-2">
+                <div className="col-span-5">
+                  <Input
+                    id="hero-people"
+                    name="antal_personer"
+                    type="text"
+                    required
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    aria-invalid={Boolean(peopleError)}
+                    aria-describedby={peopleError ? 'hero-people-error' : undefined}
+                    value={people}
+                    onChange={(e) => {
+                      setPeople(e.target.value);
+                      if (peopleError) setPeopleError('');
+                    }}
+                    placeholder={t('heroForm.peoplePlaceholder')}
+                    className={`${inputClass} tabular-nums ${peopleError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                  />
+                </div>
+                <div className="col-span-7 grid grid-cols-4 gap-1.5">
+                  {PEOPLE_PRESETS.map((preset) => {
+                    const active = people === preset.value;
+                    return (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => {
+                          setPeople(preset.value);
+                          setPeopleError('');
+                        }}
+                        className={`h-11 rounded-lg border text-xs font-semibold tabular-nums transition-colors ${
+                          active
+                            ? 'border-primary bg-primary/10 text-primary'
+                            : 'border-nordic-200 bg-nordic-50 text-nordic-800 hover:border-primary/50'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              {peopleError && (
+                <p id="hero-people-error" role="alert" className="mt-1 text-xs font-medium text-red-700">
+                  {peopleError}
+                </p>
+              )}
+            </div>
+
+            {/* Hyrestid (mjuka kvalificeringen) */}
+            <div>
+              <span className={labelClass}>{c.durationLabel}</span>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {(['3-6', '6-12', '12+', 'short'] as const).map((key) => {
+                  const active = duration === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setDuration(key)}
+                      aria-pressed={active}
+                      className={`min-h-10 rounded-lg border px-2 py-2 text-xs font-semibold leading-tight transition-colors ${
+                        active
+                          ? key === 'short'
+                            ? 'border-amber-600 bg-amber-50 text-amber-950'
+                            : 'border-primary bg-primary/10 text-primary'
+                          : 'border-nordic-200 bg-white text-nordic-700 hover:border-nordic-400'
+                      }`}
+                    >
+                      {c.durations[key]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {duration === 'short' ? (
+              <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-left space-y-3">
+                <div className="flex items-start gap-2.5">
+                  <Info className="h-4 w-4 shrink-0 text-amber-800 mt-0.5" aria-hidden="true" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold text-amber-950">{c.shortStayTitle}</p>
+                    <p className="text-xs leading-relaxed text-amber-900">{c.shortStayBody}</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <a
+                    href="tel:+46762498486"
+                    onClick={trackPhoneClick}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-white hover:bg-nordic-800"
+                  >
+                    <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                    076-249 84 86
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setDuration('3-6')}
+                    className="text-xs font-semibold text-primary underline underline-offset-4 hover:text-accent"
+                  >
+                    {c.shortStayBack}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <Button
+                  type="submit"
+                  className="h-12 w-full rounded-xl bg-accent hover:bg-[#cc4700] text-white text-sm md:text-base font-bold shadow-md transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    {c.continueBtn}
+                    <ArrowRight size={17} aria-hidden="true" />
+                  </span>
+                </Button>
+
+                {/* Trust at point of action */}
+                <div className="flex items-center gap-3 pt-0.5">
+                  <img
+                    src="/images/kajsa.webp"
+                    alt="Kajsa Sihlén"
+                    width={36}
+                    height={36}
+                    loading="lazy"
+                    className="h-9 w-9 shrink-0 rounded-full object-cover border border-nordic-200"
+                  />
+                  <p className="text-xs leading-snug text-nordic-600">
+                    <strong className="font-semibold text-primary">{c.trustStrong}</strong> {c.trustLine}
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {/* Step 1 summary pill */}
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-nordic-200 bg-nordic-50 px-3.5 py-2.5 text-xs text-nordic-800">
+              <span className="font-semibold truncate">
+                {city.trim()} · {people} {c.peopleUnit} · {c.durations[duration]}
+              </span>
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="shrink-0 inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+              >
+                <ArrowLeft size={13} aria-hidden="true" />
+                {c.editBtn}
+              </button>
+            </div>
+
+            {/* Företag */}
+            <div>
+              <label htmlFor="hero-company" className={labelClass}>
+                {c.companyLabel}
+              </label>
+              <Input
+                id="hero-company"
+                name="company"
+                type="text"
+                autoComplete="organization"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                placeholder={c.companyPlaceholder}
+                className={inputClass}
+              />
+            </div>
+
+            {/* E-post & Telefon */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="hero-email" className={labelClass}>
+                  {t('heroForm.email')} *
+                </label>
+                <Input
+                  id="hero-email"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  inputMode="email"
+                  aria-invalid={Boolean(emailError)}
+                  aria-describedby={emailError ? 'hero-email-error' : undefined}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (emailError) setEmailError('');
+                  }}
+                  placeholder={t('heroForm.emailPlaceholder')}
+                  className={`${inputClass} ${emailError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                />
+                {emailError && (
+                  <p id="hero-email-error" role="alert" className="mt-1 text-xs font-medium text-red-700">
+                    {emailError}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="hero-phone" className={labelClass}>
+                  {t('heroForm.phone')} *
+                </label>
+                <Input
+                  id="hero-phone"
+                  name="phone"
+                  type="tel"
+                  required
+                  autoComplete="tel"
+                  inputMode="tel"
+                  aria-invalid={Boolean(phoneError)}
+                  aria-describedby={phoneError ? 'hero-phone-error' : undefined}
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (phoneError) setPhoneError('');
+                  }}
+                  placeholder={t('heroForm.phonePlaceholder')}
+                  className={`${inputClass} ${phoneError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                />
+                {phoneError && (
+                  <p id="hero-phone-error" role="alert" className="mt-1 text-xs font-medium text-red-700">
+                    {phoneError}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Optional move-in + site collapsed to keep Step 2 crisp */}
+            <details className="rounded-lg border border-nordic-200/80 bg-nordic-50/70 px-3.5 py-2.5 text-xs">
+              <summary className="cursor-pointer font-semibold text-primary select-none">
+                {c.optionalToggle}
+              </summary>
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="hero-move-in" className={labelClass}>
+                    {t('heroForm.moveIn')}
+                  </label>
+                  <Input
+                    id="hero-move-in"
+                    name="fran"
+                    type="date"
+                    value={moveIn}
+                    onChange={(e) => setMoveIn(e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="hero-site" className={labelClass}>
+                    {c.siteLabel}
+                  </label>
+                  <Input
+                    id="hero-site"
+                    name="arbetsplats"
+                    type="text"
+                    value={site}
+                    onChange={(e) => setSite(e.target.value)}
+                    placeholder={c.sitePlaceholder}
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+            </details>
+
+            {/* Submit */}
+            <div className="space-y-2 pt-1">
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="h-12 w-full rounded-xl bg-accent hover:bg-[#cc4700] text-white text-sm md:text-base font-bold shadow-md transition-colors"
+              >
+                {isSubmitting ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : (
+                  <span className="flex items-center gap-2">
+                    {t('heroForm.submit')}
+                    <Send size={16} aria-hidden="true" />
+                  </span>
+                )}
+              </Button>
+              <p className="text-center text-xs leading-relaxed text-nordic-600">
+                {t('companyForm.durationNote')}
+              </p>
+            </div>
+          </div>
+        )}
       </form>
     </div>
   );

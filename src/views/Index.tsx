@@ -2,6 +2,8 @@
 
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
+import HowItWorksStrip from '@/components/HowItWorksStrip';
+import ProjectHousingExamples from '@/components/ProjectHousingExamples';
 import TwoTrack from '@/components/TwoTrack';
 import CaseStudy from '@/components/CaseStudy';
 import CityLinks from '@/components/CityLinks';
@@ -10,8 +12,7 @@ import References from '@/components/References';
 import FAQ from '@/components/FAQ';
 import InquiryForm from '@/components/InquiryForm';
 import Footer from '@/components/Footer';
-import FloatingPhoneButton from '@/components/FloatingPhoneButton';
-import StickyContact from '@/components/StickyContact';
+import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
 import SEO from '@/components/SEO';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTranslation } from '@/hooks/use-translation';
@@ -101,17 +102,22 @@ const Index = () => {
         <Header />
         <main className="flex-grow">
           <Hero />
-          <TwoTrack />
-          <References />
+          <HowItWorksStrip />
+          <ProjectHousingExamples />
+          <CityLinks />
           <CaseStudy linkToCity />
+          <References />
           <FAQ maxItems={5} />
           <InquiryForm />
-          <CityLinks />
+          <TwoTrack />
           <BlogTeasers />
         </main>
         <Footer />
-        <FloatingPhoneButton />
-        <StickyContact />
+        <MobileStickyFormCTA
+          targetId="hero-inquiry"
+          primaryLabel={t('heroForm.submit')}
+          phoneLabel={language === 'en' ? 'Call' : language === 'pl' ? 'Zadzwoń' : 'Ring'}
+        />
       </div>
   );
 };

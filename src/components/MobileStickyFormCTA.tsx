@@ -39,7 +39,7 @@ const MobileStickyFormCTA = ({
           <Button
             type="button"
             onClick={scrollToForm}
-            className="min-w-0 flex-1 h-12 rounded-xl bg-gradient-to-r from-[#ff6300] to-[#ff8533] text-white font-semibold"
+            className="min-w-0 flex-1 h-12 rounded-xl bg-accent hover:bg-[#cc4700] text-white font-semibold"
           >
             <span className="truncate">{primaryLabel}</span>
             <ArrowRight size={16} className="ml-2 shrink-0" />
@@ -48,10 +48,10 @@ const MobileStickyFormCTA = ({
             asChild
             type="button"
             variant="outline"
-            className="h-12 px-4 rounded-xl border-nordic-200"
+            className="h-12 px-4 rounded-xl border-nordic-200 text-nordic-900 font-semibold"
           >
             <a href={phoneHref} onClick={trackPhoneClick}>
-              <Phone size={16} className="mr-2 shrink-0" />
+              <Phone size={16} className="mr-2 shrink-0 text-accent" />
               <span className="truncate">{phoneLabel}</span>
             </a>
           </Button>

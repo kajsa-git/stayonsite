@@ -56,7 +56,7 @@ const CaseStudy = ({ caseItem, linkToCity = false, askAboutCity = false }: CaseS
           <motion.div
             initial={false}
             viewport={{ once: true }}
-            className="relative overflow-hidden rounded-[2.5rem] min-h-[600px] md:min-h-[500px] flex flex-col"
+            className="relative overflow-hidden rounded-2xl min-h-[540px] md:min-h-[480px] flex flex-col"
           >
             {/* Background image */}
             <img
@@ -121,60 +121,60 @@ const CaseStudy = ({ caseItem, linkToCity = false, askAboutCity = false }: CaseS
           >
             <div className="absolute -inset-1 bg-accent/20 rounded-[2.5rem] blur-2xl opacity-10" />
             
-            <div className="relative h-full rounded-[2.5rem] bg-white shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] border border-primary/5 p-8 md:p-10 flex flex-col items-center text-center overflow-hidden">
+            <div className="relative h-full rounded-2xl bg-white shadow-lg border border-nordic-200 p-7 md:p-9 flex flex-col items-center text-center overflow-hidden">
               {/* Decorative top shape */}
-              <div className="absolute top-0 left-0 w-full h-32 bg-accent/5 -z-0" />
+              <div className="absolute top-0 left-0 w-full h-28 bg-nordic-50 -z-0" />
               
               {/* Profile Image */}
-              <div className="relative z-10 flex items-center justify-center mb-10">
-                <div className="relative w-32 h-32 rounded-3xl overflow-hidden">
+              <div className="relative z-10 flex items-center justify-center mb-7">
+                <div className="relative w-28 h-28 rounded-2xl overflow-hidden border-4 border-white shadow-md">
                   <img src="/images/kajsa.webp" alt={t('image.kajsa.alt')} loading="lazy" className="w-full h-full object-cover" />
                 </div>
               </div>
 
               <div className="relative z-10 flex-grow flex flex-col">
-                <h3 className="text-2xl md:text-3xl font-display font-bold text-primary mb-4 leading-snug">
+                <h3 className="text-2xl font-display font-bold text-primary mb-3 leading-snug">
                   {contactQuestion}
                 </h3>
-                <p className="text-primary/60 font-medium mb-10 text-lg">
+                <p className="text-nordic-600 mb-8 text-base leading-relaxed">
                   {t('case.cta.description')}
                 </p>
 
-                <div className="mt-auto space-y-4 w-full">
-                  <div className="grid grid-cols-2 gap-4">
+                <div className="mt-auto space-y-3 w-full">
+                  <div className="grid grid-cols-2 gap-3">
                     <Button 
                       variant="outline"
-                      className="rounded-2xl h-14 border-primary/10 hover:bg-primary/5 hover:text-primary/80 text-primary/80 font-bold text-base transition-all duration-300 active:scale-95 flex items-center justify-center gap-2"
+                      className="rounded-xl h-12 border-nordic-200 hover:bg-nordic-50 text-primary font-semibold text-sm transition-colors flex items-center justify-center gap-2"
                       asChild
                     >
                       <a href="https://wa.me/46762498486" onClick={trackWhatsAppClick} target="_blank" rel="noreferrer">
-                        <MessageCircle size={18} />
+                        <MessageCircle size={17} />
                         WhatsApp
                       </a>
                     </Button>
                     <Button 
                       variant="outline"
-                      className="rounded-2xl h-14 border-primary/10 hover:bg-primary/5 hover:text-primary/80 text-primary/80 font-bold text-base transition-all duration-300 active:scale-95 flex items-center justify-center gap-2"
+                      className="rounded-xl h-12 border-nordic-200 hover:bg-nordic-50 text-primary font-semibold text-sm transition-colors flex items-center justify-center gap-2"
                       asChild
                     >
                       <a href="mailto:kajsa@stayonsite.se" onClick={trackEmailClick}>
-                        <Mail size={18} />
+                        <Mail size={17} />
                         Mail
                       </a>
                     </Button>
                   </div>
                   
                   <Button 
-                    className="w-full rounded-2xl h-14 bg-gradient-to-r from-[#ff6300] to-[#ff8533] hover:shadow-[#ff6300]/40 text-white font-bold text-base transition-all duration-300 active:scale-95 flex items-center justify-center gap-2"
+                    className="w-full rounded-xl h-12 bg-accent hover:bg-[#cc4700] text-white font-bold text-base shadow-sm transition-colors flex items-center justify-center gap-2"
                     asChild
                   >
                     <a href="tel:+46762498486" onClick={trackPhoneClick}>
-                      <Phone size={18} />
+                      <Phone size={17} />
                       {t('case.cta.callDirect')}
                     </a>
                   </Button>
                   
-                  <p className="text-[11px] font-bold text-primary/30 uppercase tracking-[0.2em] mt-6">
+                  <p className="text-xs font-semibold text-nordic-500 pt-2">
                     {t('case.cta.responseTime')}
                   </p>
                 </div>

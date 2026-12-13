@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   trackStart: vi.fn(),
   trackSubmit: vi.fn(),
   trackPhoneError: vi.fn(),
+  trackPhoneClick: vi.fn(),
 }));
 
 vi.mock('@/contexts/LanguageContext', () => ({
@@ -15,10 +16,18 @@ vi.mock('@/contexts/LanguageContext', () => ({
     t: (key: string) => ({
       'inquiry.title': 'Skicka en förfrågan',
       'heroForm.city': 'Ort',
+      'heroForm.cityPlaceholder': 't.ex. Boden',
       'heroForm.people': 'Antal personer',
+      'heroForm.peoplePlaceholder': 't.ex. 6',
       'heroForm.email': 'E-post',
+      'heroForm.emailPlaceholder': 'namn@foretag.se',
+      'heroForm.emailError': 'Ange en giltig e-postadress.',
       'heroForm.phone': 'Telefon',
+      'heroForm.phonePlaceholder': '070-123 45 67',
+      'heroForm.moveIn': 'Inflytt',
       'heroForm.submit': 'Få boendeförslag',
+      'heroForm.success': 'Tack!',
+      'companyForm.durationNote': 'Minsta hyrestid 3 månader.',
       'homeowner.form.phoneError': 'Kontrollera numret, till exempel 070-123 45 67 eller +48 123 456 789.',
     } as Record<string, string>)[key] ?? key,
   }),
@@ -29,6 +38,7 @@ vi.mock('@/lib/gtag', () => ({
   trackFormStart: mocks.trackStart,
   trackFormSubmit: mocks.trackSubmit,
   trackFormPhoneError: mocks.trackPhoneError,
+  trackPhoneClick: mocks.trackPhoneClick,
 }));
 vi.mock('@/lib/contact-form', () => ({
   submitContactForm: mocks.submit,
@@ -37,37 +47,54 @@ vi.mock('@/lib/contact-form', () => ({
 
 import HeroIntentForm from './HeroIntentForm';
 
-describe('HeroIntentForm phone validation', () => {
+describe('HeroIntentForm 2-step qualifying flow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.submit.mockResolvedValue({ success: true });
   });
   afterEach(cleanup);
 
-  function fillForm(phone: string) {
+  function completeStep1AndFillStep2(phone: string) {
     render(<HeroIntentForm defaultCity="Luleå" />);
-    fireEvent.change(screen.getByLabelText('Antal personer'), { target: { value: '2' } });
-    fireEvent.change(screen.getByLabelText('E-post'), { target: { value: 'test@example.com' } });
-    fireEvent.change(screen.getByLabelText('Telefon'), { target: { value: phone } });
+    fireEvent.change(screen.getByLabelText('Antal personer'), { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: /Fortsätt till kontaktuppgifter/i }));
+
+    fireEvent.change(screen.getByLabelText('Företag'), { target: { value: 'Nordic Montage AB' } });
+    fireEvent.change(screen.getByLabelText(/E-post/), { target: { value: 'test@example.com' } });
+    fireEvent.change(screen.getByLabelText(/Telefon/), { target: { value: phone } });
     const form = screen.getByRole('button', { name: 'Få boendeförslag' }).closest('form');
     if (!form) throw new Error('Form missing');
     fireEvent.submit(form);
   }
 
   it('shows an actionable error without sending an incomplete number', () => {
-    fillForm('070123');
+    completeStep1AndFillStep2('070123');
     expect(screen.getByRole('alert')).toHaveTextContent('070-123 45 67');
-    expect(screen.getByLabelText('Telefon')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(/Telefon/)).toHaveAttribute('aria-invalid', 'true');
     expect(mocks.trackPhoneError).toHaveBeenCalledTimes(1);
     expect(mocks.submit).not.toHaveBeenCalled();
   });
 
-  it('submits a commonly pasted number and records success only after the response', async () => {
-    fillForm('+46 (0)70 123 45 67');
+  it('submits a commonly pasted number with company & duration and records success', async () => {
+    completeStep1AndFillStep2('+46 (0)70 123 45 67');
     expect(mocks.submit).toHaveBeenCalledWith(expect.objectContaining({
-      fields: expect.objectContaining({ phone: '+46 (0)70 123 45 67' }),
+      fields: expect.objectContaining({
+        ort: 'Luleå',
+        antal_personer: '8',
+        company: 'Nordic Montage AB',
+        hyrestid: '3–6 mån',
+        phone: '+46 (0)70 123 45 67',
+      }),
     }));
     await waitFor(() => expect(mocks.trackSubmit).toHaveBeenCalledTimes(1));
     expect(mocks.trackPhoneError).not.toHaveBeenCalled();
+  });
+
+  it('soft-gates private/short-stay visitors before submit', () => {
+    render(<HeroIntentForm defaultCity="Stockholm" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Under 3 mån / Privat' }));
+    expect(screen.getByRole('status')).toHaveTextContent('minst 3 månader');
+    expect(screen.queryByRole('button', { name: /Fortsätt till kontaktuppgifter/i })).not.toBeInTheDocument();
+    expect(mocks.submit).not.toHaveBeenCalled();
   });
 });

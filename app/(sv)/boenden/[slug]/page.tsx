@@ -163,29 +163,37 @@ export default async function BoendeDetailPage(
     <>
       <Header />
       {!testOnly && <SEO structuredData={[structuredData, breadcrumbs]} />}
-      <main className="min-h-screen bg-gray-50 pb-16 pt-24 md:pt-28">
-        <div className="mx-auto max-w-3xl space-y-8 px-5 py-2">
+      <main className="min-h-screen bg-nordic-50 pb-24 md:pb-16 pt-24 md:pt-28">
+        <div className="mx-auto max-w-6xl space-y-6 px-5 py-2 sm:px-6 lg:px-8">
           <ListingLinks city={cityPage ? { slug: cityPage.slug, name: cityPage.name } : null} placement="top" />
 
           {testOnly && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 font-semibold text-amber-950">Test av registreringsflödet – detta är inte ett boende som kan hyras.</p>}
 
-          <WebsitePropertyShowcase
-            data={{ ...data, row: {
-              ...p,
-              published: null,
-              prospektPublished: null,
-              status: null,
-              moveInFrom: showAvailability ? p.moveInFrom : null,
-              availableTo: showAvailability ? p.availableTo : null,
-            } }}
-            title={name}
-            description={description}
-          />
+          <div className={testOnly ? 'max-w-3xl space-y-8' : 'grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start'}>
+            <div className="min-w-0 space-y-8">
+              <WebsitePropertyShowcase
+                data={{ ...data, row: {
+                  ...p,
+                  published: null,
+                  prospektPublished: null,
+                  status: null,
+                  moveInFrom: showAvailability ? p.moveInFrom : null,
+                  availableTo: showAvailability ? p.availableTo : null,
+                } }}
+                title={name}
+                description={description}
+              />
 
-          {!testOnly && <PropertyInquiry name={name} place={place} slug={p.slug} />}
+              {/* Sekundär CTA till listan + stadssidan (intern länkkraft till "företagsboende <stad>") */}
+              <ListingLinks city={cityPage ? { slug: cityPage.slug, name: cityPage.name } : null} placement="bottom" />
+            </div>
 
-          {/* Sekundär CTA till listan + stadssidan (intern länkkraft till "företagsboende <stad>") */}
-          <ListingLinks city={cityPage ? { slug: cityPage.slug, name: cityPage.name } : null} placement="bottom" />
+            {!testOnly && (
+              <aside className="lg:sticky lg:top-24">
+                <PropertyInquiry name={name} place={place} slug={p.slug} />
+              </aside>
+            )}
+          </div>
         </div>
       </main>
       <Footer />

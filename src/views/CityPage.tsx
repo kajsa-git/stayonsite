@@ -11,7 +11,6 @@ import { CONTENT_UPDATED } from '@/lib/seo-utils';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import FloatingPhoneButton from '@/components/FloatingPhoneButton';
 import SEO from '@/components/SEO';
 import CaseStudy from '@/components/CaseStudy';
 import { casesForCity } from '@/data/customer-cases';
@@ -45,7 +44,6 @@ import CityReviews from '@/components/CityReviews';
 import Image from 'next/image';
 import { cityImage } from '@/data/city-images';
 import InquiryForm from '@/components/InquiryForm';
-import StickyContact from '@/components/StickyContact';
 import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
 import { trackPhoneClick, trackWhatsAppClick } from '@/lib/gtag';
 import CityGuideSections, { CityGuideNavigation } from '@/components/CityGuideSections';
@@ -459,7 +457,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
            <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-accent opacity-10 blur-[150px] rounded-full pointer-events-none" />
 
           <div className="container mx-auto px-6 md:px-12 relative z-10 py-10 md:py-16">
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-x-12">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-x-12 items-start">
               <div className="min-w-0">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
@@ -499,10 +497,10 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
 
               <div className="min-w-0 lg:col-start-1">
                 {city.pageContent?.showRating !== false && (
-                <div className="flex flex-wrap items-center gap-3 mb-6 text-white/70 text-sm">
-                  <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-3 mb-5 text-white/85 text-sm">
+                  <div className="flex items-center gap-0.5">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-[#ff6300] text-orange-700" />
+                      <Star key={i} className="h-4 w-4 fill-[#F4B400] text-[#F4B400]" />
                     ))}
                   </div>
                   <span className="font-semibold text-white">{displayRating(language)}</span>
@@ -512,21 +510,20 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
                 </div>
                 )}
 
-                <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
-                  <Button asChild size="lg" className="group rounded-full h-16 px-10 text-lg bg-accent hover:bg-accent text-white shadow-2xl shadow-accent/30 transition-all duration-500 hover:scale-105 active:scale-95">
-                    <a href="tel:+46762498486" onClick={trackPhoneClick} className="flex items-center gap-3">
-                      <Phone className="h-5 w-5 group-hover:rotate-12 transition-transform" />
-                      {translate('Ring oss nu', 'Call us now', 'Zadzwoń teraz')}
+                <div className="flex flex-wrap gap-3">
+                  <Button asChild variant="outline" className="rounded-xl h-12 px-5 text-sm font-semibold border-white/25 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm">
+                    <a href="tel:+46762498486" onClick={trackPhoneClick} className="flex items-center gap-2">
+                      <Phone className="h-4 w-4 text-[#ff8547]" />
+                      {translate('Ring 076-249 84 86', 'Call +46 76-249 84 86', 'Zadzwoń +46 76-249 84 86')}
                     </a>
                   </Button>
                   <Button
                     asChild
-                    size="lg"
                     variant="outline"
-                    className="group rounded-full h-16 px-10 text-lg border-white/25 bg-white/5 hover:bg-white/10 text-white backdrop-blur-sm transition-all duration-500 hover:scale-105 active:scale-95"
+                    className="rounded-xl h-12 px-5 text-sm font-semibold border-white/25 bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm"
                   >
-                    <a href="https://wa.me/46762498486" onClick={trackWhatsAppClick} className="flex items-center gap-3">
-                      <MessageCircle className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                    <a href="https://wa.me/46762498486" onClick={trackWhatsAppClick} target="_blank" rel="noreferrer" className="flex items-center gap-2">
+                      <MessageCircle className="h-4 w-4 text-[#ff8547]" />
                       {translate('WhatsApp', 'WhatsApp', 'WhatsApp')}
                     </a>
                   </Button>
@@ -1045,13 +1042,11 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
       </main>
 
       <Footer />
-      <StickyContact />
       <MobileStickyFormCTA
         targetId="hero-inquiry"
         primaryLabel={translate('Skicka förfrågan', 'Send inquiry', 'Wyślij zapytanie')}
         phoneLabel={translate('Ring oss', 'Call us', 'Zadzwoń')}
       />
-      <FloatingPhoneButton className="bottom-24 md:bottom-6" />
     </div>
   );
 };

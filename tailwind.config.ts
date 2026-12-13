@@ -56,15 +56,16 @@ export default {
 					900: '#414538',
 				},
 				nordic: {
-					100: '#f7f7f5', // Off white
-					200: '#ebeae3', // Warm beige
-					300: '#dbd8cf', // Taupe
-					400: '#a8b6a8', // Sage
-					500: '#587282', // Reverted back to previous color
-					600: '#46606f', // Blågrå mellanton (mellan 500 och 700; 6,6:1 mot vitt). Var ljus terrakotta (1,8:1) men användes som brödtext.
-					700: '#053c5e', // Dark blue
-					800: '#5b6a6b', // Deep teal
-					900: '#424343', // Charcoal
+					50: '#f7f6f2', // Warm Nordic limestone (surfaces)
+					100: '#efede6', // Subtle warm border / light panel
+					200: '#e2dfd6', // Card border / warm stone
+					300: '#cfc9bc', // Divider / muted stone
+					400: '#8d9ba5', // Subtle UI icons / placeholders
+					500: '#586d7b', // Secondary caption text
+					600: '#3f5666', // Muted body text (high contrast on white/50)
+					700: '#082e47', // Brand maritime navy (synced with logo)
+					800: '#0d3b59', // Deep maritime navy hover / surface
+					900: '#10202b', // Ink charcoal heading text
 				},
 				destructive: {
 					DEFAULT: 'hsl(var(--destructive))',

@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingPhoneButton from '@/components/FloatingPhoneButton';
 import HomeownerHero from '@/components/homeowner/HomeownerHero';
+import { HomeownerNetCalculator } from '@/components/homeowner/HomeownerNetCalculator';
 import SEO from '@/components/SEO';
 import { trackPhoneClick } from '@/lib/gtag';
 import { useTranslation } from '@/hooks/use-translation';
@@ -72,7 +73,20 @@ const ForHusagare = () => {
       <Header />
       <main className="flex-grow">
         <HomeownerHero hideFaq />
-        <section className="py-20 bg-white border-t border-nordic-100">
+        <section aria-labelledby="calc-section-heading" className="border-t border-nordic-200 bg-nordic-50 py-14 md:py-16">
+          <div className="container mx-auto px-6 md:px-8">
+            <div className="mx-auto max-w-4xl">
+              <div className="mb-6">
+                <span className="text-accent text-xs uppercase tracking-[0.2em] font-bold">Hyreskalkylator 2027</span>
+                <h2 id="calc-section-heading" className="text-2xl md:text-3xl font-heading font-bold text-primary mt-1.5">
+                  Se hur mycket du behåller efter skatt under 2027
+                </h2>
+              </div>
+              <HomeownerNetCalculator ctaHref="#homeowner-inquiry" />
+            </div>
+          </div>
+        </section>
+        <section className="py-16 md:py-20 bg-white border-t border-nordic-200">
           <div className="container mx-auto px-6 md:px-8">
             <div className="max-w-5xl mx-auto">
               <div className="mb-12">
@@ -276,7 +290,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Vad betalar jag i skatt på hyresintäkten?',
-    a: 'Du betalar 30 % kapitalskatt på överskottet. Avdragen är generösa: schablonavdrag 50 000 kr/år (från 1 juli 2026) plus 20 % av hyresintäkten. Exempel: 15 000 kr/mån (180 000 kr/år) → avdrag 86 000 kr → skatt ca 28 200 kr → ca 152 000 kr netto per år. Vi kan hjälpa dig räkna på just din bostad.',
+    a: 'Du betalar 30 % kapitalskatt på överskottet. För småhus (villa/radhus) får du 40 000 kr i fast schablonavdrag per bostad och år plus 20 % av hyresintäkten (skattefritt upp till 50 000 kr/år). Exempel: 15 000 kr/mån i 12 mån (180 000 kr/år) → avdrag 76 000 kr → skatt ca 31 200 kr → ca 148 800 kr netto per år. Använd 2027-kalkylatorn högre upp på sidan eller hör av dig så räknar vi på just din bostad.',
   },
   {
     q: 'Sliter inte montörer mer på huset?',

@@ -46,13 +46,13 @@ describe('public navigation', () => {
   });
 
   it.each([
-    ['/', ['För företag', 'För husägare', 'Om oss', 'Kontakt']],
+    ['/', ['För företag', 'Boenden', 'För husägare', 'Om oss', 'Kontakt']],
     ['/en/about', ['For companies', 'For Homeowners', 'About us', 'Contact']],
   ])('keeps the desktop top menu to the main paths from %s', (path, labels) => {
     renderHeader(path);
     const nav = screen.getAllByRole('navigation')[0];
     expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual(expect.arrayContaining(labels));
-    for (const hidden of ['Projektboende', 'Boenden', 'Våra orter', 'Datacenter', 'Locations']) {
+    for (const hidden of ['Projektboende', 'Våra orter', 'Datacenter', 'Locations']) {
       expect(within(nav).queryByRole('link', { name: hidden })).not.toBeInTheDocument();
     }
   });

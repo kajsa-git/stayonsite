@@ -11,7 +11,9 @@ import type { BlogPost } from '@/data/blog-posts';
 import { getRelatedPosts } from '@/data/blog-posts';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Calendar, CheckCircle2, Clock, ExternalLink, ShieldCheck, User } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Calendar, CheckCircle2, Clock, ExternalLink, Phone, ShieldCheck, User } from 'lucide-react';
+import { HomeownerNetCalculator } from '@/components/homeowner/HomeownerNetCalculator';
+import { trackPhoneClick } from '@/lib/gtag';
 
 interface BlogLayoutProps {
   post: BlogPost;
@@ -220,20 +222,63 @@ const BlogLayout = ({ post, children }: BlogLayoutProps) => {
               </figure>
             )}
             {keyTakeaways && keyTakeaways.length > 0 && (
-              <div className="mb-12 bg-nordic-50 border border-nordic-100 rounded-2xl p-6 md:p-8">
+              <div className="mb-8 bg-nordic-50 border border-nordic-200 rounded-2xl p-6 md:p-8">
                 <h2 className="font-display text-xl font-semibold text-nordic-900 mb-4">
                   {language === 'sv' ? 'Snabba svar' : language === 'en' ? 'Quick answers' : 'Szybkie odpowiedzi'}
                 </h2>
                 <ul className="space-y-3">
                   {keyTakeaways.map((item) => (
                     <li key={item} className="flex items-start gap-3 text-nordic-700 leading-relaxed">
-                      <CheckCircle2 className="w-5 h-5 text-orange-700 shrink-0 mt-1" />
+                      <CheckCircle2 className="w-5 h-5 text-accent shrink-0 mt-1" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             )}
+
+            {/* In-article conversion module: fångar högkvalitativ organisk trafik tidigt i artikeln */}
+            <aside aria-label={language === 'sv' ? 'Nästa steg' : 'Next step'} className="mb-10">
+              {audience === 'husagare' && language === 'sv' ? (
+                <HomeownerNetCalculator compact showCta ctaHref="/for-husagare#homeowner-inquiry" />
+              ) : (
+                <div className="rounded-2xl border border-primary/15 bg-primary p-5 md:p-6 text-white shadow-sm">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-start gap-3.5">
+                      <img
+                        src="/images/kajsa.webp"
+                        alt="Kajsa Sihlén"
+                        width={44}
+                        height={44}
+                        loading="lazy"
+                        className="h-11 w-11 shrink-0 rounded-full object-cover border-2 border-white/20"
+                      />
+                      <div>
+                        <p className="text-sm md:text-base font-bold leading-snug">{cta.heading}</p>
+                        <p className="mt-1 text-xs md:text-sm text-white/80 leading-relaxed">{cta.text}</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                      <Link
+                        href={cta.primaryHref === companyPath ? `${companyPath}#hero-inquiry` : cta.primaryHref}
+                        className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-accent px-4 text-sm font-bold text-white hover:bg-[#cc4700] transition-colors"
+                      >
+                        {cta.primaryLabel}
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                      <a
+                        href="tel:+46762498486"
+                        onClick={trackPhoneClick}
+                        className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors tabular-nums"
+                      >
+                        <Phone className="h-3.5 w-3.5 text-[#ff8547]" aria-hidden="true" />
+                        076-249 84 86
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </aside>
             <article className="prose prose-lg prose-nordic max-w-none prose-headings:font-display prose-headings:text-nordic-900 prose-a:text-orange-700 prose-blockquote:border-accent prose-blockquote:bg-nordic-50 prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:rounded-xl">
               {children}
 
@@ -359,20 +404,20 @@ const BlogLayout = ({ post, children }: BlogLayoutProps) => {
             <p className="text-nordic-600 mb-8">{cta.text}</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               {cta.primaryHref.startsWith('tel:') ? (
-                <a href={cta.primaryHref} className="inline-flex items-center justify-center gap-2 bg-accent text-white px-8 py-4 rounded-full font-bold hover:bg-accent/90 transition-colors">
+                <a href={cta.primaryHref} className="inline-flex items-center justify-center gap-2 bg-accent text-white px-7 py-3.5 rounded-xl font-bold hover:bg-[#cc4700] transition-colors">
                   {cta.primaryLabel}
                 </a>
               ) : (
-                <Link href={cta.primaryHref} className="inline-flex items-center justify-center gap-2 bg-accent text-white px-8 py-4 rounded-full font-bold hover:bg-accent/90 transition-colors">
+                <Link href={cta.primaryHref} className="inline-flex items-center justify-center gap-2 bg-accent text-white px-7 py-3.5 rounded-xl font-bold hover:bg-[#cc4700] transition-colors">
                   {cta.primaryLabel}
                 </Link>
               )}
               {cta.secondaryHref.startsWith('tel:') ? (
-                <a href={cta.secondaryHref} className="inline-flex items-center justify-center gap-2 bg-white text-nordic-900 px-8 py-4 rounded-full font-bold border border-nordic-200 hover:border-accent transition-colors">
+                <a href={cta.secondaryHref} className="inline-flex items-center justify-center gap-2 bg-white text-nordic-900 px-7 py-3.5 rounded-xl font-bold border border-nordic-200 hover:border-accent transition-colors">
                   {cta.secondaryLabel}
                 </a>
               ) : (
-                <Link href={cta.secondaryHref} className="inline-flex items-center justify-center gap-2 bg-white text-nordic-900 px-8 py-4 rounded-full font-bold border border-nordic-200 hover:border-accent transition-colors">
+                <Link href={cta.secondaryHref} className="inline-flex items-center justify-center gap-2 bg-white text-nordic-900 px-7 py-3.5 rounded-xl font-bold border border-nordic-200 hover:border-accent transition-colors">
                   {cta.secondaryLabel}
                 </Link>
               )}

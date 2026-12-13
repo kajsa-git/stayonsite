@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/hooks/use-toast';
@@ -23,7 +23,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Home, Send, Star } from 'lucide-react';
+import { CheckCircle2, Home, Send, Star } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { PropertyIntakeForm } from '@/components/homeowner/PropertyIntakeForm';
 
@@ -115,9 +115,9 @@ const HomeownerHero = ({ cityName, heroImage, subtitle, extraFaqItems, hideFaq }
         'Ile podatku płacę od dochodu z wynajmu?'
       ),
       a: tr(
-        'Du betalar 30% kapitalskatt på överskottet. Avdragen är generösa: schablonavdrag 50 000 kr/år (från 1 juli 2026) plus 20% av hyresintäkten. Exempel: 15 000 kr/mån i hyra (180 000 kr/år) → avdrag 86 000 kr → skatt ca 28 200 kr → netto i fickan ca 152 000 kr/år. Vi kan hjälpa dig räkna på just din bostad.',
-        'You pay 30% capital gains tax on the surplus. Deductions are generous: standard deduction SEK 50,000/year (from 1 July 2026) plus 20% of rental income. Example: SEK 15,000/month → approx. SEK 28,200 in tax → approx. SEK 152,000 net per year.',
-        'Płacisz 30% podatku od zysku. Odliczenia są hojne: ryczałtowe 50 000 SEK/rok plus 20% dochodu z najmu. Możemy pomóc Ci obliczyć konkretną kwotę dla Twojej nieruchomości.'
+        'Du betalar 30% kapitalskatt på överskottet. För småhus (villa/radhus) får du 40 000 kr i fast schablonavdrag per bostad och år plus 20% av hyresintäkten (skattefritt upp till 50 000 kr/år). Exempel: 15 000 kr/mån i 12 mån (180 000 kr) → avdrag 76 000 kr → skatt ca 31 200 kr → netto i fickan ca 148 800 kr/år. Vi hjälper dig räkna på just din bostad.',
+        'You pay 30% capital gains tax on the surplus. For houses you get a SEK 40,000 standard deduction per property/year plus 20% of rental income (tax-free up to SEK 50,000/year). Example: SEK 15,000/month for 12 months → approx. SEK 31,200 in tax → approx. SEK 148,800 net per year.',
+        'Płacisz 30% podatku od zysku. Odliczenia są hojne: ryczałtowe 40 000 SEK/rok na nieruchomość plus 20% dochodu z najmu (dla domu). Możemy pomóc Ci obliczyć konkretną kwotę dla Twojej nieruchomości.'
       ),
     },
     {
@@ -165,6 +165,20 @@ const HomeownerHero = ({ cityName, heroImage, subtitle, extraFaqItems, hideFaq }
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Efter kortformuläret fortsätter registreringen (steg 2–4) här på sidan, i samma kort.
   const [intakeStarted, setIntakeStarted] = useState(false);
+  // Förhindrar dubbla/tredubbla steg-1-inskick på mobil om användaren backar eller laddar om.
+  const [savedInThisRender, setSavedInThisRender] = useState(false);
+  const persistedStep1 = useSyncExternalStore(
+    () => () => {},
+    () => {
+      try {
+        return sessionStorage.getItem('stayonsite-homeowner-step1-saved') === '1';
+      } catch {
+        return false;
+      }
+    },
+    () => false,
+  );
+  const step1AlreadySaved = savedInThisRender || persistedStep1;
 
   useEffect(() => {
     if (!intakeStarted) return;
@@ -224,6 +238,12 @@ const HomeownerHero = ({ cityName, heroImage, subtitle, extraFaqItems, hideFaq }
         bedrooms: String(formData.get('bedrooms') ?? ''),
         city: cityName ?? '',
       });
+      try {
+        sessionStorage.setItem('stayonsite-homeowner-step1-saved', '1');
+      } catch {
+        // se ovan
+      }
+      setSavedInThisRender(true);
       setIntakeStarted(true);
     } catch (error) {
       toast({
@@ -253,9 +273,28 @@ const HomeownerHero = ({ cityName, heroImage, subtitle, extraFaqItems, hideFaq }
           src={heroImage || '/images/hero-husagare.webp'}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
+          className="absolute inset-0 -z-10 h-full w-full object-cover opacity-30"
         />
-        <div className="absolute inset-0 -z-10 bg-primary/85" />
+        <div className="absolute inset-0 -z-10 bg-primary/90" />
+        <div className="container mx-auto max-w-3xl px-4 sm:px-6 mb-4">
+          <div role="status" className="flex items-start gap-3 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3.5 text-emerald-950 shadow-sm">
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700 mt-0.5" aria-hidden="true" />
+            <div className="text-sm leading-snug">
+              <strong className="font-bold">
+                {tr(
+                  'Dina kontaktuppgifter är sparade!',
+                  'Your contact details are saved!',
+                  'Twoje dane kontaktowe zostały zapisane!'
+                )}
+              </strong>{' '}
+              {tr(
+                'Fyll nu i uppgifter om bostaden nedan (steg 2 av 4) — du behöver inte skicka kontaktuppgifterna igen.',
+                'Now describe your property below (step 2 of 4) — no need to resend your contact details.',
+                'Teraz opisz nieruchomość poniżej (krok 2 z 4) — nie musisz ponownie wysyłać danych kontaktowych.'
+              )}
+            </div>
+          </div>
+        </div>
         <PropertyIntakeForm headingLevel="h2" />
       </section>
     );
@@ -352,6 +391,20 @@ const HomeownerHero = ({ cityName, heroImage, subtitle, extraFaqItems, hideFaq }
                     </div>
                     <Progress value={25} aria-label={tr('Steg 1 av 4', 'Step 1 of 4', 'Krok 1 z 4')} className="mt-3 h-1.5 bg-nordic-100" />
                   </div>
+                  {step1AlreadySaved && (
+                    <div role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-950">
+                      <p className="font-semibold">
+                        {tr('✓ Vi har redan mottagit dina kontaktuppgifter.', '✓ We already received your contact details.', '✓ Otrzymaliśmy już Twoje dane kontaktowe.')}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setIntakeStarted(true)}
+                        className="mt-2 inline-flex items-center gap-1 font-bold text-primary underline underline-offset-4 hover:text-accent"
+                      >
+                        {tr('Fortsätt direkt till steg 2 av 4 →', 'Continue directly to step 2 of 4 →', 'Przejdź bezpośrednio do kroku 2 z 4 →')}
+                      </button>
+                    </div>
+                  )}
                   <h2 className="text-xl md:text-2xl font-semibold text-nordic-900 mb-1">
                     {t('homeowner.conversion.formTitle' as TranslationKey)}
                   </h2>
@@ -440,7 +493,7 @@ const HomeownerHero = ({ cityName, heroImage, subtitle, extraFaqItems, hideFaq }
                     <Button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full rounded-full bg-gradient-to-r from-[#ff6300] to-[#ff8533] hover:shadow-lg hover:shadow-accent/30 text-white font-bold h-13 md:h-14 text-base transition-all duration-300 hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-3 mt-2"
+                      className="w-full rounded-xl bg-accent hover:bg-[#cc4700] text-white font-bold h-12 md:h-13 text-base shadow-md transition-colors flex items-center justify-center gap-2.5 mt-2"
                     >
                       {isSubmitting ? (
                         <div className="flex items-center gap-3">

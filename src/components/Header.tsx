@@ -43,9 +43,10 @@ const Header = () => {
   const companyHref = language === 'sv' ? '/for-foretag' : homeHref;
   const contactHref = language === 'sv' ? '/kontakt' : `${homeHref}#inquiry`;
 
-  // Toppmenyn: bara huvudvägarna. Övriga sidor finns i mobilmenyns andra del och i sidfoten.
+  // Toppmenyn: huvudvägarna inklusive Boenden på svenska (högsta konverteringsingång i GSC).
   const navLinks = [
     { label: t('nav.forCompanies'), href: companyHref },
+    ...(language === 'sv' ? [{ label: t('nav.availableHousing'), href: '/boenden' }] : []),
     { label: t('nav.homeowner'), href: '/for-husagare' },
     { label: t('nav.about'), href: aboutHref },
     { label: t('nav.contact'), href: contactHref },
@@ -55,7 +56,7 @@ const Header = () => {
     { label: t('nav.dataCentreHousing'), href: DATACENTER_PATHS[language] },
     ...(language === 'pl' ? [] : [{ label: relocationCopy[toRelocationLocale(language)].nav, href: RELOCATION_PATHS[toRelocationLocale(language)] }]),
     { label: t('nav.locations'), href: `${homeHref}#cities` },
-    { label: t('nav.availableHousing'), href: '/boenden' },
+    ...(language !== 'sv' ? [{ label: t('nav.availableHousing'), href: '/boenden' }] : []),
   ];
 
   useEffect(() => {
@@ -70,14 +71,13 @@ const Header = () => {
       className={cn(
         'fixed top-0 z-50 w-full transition-colors duration-300',
         useScrolledStyle
-          ? 'border-b border-border bg-background/95 text-foreground shadow-sm backdrop-blur-lg'
-          // Mörk toning bakom menyn så att vit text och ikoner syns även mot ljusa partier i bilden.
-          : 'bg-gradient-to-b from-black/60 via-black/30 to-transparent text-white'
+          ? 'border-b border-border bg-white/95 text-foreground shadow-sm backdrop-blur-lg'
+          : 'bg-primary/90 text-white backdrop-blur-md border-b border-white/10'
       )}
     >
-      <div className="container mx-auto flex min-h-20 items-center justify-between gap-6 px-4 sm:px-6 xl:px-8">
+      <div className="container mx-auto flex min-h-16 md:min-h-[4.5rem] items-center justify-between gap-4 px-4 sm:px-6 xl:px-8">
         <Link href={homeHref} aria-label={t('nav.homeLink')} className="shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span className="relative block h-8 md:h-9">
+          <span className="relative block h-7 md:h-8">
             <img
               src="/stayonsite-logo.png"
               alt=""
@@ -92,7 +92,7 @@ const Header = () => {
           </span>
         </Link>
 
-        <nav aria-label={t('nav.primaryNavigation')} className="hidden items-center gap-6 xl:flex">
+        <nav aria-label={t('nav.primaryNavigation')} className="hidden items-center gap-5 lg:flex">
           <ul className="flex items-center gap-5">
             {navLinks.map((link) => (
               <li key={link.href}>
@@ -106,13 +106,24 @@ const Header = () => {
               </li>
             ))}
           </ul>
+          <a
+            href="tel:+46762498486"
+            onClick={trackPhoneClick}
+            className={cn(
+              'hidden xl:inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm text-sm font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              useScrolledStyle ? 'text-primary hover:text-accent' : 'text-white/95 hover:text-[#ff8547]'
+            )}
+          >
+            <Phone className={cn('h-3.5 w-3.5', useScrolledStyle ? 'text-accent' : 'text-[#ff8547]')} aria-hidden="true" />
+            076-249 84 86
+          </a>
           <LanguageSwitcher className="shrink-0" />
-          <Button asChild className="shrink-0 rounded-full">
+          <Button asChild className="shrink-0 rounded-lg bg-accent hover:bg-[#cc4700] text-white font-semibold px-4 shadow-sm">
             <Link href={inquiryHref}>{inquiryLabel}</Link>
           </Button>
         </nav>
 
-        <div className="flex items-center gap-3 xl:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <LanguageSwitcher />
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger asChild>

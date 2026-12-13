@@ -228,7 +228,7 @@ export default function ForForetag() {
               <span className="text-white">För företag</span>
             </nav>
 
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-x-10">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_480px] lg:gap-x-10 items-start">
               <div className="max-w-3xl">
                 <p className="mb-4 text-xs font-bold uppercase tracking-[0.35em] text-white/60">
                   Företagsbostäder · personalboende · projektboende
