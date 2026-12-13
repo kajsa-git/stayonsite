@@ -4,12 +4,13 @@ import type { LocalizedString } from "@/types/localized";
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import useSWR from 'swr'
-import { Search, X } from 'lucide-react'
+import { ArrowDown, Check, Search, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import HeroIntentForm from '@/components/HeroIntentForm'
-import { trackPhoneClick, trackEmailClick } from '@/lib/gtag'
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { PropertyInquiry } from '@/components/prospekt/PropertyInquiry'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { localizedPropertyDescription } from '@/lib/property-description'
 import { filterListings } from '@/lib/listing-search'
@@ -50,10 +51,11 @@ const fetcher = async (url: string): Promise<Listing[]> => {
   return data
 }
 
-function PropertyCard({ listing, onInterest, eager }: { listing: Listing; onInterest: (listing: Listing) => void; eager: boolean }) {
-  const { language } = useLanguage()
+function PropertyCard({ listing, eager }: { listing: Listing; eager: boolean }) {
+  const { language, t } = useLanguage()
   const description = localizedPropertyDescription(listing, language)
-  const [imgIdx, setImgIdx] = useState(0)
+  const [imageIndex, setImageIndex] = useState(0)
+  const imgIdx = Math.min(imageIndex, Math.max(0, listing.imageUrls.length - 1))
   const imgs = listing.imageUrls
   const hasImages = imgs.length > 0
 
@@ -84,7 +86,7 @@ function PropertyCard({ listing, onInterest, eager }: { listing: Listing; onInte
             {imgs.length > 1 && (
               <>
                 <button
-                  onClick={(e) => { stop(e); setImgIdx(i => Math.max(0, i - 1)) }}
+                  onClick={(e) => { stop(e); setImageIndex(Math.max(0, imgIdx - 1)) }}
                   className="absolute left-2 top-1/2 z-20 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full w-7 h-7 flex items-center justify-center shadow transition-colors disabled:opacity-30"
                   disabled={imgIdx === 0}
                   aria-label="Föregående bild"
@@ -92,7 +94,7 @@ function PropertyCard({ listing, onInterest, eager }: { listing: Listing; onInte
                   ‹
                 </button>
                 <button
-                  onClick={(e) => { stop(e); setImgIdx(i => Math.min(imgs.length - 1, i + 1)) }}
+                  onClick={(e) => { stop(e); setImageIndex(Math.min(imgs.length - 1, imgIdx + 1)) }}
                   className="absolute right-2 top-1/2 z-20 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full w-7 h-7 flex items-center justify-center shadow transition-colors disabled:opacity-30"
                   disabled={imgIdx === imgs.length - 1}
                   aria-label="Nästa bild"
@@ -103,7 +105,7 @@ function PropertyCard({ listing, onInterest, eager }: { listing: Listing; onInte
                   {imgs.slice(0, 6).map((_, i) => (
                     <button
                       key={i}
-                      onClick={(e) => { stop(e); setImgIdx(i) }}
+                      onClick={(e) => { stop(e); setImageIndex(i) }}
                       className="grid h-6 w-6 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                       aria-pressed={i === imgIdx}
                       aria-label={`Visa bild ${i + 1}`}
@@ -157,12 +159,24 @@ function PropertyCard({ listing, onInterest, eager }: { listing: Listing; onInte
           </p>
         )}
 
-        <button
-          onClick={(e) => { stop(e); onInterest(listing) }}
-          className="relative z-20 mt-auto w-full bg-[#ff6300] hover:bg-[#e55a00] text-white font-semibold py-2.5 rounded-xl transition-colors text-sm"
-        >
-          Jag är intresserad
-        </button>
+        <Dialog>
+          <DialogTrigger className="relative z-20 mt-auto min-h-11 w-full rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#cc4700] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+            {t('listingSearch.interested')}
+          </DialogTrigger>
+          <DialogContent
+            closeLabel={t('listingSearch.closeInquiry')}
+            aria-describedby={undefined}
+            className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-2xl border-0 p-0 sm:rounded-2xl"
+            onOpenAutoFocus={event => {
+              // Keep the keyboard closed until the visitor chooses a field.
+              event.preventDefault()
+              if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus()
+            }}
+          >
+            <DialogTitle className="sr-only">{listing.name}</DialogTitle>
+            <PropertyInquiry name={listing.name} place={listing.city || 'Sverige'} slug={listing.slug} inDialog />
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   )
@@ -176,75 +190,17 @@ function Chip({ children }: { children: React.ReactNode }) {
   )
 }
 
-function InterestModal({ listing, onClose }: { listing: Listing; onClose: () => void }) {
-  const city = listing.city ?? 'Sverige'
-  const smsText = encodeURIComponent(`Hej Kajsa! Jag är intresserad av boende i ${city}. Kan ni hjälpa mig?`)
-
-  return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-      <div
-        className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl"
-        onClick={e => e.stopPropagation()}
-      >
-        <h2 className="text-xl font-bold text-nordic-900 mb-1">Intresserad av {city}?</h2>
-        <p className="text-sm text-muted-foreground mb-6">Hör av dig så berättar vi mer och skickar detaljer.</p>
-
-        <div className="space-y-3">
-          <a
-            href="tel:+46762498486"
-            onClick={trackPhoneClick}
-            className="flex items-center gap-3 w-full border border-nordic-200 rounded-xl px-4 py-3 hover:bg-nordic-50 transition-colors"
-          >
-            <span className="text-2xl">📞</span>
-            <div>
-              <div className="font-medium text-nordic-900 text-sm">Ring direkt</div>
-              <div className="text-xs text-muted-foreground">076-249 84 86</div>
-            </div>
-          </a>
-
-          <a
-            href={`mailto:kajsa@stayonsite.se?subject=Intresserad av boende i ${encodeURIComponent(city)}`}
-            onClick={trackEmailClick}
-            className="flex items-center gap-3 w-full border border-nordic-200 rounded-xl px-4 py-3 hover:bg-nordic-50 transition-colors"
-          >
-            <span className="text-2xl">✉️</span>
-            <div>
-              <div className="font-medium text-nordic-900 text-sm">Mejla</div>
-              <div className="text-xs text-muted-foreground">kajsa@stayonsite.se</div>
-            </div>
-          </a>
-
-          <a
-            href={`sms:+46762498486?body=${smsText}`}
-            className="flex items-center gap-3 w-full border border-nordic-200 rounded-xl px-4 py-3 hover:bg-nordic-50 transition-colors"
-          >
-            <span className="text-2xl">💬</span>
-            <div>
-              <div className="font-medium text-nordic-900 text-sm">Skicka SMS</div>
-              <div className="text-xs text-muted-foreground">Öppnar din meddelandeapp</div>
-            </div>
-          </a>
-        </div>
-
-        <button
-          onClick={onClose}
-          className="mt-4 w-full text-sm text-muted-foreground hover:text-nordic-900 transition-colors py-2"
-        >
-          Stäng
-        </button>
-      </div>
-    </div>
-  )
-}
-
 const PAGE_SIZE = 12
 
 export function Boenden({ listingLinks = [] }: { listingLinks?: ListingLink[] }) {
-  const { t } = useLanguage()
-  const { data: listings = [], isLoading, isValidating, error, mutate } = useSWR<Listing[]>('/api/listings', fetcher)
-  const [selected, setSelected] = useState<Listing | null>(null)
+  const { t, language } = useLanguage()
+  const { data, isLoading, isValidating, error, mutate } = useSWR<Listing[]>('/api/listings', fetcher)
+  const listings = data ?? []
 
-  const listingLinksByCity = listingLinks.reduce<Record<string, ListingLink[]>>((groups, listing) => {
+  // Preserve all server links until a successful fetch, then keep the directory
+  // in sync with the full inventory even when the visitor filters the cards.
+  const directory = data?.map(({ slug, name, city }) => ({ slug, name, city: city?.trim() || t('listingSearch.otherCities') })) ?? listingLinks
+  const listingLinksByCity = directory.reduce<Record<string, ListingLink[]>>((groups, listing) => {
     const cityListings = groups[listing.city] ?? []
     cityListings.push(listing)
     groups[listing.city] = cityListings
@@ -275,26 +231,102 @@ export function Boenden({ listingLinks = [] }: { listingLinks?: ListingLink[] })
     : isLoading ? t('listingSearch.loading')
       : t('listingSearch.results').replace('{shown}', String(visible.length)).replace('{total}', String(filtered.length))
 
+  const totalPublished = directory.length
+  const heroCopy =
+    language === 'en'
+      ? {
+          badge: totalPublished > 0 ? `${totalPublished} published homes across Sweden` : 'Corporate housing across Sweden',
+          lead: 'Furnished houses and apartments for project crews and companies across Sweden.',
+          bullets: [
+            'Own kitchen, Wi-Fi and parking for service vehicles',
+            'One contract and one consolidated VAT invoice',
+            'Need more beds? We also match directly from our owner network',
+          ],
+        }
+      : language === 'pl'
+        ? {
+            badge: totalPublished > 0 ? `${totalPublished} opublikowanych obiektów w Szwecji` : 'Zakwaterowanie firmowe w Szwecji',
+            lead: 'Umeblowane domy i mieszkania dla ekip projektowych i firm w całej Szwecji.',
+            bullets: [
+              'Własna kuchnia, Wi-Fi i parking dla aut firmowych',
+              'Jedna umowa i jedna zbiorcza faktura VAT',
+              'Potrzebujesz więcej miejsc? Dobieramy obiekty z naszej sieci właścicieli',
+            ],
+          }
+        : {
+            badge: totalPublished > 0 ? `${totalPublished} publicerade boenden i hela Sverige` : 'Företagsboenden i hela Sverige',
+            lead: 'Möblerade hus och lägenheter för projektarbetare och företag i hela Sverige.',
+            bullets: [
+              'Eget kök, Wi-Fi och parkering för servicebilar',
+              'Ett avtal och en samlingsfaktura för hela laget',
+              'Saknas er ort eller fler bäddar? Vi matchar även via vårt ägarnätverk',
+            ],
+          }
+
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-gray-50">
+      <main className="min-h-screen bg-nordic-50">
         {/* Hero */}
-        <div className="bg-[#0f1c2e] text-white pt-28 pb-16 px-4">
-          <div className="max-w-6xl mx-auto grid items-center gap-8 lg:grid-cols-2">
-            <div>
-            <h1 className="font-display text-3xl md:text-4xl font-bold mb-3">{t('listingSearch.heroTitle')}</h1>
-            <p className="text-white/70 text-lg max-w-xl">
-              Möblerade hus och lägenheter för projektarbetare och företag i hela Sverige.
-            </p>
-            <p className="mt-3 text-white/80">{t('listingSearch.availabilityNote')}</p>
-            <a href="#available-homes" className="mt-5 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{t('navigation.availableHomes')}</a>
-            </div>
-            <HeroIntentForm />
+        <section className="relative isolate overflow-hidden bg-primary text-white pt-24 pb-10 px-4 sm:px-6">
+          <div className="pointer-events-none absolute inset-0 z-0">
+            <img
+              src="/images/hero-home.webp"
+              alt=""
+              aria-hidden="true"
+              className="h-full w-full object-cover object-center opacity-20"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/92 to-primary/80" />
           </div>
-        </div>
 
-        <div id="available-homes" className="scroll-mt-24 max-w-6xl mx-auto px-4 py-10">
+          <div className="relative z-10 max-w-6xl mx-auto grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-10">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold text-white/95">
+                <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+                <span>{heroCopy.badge}</span>
+              </div>
+
+              <h1 className="font-display text-3xl md:text-4xl lg:text-[2.65rem] font-bold leading-[1.1] tracking-tight">
+                {t('listingSearch.heroTitle')}
+              </h1>
+
+              <p className="text-white/85 text-base md:text-lg max-w-xl leading-relaxed">
+                {heroCopy.lead}
+              </p>
+
+              <p className="text-sm text-white/75 max-w-xl">
+                {t('listingSearch.availabilityNote')}
+              </p>
+
+              <ul className="space-y-2 pt-1 text-sm text-white/90">
+                {heroCopy.bullets.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-white">
+                      <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="pt-1">
+                <a
+                  href="#available-homes"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+                >
+                  {t('navigation.availableHomes')}
+                  <ArrowDown className="h-4 w-4 text-[#ff8547]" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="min-w-0">
+              <HeroIntentForm />
+            </div>
+          </div>
+        </section>
+
+        <div id="available-homes" className="scroll-mt-24 max-w-6xl mx-auto px-4 sm:px-6 py-8">
           <section aria-labelledby="listing-search-heading" className="mb-6 rounded-2xl border border-nordic-200 bg-white p-5 shadow-sm sm:p-6">
             <h2 id="listing-search-heading" className="mb-5 text-xl font-semibold text-nordic-900">
               {t('listingSearch.title')}
@@ -396,7 +428,7 @@ export function Boenden({ listingLinks = [] }: { listingLinks?: ListingLink[] })
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {/* Första raden (3 kort på desktop) är LCP-kandidater; resten laddas när de närmar sig vyn */}
                 {visible.map((listing, index) => (
-                  <PropertyCard key={listing.id} listing={listing} onInterest={setSelected} eager={index < 3} />
+                  <PropertyCard key={listing.id} listing={listing} eager={index < 3} />
                 ))}
               </div>
               {filtered.length > visibleCount && (
@@ -414,7 +446,7 @@ export function Boenden({ listingLinks = [] }: { listingLinks?: ListingLink[] })
 
           {/* Server-renderad länkförteckning: gör alla publicerade detaljsidor
               nåbara utan att besökaren eller sökroboten måste klicka paginering. */}
-          {listingLinks.length > 0 && (
+          {directory.length > 0 && (
             <section className="mt-16" aria-labelledby="all-listings-heading">
               <div className="mb-6">
                 <h2 id="all-listings-heading" className="text-2xl font-bold text-nordic-900">
@@ -469,7 +501,6 @@ export function Boenden({ listingLinks = [] }: { listingLinks?: ListingLink[] })
       </main>
       <Footer />
 
-      {selected && <InterestModal listing={selected} onClose={() => setSelected(null)} />}
     </>
   )
 }
