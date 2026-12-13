@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Calculator } from 'lucide-react';
+import { trackCalculatorCtaClick, trackCalculatorInteract } from '@/lib/gtag';
 
 interface HomeownerNetCalculatorProps {
   /** Kompakt variant för bloggartiklar. */
@@ -34,6 +35,13 @@ export function HomeownerNetCalculator({
   const [monthlyRent, setMonthlyRent] = useState(16000);
   const [months, setMonths] = useState<number>(12);
   const [brfFee, setBrfFee] = useState(4500);
+  const interactedRef = useRef(false);
+
+  const markInteracted = () => {
+    if (interactedRef.current) return;
+    interactedRef.current = true;
+    trackCalculatorInteract();
+  };
 
   const grossTotal = monthlyRent * months;
   const variableDeduction = kind === 'house' ? grossTotal * 0.2 : brfFee * months;
@@ -73,7 +81,10 @@ export function HomeownerNetCalculator({
         <div className="inline-flex rounded-lg border border-nordic-200 bg-nordic-50 p-1 text-xs font-semibold">
           <button
             type="button"
-            onClick={() => setKind('house')}
+            onClick={() => {
+              markInteracted();
+              setKind('house');
+            }}
             aria-pressed={kind === 'house'}
             className={`rounded-md px-3 py-1.5 transition-colors ${
               kind === 'house' ? 'bg-primary text-white' : 'text-nordic-700 hover:text-primary'
@@ -83,7 +94,10 @@ export function HomeownerNetCalculator({
           </button>
           <button
             type="button"
-            onClick={() => setKind('brf')}
+            onClick={() => {
+              markInteracted();
+              setKind('brf');
+            }}
             aria-pressed={kind === 'brf'}
             className={`rounded-md px-3 py-1.5 transition-colors ${
               kind === 'brf' ? 'bg-primary text-white' : 'text-nordic-700 hover:text-primary'
@@ -112,7 +126,10 @@ export function HomeownerNetCalculator({
             max={35000}
             step={1000}
             value={monthlyRent}
-            onChange={(e) => setMonthlyRent(Number(e.target.value))}
+            onChange={(e) => {
+              markInteracted();
+              setMonthlyRent(Number(e.target.value));
+            }}
             className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-nordic-200 accent-accent"
           />
           <div className="flex justify-between text-[11px] tabular-nums text-nordic-500">
@@ -152,7 +169,10 @@ export function HomeownerNetCalculator({
               <button
                 key={m}
                 type="button"
-                onClick={() => setMonths(m)}
+                onClick={() => {
+                  markInteracted();
+                  setMonths(m);
+                }}
                 aria-pressed={months === m}
                 className={`h-8 rounded-lg border px-3 text-xs font-semibold tabular-nums transition-colors ${
                   months === m
@@ -199,6 +219,7 @@ export function HomeownerNetCalculator({
         {showCta && (
           <Link
             href={ctaHref}
+            onClick={trackCalculatorCtaClick}
             className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#cc4700]"
           >
             Få hyresbedömning

@@ -6,7 +6,14 @@ import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { isValidEmail, isValidPhoneNumber } from '@/lib/contact';
-import { trackFormPhoneError, trackFormStart, trackFormSubmit, trackPhoneClick } from '@/lib/gtag';
+import {
+  trackFormPhoneError,
+  trackFormStart,
+  trackFormSubmit,
+  trackHeroFormStep2,
+  trackHeroShortStayGate,
+  trackPhoneClick,
+} from '@/lib/gtag';
 import { useUtmCapture } from '@/hooks/use-utm-capture';
 import {
   getContactFormErrorMessage,
@@ -237,6 +244,7 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
     }
     setPeople(cleanPeople);
     setStep(2);
+    trackHeroFormStep2();
     window.setTimeout(() => {
       document.getElementById('hero-company')?.focus({ preventScroll: true });
     }, 50);
@@ -477,7 +485,10 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
                     <button
                       key={key}
                       type="button"
-                      onClick={() => setDuration(key)}
+                      onClick={() => {
+                        setDuration(key);
+                        if (key === 'short') trackHeroShortStayGate();
+                      }}
                       aria-pressed={active}
                       className={`min-h-10 rounded-lg border px-2 py-2 text-xs font-semibold leading-tight transition-colors ${
                         active

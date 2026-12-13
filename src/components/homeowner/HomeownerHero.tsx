@@ -7,7 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useUtmCapture } from '@/hooks/use-utm-capture';
 import { motion } from 'framer-motion';
 import { isValidPhoneNumber } from '@/lib/contact';
-import { trackFormPhoneError, trackHomeownerFormSubmit } from '@/lib/gtag';
+import { trackFormPhoneError, trackHomeownerFormStart, trackHomeownerFormSubmit } from '@/lib/gtag';
 import { trackFbEvent } from '@/hooks/use-facebook-pixel';
 import { saveIntakePrefill } from '@/lib/intake-prefill';
 import {
@@ -190,6 +190,13 @@ const HomeownerHero = ({ cityName, heroImage, subtitle, extraFaqItems, hideFaq }
   }, [intakeStarted]);
   const [phoneError, setPhoneError] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
+  const formStarted = useRef(false);
+
+  const handleFormFocus = () => {
+    if (formStarted.current) return;
+    formStarted.current = true;
+    trackHomeownerFormStart();
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -412,7 +419,7 @@ const HomeownerHero = ({ cityName, heroImage, subtitle, extraFaqItems, hideFaq }
                     {t('homeowner.conversion.formSubtitle' as TranslationKey)}
                   </p>
 
-                  <form ref={formRef} onSubmit={handleSubmit} className="space-y-3 md:space-y-4">
+                  <form ref={formRef} onSubmit={handleSubmit} onFocus={handleFormFocus} className="space-y-3 md:space-y-4">
                     {/* Name */}
                     <div className="space-y-1.5">
                       <Label htmlFor="ho-name" className={labelClass}>

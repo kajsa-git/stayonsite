@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import FloatingPhoneButton from '@/components/FloatingPhoneButton';
 import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
 import ProjectBriefForm from '@/components/ProjectBriefForm';
 import ProjectHousingExamples from '@/components/ProjectHousingExamples';
@@ -525,7 +524,6 @@ export default function ForForetag() {
       </main>
       <Footer />
       <MobileStickyFormCTA targetId="hero-inquiry" primaryLabel={t('inquiry.title')} phoneLabel="Ring oss" />
-      <FloatingPhoneButton className="bottom-24 md:bottom-6" />
     </div>
   );
 }

@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import FloatingPhoneButton from '@/components/FloatingPhoneButton';
 import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
 import ProjectBriefForm from '@/components/ProjectBriefForm';
 import ProjectHousingExamples from '@/components/ProjectHousingExamples';
@@ -145,7 +144,7 @@ export default function Projektboende() {
               <span className="text-white">Projektboende</span>
             </nav>
 
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-x-10">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_480px] lg:gap-x-10 items-start">
               <div className="min-w-0">
                 <p className="mb-4 text-xs font-bold uppercase tracking-[0.35em] text-white/60">
                   {t('housingExamples.projectLabel')}
@@ -349,7 +348,6 @@ export default function Projektboende() {
       </main>
       <Footer />
       <MobileStickyFormCTA targetId="hero-inquiry" primaryLabel={t('inquiry.title')} phoneLabel="Ring oss" />
-      <FloatingPhoneButton className="bottom-24 md:bottom-6" />
     </div>
   );
 }

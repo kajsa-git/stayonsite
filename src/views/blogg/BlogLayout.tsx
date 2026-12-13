@@ -13,7 +13,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Calendar, CheckCircle2, Clock, ExternalLink, Phone, ShieldCheck, User } from 'lucide-react';
 import { HomeownerNetCalculator } from '@/components/homeowner/HomeownerNetCalculator';
-import { trackPhoneClick } from '@/lib/gtag';
+import { trackBlogInlineCtaClick, trackPhoneClick } from '@/lib/gtag';
 
 interface BlogLayoutProps {
   post: BlogPost;
@@ -261,6 +261,7 @@ const BlogLayout = ({ post, children }: BlogLayoutProps) => {
                     <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                       <Link
                         href={cta.primaryHref === companyPath ? `${companyPath}#hero-inquiry` : cta.primaryHref}
+                        onClick={trackBlogInlineCtaClick}
                         className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-accent px-4 text-sm font-bold text-white hover:bg-[#cc4700] transition-colors"
                       >
                         {cta.primaryLabel}

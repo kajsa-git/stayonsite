@@ -117,6 +117,30 @@ export function trackFormStart() {
   clarityEvent('form_start')
 }
 
+export function trackHeroFormStep2() {
+  clarityEvent('hero_form_step2')
+}
+
+export function trackHeroShortStayGate() {
+  clarityEvent('hero_form_short_stay_gate')
+}
+
+export function trackCalculatorInteract() {
+  clarityEvent('calculator_interact')
+}
+
+export function trackCalculatorCtaClick() {
+  clarityEvent('calculator_cta_click')
+}
+
+export function trackBlogInlineCtaClick() {
+  clarityEvent('blog_inline_cta_click')
+}
+
+export function trackHomeownerFormStart() {
+  clarityEvent('homeowner_form_start')
+}
+
 // Count validation friction without sending the entered phone number to Clarity.
 export function trackFormPhoneError() {
   // Optional analytics must never stop the user from seeing the error message.

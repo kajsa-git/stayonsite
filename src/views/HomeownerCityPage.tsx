@@ -2,6 +2,7 @@
 
 import Header from '@/components/Header';
 import HomeownerHero from '@/components/homeowner/HomeownerHero';
+import { HomeownerNetCalculator } from '@/components/homeowner/HomeownerNetCalculator';
 import SEO from '@/components/SEO';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { trackPhoneClick } from '@/lib/gtag';
@@ -174,6 +175,18 @@ const HomeownerCityPage = ({ citySlug, locale }: HomeownerCityPageProps) => {
           subtitle={subtitle}
           extraFaqItems={extraFaqItems}
         />
+
+        <section aria-labelledby="city-calc-heading" className="border-t border-nordic-200 bg-white py-14 md:py-16">
+          <div className="container mx-auto max-w-4xl px-6 md:px-8">
+            <div className="mb-6">
+              <span className="text-accent text-xs uppercase tracking-[0.2em] font-bold">Hyreskalkylator 2027</span>
+              <h2 id="city-calc-heading" className="text-2xl md:text-3xl font-heading font-bold text-primary mt-1.5">
+                Räkna ut vad du behåller efter skatt i {city.name}
+              </h2>
+            </div>
+            <HomeownerNetCalculator ctaHref="#homeowner-inquiry" />
+          </div>
+        </section>
 
         {cityTestimonials && (
           <section className="py-20 bg-nordic-50 border-t border-nordic-100">

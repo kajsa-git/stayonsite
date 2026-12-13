@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   trackSubmit: vi.fn(),
   trackPhoneError: vi.fn(),
   trackPhoneClick: vi.fn(),
+  trackStep2: vi.fn(),
+  trackShortStayGate: vi.fn(),
 }));
 
 vi.mock('@/contexts/LanguageContext', () => ({
@@ -39,6 +41,8 @@ vi.mock('@/lib/gtag', () => ({
   trackFormSubmit: mocks.trackSubmit,
   trackFormPhoneError: mocks.trackPhoneError,
   trackPhoneClick: mocks.trackPhoneClick,
+  trackHeroFormStep2: mocks.trackStep2,
+  trackHeroShortStayGate: mocks.trackShortStayGate,
 }));
 vi.mock('@/lib/contact-form', () => ({
   submitContactForm: mocks.submit,
@@ -95,6 +99,7 @@ describe('HeroIntentForm 2-step qualifying flow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Under 3 mån / Privat' }));
     expect(screen.getByRole('status')).toHaveTextContent('minst 3 månader');
     expect(screen.queryByRole('button', { name: /Fortsätt till kontaktuppgifter/i })).not.toBeInTheDocument();
+    expect(mocks.trackShortStayGate).toHaveBeenCalledTimes(1);
     expect(mocks.submit).not.toHaveBeenCalled();
   });
 });

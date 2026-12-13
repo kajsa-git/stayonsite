@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import InquiryForm from '@/components/InquiryForm';
 import HeroIntentForm from '@/components/HeroIntentForm';
+import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
 import SEO from '@/components/SEO';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { COMPANY_FACTS } from '@/data/constants';
@@ -27,7 +28,7 @@ const brief = ['location', 'people', 'dates', 'services', 'company'] as const;
 const questions = ['price', 'capacity', 'region'] as const;
 const cityPrefix = { sv: '/stad/', en: '/en/corporate-housing/', pl: '/pl/zakwaterowanie/' };
 const homePaths = { sv: '/', en: '/en/corporate-housing-sweden', pl: '/pl/zakwaterowanie-firmowe' };
-const primaryButton = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#ff6300] px-6 py-3 font-semibold text-white transition hover:bg-[#e25200] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff6300]';
+const primaryButton = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 font-semibold text-white transition hover:bg-[#cc4700] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent';
 
 export default function DatacenterBoende() {
   const { language, t } = useLanguage();
@@ -66,28 +67,28 @@ export default function DatacenterBoende() {
       <SEO structuredData={structuredData} />
       <Header />
       <main>
-        <section className="bg-nordic-900 pb-16 pt-32 text-white md:pb-20 md:pt-40">
+        <section className="bg-primary pb-14 pt-28 text-white md:pb-16 md:pt-32">
           <div className="container mx-auto px-6 md:px-12">
             <nav aria-label={t('datacenter.breadcrumb')} className="mb-8 flex flex-wrap gap-2 text-sm text-white/70">
               <Link href={homePaths[language]} className="hover:underline">StayOnSite</Link>
               <span aria-hidden="true">/</span>
               <span aria-current="page">{t('datacenter.nav')}</span>
             </nav>
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-x-12">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-x-12 items-start">
               <div className="min-w-0">
-                <p className="mb-4 max-w-2xl text-sm font-semibold text-orange-300">{t('datacenter.eyebrow')}</p>
-                <h1 className="max-w-4xl font-heading text-4xl font-bold leading-tight md:text-5xl xl:text-6xl">{t('datacenter.title')}</h1>
-                <p className="mt-6 max-w-3xl text-lg leading-relaxed text-white/85">{t('datacenter.intro')}</p>
+                <p className="mb-4 max-w-2xl text-sm font-semibold text-[#ff8547]">{t('datacenter.eyebrow')}</p>
+                <h1 className="max-w-4xl font-heading text-3xl font-bold leading-tight md:text-5xl">{t('datacenter.title')}</h1>
+                <p className="mt-5 max-w-2xl text-base md:text-lg leading-relaxed text-white/85">{t('datacenter.intro')}</p>
               </div>
               <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
                 <HeroIntentForm />
               </div>
               <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-                <div className="flex flex-wrap gap-4">
-                  <a href="#hero-inquiry" className={primaryButton}>{t('datacenter.cta')}<ArrowRight size={18} aria-hidden="true" /></a>
-                  <a href="#project-areas" className="inline-flex min-h-12 items-center rounded-full border border-white/40 px-6 py-3 font-semibold hover:bg-white/10">{t('datacenter.regionCta')}</a>
+                <div className="flex flex-wrap gap-3">
+                  <a href="#project-areas" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/20 transition-colors">{t('datacenter.regionCta')}<ArrowRight size={16} aria-hidden="true" /></a>
+                  <a href={COMPANY_FACTS.phoneHref} onClick={trackPhoneClick} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/20 transition-colors tabular-nums"><Phone size={15} className="text-[#ff8547]" aria-hidden="true" />076-249 84 86</a>
                 </div>
-                <p className="mt-6 max-w-2xl text-sm leading-relaxed text-white/65">{t('datacenter.fit')}</p>
+                <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/75">{t('datacenter.fit')}</p>
               </div>
             </div>
           </div>
@@ -166,6 +167,11 @@ export default function DatacenterBoende() {
         <InquiryForm />
       </main>
       <Footer />
+      <MobileStickyFormCTA
+        targetId="hero-inquiry"
+        primaryLabel={t('datacenter.cta')}
+        phoneLabel={language === 'en' ? 'Call' : language === 'pl' ? 'Zadzwoń' : 'Ring'}
+      />
     </div>
   );
 }
