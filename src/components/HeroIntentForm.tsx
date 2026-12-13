@@ -89,10 +89,10 @@ const COPY: Record<
     shortStayBody:
       'StayOnSite förmedlar personalboende till företag vid projekt på 3 månader eller längre. För kortare företagsbehov med minst 4 personer kan du ringa oss direkt — för privat boende rekommenderar vi hotell eller Qasa/Blocket.',
     shortStayBack: 'Vi söker företagsboende (3+ månader)',
-    trustStrong: 'Kajsa & teamet',
-    trustLine: 'återkommer oftast inom ett par timmar, alltid inom 24h.',
+    trustStrong: '',
+    trustLine: 'Vi återkommer oftast inom några timmar.',
     successTitle: 'Tack! Vi kollar utbudet direkt.',
-    successNext: 'Vi återkommer med konkreta boendeförslag inom 24 timmar. Bråttom? Ring 076-249 84 86.',
+    successNext: 'Vi återkommer med boendeförslag, oftast inom några timmar. Bråttom? Ring 076-249 84 86.',
     sendError: 'Kunde inte skicka formuläret',
     peopleUnit: 'pers',
   },
@@ -121,10 +121,10 @@ const COPY: Record<
     shortStayBody:
       'StayOnSite arranges furnished staff housing for companies on projects of 3 months or longer. For shorter company stays with 4+ workers, please call us directly. We do not arrange private or tourist stays.',
     shortStayBack: 'We need corporate housing (3+ months)',
-    trustStrong: 'Kajsa & the team',
-    trustLine: 'usually reply within a few hours, always within 24h.',
+    trustStrong: '',
+    trustLine: 'We usually reply within a few hours.',
     successTitle: 'Thank you! We are checking availability now.',
-    successNext: 'We will return with housing options within 24 hours. Urgent? Call +46 76-249 84 86.',
+    successNext: 'We will return with housing options, usually within a few hours. Urgent? Call +46 76-249 84 86.',
     sendError: 'Could not send the form',
     peopleUnit: 'people',
   },
@@ -153,10 +153,10 @@ const COPY: Record<
     shortStayBody:
       'StayOnSite organizuje kwatery pracownicze dla firm na okres co najmniej 3 miesięcy. Przy krótszym projekcie dla min. 4 osób zadzwoń do nas bezpośrednio. Nie pośredniczymy w najmie prywatnym.',
     shortStayBack: 'Szukamy zakwaterowania firmowego (3+ mies.)',
-    trustStrong: 'Kajsa i zespół',
-    trustLine: 'odpowiadają zazwyczaj w kilka godzin, zawsze w ciągu 24h.',
+    trustStrong: '',
+    trustLine: 'Zazwyczaj odpowiadamy w ciągu kilku godzin.',
     successTitle: 'Dziękujemy! Sprawdzamy dostępne obiekty.',
-    successNext: 'Wrócimy z propozycjami w ciągu 24 godzin. Pilne? Zadzwoń +46 76-249 84 86.',
+    successNext: 'Wrócimy z propozycjami, zazwyczaj w ciągu kilku godzin. Pilne? Zadzwoń +46 76-249 84 86.',
     sendError: 'Nie udało się wysłać formularza',
     peopleUnit: 'os.',
   },
@@ -544,7 +544,13 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
                     className="h-9 w-9 shrink-0 rounded-full object-cover border border-nordic-200"
                   />
                   <p className="text-xs leading-snug text-nordic-600">
-                    <strong className="font-semibold text-primary">{c.trustStrong}</strong> {c.trustLine}
+                    {c.trustStrong ? (
+                      <>
+                        <strong className="font-semibold text-primary">{c.trustStrong}</strong> {c.trustLine}
+                      </>
+                    ) : (
+                      c.trustLine
+                    )}
                   </p>
                 </div>
               </>
