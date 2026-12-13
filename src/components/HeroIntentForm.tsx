@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { isValidEmail, isValidPhoneNumber } from '@/lib/contact';
+import { isPlaceholderCompanyName } from '@/lib/crm/company-name';
 import { trackFormPhoneError, trackFormStart, trackFormSubmit } from '@/lib/gtag';
 import { useUtmCapture } from '@/hooks/use-utm-capture';
 import {
@@ -19,15 +20,18 @@ export const PREFILL_CITY_EVENT = 'stayonsite:prefill-city';
 
 interface HeroIntentFormProps {
   defaultCity?: string;
+  showCompany?: boolean;
 }
 
-const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
+const HeroIntentForm = ({ defaultCity = '', showCompany = false }: HeroIntentFormProps) => {
   const { t, language } = useLanguage();
   const { toast } = useToast();
   const utmParams = useUtmCapture();
 
   const [city, setCity] = useState(defaultCity);
   const [people, setPeople] = useState('');
+  const [company, setCompany] = useState('');
+  const [rentalPeriod, setRentalPeriod] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [moveIn, setMoveIn] = useState('');
@@ -65,6 +69,8 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
     const formData = new FormData(e.currentTarget);
     const cityValue = String(formData.get('ort') ?? city).trim();
     const peopleValue = String(formData.get('antal_personer') ?? people).replace(/[^\d]/g, '').slice(0, 4);
+    const companyValue = String(formData.get('company') ?? company).trim();
+    const periodValue = String(formData.get('rentalPeriod') ?? rentalPeriod).trim();
     const emailValue = String(formData.get('email') ?? email).trim();
     const phoneValue = String(formData.get('phone') ?? phone).trim();
     const moveInValue = String(formData.get('fran') ?? moveIn).trim();
@@ -102,13 +108,20 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
           antal_personer: peopleValue,
           email: emailValue,
           phone: phoneValue,
+          ...(companyValue ? { company: companyValue, contractParty: 'Företag' } : {}),
+          ...(periodValue ? { rentalPeriod: periodValue } : {}),
           ...(moveInValue ? { fran: moveInValue } : {}),
           ...(budgetValue ? { budget: budgetValue, budget_valuta: language === 'sv' ? 'SEK' : 'EUR' } : {}),
         },
         utmParams,
       });
       setFormSuccess(true);
-      trackFormSubmit({ email: emailValue, phone: phoneValue });
+      const isQualifiedForBidding =
+        (!showCompany || !isPlaceholderCompanyName(companyValue)) &&
+        periodValue !== 'Under 3 månader';
+      if (isQualifiedForBidding) {
+        trackFormSubmit({ email: emailValue, phone: phoneValue });
+      }
       toast({ title: t('heroForm.success') });
       // Tack-läget ligger kvar (se InquiryForm).
     } catch (error) {
@@ -182,6 +195,46 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
               className="h-12 w-full bg-white/90 text-primary border-0 rounded-xl placeholder:text-primary/40 font-medium"
             />
           </div>
+
+          {showCompany && (
+            <>
+              <div className="sm:col-span-7">
+                <label htmlFor="hero-company" className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5 ml-1">
+                  Företag
+                </label>
+                <Input
+                  id="hero-company"
+                  name="company"
+                  type="text"
+                  required
+                  autoComplete="organization"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  placeholder="Ert företag AB"
+                  className="h-12 w-full bg-white/90 text-primary border-0 rounded-xl placeholder:text-primary/40 font-medium"
+                />
+              </div>
+              <div className="sm:col-span-5">
+                <label htmlFor="hero-period" className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5 ml-1">
+                  Hyresperiod
+                </label>
+                <select
+                  id="hero-period"
+                  name="rentalPeriod"
+                  required
+                  value={rentalPeriod}
+                  onChange={(e) => setRentalPeriod(e.target.value)}
+                  className="h-12 w-full bg-white/90 text-primary border-0 rounded-xl px-3 text-sm font-medium"
+                >
+                  <option value="">Välj period…</option>
+                  <option value="3–6 månader">3–6 månader</option>
+                  <option value="6–12 månader">6–12 månader</option>
+                  <option value="Över 12 månader">Över 12 månader</option>
+                  <option value="Under 3 månader">Under 3 månader</option>
+                </select>
+              </div>
+            </>
+          )}
 
           {/* E-post */}
           <div className="sm:col-span-8">

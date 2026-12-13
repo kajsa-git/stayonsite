@@ -102,4 +102,34 @@ describe('contact API consent handling', () => {
     expect(mocks.email.mock.calls[0][0].to).not.toBe('anna@example.com');
     expect(mocks.email.mock.calls[0][0].text).toContain('Fortsatte direkt till bostadsregistreringen');
   });
+
+  it('accepts rentalPeriod and contractParty on Korttid and English LP forms', async () => {
+    const request = new NextRequest('https://example.com/api/contact', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        formType: 'hero-intent',
+        locale: 'sv',
+        page: '/lp/korttidsboende',
+        startedAt: Date.now(),
+        fields: {
+          city: 'Boden',
+          people: '8',
+          company: 'Exempel Bygg AB',
+          email: 'bygg@example.com',
+          contractParty: 'Företag',
+          rentalPeriod: '6–12 månader',
+        },
+      }),
+    });
+
+    const response = await POST(request);
+    expect(response.status).toBe(200);
+    expect(mocks.map).toHaveBeenCalledWith(expect.objectContaining({
+      fields: expect.objectContaining({
+        contractParty: 'Företag',
+        rentalPeriod: '6–12 månader',
+      }),
+    }));
+  });
 });

@@ -209,6 +209,10 @@ export default function ForForetag() {
             <img
               src="/images/hero-foretag.webp"
               alt=""
+              width={1600}
+              height={1067}
+              fetchPriority="high"
+              decoding="sync"
               className="h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/85 to-primary/30" />
@@ -237,7 +241,7 @@ export default function ForForetag() {
                 </p>
               </div>
               <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
-                <HeroIntentForm />
+                <HeroIntentForm showCompany />
               </div>
               <div className="min-w-0 lg:col-start-1 lg:row-start-2">
                 <div className="flex flex-col flex-wrap gap-3 sm:flex-row">

@@ -63,7 +63,10 @@ const submissionSchema = z.discriminatedUnion("formType", [
       antal_personer: z.string().regex(/^\d{1,4}$/),
       email: z.string().min(3).max(200).refine(isValidEmail),
       phone: z.string().min(6).max(50).refine(isValidPhone),
-      // Valfritt: önskad inflytt och budget per månad.
+      // Valfritt: företagsnamn, hyresperiod, önskad inflytt och budget per månad.
+      company: z.string().min(1).max(200).optional(),
+      rentalPeriod: z.string().min(1).max(60).optional(),
+      contractParty: z.string().min(1).max(60).optional(),
       fran: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       budget: z.string().regex(/^\d{1,9}$/).optional(),
       budget_valuta: z.enum(["SEK", "EUR"]).optional(),
@@ -78,6 +81,8 @@ const submissionSchema = z.discriminatedUnion("formType", [
       company: z.string().min(1).max(200),
       email: z.string().min(3).max(200).refine(isValidEmail),
       phone: z.string().min(6).max(50).refine(isValidPhone).optional(),
+      rentalPeriod: z.string().min(1).max(60).optional(),
+      contractParty: z.string().min(1).max(60).optional(),
     }),
   ])}),
   z.object({ ...base, formType: z.literal("inquiry"), fields: z.object({
@@ -110,6 +115,8 @@ const submissionSchema = z.discriminatedUnion("formType", [
     phone: z.string().min(6).max(50).refine(isValidPhone),
     city: z.string().min(2).max(100),
     people: z.string().regex(/^\d{1,4}$/),
+    rentalPeriod: z.string().min(1).max(60).optional(),
+    contractParty: z.string().min(1).max(60).optional(),
   })}),
   z.object({ ...base, formType: z.literal("project-brief"), fields: z.object({
     projectLocations: z.string().min(2).max(500),

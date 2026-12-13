@@ -1,6 +1,9 @@
 'use client'
 
+import Link from 'next/link';
 import LpCorporateForm from '@/components/lp/LpCorporateForm';
+import SEO from '@/components/SEO';
+import { COMPANY_FACTS } from '@/data/constants';
 import { useUtmCapture } from '@/hooks/use-utm-capture';
 import { trackPhoneClick } from '@/lib/gtag';
 import { Button } from '@/components/ui/button';
@@ -13,6 +16,24 @@ const BADGES = [
   { icon: MapPin, title: 'Nationwide', text: 'Housing for your workforce anywhere in Sweden.' },
 ];
 
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Corporate Housing & Workforce Accommodation in Sweden',
+  description: 'Furnished, move-in ready corporate housing for staff and site workers across Sweden. Minimum 3 months, company invoicing.',
+  provider: {
+    '@type': 'Organization',
+    name: COMPANY_FACTS.name,
+    legalName: COMPANY_FACTS.legalName,
+    url: COMPANY_FACTS.url,
+    telephone: COMPANY_FACTS.phoneDisplay,
+    email: COMPANY_FACTS.email,
+    logo: COMPANY_FACTS.logoUrl,
+  },
+  areaServed: { '@type': 'Country', name: 'Sweden' },
+  audience: { '@type': 'BusinessAudience', audienceType: 'Construction, energy, industrial and installation companies' },
+};
+
 const LpCorporateHousing = () => {
   const utmParams = useUtmCapture();
 
@@ -22,6 +43,7 @@ const LpCorporateHousing = () => {
 
   return (
     <div className="min-h-screen bg-white">
+      <SEO structuredData={structuredData} />
       {/* Simple logo bar — NOT clickable */}
       <div className="flex items-center justify-center h-14 border-b border-primary/5 bg-white">
         <span className="text-xl font-heading font-bold text-primary tracking-tight">
@@ -73,6 +95,20 @@ const LpCorporateHousing = () => {
           </div>
         </section>
       </main>
+      <footer className="border-t border-primary/10 bg-white px-4 py-6 text-center text-xs text-primary/60">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <span>{COMPANY_FACTS.legalName} · Org.nr {COMPANY_FACTS.orgNr}</span>
+          <a href={`mailto:${COMPANY_FACTS.email}`} className="underline underline-offset-2 hover:text-primary">
+            {COMPANY_FACTS.email}
+          </a>
+          <a href={COMPANY_FACTS.phoneHref} className="underline underline-offset-2 hover:text-primary">
+            {COMPANY_FACTS.phoneDisplay}
+          </a>
+          <Link href="/integritetspolicy" className="underline underline-offset-2 hover:text-primary">
+            Privacy Policy
+          </Link>
+        </div>
+      </footer>
     </div>
   );
 };

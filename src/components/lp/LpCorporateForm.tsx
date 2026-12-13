@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { isValidPhoneNumber } from '@/lib/contact';
+import { isPlaceholderCompanyName } from '@/lib/crm/company-name';
 import { trackFormPhoneError, trackPhoneClick, trackFormSubmit } from '@/lib/gtag';
 import { getContactFormErrorMessage, submitContactForm } from '@/lib/contact-form';
 import { Send, Phone, CheckCircle2 } from 'lucide-react';
@@ -15,17 +16,27 @@ interface LpCorporateFormProps {
   utmParams: Record<string, string>;
 }
 
+const RENTAL_PERIODS_EN = [
+  '3–6 months',
+  '6–12 months',
+  '12+ months',
+  'Under 3 months',
+] as const;
+
 const LpCorporateForm = ({ utmParams }: LpCorporateFormProps) => {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formSuccess, setFormSuccess] = useState(false);
+  const [rentalPeriod, setRentalPeriod] = useState('');
   const [phoneError, setPhoneError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const formData = new FormData(e.currentTarget);
+    const company = String(formData.get('company') ?? '').trim();
     const phone = String(formData.get('phone') ?? '');
+    const selectedPeriod = String(formData.get('rentalPeriod') ?? rentalPeriod).trim();
     setPhoneError('');
 
     if (!isValidPhoneNumber(phone)) {
@@ -44,17 +55,23 @@ const LpCorporateForm = ({ utmParams }: LpCorporateFormProps) => {
         page: window.location.pathname,
         source: 'google-ads',
         fields: {
-          company: String(formData.get('company') ?? '').trim(),
+          company,
           email: String(formData.get('email') ?? '').trim(),
           phone: phone.trim(),
           city: String(formData.get('city') ?? '').trim(),
           people: String(formData.get('people') ?? '').trim(),
+          contractParty: 'Company',
+          ...(selectedPeriod ? { rentalPeriod: selectedPeriod } : {}),
         },
         utmParams,
       });
       setFormSuccess(true);
-      trackFormSubmit({ email: String(formData.get('email') ?? ''), phone });
-      trackFbEvent('Lead', { content_name: 'lp-corporate' }, result.metaEventId);
+      const isQualifiedForBidding =
+        !isPlaceholderCompanyName(company) && selectedPeriod !== 'Under 3 months';
+      if (isQualifiedForBidding) {
+        trackFormSubmit({ email: String(formData.get('email') ?? ''), phone });
+        trackFbEvent('Lead', { content_name: 'lp-corporate' }, result.metaEventId);
+      }
       toast({ title: 'Thank you! We’ll be in touch, usually within a couple of hours.' });
     } catch (error) {
       toast({
@@ -200,6 +217,32 @@ const LpCorporateForm = ({ utmParams }: LpCorporateFormProps) => {
                             placeholder="e.g. 8"
                           />
                         </div>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="lp-en-period" className="text-primary/60 font-bold uppercase tracking-widest text-[10px] ml-1">
+                          Rental period
+                        </Label>
+                        <select
+                          id="lp-en-period"
+                          name="rentalPeriod"
+                          required
+                          value={rentalPeriod}
+                          onChange={(e) => setRentalPeriod(e.target.value)}
+                          className="h-12 w-full px-4 rounded-xl bg-white border border-primary/10 focus:border-accent shadow-sm text-primary text-base font-medium"
+                        >
+                          <option value="">Select period…</option>
+                          {RENTAL_PERIODS_EN.map((period) => (
+                            <option key={period} value={period}>
+                              {period}
+                            </option>
+                          ))}
+                        </select>
+                        {rentalPeriod === 'Under 3 months' && (
+                          <p role="note" className="mt-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+                            Our standard minimum rental period is 3 months. Shorter stays are rarely possible unless booking for a larger crew.
+                          </p>
+                        )}
                       </div>
                     </div>
 

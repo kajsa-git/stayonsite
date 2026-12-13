@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import {
   ArrowUp,
   CalendarClock,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react'
 
 import LpKorttidsboendeForm from '@/components/lp/LpKorttidsboendeForm'
+import SEO from '@/components/SEO'
 import { Button } from '@/components/ui/button'
 import { COMPANY_FACTS, RATING_VALUE } from '@/data/constants'
 import { useTranslation } from '@/hooks/use-translation'
@@ -42,6 +44,51 @@ const BENEFITS = [
   },
 ] as const
 
+const LP_FAQ = [
+  {
+    q: 'Vilka kan hyra möblerade lägenheter och longstay via StayOnSite?',
+    a: 'Vi hyr enbart ut till företag med organisationsnummer — framför allt bygg-, industri-, energi-, infrastruktur- och montagebolag som ordnar boende för personal och arbetslag.',
+  },
+  {
+    q: 'Vad är minsta hyresperiod och hur fungerar avtalet?',
+    a: 'Normal minsta hyresperiod är 3 månader, med möjlighet att förlänga upp till flera år. Företaget tecknar ett samlat avtal och får en månatlig faktura.',
+  },
+  {
+    q: 'Vad ingår i möblerat företagsboende?',
+    a: 'Bostäderna är möblerade och inflyttningsklara med kök och grundutrustning. Exakt vad som ingår i el, bredband, parkering och städning specificeras alltid i förslaget.',
+  },
+] as const
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'Möblerade lägenheter och longstay för företag i Sverige',
+    description: COMPANY_FACTS.serviceSummary,
+    provider: {
+      '@type': 'Organization',
+      name: COMPANY_FACTS.name,
+      legalName: COMPANY_FACTS.legalName,
+      url: COMPANY_FACTS.url,
+      telephone: COMPANY_FACTS.phoneDisplay,
+      email: COMPANY_FACTS.email,
+      logo: COMPANY_FACTS.logoUrl,
+    },
+    areaServed: { '@type': 'Country', name: 'Sweden' },
+    audience: { '@type': 'BusinessAudience', audienceType: 'Företag, entreprenörer och arbetslag' },
+    serviceType: ['Möblerade lägenheter för företag', 'Longstay för företag', 'Personalboende'],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: LP_FAQ.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+]
+
 export default function LpKorttidsboende() {
   const { t } = useTranslation()
   const utmParams = useUtmCapture()
@@ -57,6 +104,7 @@ export default function LpKorttidsboende() {
 
   return (
     <div className="min-h-screen bg-white">
+      <SEO structuredData={structuredData} />
       <div className="flex h-16 items-center justify-center border-b border-primary/5 bg-white">
         <Image
           src="/stayonsite-logo.png"
@@ -85,9 +133,9 @@ export default function LpKorttidsboende() {
 
               <div className="mx-auto mb-6 max-w-md space-y-3 text-left md:mx-0">
                 {[
-                  'Från 5 900 kr per person och månad',
+                  'Möblerade lägenheter & hus för longstay (från 3 mån)',
+                  'Från 5 900 kr per person och månad — företaget faktureras',
                   t('lp.projectHousing.response'),
-                  t('lp.projectHousing.flexibility'),
                 ].map((item) => (
                   <div key={item} className="flex items-start gap-3 text-sm font-medium text-primary/75">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
@@ -154,6 +202,24 @@ export default function LpKorttidsboende() {
           </div>
         </section>
 
+        <section className="border-t border-primary/5 bg-nordic-50 px-4 py-12">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="mb-6 text-center text-xl font-bold text-primary md:text-2xl">
+              Vanliga frågor om möblerade lägenheter och longstay för företag
+            </h2>
+            <div className="space-y-3">
+              {LP_FAQ.map((item) => (
+                <details key={item.q} className="rounded-2xl border border-primary/10 bg-white p-5">
+                  <summary className="cursor-pointer text-sm font-bold text-primary sm:text-base">
+                    {item.q}
+                  </summary>
+                  <p className="mt-2.5 text-sm leading-relaxed text-primary/70">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="bg-primary px-4 py-12">
           <div className="mx-auto max-w-lg text-center">
             <h2 className="mb-3 text-2xl font-bold text-white md:text-3xl">
@@ -192,6 +258,20 @@ export default function LpKorttidsboende() {
           </div>
         </section>
       </main>
+      <footer className="border-t border-primary/10 bg-white px-4 py-6 text-center text-xs text-primary/60">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <span>{COMPANY_FACTS.legalName} · Org.nr {COMPANY_FACTS.orgNr}</span>
+          <a href={`mailto:${COMPANY_FACTS.email}`} className="underline underline-offset-2 hover:text-primary">
+            {COMPANY_FACTS.email}
+          </a>
+          <a href={COMPANY_FACTS.phoneHref} className="underline underline-offset-2 hover:text-primary">
+            {COMPANY_FACTS.phoneDisplay}
+          </a>
+          <Link href="/integritetspolicy" className="underline underline-offset-2 hover:text-primary">
+            Integritetspolicy
+          </Link>
+        </div>
+      </footer>
     </div>
   )
 }

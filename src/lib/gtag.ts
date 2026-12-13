@@ -11,6 +11,7 @@ declare global {
 export const GA_ADS_ID = process.env.NEXT_PUBLIC_GADS_ID ?? ''
 export const GA_ADS_CALL_LABEL = process.env.NEXT_PUBLIC_GADS_CALL_LABEL ?? ''
 export const GA_ADS_FORM_LABEL = process.env.NEXT_PUBLIC_GADS_FORM_LABEL ?? ''
+export const GA_ADS_HOMEOWNER_LABEL = process.env.NEXT_PUBLIC_GADS_HOMEOWNER_LABEL ?? ''
 export const GA_ADS_EMAIL_LABEL = process.env.NEXT_PUBLIC_GADS_EMAIL_LABEL ?? ''
 export const GA_ADS_WHATSAPP_LABEL = process.env.NEXT_PUBLIC_GADS_WHATSAPP_LABEL ?? ''
 
@@ -83,6 +84,16 @@ export function trackFormSubmit(user?: LeadUserData) {
   if (user) setUserData(user)
   fireConversion(GA_ADS_FORM_LABEL)
   clarityEvent('form_submit')
+}
+
+// Husägarregistreringar får aldrig trigga kundformulärets Google Ads-konvertering
+// (annars tränas Smart Bidding på uthyrare i stället för företag som hyr boende).
+export function trackHomeownerFormSubmit(user?: LeadUserData) {
+  if (user) setUserData(user)
+  if (GA_ADS_HOMEOWNER_LABEL) {
+    fireConversion(GA_ADS_HOMEOWNER_LABEL)
+  }
+  clarityEvent('homeowner_form_submit')
 }
 
 export function trackEmailClick() {

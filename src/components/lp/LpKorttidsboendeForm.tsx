@@ -12,6 +12,7 @@ import { useTranslation } from '@/hooks/use-translation'
 import { useToast } from '@/hooks/use-toast'
 import { isValidEmail, isValidPhoneNumber } from '@/lib/contact'
 import { getContactFormErrorMessage, submitContactForm } from '@/lib/contact-form'
+import { isPlaceholderCompanyName } from '@/lib/crm/company-name'
 import { trackFormPhoneError, trackFormStart, trackFormSubmit, trackPhoneClick, trackWhatsAppClick } from '@/lib/gtag'
 
 interface LpKorttidsboendeFormProps {
@@ -21,6 +22,13 @@ interface LpKorttidsboendeFormProps {
 const inputClass =
   'h-12 rounded-xl border-primary/10 bg-white px-4 text-base font-medium text-primary shadow-sm placeholder:text-primary/30 focus:border-accent'
 
+const RENTAL_PERIODS = [
+  '3–6 månader',
+  '6–12 månader',
+  'Över 12 månader',
+  'Under 3 månader',
+] as const
+
 export default function LpKorttidsboendeForm({
   utmParams,
 }: LpKorttidsboendeFormProps) {
@@ -29,6 +37,8 @@ export default function LpKorttidsboendeForm({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formSuccess, setFormSuccess] = useState(false)
   const [formStarted, setFormStarted] = useState(false)
+  const [contractParty, setContractParty] = useState<'Företag' | 'Privatperson'>('Företag')
+  const [rentalPeriod, setRentalPeriod] = useState('')
   const [emailError, setEmailError] = useState('')
   const [phoneError, setPhoneError] = useState('')
 
@@ -40,10 +50,13 @@ export default function LpKorttidsboendeForm({
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (contractParty === 'Privatperson') return
 
     const formData = new FormData(event.currentTarget)
+    const company = String(formData.get('company') ?? '').trim()
     const email = String(formData.get('email') ?? '').trim()
     const phone = String(formData.get('phone') ?? '').trim()
+    const selectedPeriod = String(formData.get('rentalPeriod') ?? rentalPeriod).trim()
     setEmailError('')
     setPhoneError('')
 
@@ -72,16 +85,22 @@ export default function LpKorttidsboendeForm({
         fields: {
           city: String(formData.get('city') ?? '').trim(),
           people: String(formData.get('people') ?? '').trim(),
-          company: String(formData.get('company') ?? '').trim(),
+          company,
           email,
+          contractParty,
+          ...(selectedPeriod ? { rentalPeriod: selectedPeriod } : {}),
           ...(phone ? { phone } : {}),
         },
         utmParams,
       })
 
       setFormSuccess(true)
-      trackFormSubmit({ email, phone: phone || undefined })
-      trackFbEvent('Lead', { content_name: 'lp-korttidsboende' }, result.metaEventId)
+      const isQualifiedForBidding =
+        !isPlaceholderCompanyName(company) && selectedPeriod !== 'Under 3 månader'
+      if (isQualifiedForBidding) {
+        trackFormSubmit({ email, phone: phone || undefined })
+        trackFbEvent('Lead', { content_name: 'lp-korttidsboende' }, result.metaEventId)
+      }
       toast({ title: 'Tack! Vi återkommer, oftast inom ett par timmar.' })
     } catch (error) {
       toast({
@@ -121,111 +140,180 @@ export default function LpKorttidsboendeForm({
         </p>
 
         <form onSubmit={handleSubmit} onFocus={handleFormFocus} className="space-y-4">
-          <div>
-            <Label htmlFor="shortstay-city" className="ml-1 text-xs font-bold text-primary/70">
-              Ort eller område
-            </Label>
-            <Input
-              id="shortstay-city"
-              name="city"
-              required
-              autoComplete="address-level2"
-              placeholder="t.ex. Luleå"
-              className={inputClass}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="shortstay-people" className="ml-1 text-xs font-bold text-primary/70">
-                Antal personer
-              </Label>
-              <Input
-                id="shortstay-people"
-                name="people"
-                type="number"
-                min="1"
-                max="9999"
-                required
-                inputMode="numeric"
-                placeholder="t.ex. 8"
-                className={inputClass}
-              />
+          <fieldset>
+            <legend className="ml-1 mb-1.5 text-xs font-bold text-primary/70">
+              Vem tecknar avtalet?
+            </legend>
+            <div className="grid grid-cols-2 gap-2">
+              {(['Företag', 'Privatperson'] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={contractParty === option}
+                  onClick={() => setContractParty(option)}
+                  className={`h-11 rounded-xl border px-3 text-sm font-semibold transition ${
+                    contractParty === option
+                      ? 'border-accent bg-accent/10 text-primary'
+                      : 'border-primary/10 bg-white text-primary/65 hover:border-primary/25'
+                  }`}
+                >
+                  {option === 'Företag' ? 'Företag (avtal/faktura)' : 'Privatperson'}
+                </button>
+              ))}
             </div>
-            <div>
-              <Label htmlFor="shortstay-company" className="ml-1 text-xs font-bold text-primary/70">
-                Företag
-              </Label>
-              <Input
-                id="shortstay-company"
-                name="company"
-                required
-                autoComplete="organization"
-                placeholder="Ert företag AB"
-                className={inputClass}
-              />
+          </fieldset>
+
+          {contractParty === 'Privatperson' ? (
+            <div
+              role="status"
+              className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950"
+            >
+              <p className="font-semibold">StayOnSite hyr enbart ut till företag.</p>
+              <p className="mt-1 text-amber-900/85">
+                Avtal tecknas med företag med organisationsnummer för anställda, konsulter och
+                arbetslag. Söker du boende privat rekommenderar vi Qasa eller Blocket Bostad.
+              </p>
             </div>
-          </div>
+          ) : (
+            <>
+              <div>
+                <Label htmlFor="shortstay-city" className="ml-1 text-xs font-bold text-primary/70">
+                  Ort eller område
+                </Label>
+                <Input
+                  id="shortstay-city"
+                  name="city"
+                  required
+                  autoComplete="address-level2"
+                  placeholder="t.ex. Luleå"
+                  className={inputClass}
+                />
+              </div>
 
-          <div>
-            <Label htmlFor="shortstay-email" className="ml-1 text-xs font-bold text-primary/70">
-              E-post
-            </Label>
-            <Input
-              id="shortstay-email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              inputMode="email"
-              aria-invalid={Boolean(emailError)}
-              aria-describedby={emailError ? 'shortstay-email-error' : undefined}
-              onChange={() => emailError && setEmailError('')}
-              placeholder="namn@foretag.se"
-              className={`${inputClass} ${emailError ? 'border-red-400 focus-visible:ring-red-400' : ''}`}
-            />
-            {emailError && (
-              <p id="shortstay-email-error" className="mt-1 text-sm text-red-600">
-                {emailError}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="shortstay-people" className="ml-1 text-xs font-bold text-primary/70">
+                    Antal personer
+                  </Label>
+                  <Input
+                    id="shortstay-people"
+                    name="people"
+                    type="number"
+                    min="1"
+                    max="9999"
+                    required
+                    inputMode="numeric"
+                    placeholder="t.ex. 8"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="shortstay-period" className="ml-1 text-xs font-bold text-primary/70">
+                    Hyresperiod
+                  </Label>
+                  <select
+                    id="shortstay-period"
+                    name="rentalPeriod"
+                    required
+                    value={rentalPeriod}
+                    onChange={(e) => setRentalPeriod(e.target.value)}
+                    className={`${inputClass} w-full`}
+                  >
+                    <option value="">Välj period…</option>
+                    {RENTAL_PERIODS.map((period) => (
+                      <option key={period} value={period}>
+                        {period}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {rentalPeriod === 'Under 3 månader' && (
+                <p
+                  role="note"
+                  className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-950"
+                >
+                  Vi förmedlar normalt företagsboende från 3 månader. Kortare behov kan vi sällan
+                  lösa, men skicka gärna in om ni är ett större arbetslag.
+                </p>
+              )}
+
+              <div>
+                <Label htmlFor="shortstay-company" className="ml-1 text-xs font-bold text-primary/70">
+                  Företag
+                </Label>
+                <Input
+                  id="shortstay-company"
+                  name="company"
+                  required
+                  autoComplete="organization"
+                  placeholder="Ert företag AB"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="shortstay-email" className="ml-1 text-xs font-bold text-primary/70">
+                  E-post
+                </Label>
+                <Input
+                  id="shortstay-email"
+                  name="email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  inputMode="email"
+                  aria-invalid={Boolean(emailError)}
+                  aria-describedby={emailError ? 'shortstay-email-error' : undefined}
+                  onChange={() => emailError && setEmailError('')}
+                  placeholder="namn@foretag.se"
+                  className={`${inputClass} ${emailError ? 'border-red-400 focus-visible:ring-red-400' : ''}`}
+                />
+                {emailError && (
+                  <p id="shortstay-email-error" className="mt-1 text-sm text-red-600">
+                    {emailError}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="shortstay-phone" className="ml-1 text-xs font-bold text-primary/70">
+                  Telefon <span className="font-normal text-primary/45">(valfritt)</span>
+                </Label>
+                <Input
+                  id="shortstay-phone"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  aria-invalid={Boolean(phoneError)}
+                  aria-describedby={phoneError ? 'shortstay-phone-error' : undefined}
+                  onChange={() => phoneError && setPhoneError('')}
+                  placeholder="070-123 45 67"
+                  className={`${inputClass} ${phoneError ? 'border-red-400 focus-visible:ring-red-400' : ''}`}
+                />
+                {phoneError && (
+                  <p id="shortstay-phone-error" className="mt-1 text-sm text-red-600">
+                    {phoneError}
+                  </p>
+                )}
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#ff6300] to-[#ff8533] font-bold text-white shadow-xl transition-transform hover:scale-[1.01] active:scale-[0.99]"
+              >
+                <span>{isSubmitting ? 'Skickar…' : t('lp.projectHousing.formSubmit')}</span>
+                {!isSubmitting && <Send size={18} aria-hidden="true" />}
+              </Button>
+
+              <p className="text-center text-xs leading-relaxed text-primary/60">
+                {t('lp.projectHousing.formAudience')}
               </p>
-            )}
-          </div>
-
-          <div>
-            <Label htmlFor="shortstay-phone" className="ml-1 text-xs font-bold text-primary/70">
-              Telefon <span className="font-normal text-primary/45">(valfritt)</span>
-            </Label>
-            <Input
-              id="shortstay-phone"
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              inputMode="tel"
-              aria-invalid={Boolean(phoneError)}
-              aria-describedby={phoneError ? 'shortstay-phone-error' : undefined}
-              onChange={() => phoneError && setPhoneError('')}
-              placeholder="070-123 45 67"
-              className={`${inputClass} ${phoneError ? 'border-red-400 focus-visible:ring-red-400' : ''}`}
-            />
-            {phoneError && (
-              <p id="shortstay-phone-error" className="mt-1 text-sm text-red-600">
-                {phoneError}
-              </p>
-            )}
-          </div>
-
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#ff6300] to-[#ff8533] font-bold text-white shadow-xl transition-transform hover:scale-[1.01] active:scale-[0.99]"
-          >
-            <span>{isSubmitting ? 'Skickar…' : t('lp.projectHousing.formSubmit')}</span>
-            {!isSubmitting && <Send size={18} aria-hidden="true" />}
-          </Button>
-
-          <p className="text-center text-xs leading-relaxed text-primary/60">
-            {t('lp.projectHousing.formAudience')}
-          </p>
+            </>
+          )}
         </form>
 
         <div className="mt-5 flex flex-col items-center gap-3 border-t border-primary/10 pt-5">

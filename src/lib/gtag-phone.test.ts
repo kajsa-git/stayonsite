@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('./clarity', () => ({ clarityEvent: vi.fn(), updateClarityConsent: vi.fn() }));
 
 import { clarityEvent } from './clarity';
-import { setUserData, trackFormPhoneError } from './gtag';
+import { setUserData, trackFormPhoneError, trackHomeownerFormSubmit } from './gtag';
 
 describe('phone tracking', () => {
   beforeEach(() => {
@@ -31,5 +31,15 @@ describe('phone tracking', () => {
     if (choice) localStorage.setItem('cookie-consent', choice);
     trackFormPhoneError();
     expect(clarityEvent).not.toHaveBeenCalled();
+  });
+
+  it('keeps homeowner registrations separate from the B2B customer Google Ads conversion', () => {
+    trackHomeownerFormSubmit({ email: 'owner@example.com', phone: '070-123 45 67' });
+    expect(window.gtag).toHaveBeenCalledWith('set', 'user_data', {
+      email: 'owner@example.com',
+      phone_number: '+46701234567',
+    });
+    expect(window.gtag).not.toHaveBeenCalledWith('event', 'conversion', expect.anything());
+    expect(clarityEvent).toHaveBeenCalledWith('homeowner_form_submit');
   });
 });

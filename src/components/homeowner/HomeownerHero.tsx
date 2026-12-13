@@ -7,7 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useUtmCapture } from '@/hooks/use-utm-capture';
 import { motion } from 'framer-motion';
 import { isValidPhoneNumber } from '@/lib/contact';
-import { trackFormPhoneError, trackFormSubmit } from '@/lib/gtag';
+import { trackFormPhoneError, trackHomeownerFormSubmit } from '@/lib/gtag';
 import { trackFbEvent } from '@/hooks/use-facebook-pixel';
 import { saveIntakePrefill } from '@/lib/intake-prefill';
 import {
@@ -212,7 +212,7 @@ const HomeownerHero = ({ cityName, heroImage, subtitle, extraFaqItems, hideFaq }
           ...(cityName ? { city: cityName } : {}),
         },
       });
-      trackFormSubmit({ email: String(formData.get('email') ?? ''), phone });
+      trackHomeownerFormSubmit({ email: String(formData.get('email') ?? ''), phone });
       trackFbEvent('Lead', { content_name: 'homeowner' }, result.metaEventId);
 
       // Kontaktuppgifterna är sparade. Husägaren fortsätter direkt med resten av
