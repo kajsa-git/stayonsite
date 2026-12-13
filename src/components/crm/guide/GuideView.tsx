@@ -20,7 +20,8 @@ const SECTIONS = [
     title: "Matchning & erbjudande",
     steps: [
       "Lägg till objekt som förslag från listan till höger. Kalkylen på varje förslag räknar marginal per scenario — Bas-scenariot förifyller allt senare. Klicka på objektnamnet på förslagskortet för att redigera objektet direkt i en modal (priser, bäddar, beskrivning) utan att lämna vyn — pilen ↗ öppnar Objektsbanken.",
-      "Förmedlingsvillkor kan hanteras när en konkret kundförfrågan är aktuell. Att uthyraren har godkänt webbpublicering innebär inte att förmedlingsvillkoren är godkända. Skicka erbjudande stämplar kundens pris, period och notis på affären och sätter en återkomst (+3 dagar). Acceptera när kunden tackat ja; exakta hyresvillkor fastställs separat.",
+      "Kontrollera statusen på varje bostadsförslag. Du ser om bilder, kundpris eller andra uppgifter saknas. Bekräfta alltid tillgängligheten och förmedlingsvillkoren för just den förfrågan. Medgivande till webbpublicering gäller separat.",
+      "När du skickar ett förslag sparas kundens pris och period. CRM bokar uppföljning på förfrågan nästa dag. En tid som du själv har bokat ligger kvar.",
       "Skapa kundlänken i panelen Kundens länk och dela via SMS-text (färdig text, www-länk utan https) eller Mejl-knappen (öppnar interna mejlklienten förifylld med mottagare, ämne 'Boende – {stad}' och länken). SMS-texten väljer rätt copy själv: avtalsutskick innan erbjudandet är skickat, erbjudandetext därefter. Första gången kunden öppnar länken signeras uppdragsbekräftelsen; finns inget skickat erbjudande ser de en väntsida som automatiskt byts mot förslaget. Panelen visar när kunden öppnat sidan.",
       "Förmedlingsvillkor på förslagskortet öppnar en delningsruta för den aktuella förfrågan. Text kan förberedas för SMS, WhatsApp eller mejl till uthyraren.",
       "Kundens sida visar alltid det stämplade priset — aldrig adress, uthyrare eller inpris.",
@@ -33,8 +34,8 @@ const SECTIONS = [
     steps: [
       "Nya uthyrare kommer in via husägarformuläret eller läggs in manuellt; objekt kan även importeras från Qasa/Airbnb-länk eller registreras av uthyraren själv via /registrera-bostad.",
       "Ett tydligt ja till hemsidan kan registreras under Publicering på den berörda bostaden. Spara kanal, datum, person och underlag. Ett senare nej eller återkallande ska respekteras och registreras på bostaden.",
-      "Jaga-rundor (ej kontaktad → kontaktad → i dialog → bekräftad/nej) håller ordning på var dialogen står — de dyker upp i Min dag under Följ upp uthyrare.",
-      "Personliga SMS kan skrivas som utkast och godkännas i utkastpanelen. Automatiska kvitton kan också skickas efter en anmälan eller publicering. Svar läses in automatiskt från Messages och hamnar under Svar i Min dag.",
+      "På bostadskortet finns Översikt, Bilder, Uthyrare & historik samt Publicering. Under Uthyrare & historik ser du hur långt dialogen kommit.",
+      "Inkommande sms visas i Min dag. Välj rätt förfrågan när ett företag har flera projekt innan du bokar nästa kontakt.",
       "För HyrUtSmart väljer uthyraren separat om bostaden får publiceras. AI-kontrollen hjälper till med beskrivning och bilder; granska dem själv och publicera sedan i CRM. När bostaden publiceras skickas länken automatiskt via SMS. Exakt adress och ägarkontakt visas inte publikt.",
     ],
   },
@@ -65,10 +66,11 @@ const SECTIONS = [
     id: "min-dag",
     title: "Min dag & köerna",
     steps: [
-      "Min dag är startpunkten varje morgon: Svar (inkomna SMS), Återkomster (kundåterkomster — inklusive de automatiska 'Väntar svar på erbjudande' som sätts när ett erbjudande skickas), Öppna uppdrag, Avtal, Ska faktureras och Följ upp uthyrare (uthyrare vi väntar på något ifrån — bilder, pris, publicerings-ok eller godkänt publiceringsmedgivande).",
-      "Följ upp uthyrare innehåller BARA kontaktrundor (bilder, publicerings-ja, onboarding) — affärer bevakas inte där. Kunder bevakas via företagets återkomst; når du inte en uthyrare om ett förslag avböjer du förslaget.",
-      "Arbetsläget (öppna en kö) går igenom ärendena ett i taget så inget hoppas över.",
-      "Footern längst ner visar dagens köer var du än är — siffrorna är klickbara.",
+      "Välj ett ärende i I dag för att se senaste kontakt och nästa steg. På mobilen öppnar du listan med knappen bredvid Planerat. Nästa ärende byter kort utan att ändra status.",
+      "Följ upp i morgon flyttar förfrågan till Planerat. Med Välj datum kan du ange tid och skäl. Ångra återställer den senaste ändringen på förfrågan.",
+      "Varje förfrågan har en egen återkomst. Äldre bokningar gäller hela företaget och visas som egna ärenden. Under Förfrågningar kan du söka på nummer, ort eller företag.",
+      "Under Förbered svar kan du redigera och kopiera ett sms eller mejl. Granska text och mottagare innan du skickar.",
+      "De klickbara siffrorna längst ner på datorn filtrerar dagens ärenden. Under Mer hittar du bland annat företag, uthyrare och flyttar.",
     ],
   },
 ];

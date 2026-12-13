@@ -1,10 +1,10 @@
-import { asc, eq, inArray, lte, sql } from "drizzle-orm";
+import { asc, lte, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { todayStockholm } from "@/lib/crm/date";
 import { db as defaultDb } from "@/lib/crm/db";
-import { hasSignedMoveInContract } from "@/lib/crm/move-checklists";
+import { compareSchedule, listDayRequests } from "./day-requests";
 import * as schema from "@/lib/crm/schema";
-import { companies, requests } from "@/lib/crm/schema";
+import { companies } from "@/lib/crm/schema";
 
 type DB = LibSQLDatabase<typeof schema>;
 
@@ -44,52 +44,29 @@ export async function fetchQueueItems(queue: string, opts?: { db?: DB }): Promis
   // badge-räknaren isär mellan midnatt och 01/02 svensk tid.
   const today = todayStockholm();
 
+  const cases = await listDayRequests(db, today);
   if (queue === "followups") {
     const rows = await db
       .select()
       .from(companies)
       .where(lte(companies.followUpDate, today))
       .orderBy(asc(companies.followUpDate), sql`${companies.followUpTime} ASC NULLS LAST`);
-    return rows.map((c) => {
+    const combined = [
+      ...rows.map(c => ({ id: c.id, name: c.name, followUpDate: c.followUpDate, followUpTime: c.followUpTime, requestId: null, requestNumber: null })),
+      ...cases.filter(r => r.group === "followUps").map(r => ({
+        id: r.companyId, name: r.companyName, requestId: r.id, requestNumber: r.requestNumber,
+        followUpDate: r.reminder!.followUpDate, followUpTime: r.reminder!.followUpTime,
+      })),
+    ];
+    return combined.sort(compareSchedule).map(c => {
       const when = c.followUpDate === today ? "Återkomst idag" : `Återkomst ${c.followUpDate}`;
-      return {
-        itemId: c.id,
-        companyId: c.id,
-        companyName: c.name,
-        requestId: null,
-        statusLabel: c.followUpTime ? `${when} kl. ${c.followUpTime}` : when,
-      };
+      return { itemId: c.id, companyId: c.id, companyName: c.name, requestId: c.requestId,
+        statusLabel: (c.requestNumber ? `#${c.requestNumber} · ` : "") + when + (c.followUpTime ? ` kl. ${c.followUpTime}` : "") };
     });
   }
-
-  const status = queue === "agreement" ? "won" : REQUEST_QUEUE_STATUS[queue];
-  if (!status) return [];
-
-  const rows = await db
-    .select()
-    .from(requests)
-    .where(eq(requests.status, status))
-    .orderBy(sql`${requests.statusChangedAt} ASC NULLS LAST`);
-  const reqs =
-    queue === "agreement"
-      ? rows.filter((r) => !hasSignedMoveInContract(r.moveInChecklist))
-      : queue === "won"
-        ? rows.filter((r) => hasSignedMoveInContract(r.moveInChecklist))
-        : rows;
-  if (reqs.length === 0) return [];
-
-  const companyIds = [...new Set(reqs.map((r) => r.companyId))];
-  const companyRows = await db
-    .select({ id: companies.id, name: companies.name })
-    .from(companies)
-    .where(inArray(companies.id, companyIds));
-  const nameMap = Object.fromEntries(companyRows.map((c) => [c.id, c.name]));
-
-  return reqs.map((r) => ({
-    itemId: r.companyId,
-    companyId: r.companyId,
-    companyName: nameMap[r.companyId] ?? "Okänt bolag",
-    requestId: r.id,
-    statusLabel: `#${r.requestNumber} ${REQUEST_QUEUE_LABEL[queue] ?? ""}`,
-  }));
+  return cases.filter(r => queue === "agreement" ? r.group === "agreements"
+    : queue === "won" ? r.group === "toInvoice"
+    : r.group === "openWithoutFollowUp" && r.status === REQUEST_QUEUE_STATUS[queue])
+    .map(r => ({ itemId: r.companyId, companyId: r.companyId, companyName: r.companyName, requestId: r.id,
+      statusLabel: `#${r.requestNumber} ${REQUEST_QUEUE_LABEL[queue]}` }));
 }

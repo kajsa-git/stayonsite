@@ -1,3 +1,5 @@
+import { getRequestFollowUp } from "./request-follow-ups";
+import { plusDaysStockholm } from "./date";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createCompany, createContact, createMatch, createRequest, updateCompany, updateContact, updateOwner } from "./entity-write";
@@ -91,7 +93,8 @@ describe("förfrågningar och matchningar", () => {
     if (!skickat.ok) return;
     expect(skickat.row.sentAt).toBeTruthy();
     const [kund] = await db.select().from(companies).where(eq(companies.id, "c1"));
-    expect(kund.followUpReason).toBe("Väntar svar på erbjudande");
+    expect(kund.followUpReason).toBeNull();
+    expect(await getRequestFollowUp(db, "r1")).toMatchObject({ followUpDate: plusDaysStockholm(1), followUpReason: "Väntar svar på erbjudande" });
 
     const tillbaka = await applyMatchUpdate(id, { status: "suggested" }, { db });
     expect(tillbaka).toMatchObject({ ok: true, row: { status: "suggested", sentAt: null } });

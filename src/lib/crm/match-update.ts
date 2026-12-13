@@ -6,12 +6,13 @@ import { and, eq, isNull } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { nanoid } from "nanoid";
 import { plusDaysStockholm } from "./date";
+import { remindRequest } from "./request-follow-ups";
 import { db as defaultDb } from "./db";
 import type { WriteOutcome } from "./entity-write";
 import { sanitizeKalkyl } from "./kalkyl";
 import { loadMediationAcceptance as defaultLoadAcceptance } from "./mediation-acceptance";
 import * as schema from "./schema";
-import { companies, matches, matchEvents, properties, requests, type Match } from "./schema";
+import { matches, matchEvents, properties, type Match } from "./schema";
 
 type DB = LibSQLDatabase<typeof schema>;
 
@@ -50,6 +51,9 @@ export async function updateExternalSend(id: string, action: ExternalSendAction,
       .where(and(eq(matches.id, id), eq(matches.status, from), isNull(matches.sentAt)))
       .returning();
     if (saved) {
+      if (action === "record") {
+        await remindRequest(tx, saved.requestId, { date: plusDaysStockholm(1), reason: "Väntar svar på erbjudande" }, "offer");
+      }
       await tx.insert(matchEvents).values({
         id: nanoid(),
         matchId: id,
@@ -115,27 +119,14 @@ export async function applyMatchUpdate(id: string, body: Record<string, unknown>
   }
   if (!Object.keys(data).length) return fail(400, "Inga fält att uppdatera");
 
-  const [row] = await db.update(matches).set(data).where(eq(matches.id, id)).returning();
-  if (!row) return fail(404, "Not found");
-
-  // Skickat erbjudande → återkomst på KUNDEN om 3 dagar (Kajsas beslut 2026-07-13).
-  // En redan inplanerad tidigare återkomst rörs inte.
-  if (body.status === "sent") {
-    try {
-      const target = plusDaysStockholm(3);
-      const [reqRow] = await db.select({ companyId: requests.companyId }).from(requests).where(eq(requests.id, row.requestId));
-      if (reqRow) {
-        const [comp] = await db.select({ followUpDate: companies.followUpDate }).from(companies).where(eq(companies.id, reqRow.companyId));
-        if (!comp?.followUpDate || comp.followUpDate > target) {
-          await db.update(companies)
-            .set({ followUpDate: target, followUpReason: "Väntar svar på erbjudande" })
-            .where(eq(companies.id, reqRow.companyId));
-        }
-      }
-    } catch (e) {
-      console.error("kund-återkomst vid skickat erbjudande:", e);
+  const row = await db.transaction(async tx => {
+    const [saved] = await tx.update(matches).set(data).where(eq(matches.id, id)).returning();
+    if (saved && body.status === "sent") {
+      await remindRequest(tx, saved.requestId, { date: plusDaysStockholm(1), reason: "Väntar svar på erbjudande" }, "offer");
     }
-  }
+    return saved;
+  });
+  if (!row) return fail(404, "Not found");
 
   // Varje omstämpling av villkor loggas med en kopia av värdena. Loggfel får inte
   // fälla skrivningen: villkoren är redan sparade.

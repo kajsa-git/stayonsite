@@ -72,6 +72,29 @@ describe("Att svara på", () => {
     expect(p.onChanged).toHaveBeenCalled();
   });
 
+  it("requires a project for a shared SMS thread before scheduling and handles it only after saving", async () => {
+    const p = props({ data: data([group(1, { openRequests: 2 })]) });
+    render(<ReplyInbox {...p} focused projects={[
+      { id: "p1", requestNumber: 11, city: "Boden" }, { id: "p2", requestNumber: 12, city: "Gävle" },
+    ]} />);
+    const book = screen.getByRole("button", { name: "Återkomst imorgon" });
+    expect(book).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Välj förfrågan"), { target: { value: "p2" } });
+    expect(book).toBeEnabled();
+    await act(async () => { fireEvent.click(book); });
+    expect(p.onCompanyFollowUp).toHaveBeenCalledWith("co1", 1, "p2");
+    expect(fetchJson).toHaveBeenCalledOnce();
+    expect(vi.mocked(p.onCompanyFollowUp).mock.invocationCallOrder[0]).toBeLessThan(fetchJson.mock.invocationCallOrder[0]);
+  });
+
+  it("leaves a reply unread if scheduling conflicts with another edit", async () => {
+    const p = props({ onCompanyFollowUp: vi.fn().mockRejectedValue(new Error("conflict")) });
+    render(<ReplyInbox {...p} focused projects={[{ id: "p1", requestNumber: 11 }]} />);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Återkomst imorgon" })); });
+    expect(fetchJson).not.toHaveBeenCalled();
+    expect(p.onChanged).not.toHaveBeenCalled();
+  });
+
   it("offers Till avtal only when the funnel allows it, and a new request only without open ones", async () => {
     const p = props({ data: data([group(1), group(2, { openRequests: 0 })]), canMarkWon: (id: string) => id === "co1" });
     render(<ReplyInbox {...p} />);

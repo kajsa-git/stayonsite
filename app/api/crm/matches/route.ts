@@ -2,7 +2,7 @@ import { createMatch } from "@/lib/crm/entity-write";
 import { requireApprovedSession } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
 import { loadHistoricalMediationAcceptance, loadMediationAcceptances } from "@/lib/crm/mediation-acceptance";
-import { matchEvents, matches, properties } from "@/lib/crm/schema";
+import { matchEvents, matches, properties, propertyImages } from "@/lib/crm/schema";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -37,6 +37,7 @@ export async function GET(req: NextRequest) {
       promisedAt: matches.promisedAt,
       notes: matches.notes,
       createdAt: matches.createdAt,
+      imageCount: sql<number>`(select count(*) from ${propertyImages} where ${propertyImages.propertyId} = ${matches.propertyId})`,
       propertyAddress: properties.address,
       propertyCity: properties.city,
       propertyRentIn: properties.rentIn,

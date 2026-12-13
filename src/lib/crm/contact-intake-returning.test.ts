@@ -11,7 +11,7 @@ vi.mock("./search-index", () => ({
   indexRequest: vi.fn(async () => {}),
 }));
 import { mapWebSubmissionToCrm, type WebSubmission } from "./contact-intake";
-import { companies, contacts, requests } from "./schema";
+import { companies, contacts, requests, requestFollowUps } from "./schema";
 import { todayStockholm } from "./date";
 
 let cleanup: () => void;
@@ -48,16 +48,18 @@ describe("återkommande webbförfrågan", () => {
     expect(k).toMatchObject({ name: "Anna Andersson", phone: "+46701111111" });
   });
 
-  it("lägger en återkommande kund i Återkomster idag när återkomsten låg längre fram", async () => {
+  it("visar dagens nya förfrågan utan att flytta bolagets tidigare bokning", async () => {
     await state.db.update(companies).set({ followUpDate: "2099-01-01", followUpTime: "09:00", followUpReason: "Väntar svar" }).where(eq(companies.id, "c1"));
     await state.db.insert(contacts).values({ id: "k1", companyId: "c1", email: "anna@gmail.com", isPrimary: true });
 
     await mapWebSubmissionToCrm(quickInquiry({ email: "anna@gmail.com", phone: "0706842162" }));
 
     const [c] = await state.db.select().from(companies).where(eq(companies.id, "c1"));
-    expect(c.followUpDate).toBe(todayStockholm());
-    expect(c.followUpTime).toMatch(/^\d{2}:\d{2}$/);
-    expect(c.followUpReason).toMatch(/^Ny webbförfrågan #\d+$/);
+    expect(c.followUpDate).toBe("2099-01-01");
+    const [reminder] = await state.db.select().from(requestFollowUps).innerJoin(requests, eq(requests.id, requestFollowUps.requestId)).where(eq(requests.companyId, c.id));
+    expect(reminder.crm_request_follow_ups.followUpDate).toBe(todayStockholm());
+    expect(reminder.crm_request_follow_ups.followUpTime).toMatch(/^\d{2}:\d{2}$/);
+    expect(reminder.crm_request_follow_ups.followUpReason).toMatch(/^Ny webbförfrågan #\d+$/);
   });
 
   it("rör inte en återkomst som redan är försenad", async () => {
@@ -75,8 +77,11 @@ describe("återkommande webbförfrågan", () => {
 
     const id = result && "company" in result ? result.company.id : "";
     const [c] = await state.db.select().from(companies).where(eq(companies.id, id));
-    expect(c.followUpDate).toBe(todayStockholm());
-    expect(c.followUpReason).toMatch(/^Ny webbförfrågan #\d+$/);
+    expect(c.followUpDate).toBeNull();
+    const [reminder] = await state.db.select().from(requestFollowUps).innerJoin(requests, eq(requests.id, requestFollowUps.requestId)).where(eq(requests.companyId, c.id));
+    expect(reminder.crm_request_follow_ups.followUpDate).toBe(todayStockholm());
+    expect(reminder.crm_request_follow_ups.followUpTime).toMatch(/^\d{2}:\d{2}$/);
+    expect(reminder.crm_request_follow_ups.followUpReason).toMatch(/^Ny webbförfrågan #\d+$/);
   });
 
   it("fyller i mejl när matchningen sker på telefon", async () => {

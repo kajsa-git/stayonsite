@@ -44,9 +44,7 @@ export function QueueProvider({
   const currentIndex = useMemo(
     () =>
       items.findIndex((i) =>
-        currentRequestId && i.requestId
-          ? i.requestId === currentRequestId
-          : i.companyId === currentCompanyId
+        i.companyId === currentCompanyId && i.requestId === currentRequestId
       ),
     [items, currentCompanyId, currentRequestId]
   );

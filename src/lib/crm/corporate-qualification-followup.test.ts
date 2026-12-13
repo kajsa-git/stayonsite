@@ -13,7 +13,7 @@ vi.mock("./gmail", () => ({
 }));
 import { sendCorporateQualificationEmail } from "./corporate-qualification-workflow";
 import { todayStockholm } from "./date";
-import { companies, requests } from "./schema";
+import { companies, requests, requestFollowUps } from "./schema";
 
 let cleanup: () => void;
 beforeEach(async () => {
@@ -34,7 +34,7 @@ describe("kvalificeringsmejlets återkomst", () => {
   it("låter en ny förfrågan ligga kvar i Återkomster idag så att den kan ringas direkt", async () => {
     expect(await send("hero-intent")).toMatchObject({ sent: true, provider: "gmail" });
 
-    const [c] = await state.db.select().from(companies).where(eq(companies.id, "c1"));
+    const [c] = await state.db.select().from(requestFollowUps).where(eq(requestFollowUps.requestId, "r1"));
     expect(c.followUpDate).toBe(todayStockholm());
     expect(c.followUpTime).toMatch(/^\d{2}:\d{2}$/);
     expect(c.followUpReason).toBe("Ny förfrågan #7 – ring direkt (kvalificeringsmejl skickat)");
@@ -43,7 +43,7 @@ describe("kvalificeringsmejlets återkomst", () => {
   it("ett inkommet projektbrief ligger också i Återkomster idag", async () => {
     await send("project-brief");
 
-    const [c] = await state.db.select().from(companies).where(eq(companies.id, "c1"));
+    const [c] = await state.db.select().from(requestFollowUps).where(eq(requestFollowUps.requestId, "r1"));
     expect(c.followUpDate).toBe(todayStockholm());
     expect(c.followUpReason).toBe("Projektbrief inkommet #7 – granska och ring");
   });

@@ -3,12 +3,16 @@
 import { format } from "date-fns";
 import { sv } from "date-fns/locale";
 import useSWR, { mutate as mutateGlobal } from "swr";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { t } from "@/data/crm-translations";
+import { DayAgenda } from "./DayAgenda";
+import { saveReminder } from "@/lib/crm/reminder-client";
+import type { RequestFollowUp } from "@/lib/crm/request-follow-ups";
+import type { MoveData } from "./MoveScheduleView";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CalendarClock, Check, FileSignature, LogIn, LogOut, MessageSquare, NotebookPen, Phone, Send, Undo2, X } from "lucide-react";
+import { ArrowRight, CalendarClock, Check, FileSignature, MessageSquare, NotebookPen, Phone, Send, Undo2, X } from "lucide-react";
 import { PhoneActions } from "@/components/crm/PhoneActions";
 import { toast } from "@/components/ui/use-toast";
-import { useQueueCounts } from "@/hooks/crm/useQueueCounts";
 import { crmErrorMessage, swrFetcher } from "@/lib/crm/fetcher";
 import { formatPhoneSv, normalizePhoneE164 } from "@/lib/crm/phone-links";
 import { REQUEST_STATUS_LABEL, REQUEST_STATUS_STYLE } from "@/lib/crm/request-status";
@@ -135,6 +139,7 @@ const plusDays = plusDaysStockholm;
 const UNDO_MS = 5000;
 
 interface OpenRequest {
+  reminder?: RequestFollowUp | null;
   id: string;
   requestNumber: number | null;
   companyId: string;
@@ -143,7 +148,7 @@ interface OpenRequest {
   moveInChecklist?: string[] | null;
 }
 
-interface CompanyCard {
+export interface CompanyCard {
   id: string;
   name: string;
   followUpDate?: string | null;
@@ -155,7 +160,7 @@ interface CompanyCard {
   openRequests: OpenRequest[];
 }
 
-interface ChaseRow {
+export interface ChaseRow {
   source: "property" | "owner" | "rentalReview";
   propertyId: string | null;
   address: string | null;
@@ -169,7 +174,9 @@ interface ChaseRow {
   kind?: "manual" | "action" | "waiting";
 }
 
-interface QueueData {
+export interface QueueData {
+  planned?: CompanyCard[];
+  plannedLandlords?: ChaseRow[];
   followUps: CompanyCard[];
   openWithoutFollowUp: CompanyCard[];
   agreements: CompanyCard[];
@@ -204,7 +211,8 @@ export function MyDayView() {
   }, [today]);
 
   const { data, mutate, isLoading, error } = useSWR<QueueData>("/api/crm/queues", fetcher, { refreshInterval: 15000 });
-  const queues = data ?? { followUps: [], openWithoutFollowUp: [], agreements: [], toInvoice: [], chaseLandlords: [], rentalReviews: [], renewals: [] };
+  const filter = useSearchParams().get("queue");
+  const queues: QueueData = data ?? { followUps: [], openWithoutFollowUp: [], agreements: [], toInvoice: [], chaseLandlords: [], rentalReviews: [], renewals: [] };
 
   // Att svara på: SMS som väntar på svar, per nummer. Samma data märker
   // korten i kolumnerna nedan ("svar väntar") så att ingen hanteras två gånger.
@@ -213,17 +221,7 @@ export function MyDayView() {
   const replyOwnerIds = new Set((replies.data?.groups ?? []).map((g) => g.ownerId).filter(Boolean) as string[]);
   const loading = isLoading && !data;
 
-  // Flytt-flagga: in-/avflyttningar på gång den närmaste veckan (≤ 7 dagar, samma räknare som fliken).
-  const { counts } = useQueueCounts();
-  const moveData = useSWR<{ moveIns: { date: string; doneAt: string | null }[]; moveOuts: { date: string; doneAt: string | null }[] }>(
-    "/api/crm/move-schedule",
-    fetcher,
-    { refreshInterval: 30000 },
-  ).data;
-  const dueSoon = (kind: "moveIns" | "moveOuts") =>
-    (moveData?.[kind] ?? []).filter((i) => !i.doneAt && i.date <= plusDays(7)).length;
-  const moveInsSoon = dueSoon("moveIns");
-  const moveOutsSoon = dueSoon("moveOuts");
+  const moves = useSWR<MoveData>("/api/crm/move-schedule", fetcher, { refreshInterval: 30000 });
 
   // Dagens aktivitet — kompakt sammanfattning av vad som hänt idag.
   const todayStats = useSWR<{ notes: number; calls: number; owners: number; ownerLogs: number; ownerCalls: number; newCompanies: number; newRequests: number; won: number; lost: number }>(
@@ -259,8 +257,8 @@ export function MyDayView() {
       }
       const isOwner = item.source === "owner";
       const id = isOwner ? item.ownerId : item.reminderId;
-      if (!id || !["snooze3", "snooze7", "answered"].includes(action)) return;
-      const date = action === "answered" ? null : plusDays(action === "snooze7" ? 7 : 3);
+      if (!id || !["today", "snooze1", "snooze3", "snooze7", "answered"].includes(action)) return;
+      const date = action === "answered" ? null : action === "today" ? today : plusDays(action === "snooze1" ? 1 : action === "snooze7" ? 7 : 3);
       // Ändra bara den här återkomsten; ägarens övriga rundor och matchningar
       // kan avse något helt annat.
       const res = await fetch(isOwner ? `/api/crm/owners/${id}` : `/api/crm/outreach/${id}`, {
@@ -343,13 +341,14 @@ export function MyDayView() {
       });
       if (!res.ok) throw new Error(String(res.status));
       mutate();
+      void mutateGlobal("/api/crm/queue-counts");
       toast({ title: `Återkomst bokad ${date}${time ? ` kl. ${time}` : ""}` });
     } catch {
       toast({ title: "Kunde inte boka", variant: "destructive" });
     }
   }
 
-  async function markWon(requests: OpenRequest[]) {
+  async function markWon(requests: OpenRequest[], fromReply = false) {
     const active = requests.filter((r) => r.status === "incoming" || r.status === "matching");
     if (!active.length) return;
     const results = await Promise.all(
@@ -365,6 +364,7 @@ export function MyDayView() {
     mutate();
     const failed = results.filter((res) => !res.ok).length;
     if (failed) {
+      if (fromReply) throw new Error(t("crm.day.wonError"));
       toast({ title: `${failed} av ${active.length} kunde inte markeras`, variant: "destructive" });
       return;
     }
@@ -514,26 +514,11 @@ export function MyDayView() {
     };
   }, []);
 
-  // Var ligger företaget i funneln idag? (samma kort/variant som kolumnerna)
-  function funnelCard(companyId: string): { item: CompanyCard; variant: CardVariant } | null {
-    const columns: [CompanyCard[], CardVariant][] = [
-      [queues.followUps, "followup"],
-      [queues.openWithoutFollowUp, "open"],
-      [queues.agreements, "agreement"],
-      [queues.toInvoice, "invoice"],
-    ];
-    for (const [items, variant] of columns) {
-      const item = items.find((c) => c.id === companyId);
-      if (item) return { item, variant };
-    }
-    return null;
-  }
-
-  // Samma regel som "Till avtal" på kortet: en enda förfrågan, inkommen eller under matchning.
-  function canMarkWonFromReply(companyId: string): boolean {
-    const f = funnelCard(companyId);
-    if (!f || f.variant === "invoice" || f.item.openRequests.length > 1) return false;
-    return f.item.openRequests.some((r) => r.status === "incoming" || r.status === "matching");
+  // A phone thread belongs to a contact, not necessarily a single project.
+  function companyProjects(id: string) {
+    return [...queues.followUps, ...queues.openWithoutFollowUp, ...queues.agreements,
+      ...queues.toInvoice, ...(queues.planned ?? [])].filter(c => c.id === id)
+      .flatMap(c => c.openRequests).filter(r => ["incoming", "matching", "won"].includes(r.status));
   }
 
   async function ownerFollowUpFromReply(ownerId: string, days: number) {
@@ -546,8 +531,12 @@ export function MyDayView() {
     toast({ title: days === 1 ? "Återkomst imorgon" : `Återkomst om ${days} dagar` });
   }
 
-  async function companyFollowUpFromReply(companyId: string, days: number) {
-    await crmFetchJson(`/api/crm/companies/${companyId}`, {
+  async function companyFollowUpFromReply(companyId: string, days: number, requestId?: string) {
+    const projects = companyProjects(companyId);
+    const r = projects.find(p => p.id === requestId);
+    if (!data || (!r && (projects.length || requestId))) throw new Error(t("crm.day.choose"));
+    if (r) await saveReminder(r.id, r.reminder, { date: plusDays(days), time: r.reminder?.followUpTime, reason: r.reminder?.followUpReason || t("crm.day.replyWait") });
+    else await crmFetchJson(`/api/crm/companies/${companyId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ followUpDate: plusDays(days) }),
@@ -567,7 +556,7 @@ export function MyDayView() {
   }
 
   function actionsFor(item: CompanyCard, variant: CardVariant) {
-    const key = `${variant}:${item.id}`;
+    const key = `${variant}:${item.id}:${item.openRequests[0]?.id ?? ""}`;
     return {
       onSnooze: (days: number) =>
         defer(key, days === 1 ? "Ny återkomst imorgon" : `Ny återkomst om ${days} dagar`, () => snoozeFollowUp(item.id, days)),
@@ -586,7 +575,7 @@ export function MyDayView() {
   }
 
   function dayCard(item: CompanyCard, variant: CardVariant, onOpen: () => void) {
-    const key = `${variant}:${item.id}`;
+    const key = `${variant}:${item.id}:${item.openRequests[0]?.id ?? ""}`;
     if (pending[key]) return <PendingStrip key={key} label={pending[key]} name={item.name} onUndo={() => undo(key)} />;
     const a = actionsFor(item, variant);
     return (
@@ -595,13 +584,14 @@ export function MyDayView() {
         item={item}
         today={today}
         variant={variant}
+        hideSchedule={!!item.openRequests.length}
         replyWaiting={replyCompanyIds.has(item.id)}
         onOpen={onOpen}
         onSnooze={a.onSnooze}
         onSchedule={a.onSchedule}
         onMarkLost={a.onMarkLost}
         onMarkWon={variant === "invoice" ? undefined : a.onMarkWon}
-        onClearFollowUp={variant === "followup" ? a.onClearFollowUp : undefined}
+        onClearFollowUp={variant === "followup" && !item.openRequests.length ? a.onClearFollowUp : undefined}
         onMarkContractSent={variant === "agreement" ? a.onMarkContractSent : undefined}
         onMarkContractSigned={variant === "agreement" ? a.onMarkContractSigned : undefined}
         onMarkInvoiced={variant === "invoice" ? a.onMarkInvoiced : undefined}
@@ -610,7 +600,7 @@ export function MyDayView() {
   }
 
   return (
-    <div className="max-w-[1600px] mx-auto p-6">
+    <div className="mx-auto max-w-6xl p-3 sm:p-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-nordic-900">Min dag</h1>
         <p className="text-sm text-muted-foreground mt-1">
@@ -631,7 +621,32 @@ export function MyDayView() {
         </div>
       )}
 
-      {todayStats && (
+      {moves.error && <p role="alert" className="mb-4 text-destructive">{t("crm.day.moveError")} <button onClick={() => moves.mutate()}>{t("crm.day.retry")}</button></p>}
+      {replies.error && <p role="alert" className="mb-4 text-destructive">{crmErrorMessage(replies.error)} <button onClick={() => replies.mutate()}>{t("crm.day.retry")}</button></p>}
+      {(!error || data) && <DayAgenda key={filter ?? "all"} filter={filter} today={today} queues={queues}
+        replies={replies.data?.groups ?? []} moves={moves.data}
+        loading={loading || replies.isLoading || moves.isLoading}
+        onSchedule={async (item, bringBack) => {
+          if (item.owner) await chaseAction(item.owner, bringBack ? "today" : "snooze1");
+          else if (item.company && !item.project) await scheduleFollowUp(item.company.id, plusDays(bringBack ? 0 : 1), item.time ?? "");
+        }}
+        actions={item => {
+          if (item.sms) {
+            const projects = item.sms.companyId ? companyProjects(item.sms.companyId) : [];
+            return <ReplyInbox focused projects={projects} data={{ groups: [item.sms] }} onRefresh={() => replies.mutate()}
+              onChanged={() => Promise.all([replies.mutate(), mutate()])}
+              canMarkWon={() => projects.length === 1 && projects[0].status !== "won" && item.sms.openRequests === 1}
+              onMarkWon={() => { if (projects.length === 1) return markWon(projects, true); }}
+              onCompanyFollowUp={companyFollowUpFromReply} onOwnerFollowUp={ownerFollowUpFromReply}
+              onCreateRequest={createRequestFromReply} />;
+          }
+          if (item.renewal) return <RenewalsPanel renewals={[item.renewal]} onChanged={() => mutate()} />;
+          if (item.owner) return landlordCard(item.owner);
+          if (item.company) return dayCard(item.company, item.variant ?? "followup", () => item.href && router.push(item.href));
+          return null;
+        }} />}
+      {todayStats && <details className="mt-5">
+        <summary className="cursor-pointer py-3 text-sm text-muted-foreground">{t("crm.day.stats")}</summary>
         <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-1.5 rounded-xl border border-nordic-200 bg-white px-4 py-2.5">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground shrink-0">Idag</span>
           <span className="text-sm" title={`${todayStats.calls} samtal av ${todayStats.notes} loggade kundnoteringar`}>
@@ -659,145 +674,7 @@ export function MyDayView() {
             <span className="text-muted-foreground">förlorade</span>
           </span>
         </div>
-      )}
-
-      {/* Att svara på + Förlängningar: dagens viktigaste — inkommande och utgående pengar. */}
-      <ReplyInbox
-        data={replies.data}
-        error={replies.error}
-        onRefresh={() => replies.mutate()}
-        onChanged={() => Promise.all([replies.mutate(), mutate()])}
-        canMarkWon={canMarkWonFromReply}
-        onMarkWon={(companyId) => {
-          const f = funnelCard(companyId);
-          if (f) actionsFor(f.item, f.variant).onMarkWon();
-        }}
-        onCompanyFollowUp={companyFollowUpFromReply}
-        onOwnerFollowUp={ownerFollowUpFromReply}
-        onCreateRequest={createRequestFromReply}
-      />
-      <RenewalsPanel renewals={queues.renewals} onChanged={() => mutate()} />
-
-      {counts.moveSchedule > 0 && (
-        <button
-          onClick={() => router.push("/crm/flyttar")}
-          className="mb-6 w-full flex items-center gap-3 rounded-xl border border-[#ff6300]/30 bg-[#ff6300]/5 px-4 py-3 text-left hover:bg-[#ff6300]/10 transition-colors"
-        >
-          <span className="inline-flex items-center justify-center min-w-[26px] h-[26px] px-1.5 rounded-full bg-[#ff6300] text-white text-sm font-bold tabular-nums shrink-0">
-            {counts.moveSchedule}
-          </span>
-          <div className="min-w-0">
-            <div className="text-sm font-semibold text-nordic-900">På gång den närmaste veckan</div>
-            <div className="text-xs text-muted-foreground flex items-center gap-3 mt-0.5">
-              {moveInsSoon > 0 && (
-                <span className="inline-flex items-center gap-1"><LogIn className="h-3.5 w-3.5 text-blue-600" />{moveInsSoon} inflytt</span>
-              )}
-              {moveOutsSoon > 0 && (
-                <span className="inline-flex items-center gap-1"><LogOut className="h-3.5 w-3.5 text-rose-600" />{moveOutsSoon} avflytt</span>
-              )}
-              {moveInsSoon === 0 && moveOutsSoon === 0 && <span>In- & avflyttningar att hantera</span>}
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-[#ff6300] ml-auto shrink-0" />
-        </button>
-      )}
-
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-6">
-          {Array.from({ length: 5 }).map((_, c) => (
-            <div key={c}>
-              <div className="h-4 w-32 rounded bg-nordic-100 animate-pulse mb-3" />
-              <div className="space-y-2">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="rounded-lg border bg-white p-3 space-y-2">
-                    <div className="h-3.5 w-2/3 rounded bg-nordic-100 animate-pulse" />
-                    <div className="h-3 w-1/2 rounded bg-nordic-100 animate-pulse" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-6">
-          <QueueSection
-            title="Återkomster"
-            emoji="📞"
-            items={queues.followUps}
-            itemKey={(item) => `followup:${item.id}`}
-            emptyText="Inga återkomster idag"
-            renderItem={(item) => dayCard(item, "followup", () => router.push(`/crm/work/followups/${item.id}`))}
-          />
-
-          <QueueSection
-            title="Öppna uppdrag"
-            emoji="📋"
-            items={queues.openWithoutFollowUp}
-            itemKey={(item) => `open:${item.id}`}
-            emptyText="Inga öppna uppdrag"
-            renderItem={(item) =>
-              dayCard(item, "open", () => {
-                const queue = item.openRequests.some((r) => r.status === "matching") ? "matching" : "incoming";
-                // Skicka med rätt förfrågan så kö-bannern landar på den (annars första för bolaget).
-                const req = item.openRequests.find((r) => r.status === queue);
-                router.push(`/crm/work/${queue}/${item.id}${req ? `?request=${req.id}` : ""}`);
-              })
-            }
-          />
-
-          <QueueSection
-            title="Avtal"
-            emoji="📝"
-            items={queues.agreements}
-            itemKey={(item) => `agreement:${item.id}`}
-            emptyText="Inga avtal att hantera"
-            renderItem={(item) =>
-              dayCard(item, "agreement", () => {
-                const req = item.openRequests.find((r) => r.status === "won" && !hasSignedMoveInContract(r.moveInChecklist));
-                router.push(`/crm/work/agreement/${item.id}${req ? `?request=${req.id}` : ""}`);
-              })
-            }
-          />
-
-          <QueueSection
-            title="Ska faktureras"
-            emoji="🧾"
-            items={queues.toInvoice}
-            itemKey={(item) => `invoice:${item.id}`}
-            emptyText="Inget att fakturera"
-            renderItem={(item) =>
-              dayCard(item, "invoice", () => {
-                const req = item.openRequests.find((r) => r.status === "won" && hasSignedMoveInContract(r.moveInChecklist));
-                router.push(`/crm/work/won/${item.id}${req ? `?request=${req.id}` : ""}`);
-              })
-            }
-          />
-
-          {(queues.rentalReviews ?? []).length > 0 && <QueueSection
-            title="Kontrollera uthyrda bostäder"
-            emoji="🏠"
-            items={queues.rentalReviews}
-            emptyText="Inga bostäder att kontrollera"
-            renderItem={(item) => (
-              <ChaseCard
-                key={`rentalReview:${item.propertyId}`}
-                item={{ ...item, hasReply: !!item.ownerId && replyOwnerIds.has(item.ownerId) }} today={today}
-                onOpen={() => router.push(`/crm/properties?id=${item.propertyId}`)}
-                onAction={(action) => chaseAction(item, action)}
-                onSendSms={(body) => chaseSendSms(item, body)}
-              />
-            )}
-          />}
-          <QueueSection
-            title="Följ upp uthyrare"
-            emoji="☎️"
-            items={queues.chaseLandlords}
-            initialLimit={5}
-            emptyText="Inga egna återkomster eller ärenden att granska"
-            renderItem={(item) => landlordCard(item)}
-          />
-        </div>
-      )}
+      </details>}
 
       <div className="mt-12 flex justify-end items-end gap-3 pr-2">
         <div className="flex flex-col items-end gap-2 mb-5 max-w-sm">
@@ -939,7 +816,7 @@ function telHref(phone: string | null | undefined): string | null {
   return e164 ? `tel:${e164}` : null;
 }
 
-type CardVariant = "followup" | "open" | "agreement" | "invoice";
+export type CardVariant = "followup" | "open" | "agreement" | "invoice";
 
 export function CompanyDayCard({
   item,
@@ -954,12 +831,14 @@ export function CompanyDayCard({
   onMarkInvoiced,
   onMarkLost,
   onClearFollowUp,
+  hideSchedule = false,
   replyWaiting = false,
 }: {
   item: CompanyCard;
   today: string;
   variant: CardVariant;
   /** Personen har skickat SMS och väntar på svar — hanteras i Att svara på. */
+  hideSchedule?: boolean;
   replyWaiting?: boolean;
   onOpen: () => void;
   onSnooze: (days: number) => void | Promise<void>;
@@ -1081,10 +960,10 @@ export function CompanyDayCard({
 
       {/* Snabbvals-rad */}
       <div className="flex flex-wrap items-center gap-1 px-2.5 pb-2 pt-1.5 border-t border-dashed">
-        <QBtn variant="primary" onClick={() => setAction(action === "återkomst" ? null : "återkomst")}>
+        {!hideSchedule && <QBtn variant="primary" onClick={() => setAction(action === "återkomst" ? null : "återkomst")}>
           <CalendarClock className="h-3 w-3" />
           Återkomst
-        </QBtn>
+        </QBtn>}
         {variant === "followup" && onClearFollowUp && (
           <QBtn disabled={busy} onClick={() => run(async () => { await onClearFollowUp(); })}>
             Ta bort återkomst
@@ -1117,7 +996,7 @@ export function CompanyDayCard({
             Fakturerad
           </QBtn>
         )}
-        {!hasSeveralRequests && item.openRequests.length === 1 && (
+        {!hasSeveralRequests && item.openRequests.length === 1 && item.openRequests[0].status !== "invoiced" && (
           <QBtn variant="danger" onClick={() => setAction(action === "nej" ? null : "nej")}>
             <X className="h-3 w-3" />
             Nej

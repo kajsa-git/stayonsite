@@ -3,6 +3,8 @@
 // Förlängningsradarn: vunna/fakturerade affärer vars slutdatum är inom −7…+30
 // dagar. Härifrån: förläng-SMS som UTKAST, öppna företaget eller boka återkomst
 // (+7 d döljer kortet — kontakten är då schemalagd i "Återkomster").
+import { saveReminder } from "@/lib/crm/reminder-client";
+import type { RequestFollowUp } from "@/lib/crm/request-follow-ups";
 import { toast } from "@/components/ui/use-toast";
 import { plusDaysStockholm, todayStockholm } from "@/lib/crm/date";
 import { crmErrorMessage, crmFetchJson } from "@/lib/crm/fetcher";
@@ -13,6 +15,7 @@ import { useState } from "react";
 
 export interface RenewalRow {
   requestId: string;
+  reminder?: RequestFollowUp | null;
   requestNumber: number | null;
   companyId: string;
   companyName: string;
@@ -73,13 +76,8 @@ export function RenewalsPanel({ renewals, onChanged }: { renewals: RenewalRow[];
   async function snooze(r: RenewalRow) {
     setBusyId(r.requestId);
     try {
-      await crmFetchJson(`/api/crm/companies/${r.companyId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          followUpDate: plusDaysStockholm(7),
-          followUpReason: `Förlängning — avtal t.o.m. ${r.endDate ?? "?"}`,
-        }),
+      await saveReminder(r.requestId, r.reminder, {
+        date: plusDaysStockholm(7), reason: `Förlängning — avtal t.o.m. ${r.endDate ?? "?"}`,
       });
       toast({ title: "Återkomst bokad om 7 dagar" });
       onChanged();

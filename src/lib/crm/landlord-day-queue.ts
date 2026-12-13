@@ -87,8 +87,9 @@ export function classifyLandlordReminder(
   return "waiting";
 }
 
-export async function dueLandlordReminders(db: DB, today: string, actorId?: string) {
+export async function dueLandlordReminders(db: DB, today: string, actorId?: string, includePlanned = false) {
   await ensureLandlordReminderSchema(db);
+  const horizon = includePlanned ? "9999-12-31" : today;
   const [rounds, ownerRows, manual] = await Promise.all([
     db.select({
       id: ownerOutreach.id, propertyId: ownerOutreach.propertyId, address: properties.address,
@@ -102,13 +103,13 @@ export async function dueLandlordReminders(db: DB, today: string, actorId?: stri
       .innerJoin(properties, eq(ownerOutreach.propertyId, properties.id))
       .leftJoin(owners, eq(properties.ownerId, owners.id))
       .leftJoin(propertyIntakeFollowUps, eq(propertyIntakeFollowUps.propertyId, properties.id))
-      .where(and(isNull(ownerOutreach.concludedAt), lte(ownerOutreach.nextFollowUpDate, today))),
+      .where(and(isNull(ownerOutreach.concludedAt), lte(ownerOutreach.nextFollowUpDate, horizon))),
     db.select({
       id: owners.id, ownerId: owners.id, ownerName: owners.name, ownerPhone: owners.phone,
       earliestDate: owners.followUpDate, earliestTime: owners.followUpTime, reason: owners.followUpReason,
-    }).from(owners).where(lte(owners.followUpDate, today)),
+    }).from(owners).where(lte(owners.followUpDate, horizon)),
     db.all<Manual>(sql`SELECT scope, target_id, follow_up_date, actor_id FROM crm_manual_landlord_reminders
-      WHERE follow_up_date <= ${today}`),
+      WHERE follow_up_date <= ${horizon}`),
   ]);
 
   const markerByKey = new Map(manual.map((m) => [`${m.scope}:${m.target_id}`, m]));
@@ -122,7 +123,7 @@ export async function dueLandlordReminders(db: DB, today: string, actorId?: stri
   }));
   // A full listing intake often creates two automatic reminders for the same owner.
   // Never fold an independently booked reminder into the property card.
-  const ownerWithPropertyIntake = new Set(rounds.filter((r) => r.reason === PROPERTY_INTAKE).map((r) => r.ownerId));
+  const ownerWithPropertyIntake = new Set(rounds.filter((r) => r.reason === PROPERTY_INTAKE && r.earliestDate! <= today).map((r) => r.ownerId));
   const result = classifications.filter(({ row, kind }) => !(row.source === "owner" && kind !== "manual" &&
     OWNER_INTAKE.has(row.reason ?? "") && ownerWithPropertyIntake.has(row.ownerId)));
   result.sort((a, b) => (a.row.earliestDate ?? "").localeCompare(b.row.earliestDate ?? "") ||

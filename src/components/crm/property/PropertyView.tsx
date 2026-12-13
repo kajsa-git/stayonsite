@@ -1,5 +1,7 @@
 "use client";
 
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { t } from "@/data/crm-translations";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -52,6 +54,11 @@ const fetcher = swrFetcher;
 
 export function PropertyView({ property, onUpdate, onDelete, startEditing }: Props) {
   const rentalRight = propertyRentalRight(property.rentalRight, property.specialNote);
+  const [visited, setVisited] = useState(["overview"]);
+  const ownerInfo = property.ownerType ? [
+    property.ownerType === "foretag" ? "Företag" : "Privatperson",
+    rentalRight ? propertyRentalRightLabel(rentalRight) : property.rentalRight === "okand" ? "Uthyrningsform ej angiven" : property.ownerArrangement === "formedlare" ? "Förmedlare" : property.ownerArrangement === "direkt" ? "Direkt" : "",
+  ].filter(Boolean).join(" · ") : null;
   const [editing, setEditing] = useState(!!startEditing);
   const [matchOpen, setMatchOpen] = useState(false);
   const [calcOpen, setCalcOpen] = useState(false);
@@ -179,83 +186,84 @@ export function PropertyView({ property, onUpdate, onDelete, startEditing }: Pro
         onClose={() => setMatchOpen(false)}
       />
 
-      <Card className="rounded-xl shadow-none">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-5">
-          <CardTitle className="text-base">Bostaden i korthet</CardTitle>
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            Status
-            <select
-              value={property.status ?? ""}
-              onChange={async (event) => {
-                try {
-                  await onUpdate({ status: event.target.value });
-                  toast({ title: "Status sparad" });
-                } catch {
-                  /* feltoast visas av onUpdate */
-                }
-              }}
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {!STATUSES.some((status) => status.value === property.status) && (
-                <option value={property.status ?? ""}>{property.status || "Ej angiven"}</option>
-              )}
-              {STATUSES.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}
-            </select>
-          </label>
-        </CardHeader>
-        <CardContent className="px-5 pb-5">
-          <dl className="grid grid-cols-2 gap-x-5 gap-y-4 border-t pt-4 sm:grid-cols-4">
-            <SummaryStat label="Sovrum" value={property.bedrooms?.toString()} />
-            <SummaryStat label="Separata bäddar" value={property.beds?.toString()} />
-            <SummaryStat label="Yta" value={property.squareMeters != null ? `${property.squareMeters.toLocaleString("sv-SE")} m²` : null} />
-            <SummaryStat label="Badrum" value={property.bathrooms?.toString()} />
-            <SummaryStat label={property.status === "rented" ? "Angivet ledigdatum" : "Tillgänglig från"} value={property.moveInFrom} />
-            <SummaryStat label="Tillgänglig till" value={property.availableTo} />
-            {property.status === "rented" && reviewDate && <SummaryStat label="Kontrollera tillgänglighet" value={reviewDate} />}
-            <SummaryStat label="Vi hyr för" value={property.rentIn != null ? `${property.rentIn.toLocaleString("sv-SE")} kr/mån` : null} />
-            <SummaryStat label="Vi hyr ut för" value={property.rentOut != null ? `${property.rentOut.toLocaleString("sv-SE")} kr/mån` : null} />
-          </dl>
-          {property.status === "rented" && !reviewDate && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-3 text-xs text-muted-foreground">
-              <span>Ingen tillgänglighetskontroll är planerad.</span>
-              <Button size="sm" variant="outline" disabled={startingReview} onClick={startRentalReview}>Planera kontroll</Button>
-            </div>
-          )}
-          {intake && (
-            <div className="mt-4 border-t pt-3 text-sm" aria-label="Uppföljning av bostadsintag">
-              <h3 className="font-medium">Bostadsintag via {intake.source === "hus" ? "HyrUtSmart" : "StayOnSite"}</h3>
-              {intake.status === "checking" && <p className="text-muted-foreground">Första kontrollen är planerad.</p>}
-              {intake.status === "ready" && <p className="text-muted-foreground">Underlag klart för matchning</p>}
-              {intake.status === "paused" && <p className="text-muted-foreground">Pausad medan bostaden är av marknaden</p>}
-              {intake.missing.length > 0 && (
-                <ul className="my-1 list-disc pl-4">
-                  {intake.missing.map((label) => <li key={label}>{label}</li>)}
-                </ul>
-              )}
-              {intake.nextFollowUpOn && <p className="text-muted-foreground">Nästa uppföljning <time dateTime={intake.nextFollowUpOn}>{intake.nextFollowUpOn}</time></p>}
-            </div>
-          )}
-          {unspecified.length > 0 && (
-            <details className="mt-4 border-t pt-3 text-sm">
-              <summary className="cursor-pointer font-medium text-muted-foreground">Uppgifter att kontrollera ({unspecified.length})</summary>
-              <p className="mt-2 text-xs text-muted-foreground">Komplettera när uppgifterna behövs. Publicering kräver medgivande.</p>
-              <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                {unspecified.map((label) => <li key={label}>{label}</li>)}
-              </ul>
-            </details>
-          )}
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,26rem),1fr))] items-start gap-5">
-        <div className="order-2 flex min-w-0 flex-col gap-5 md:order-1">
-          <PropertyContentReview property={property} />
-
+      <Tabs key={property.id} defaultValue="overview" onValueChange={tab => setVisited(v => v.includes(tab) ? v : [...v, tab])}>
+        <TabsList aria-label={t("crm.day.homes")} className="grid h-auto w-full grid-cols-2 sm:flex sm:flex-wrap">
+          <TabsTrigger className="min-h-11 flex-1" value="overview">{t("crm.day.overview")}</TabsTrigger>
+          <TabsTrigger className="min-h-11 flex-1" value="photos">{t("crm.day.photos")} {propertyImages && `(${propertyImages.length})`}</TabsTrigger>
+          <TabsTrigger className="min-h-11 flex-1 whitespace-normal" value="owner">{t("crm.day.ownerHistory")}</TabsTrigger>
+          <TabsTrigger className="min-h-11 flex-1" value="publish">{t("crm.day.publish")}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="overview" forceMount className="mt-4 flex flex-col gap-4 data-[state=inactive]:hidden">
           <Card className="rounded-xl shadow-none">
-            <CardHeader className="px-5 pb-3 pt-5"><CardTitle className="text-base">Publicering</CardTitle></CardHeader>
-            <CardContent className="px-5 pb-5"><PropertyPublicControls property={property} onUpdate={onUpdate} /></CardContent>
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-5">
+              <CardTitle className="text-base">Bostaden i korthet</CardTitle>
+              <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                Status
+                <select
+                  value={property.status ?? ""}
+                  onChange={async (event) => {
+                    try {
+                      await onUpdate({ status: event.target.value });
+                      toast({ title: "Status sparad" });
+                    } catch {
+                      /* feltoast visas av onUpdate */
+                    }
+                  }}
+                  className="h-9 rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {!STATUSES.some((status) => status.value === property.status) && (
+                    <option value={property.status ?? ""}>{property.status || "Ej angiven"}</option>
+                  )}
+                  {STATUSES.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}
+                </select>
+              </label>
+            </CardHeader>
+            <CardContent className="px-5 pb-5">
+              <dl className="grid grid-cols-2 gap-x-5 gap-y-4 border-t pt-4 sm:grid-cols-4">
+                <SummaryStat label="Sovrum" value={property.bedrooms?.toString()} />
+                <SummaryStat label="Separata bäddar" value={property.beds?.toString()} />
+                <SummaryStat label="Yta" value={property.squareMeters != null ? `${property.squareMeters.toLocaleString("sv-SE")} m²` : null} />
+                <SummaryStat label="Badrum" value={property.bathrooms?.toString()} />
+                <SummaryStat label={property.status === "rented" ? "Angivet ledigdatum" : "Tillgänglig från"} value={property.moveInFrom} />
+                <SummaryStat label="Tillgänglig till" value={property.availableTo} />
+                {property.status === "rented" && reviewDate && <SummaryStat label="Kontrollera tillgänglighet" value={reviewDate} />}
+                <SummaryStat label="Vi hyr för" value={property.rentIn != null ? `${property.rentIn.toLocaleString("sv-SE")} kr/mån` : null} />
+                <SummaryStat label="Vi hyr ut för" value={property.rentOut != null ? `${property.rentOut.toLocaleString("sv-SE")} kr/mån` : null} />
+              </dl>
+              {property.status === "rented" && !reviewDate && (
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-3 text-xs text-muted-foreground">
+                  <span>Ingen tillgänglighetskontroll är planerad.</span>
+                  <Button size="sm" variant="outline" disabled={startingReview} onClick={startRentalReview}>Planera kontroll</Button>
+                </div>
+              )}
+              {intake && (
+                <div className="mt-4 border-t pt-3 text-sm" aria-label="Uppföljning av bostadsintag">
+                  <h3 className="font-medium">Bostadsintag via {intake.source === "hus" ? "HyrUtSmart" : "StayOnSite"}</h3>
+                  {intake.status === "checking" && <p className="text-muted-foreground">Första kontrollen är planerad.</p>}
+                  {intake.status === "ready" && <p className="text-muted-foreground">Underlag klart för matchning</p>}
+                  {intake.status === "paused" && <p className="text-muted-foreground">Pausad medan bostaden är av marknaden</p>}
+                  {intake.missing.length > 0 && (
+                    <ul className="my-1 list-disc pl-4">
+                      {intake.missing.map((label) => <li key={label}>{label}</li>)}
+                    </ul>
+                  )}
+                  {intake.nextFollowUpOn && <p className="text-muted-foreground">Nästa uppföljning <time dateTime={intake.nextFollowUpOn}>{intake.nextFollowUpOn}</time></p>}
+                </div>
+              )}
+              {unspecified.length > 0 && (
+                <details className="mt-4 border-t pt-3 text-sm">
+                  <summary className="cursor-pointer font-medium text-muted-foreground">Uppgifter att kontrollera ({unspecified.length})</summary>
+                  <p className="mt-2 text-xs text-muted-foreground">Komplettera när uppgifterna behövs. Publicering kräver medgivande.</p>
+                  <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                    {unspecified.map((label) => <li key={label}>{label}</li>)}
+                  </ul>
+                </details>
+              )}
+            </CardContent>
           </Card>
 
+
+          {ownerInfo && <p className="text-sm text-muted-foreground">{[property.ownerName, ownerInfo].filter(Boolean).join(" · ")}</p>}
           <Card className="rounded-xl shadow-none">
             <CardHeader className="px-5 pb-3 pt-5"><CardTitle className="text-base">Utrustning</CardTitle></CardHeader>
             <CardContent className="flex flex-col gap-5 px-5 pb-5">
@@ -301,21 +309,33 @@ export function PropertyView({ property, onUpdate, onDelete, startEditing }: Pro
               </CardContent>
             </Card>
           )}
-
+          <Card className="rounded-xl shadow-none">
+            <CardHeader className="px-5 pb-3 pt-5"><CardTitle className="text-base">Externa länkar</CardTitle></CardHeader>
+            <CardContent className="flex flex-col gap-2 px-5 pb-5">
+              {links.map((url) => (
+                <div key={url} className="flex items-center gap-2 text-sm">
+                  <a href={url} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate text-primary-600 hover:underline">{url}</a>
+                  <button onClick={() => removeLink(url)} className="flex size-8 items-center justify-center rounded text-muted-foreground hover:bg-red-50 hover:text-red-700" aria-label="Ta bort länk" title="Ta bort länk"><X className="size-4" /></button>
+                </div>
+              ))}
+              <div className="flex items-center gap-2">
+                <input value={newLink} onChange={(e) => setNewLink(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addLink(); } }} placeholder="Klistra in länk (Airbnb, Qasa, Booking…)" aria-label="Extern länk" className="min-w-0 flex-1 rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500" />
+                <Button variant="outline" size="sm" onClick={addLink} disabled={!newLink.trim()}><Plus data-icon="inline-start" /> Lägg till</Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="photos" forceMount={visited.includes("photos") ? true : undefined} className="mt-4 data-[state=inactive]:hidden">
           <Card className="rounded-xl shadow-none">
             <CardContent className="p-5"><PropertyImages propertyId={property.id} /></CardContent>
           </Card>
-        </div>
-
-        <div className="order-1 flex min-w-0 flex-col gap-5 md:order-2">
+        </TabsContent>
+        <TabsContent value="owner" forceMount={visited.includes("owner") ? true : undefined} className="mt-4 flex flex-col gap-4 data-[state=inactive]:hidden">
           <Card className="rounded-xl shadow-none">
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-5">
               <div>
                 <CardTitle className="text-base">Uthyrare</CardTitle>
-                {property.ownerType && <p className="mt-1 text-xs text-muted-foreground">
-                  {property.ownerType === "foretag" ? "Företag" : "Privatperson"}
-                  {rentalRight ? ` · ${propertyRentalRightLabel(rentalRight)}` : property.rentalRight === "okand" ? " · Uthyrningsform ej angiven" : property.ownerArrangement === "formedlare" ? " · Förmedlare" : property.ownerArrangement === "direkt" ? " · Direkt" : ""}
-                </p>}
+                {ownerInfo && <p className="mt-1 text-xs text-muted-foreground">{ownerInfo}</p>}
               </div>
               <div className="min-w-0 max-w-full [&>div]:flex-wrap">
                 <RatingControl
@@ -359,24 +379,16 @@ export function PropertyView({ property, onUpdate, onDelete, startEditing }: Pro
               <CardContent className="p-5"><EmailThread ownerId={property.ownerId} propertyId={property.id} defaultTo={property.ownerEmail ?? undefined} /></CardContent>
             </Card>
           )}
+        </TabsContent>
+        <TabsContent value="publish" forceMount={visited.includes("publish") ? true : undefined} className="mt-4 flex flex-col gap-4 data-[state=inactive]:hidden">
+          <PropertyContentReview property={property} />
 
           <Card className="rounded-xl shadow-none">
-            <CardHeader className="px-5 pb-3 pt-5"><CardTitle className="text-base">Externa länkar</CardTitle></CardHeader>
-            <CardContent className="flex flex-col gap-2 px-5 pb-5">
-              {links.map((url) => (
-                <div key={url} className="flex items-center gap-2 text-sm">
-                  <a href={url} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate text-primary-600 hover:underline">{url}</a>
-                  <button onClick={() => removeLink(url)} className="flex size-8 items-center justify-center rounded text-muted-foreground hover:bg-red-50 hover:text-red-700" aria-label="Ta bort länk" title="Ta bort länk"><X className="size-4" /></button>
-                </div>
-              ))}
-              <div className="flex items-center gap-2">
-                <input value={newLink} onChange={(e) => setNewLink(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addLink(); } }} placeholder="Klistra in länk (Airbnb, Qasa, Booking…)" aria-label="Extern länk" className="min-w-0 flex-1 rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500" />
-                <Button variant="outline" size="sm" onClick={addLink} disabled={!newLink.trim()}><Plus data-icon="inline-start" /> Lägg till</Button>
-              </div>
-            </CardContent>
+            <CardHeader className="px-5 pb-3 pt-5"><CardTitle className="text-base">Publicering</CardTitle></CardHeader>
+            <CardContent className="px-5 pb-5"><PropertyPublicControls property={property} onUpdate={onUpdate} /></CardContent>
           </Card>
-        </div>
-      </div>
+        </TabsContent>
+      </Tabs>
 
       {onDelete && (
         <div className="border-t pt-4 flex items-center justify-between gap-3">
@@ -466,4 +478,3 @@ function OwnerObjectLinks({ ownerId, currentPropertyId }: { ownerId: string; cur
     </div>
   );
 }
-

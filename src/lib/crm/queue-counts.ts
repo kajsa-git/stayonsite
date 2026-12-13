@@ -4,9 +4,11 @@ import { and, eq, gte, inArray, isNotNull, isNull, lte, or } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { addDaysYmd, todayStockholm } from "./date";
 import { db as defaultDb } from "./db";
-import { hasSignedMoveInContract } from "./move-checklists";
+import { listDayRequests } from "./day-requests";
+import { ensureRequestFollowUps } from "./request-follow-ups";
 import * as schema from "./schema";
-import { companies, inboxMessages, outboxMessages, requests } from "./schema";
+import { companies, inboxMessages, outboxMessages, requests, requestFollowUps } from "./schema";
+import { dueRentalReviews } from "./rental-review";
 import { dueLandlordReminders } from "./landlord-day-queue";
 
 type DB = LibSQLDatabase<typeof schema>;
@@ -31,28 +33,13 @@ export async function computeQueueCounts(opts?: { db?: DB; today?: string; actor
   // Markör-fönster: flyttar den närmaste veckan (overdue räknas också).
   const horizon = addDaysYmd(today, 7);
 
-  const [followUps, openWithoutFollowUpRows, wonRows, landlordReminders, moveRows, unreadReplies, draftRows, renewalRows] = await Promise.all([
+  await ensureRequestFollowUps(db);
+  const [followUps, cases, landlordReminders, reviews, moveRows, unreadReplies, draftRows, renewalRows] = await Promise.all([
     db.select({ id: companies.id }).from(companies).where(lte(companies.followUpDate, today)),
 
-    // Öppna uppdrag: företag med incoming/matching + followUpDate IS NULL
-    db
-      .selectDistinct({ companyId: requests.companyId })
-      .from(requests)
-      .innerJoin(companies, eq(requests.companyId, companies.id))
-      .where(
-        and(
-          inArray(requests.status, ["incoming", "matching"]),
-          isNull(companies.followUpDate),
-        ),
-      ),
-
-    // Avtal/Ska faktureras: won-förfrågningar delas på signerat skarpt avtal.
-    db
-      .select({ companyId: requests.companyId, moveInChecklist: requests.moveInChecklist })
-      .from(requests)
-      .where(eq(requests.status, "won")),
-
+    listDayRequests(db, today),
     dueLandlordReminders(db, today, opts?.actorId),
+    dueRentalReviews(db, today),
 
     // In-/avflyttningar att hantera: aktiva uppdrag med datum.
     db
@@ -76,7 +63,7 @@ export async function computeQueueCounts(opts?: { db?: DB; today?: string; actor
     db
       .select({ companyId: requests.companyId })
       .from(requests)
-      .innerJoin(companies, eq(requests.companyId, companies.id))
+      .leftJoin(requestFollowUps, eq(requestFollowUps.requestId, requests.id))
       .where(
         and(
           inArray(requests.status, ["won", "invoiced"]),
@@ -84,21 +71,14 @@ export async function computeQueueCounts(opts?: { db?: DB; today?: string; actor
           gte(requests.endDate, addDaysYmd(today, -7)),
           lte(requests.endDate, addDaysYmd(today, 30)),
           or(isNull(requests.endDateOngoing), eq(requests.endDateOngoing, false)),
-          or(isNull(companies.followUpDate), lte(companies.followUpDate, today)),
+          or(isNull(requestFollowUps.followUpDate), lte(requestFollowUps.followUpDate, today)),
           isNull(requests.renewalDismissedAt),
           isNull(requests.moveOutDoneAt),
         ),
       ),
   ]);
 
-  const agreementCompanies = new Set<string>();
-  const toInvoiceCompanies = new Set<string>();
-  for (const r of wonRows) {
-    if (hasSignedMoveInContract(r.moveInChecklist)) toInvoiceCompanies.add(r.companyId);
-    else agreementCompanies.add(r.companyId);
-  }
-
-  // Ohanterade in-/avflyttningar inom 3 dagar (förfallna räknas också): ej klarmarkerade.
+  // Ohanterade in-/avflyttningar inom 7 dagar (förfallna räknas också): ej klarmarkerade.
   let moveSchedule = 0;
   for (const r of moveRows) {
     if (r.startDate && !r.moveInDoneAt && r.startDate <= horizon) moveSchedule++;
@@ -106,11 +86,11 @@ export async function computeQueueCounts(opts?: { db?: DB; today?: string; actor
   }
 
   return {
-    followUps: followUps.length,
-    openWithoutFollowUp: openWithoutFollowUpRows.length,
-    agreements: agreementCompanies.size,
-    toInvoice: toInvoiceCompanies.size,
-    chaseLandlords: landlordReminders.filter((row) => row.kind !== "waiting").length,
+    followUps: followUps.length + cases.filter(r => r.group === "followUps").length,
+    openWithoutFollowUp: cases.filter(r => r.group === "openWithoutFollowUp").length,
+    agreements: cases.filter(r => r.group === "agreements").length,
+    toInvoice: cases.filter(r => r.group === "toInvoice").length,
+    chaseLandlords: landlordReminders.filter((row) => row.kind !== "waiting").length + reviews.length,
     moveSchedule,
     replies: unreadReplies.length,
     drafts: draftRows.length,

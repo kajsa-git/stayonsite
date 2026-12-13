@@ -199,6 +199,15 @@ export const requests = sqliteTable("crm_requests", {
   index("crm_requests_status_changed_at_idx").on(t.statusChangedAt),
 ]);
 
+export const requestFollowUps = sqliteTable("crm_request_follow_ups", {
+  requestId: text("request_id").primaryKey().references(() => requests.id, { onDelete: "cascade" }),
+  followUpDate: text("follow_up_date").notNull(),
+  followUpTime: text("follow_up_time"),
+  followUpReason: text("follow_up_reason").notNull(),
+  source: text("source", { enum: ["manual", "intake", "qualification", "offer"] }).notNull().default("manual"),
+  revision: text("revision").notNull(),
+});
+
 export const properties = sqliteTable("crm_properties", {
   id: text("id").primaryKey(),
   ownerId: text("owner_id").references(() => owners.id, { onDelete: "set null" }),

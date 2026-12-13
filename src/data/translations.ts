@@ -1,3 +1,4 @@
+import { crmTranslations } from "./crm-translations";
 import { billingTranslations } from "./billing-translations";
 import { blogTranslations } from './blog-translations';
 import { datacenterTranslations } from './datacenter-translations';
@@ -20,6 +21,7 @@ export type TranslationKey =
   | keyof typeof cityGuideTranslations.sv
   | keyof typeof projectHousingTranslations.sv
   | keyof typeof billingTranslations.sv
+  | keyof typeof crmTranslations.sv
   | "crm.companyTable.city"
   | "crm.companyTable.persons"
   | "crm.companyTable.beds"
@@ -491,6 +493,7 @@ export const translations: Record<
 > = {
   sv: {
     ...billingTranslations.sv,
+    ...crmTranslations.sv,
     ...blogTranslations.sv,
     ...datacenterTranslations.sv,
     ...cityGuideTranslations.sv,
@@ -1075,6 +1078,7 @@ export const translations: Record<
   },
   en: {
     ...billingTranslations.en,
+    ...crmTranslations.en,
     ...blogTranslations.en,
     ...datacenterTranslations.en,
     ...cityGuideTranslations.en,
@@ -1663,6 +1667,7 @@ export const translations: Record<
   },
   pl: {
     ...billingTranslations.pl,
+    ...crmTranslations.pl,
     ...blogTranslations.pl,
     ...datacenterTranslations.pl,
     ...cityGuideTranslations.pl,

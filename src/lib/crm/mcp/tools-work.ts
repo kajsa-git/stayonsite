@@ -48,7 +48,7 @@ export function registerWorkTools(server: McpServer, opts?: { db?: DB }) {
     {
       title: "Work queue items",
       description:
-        "Company items in a work queue: followups (kundernas återkomster), incoming (nya förfrågningar), " +
+        "One entry per request or company-wide reminder in a work queue: followups (kundernas återkomster), incoming (nya förfrågningar), " +
         `matching (pågående matchning), agreement (avtal) or won (att fakturera). For rented properties due for checking use crm_rental_reviews_due. ${BASE_URL_NOTE}`,
       inputSchema: {
         queue: z.enum(VALID_QUEUES),
@@ -58,7 +58,7 @@ export function registerWorkTools(server: McpServer, opts?: { db?: DB }) {
     async ({ queue, limit }) => {
       const items = await fetchQueueItems(queue, { db: opts?.db });
       return jsonContent(
-        items.slice(0, clampLimit(limit, 30, 100)).map((i) => ({ ...i, crmUrl: crmRoute.company(i.companyId) })),
+        items.slice(0, clampLimit(limit, 30, 100)).map((i) => ({ ...i, crmUrl: crmRoute.company(i.companyId) + (i.requestId ? `?request=${encodeURIComponent(i.requestId)}` : "?scope=company") })),
       );
     },
   );
@@ -102,7 +102,7 @@ export function registerWorkTools(server: McpServer, opts?: { db?: DB }) {
     },
     async ({ q, limit }) => {
       const rows = await listOpenRequests({ q, limit: clampLimit(limit, 25, 50), db: opts?.db });
-      return jsonContent(rows.map((r) => ({ ...r, crmUrl: crmRoute.company(r.companyId) })));
+      return jsonContent(rows.map((r) => ({ ...r, crmUrl: `${crmRoute.company(r.companyId)}?request=${encodeURIComponent(r.id)}` })));
     },
   );
 }

@@ -4,12 +4,13 @@ import { useGlobalSearch } from "@/components/crm/search/GlobalSearch";
 import { useQueueCounts } from "@/hooks/crm/useQueueCounts";
 import { type RecentItem, useRecent } from "@/lib/crm/recent";
 import { AnimatePresence, motion } from "framer-motion";
-import { LogOut, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { t } from "@/data/crm-translations";
+import { ChevronDown, Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ALL_NAV_ITEMS, GUIDE_ITEM, isNavActive, NAV_GROUPS, type NavItem, RECENT_ICON } from "./nav";
+import { ALL_NAV_ITEMS, GUIDE_ITEM, isNavActive, PRIMARY_NAV, MORE_NAV, type NavItem, RECENT_ICON } from "./nav";
 
 const COLLAPSED_KEY = "crm.sidebar.collapsed";
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -21,6 +22,8 @@ export function Sidebar() {
   const { data: session } = useSession();
   const recent = useRecent();
   const [collapsed, setCollapsed] = useState(false);
+  const [showMore, setShowMore] = useState(false);
+  const moreActive = MORE_NAV.some(item => isNavActive(item, pathname));
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -89,29 +92,26 @@ export function Sidebar() {
         </div>
 
         <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-3" aria-label="Huvudmeny">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.label} className="mt-4">
-              {collapsed ? (
-                <div className="mx-auto mb-2 h-px w-6 bg-nordic-200" />
-              ) : (
-                <div className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-nordic-500/80">
-                  {group.label}
-                </div>
-              )}
-              <ul className="space-y-0.5">
-                {group.items.map((item) => (
-                  <li key={item.href}>
-                    <SidebarLink
-                      item={item}
-                      active={isNavActive(item, pathname)}
-                      collapsed={collapsed}
-                      badge={item.badge ? counts[item.badge] : 0}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <ul className="mt-4 flex flex-col gap-1">
+            {PRIMARY_NAV.map(item => (
+              <li key={item.href}>
+                <SidebarLink item={item} active={isNavActive(item, pathname)} collapsed={collapsed} badge={0} />
+              </li>
+            ))}
+          </ul>
+          <button type="button" aria-expanded={showMore} aria-controls="crm-more" aria-label={t("crm.day.more")}
+            className={`mt-1 flex min-h-11 w-full items-center gap-2.5 rounded-lg text-sm hover:bg-muted ${collapsed ? "justify-center" : "px-2.5"} ${moreActive ? "font-semibold bg-muted" : ""}`}
+            onClick={() => setShowMore(v => !v)}>
+            <Ellipsis className="size-4" />
+            {!collapsed && <>{t("crm.day.more")}<ChevronDown className={`ml-auto size-4 ${showMore ? "rotate-180" : ""}`} /></>}
+          </button>
+          <ul id="crm-more" hidden={!showMore}>
+            {MORE_NAV.map(item => (
+              <li key={item.href}>
+                <SidebarLink item={item} active={isNavActive(item, pathname)} collapsed={collapsed} badge={item.badge ? counts[item.badge] : 0} />
+              </li>
+            ))}
+          </ul>
 
           {!collapsed && recent.length > 0 && (
             <div className="mt-5">
@@ -156,7 +156,7 @@ function SidebarLink({ item, active, collapsed, badge }: { item: NavItem; active
       href={item.href}
       aria-current={active ? "page" : undefined}
       title={collapsed ? `${item.label} (g ${item.key})` : `Kortkommando: g ${item.key}`}
-      className={`group relative flex h-9 items-center gap-2.5 rounded-lg text-sm transition-colors ${
+      className={`group relative flex min-h-11 items-center gap-2.5 rounded-lg text-sm transition-colors ${
         collapsed ? "justify-center" : "px-2.5"
       } ${active ? "font-semibold text-nordic-900" : "text-nordic-800/80 hover:bg-nordic-100/70 hover:text-nordic-900"}`}
     >

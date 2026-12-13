@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "./schema";
+import { ensureRequestFollowUps } from "./request-follow-ups";
 import { husPublicationSmsId } from "./hus-publication";
 import { intakePublicationId } from "./intake-publication-sms";
 import { LANDLORD_SMS_SOURCE } from "./landlord-sms-source";
@@ -72,6 +73,8 @@ export async function deleteCompanyDeep(tx: Tx, companyId: string): Promise<void
     .where(eq(requests.companyId, companyId));
   const reqIds = reqRows.map((r) => r.id);
   if (reqIds.length) {
+    await ensureRequestFollowUps(tx);
+    await tx.delete(schema.requestFollowUps).where(inArray(schema.requestFollowUps.requestId, reqIds));
     await tx.delete(matches).where(inArray(matches.requestId, reqIds));
     await tx.delete(matchEvents).where(inArray(matchEvents.requestId, reqIds));
     await tx.delete(shareLinks).where(inArray(shareLinks.requestId, reqIds));
@@ -89,6 +92,8 @@ export async function deleteCompanyDeep(tx: Tx, companyId: string): Promise<void
 // Förfrågan → dess matchningar, delningslänkar och avtalsgodkännanden.
 // ownerOutreach.requestId nollställs.
 export async function deleteRequestDeep(tx: Tx, requestId: string): Promise<void> {
+  await ensureRequestFollowUps(tx);
+  await tx.delete(schema.requestFollowUps).where(eq(schema.requestFollowUps.requestId, requestId));
   await tx.delete(matches).where(eq(matches.requestId, requestId));
   await tx.delete(matchEvents).where(eq(matchEvents.requestId, requestId));
   await tx.delete(shareLinks).where(eq(shareLinks.requestId, requestId));

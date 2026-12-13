@@ -1,3 +1,4 @@
+import { remindRequest } from "./request-follow-ups";
 import { Resend } from "resend";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
@@ -362,14 +363,13 @@ export async function sendCorporateQualificationEmail(args: {
       // Speed to lead: en ny förfrågan ska synas i Återkomster direkt, så att
       // Kajsa kan ringa medan kvalificeringsmejlet väntar på svar. Hon bokar
       // själv nästa återkomst efter samtalet.
-      await tx.update(companies).set({
-        followUpDate: todayStockholm(),
-        followUpReason: stateStatus === "complete"
+      await remindRequest(tx, request.id, {
+        date: todayStockholm(),
+        reason: stateStatus === "complete"
           ? `Projektbrief inkommet ${requestRef} – granska och ring`
           : `Ny förfrågan ${requestRef} – ring direkt (kvalificeringsmejl skickat)`,
-        followUpTime: timeStockholm(),
-        updatedAt: now,
-      }).where(eq(companies.id, company.id));
+        time: timeStockholm(),
+      }, "qualification");
     });
     return { sent: true, provider };
   } catch (error) {
@@ -387,12 +387,11 @@ export async function sendCorporateQualificationEmail(args: {
       content: `Automatiskt kvalificeringsmejl kunde inte skickas för förfrågan #${request.requestNumber ?? request.id}. Manuell uppföljning krävs. Fel: ${message.slice(0, 300)}`,
       source: "crm",
     });
-    await db.update(companies).set({
-      followUpDate: todayStockholm(),
-      followUpReason: "Kvalificeringsmejl misslyckades – skicka manuellt",
-      followUpTime: "09:00",
-      updatedAt: new Date().toISOString(),
-    }).where(eq(companies.id, company.id));
+    await remindRequest(db, request.id, {
+      date: todayStockholm(),
+      reason: "Kvalificeringsmejl misslyckades – skicka manuellt",
+      time: "09:00",
+    }, "qualification");
     return { sent: false, error: message };
   }
 }
@@ -575,10 +574,10 @@ async function processQualificationReply(
       lastError: null,
       updatedAt: now,
     }).where(eq(requestQualifications.requestId, state.requestId));
-    await tx.update(companies).set({
-      followUpDate: slot.date,
-      followUpTime: slot.time,
-      followUpReason: privateCustomer
+    await remindRequest(tx, state.requestId, {
+      date: slot.date,
+      time: slot.time,
+      reason: privateCustomer
         ? privateReplyDelivery
           ? "Privatkund – svarat, granska/avsluta"
           : "Privatkund – autosvar misslyckades, svara manuellt"
@@ -587,8 +586,7 @@ async function processQualificationReply(
         : complete
           ? "Kvalificeringssvar inkommet – granska/matcha"
           : "Kvalificeringssvar ofullständigt – följ upp",
-      updatedAt: now,
-    }).where(eq(companies.id, state.companyId));
+    }, "qualification");
   });
   return status;
 }

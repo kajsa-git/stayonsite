@@ -19,7 +19,7 @@ import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { sv } from "date-fns/locale";
 import { ArrowRight, Check, LogIn, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useSWR from "swr";
 import { crmErrorMessage, swrFetcher } from "@/lib/crm/fetcher";
 
@@ -45,7 +45,7 @@ interface MoveItem {
   } | null>;
 }
 
-interface MoveData {
+export interface MoveData {
   moveIns: MoveItem[];
   moveOuts: MoveItem[];
 }
@@ -57,6 +57,10 @@ export function MoveScheduleView() {
   const { data, mutate, isLoading, error } = useSWR<MoveData>("/api/crm/move-schedule", fetcher, {
     refreshInterval: 30000,
   });
+  const ready = !!data;
+  useEffect(() => {
+    if (ready && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "center" });
+  }, [ready]);
   const moveIns = data?.moveIns ?? [];
   const moveOuts = data?.moveOuts ?? [];
 
@@ -324,7 +328,7 @@ function MoveCard({
       : "bg-nordic-100 text-nordic-700";
 
   return (
-    <div className={`rounded-lg border bg-white ${within || overdue ? "border-amber-300" : "border-border"}`}>
+    <div id={`${kind}-${item.requestId}`} className={`rounded-lg border bg-white ${within || overdue ? "border-amber-300" : "border-border"}`}>
       <div className="p-4 pb-2">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">

@@ -4,6 +4,7 @@
 // lista, en rad per nummer. Klicka på raden för att läsa, svara och fatta ett beslut.
 // Ett svar är ingen egen etapp — varje beslut landar i funneln (ny återkomst, till
 // avtal, ny förfrågan) och prickar samtidigt av personens meddelanden.
+import { t } from "@/data/crm-translations";
 import { toast } from "@/components/ui/use-toast";
 import { crmErrorMessage, crmFetchJson } from "@/lib/crm/fetcher";
 import { formatPhoneSv } from "@/lib/crm/phone-links";
@@ -31,21 +32,24 @@ function displayName(g: ReplyGroup): string {
 }
 
 export interface ReplyInboxProps {
+  focused?: boolean;
+  projects?: { id: string; city?: string | null; requestNumber: number | null }[];
   data: ReplyInboxData | undefined;
   onChanged: () => unknown;
   error?: unknown;
   onRefresh: () => Promise<unknown>;
   /** Ligger företaget i en kolumn idag med en förfrågan som kan gå till avtal? */
   canMarkWon: (companyId: string) => boolean;
-  onMarkWon: (companyId: string) => void;
-  onCompanyFollowUp: (companyId: string, days: number) => Promise<void>;
+  onMarkWon: (companyId: string) => void | Promise<void>;
+  onCompanyFollowUp: (companyId: string, days: number, requestId?: string) => Promise<void>;
   onOwnerFollowUp: (ownerId: string, days: number) => Promise<void>;
   onCreateRequest: (companyId: string) => Promise<void>;
 }
 
-export function ReplyInbox({ data, onChanged, error, onRefresh, canMarkWon, onMarkWon, onCompanyFollowUp, onOwnerFollowUp, onCreateRequest }: ReplyInboxProps) {
+export function ReplyInbox({ data, focused, projects = [], onChanged, error, onRefresh, canMarkWon, onMarkWon, onCompanyFollowUp, onOwnerFollowUp, onCreateRequest }: ReplyInboxProps) {
   const router = useRouter();
   const groups = data?.groups ?? [];
+  const [projectId, setProjectId] = useState("");
   const [collapsed, setCollapsed] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -59,11 +63,11 @@ export function ReplyInbox({ data, onChanged, error, onRefresh, canMarkWon, onMa
 
   useEffect(() => {
     try {
-      if (localStorage.getItem("crm_replies_collapsed") === "1") setCollapsed(true);
+      if (!focused && localStorage.getItem("crm_replies_collapsed") === "1") setCollapsed(true);
     } catch {
       /* lagring kan vara blockerad */
     }
-  }, []);
+  }, [focused]);
   function toggleCollapsed() {
     setCollapsed((prev) => {
       const next = !prev;
@@ -142,14 +146,14 @@ export function ReplyInbox({ data, onChanged, error, onRefresh, canMarkWon, onMa
     }
   }
 
-  const btn = "text-[11px] px-2 py-0.5 rounded border border-input bg-white text-muted-foreground hover:bg-nordic-100 disabled:opacity-40 transition-colors";
-  const btnPrimary = "text-[11px] px-2 py-0.5 rounded border border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100 font-semibold disabled:opacity-40 transition-colors";
-  const btnDecision = "text-[11px] px-2 py-0.5 rounded border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 font-medium disabled:opacity-40 transition-colors";
+  const btn = "min-h-10 text-xs px-2 py-0.5 rounded border border-input bg-white text-muted-foreground hover:bg-nordic-100 disabled:opacity-40 transition-colors";
+  const btnPrimary = "min-h-10 text-xs px-2 py-0.5 rounded border border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100 font-semibold disabled:opacity-40 transition-colors";
+  const btnDecision = "min-h-10 text-xs px-2 py-0.5 rounded border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 font-medium disabled:opacity-40 transition-colors";
   const visible = showAll ? groups : groups.slice(0, VISIBLE_ROWS);
 
   return (
-    <div className="mb-6 rounded-xl border border-blue-200 bg-blue-50/40 p-4">
-      <div className="flex items-center gap-2">
+    <div className={focused ? "min-w-0" : "mb-6 rounded-xl border border-blue-200 bg-blue-50/40 p-4"}>
+      {!focused && <div className="flex items-center gap-2">
         <button
           onClick={toggleCollapsed}
           className="flex items-center gap-2 min-w-0 flex-1 text-left"
@@ -172,7 +176,7 @@ export function ReplyInbox({ data, onChanged, error, onRefresh, canMarkWon, onMa
         >
           {busy === "refresh" ? "Uppdaterar…" : "Uppdatera"}
         </button>
-      </div>
+      </div>}
 
       {Boolean(error) && (
         <p className="mt-2 text-xs text-destructive" role="alert">
@@ -182,14 +186,16 @@ export function ReplyInbox({ data, onChanged, error, onRefresh, canMarkWon, onMa
       <div className={collapsed ? "hidden" : "mt-3"}>
         <div className="rounded-lg border bg-white divide-y overflow-hidden">
           {visible.map((g) => {
-            const open = expanded === g.key;
+            const open = focused || expanded === g.key;
+            const project = projects.length === 1 ? projects[0].id : projects.find(r => r.id === projectId)?.id;
             const smsPending = g.sms.find((s) => s.replyStatus?.status === "queued" || s.replyStatus?.status === "sending");
             const smsFailed = g.sms.find((s) => s.replyStatus?.status === "failed");
             const isBusy = busy === g.key;
             return (
               <div key={g.key} className={open ? "bg-nordic-50/40" : undefined}>
                 <button
-                  className="w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-nordic-50 transition-colors"
+                  hidden={focused}
+                  className={focused ? "hidden" : "w-full text-left px-3 py-2 flex items-center gap-2 hover:bg-nordic-50 transition-colors"}
                   onClick={() => setExpanded(open ? null : g.key)}
                   aria-expanded={open}
                 >
@@ -206,7 +212,7 @@ export function ReplyInbox({ data, onChanged, error, onRefresh, canMarkWon, onMa
                 </button>
 
                 {open && (
-                  <div className="px-3 pb-3 space-y-2">
+                  <div className="p-3 space-y-2">
                     {g.sms.map((s) => (
                       <div key={s.id} className="border-l-2 border-blue-300 pl-3">
                         <div className="text-[11px] text-muted-foreground">💬 SMS · {timeLabel(s.sentAt)}</div>
@@ -274,16 +280,22 @@ export function ReplyInbox({ data, onChanged, error, onRefresh, canMarkWon, onMa
 
                     <div className="flex flex-wrap items-center gap-1">
                       <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mr-1">Beslut</span>
+                      {g.companyId && projects.length > 1 && <select className="min-h-11 max-w-full rounded-md border px-2 text-sm" aria-label={t("crm.day.choose")}
+                        value={projectId} onChange={event => setProjectId(event.target.value)}>
+                        <option value="">{t("crm.day.choose")}</option>
+                        {projects.map(r => <option key={r.id} value={r.id}>#{r.requestNumber} · {r.city}</option>)}
+                      </select>}
+                      {g.companyId && projects.length === 1 && <span className="text-sm">#{projects[0].requestNumber} · {projects[0].city}</span>}
                       {(g.companyId || g.ownerId) &&
                         ([1, 3, 7] as const).map((days) => (
                           <button
                             key={days}
                             className={btnDecision}
-                            disabled={isBusy}
+                            disabled={isBusy || (projects.length > 1 && !project)}
                             onClick={() =>
                               decide(
                                 g,
-                                () => (g.companyId ? onCompanyFollowUp(g.companyId, days) : onOwnerFollowUp(g.ownerId!, days)),
+                                () => (g.companyId ? project ? onCompanyFollowUp(g.companyId, days, project) : onCompanyFollowUp(g.companyId, days) : onOwnerFollowUp(g.ownerId!, days)),
                               )
                             }
                             title="Boka återkomst — kortet dyker upp i Återkomster den dagen"
@@ -295,8 +307,12 @@ export function ReplyInbox({ data, onChanged, error, onRefresh, canMarkWon, onMa
                         <button
                           className="text-[11px] px-2 py-0.5 rounded border border-green-300 bg-green-50 text-green-800 hover:bg-green-100 font-medium disabled:opacity-40 transition-colors"
                           disabled={isBusy}
-                          onClick={() => decide(g, () => onMarkWon(g.companyId!))}
-                          title="Kunden tackar ja — förfrågan går till Avtal (kan ångras på kortet i några sekunder)"
+                          onClick={() => {
+                            if (!focused || window.confirm(`${t("crm.day.confirmWon")} #${projects[0]?.requestNumber} · ${projects[0]?.city ?? g.name}`)) {
+                              void decide(g, () => onMarkWon(g.companyId!));
+                            }
+                          }}
+                          title={t("crm.day.confirmWon")}
                         >
                           Till avtal 🎉
                         </button>

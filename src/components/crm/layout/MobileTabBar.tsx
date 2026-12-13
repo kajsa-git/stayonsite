@@ -4,23 +4,20 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { NewCompanyModal } from "@/components/crm/company/NewCompanyModal";
 import { useQueueCounts } from "@/hooks/crm/useQueueCounts";
 import { ProfitCalculatorDialog } from "@/components/crm/ProfitCalculatorDialog";
-import { BarChart3, BookOpen, Building2, Calculator, CalendarDays, Home, KeyRound, LogOut, type LucideIcon, Menu, Plus, Search, Truck } from "lucide-react";
+import { Calculator, LogOut, type LucideIcon, Menu, Plus } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useRecent } from "@/lib/crm/recent";
-import { RECENT_ICON } from "./nav";
-import { billingTranslations } from "@/data/billing-translations";
+import { MORE_NAV, PRIMARY_NAV, GUIDE_ITEM, RECENT_ICON, isNavActive } from "./nav";
+import { t } from "@/data/crm-translations";
 
 type Tab = { label: string; icon: LucideIcon; href?: string; exact?: boolean; action?: "more" };
 
 const TABS: Tab[] = [
-  { label: "Min dag", icon: CalendarDays, href: "/crm", exact: true },
-  { label: "Objekt", icon: Home, href: "/crm/properties" },
-  { label: "Företag", icon: Building2, href: "/crm/foretag" },
-  { label: "Sök", icon: Search, href: "/crm/sok" },
-  { label: "Mer", icon: Menu, action: "more" },
+  ...PRIMARY_NAV,
+  { label: t("crm.day.more"), icon: Menu, action: "more" },
 ];
 
 // App-lik flikrad i botten, bara på mobil (md:hidden). Skalet renderas i den
@@ -38,8 +35,9 @@ export function MobileTabBar() {
   // Flyttar bor inne i "Mer" → flagga flikens prick när det finns något att hantera.
   const morePending = counts.moveSchedule > 0;
 
-  const isActive = (tab: Tab) =>
-    tab.href ? (tab.exact ? pathname === tab.href : pathname === tab.href || pathname.startsWith(tab.href + "/")) : false;
+  const isActive = (tab: Tab) => tab.action === "more"
+    ? [...MORE_NAV, GUIDE_ITEM].some(i => isNavActive(i, pathname))
+    : PRIMARY_NAV.some(i => i.href === tab.href && isNavActive(i, pathname));
 
   function go(href: string) {
     setMoreOpen(false);
@@ -57,7 +55,7 @@ export function MobileTabBar() {
               key={tab.label}
               onClick={() => (tab.action === "more" ? setMoreOpen(true) : go(tab.href!))}
               aria-current={active ? "page" : undefined}
-              className={`relative flex-1 flex flex-col items-center justify-center gap-0.5 h-14 text-[10px] font-medium transition-colors ${
+              className={`relative min-w-0 flex-1 flex flex-col items-center justify-center gap-0.5 h-14 text-[clamp(8px,2.4vw,11px)] font-medium transition-colors ${
                 active ? "text-[#ff6300]" : "text-nordic-500 hover:text-nordic-800"
               }`}
             >
@@ -87,19 +85,11 @@ export function MobileTabBar() {
           </SheetHeader>
 
           <div className="mt-4 space-y-1">
-            <MoreLink label="Översikt" onClick={() => go("/crm/oversikt")} />
-            <MoreLink label="Svarsmotorn" onClick={() => go("/crm/svarsmotor")} />
-            <MoreLink label="Veckorapport" icon={BarChart3} onClick={() => go("/crm/veckorapport")} />
-            <MoreLink label="Uthyrare" icon={KeyRound} onClick={() => go("/crm/uthyrare")} />
-            <MoreLink label={billingTranslations.sv["billing.title"]} onClick={() => go("/crm/uthyrningar")} />
+            {[...MORE_NAV, GUIDE_ITEM].map(item => (
+              <MoreLink key={item.href} label={item.label} icon={item.icon}
+                badge={item.badge ? counts[item.badge] : 0} onClick={() => go(item.href)} />
+            ))}
             <MoreLink label="Vinstkalkylator" icon={Calculator} onClick={() => { setMoreOpen(false); setShowCalc(true); }} />
-            <MoreLink
-              label="In- & avflyttningar"
-              badge={counts.moveSchedule}
-              icon={Truck}
-              onClick={() => go("/crm/flyttar")}
-            />
-            <MoreLink label="Så arbetar vi" icon={BookOpen} onClick={() => go("/crm/guide")} />
           </div>
 
           {recent.length > 0 && (
@@ -112,17 +102,6 @@ export function MobileTabBar() {
               </div>
             </div>
           )}
-
-          <div className="mt-5 border-t pt-4">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Din kö idag</p>
-            <div className="grid grid-cols-2 gap-2">
-              <QueueStat value={counts.followUps} label="att kontakta" onClick={() => go("/crm")} />
-              <QueueStat value={counts.openWithoutFollowUp} label="öppna uppdrag" onClick={() => go("/crm")} />
-              <QueueStat value={counts.agreements} label="avtal" onClick={() => go("/crm")} />
-              <QueueStat value={counts.toInvoice} label="ska faktureras" onClick={() => go("/crm")} />
-              <QueueStat value={counts.chaseLandlords} label="uthyrare att hantera" onClick={() => go("/crm")} />
-            </div>
-          </div>
 
           <div className="mt-5 border-t pt-4 space-y-3">
             <button
@@ -173,18 +152,6 @@ function MoreLink({
           {badge}
         </span>
       )}
-    </button>
-  );
-}
-
-function QueueStat({ value, label, onClick }: { value: number; label: string; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className="rounded-md border bg-nordic-50 px-2.5 py-2 text-left hover:bg-nordic-100 transition-colors"
-    >
-      <div className="text-base font-semibold text-foreground tabular-nums">{value}</div>
-      <div className="text-[11px] text-muted-foreground leading-tight">{label}</div>
     </button>
   );
 }

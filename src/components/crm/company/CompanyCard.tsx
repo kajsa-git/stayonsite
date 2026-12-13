@@ -1,4 +1,5 @@
 "use client";
+import { saveReminder } from "@/lib/crm/reminder-client";
 import { AgreementStatusPanel } from "@/components/crm/AgreementStatusPanel";
 import { CompanyHeader } from "./CompanyHeader";
 import { CompanyStickyBar, DealProgress, dealNextStep, dealRequests } from "./DealProgress";
@@ -47,13 +48,14 @@ interface CompanyCardProps {
   companyId: string;
   activeRequestId?: string | null;
   workMode?: boolean;
+  companyScope?: boolean;
 }
 
 export function CompanyCard(props: CompanyCardProps) {
-  return <LanguageProvider><CompanyCardContent {...props} /></LanguageProvider>;
+  return <LanguageProvider><CompanyCardContent key={`${props.companyId}:${props.activeRequestId ?? ""}:${!!props.companyScope}`} {...props} /></LanguageProvider>;
 }
 
-function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCardProps) {
+function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope }: CompanyCardProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const { company, mutate } = useCompany(companyId);
@@ -89,9 +91,18 @@ function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCar
   // ska också landa i ett medvetet återkomstläge (sätt/flytta/ta bort/behåll).
   const [followUpPrompt, setFollowUpPrompt] = useState<"won" | "nej" | null>(null);
 
-  // Purely visual: which request is highlighted ("Vald"). Status actions work per-card regardless.
   const openRequestOptions = (company?.requests ?? []).filter((r) => ["incoming", "matching", "won"].includes(r.status));
-  const selectedRequestId = selectedId ?? activeRequestId ?? (workMode && openRequestOptions.length === 1 ? openRequestOptions[0].id : null);
+  const selectedRequestId = selectedId ?? activeRequestId ?? (queue?.queue !== "followups" && openRequestOptions.length === 1 ? openRequestOptions[0].id : null);
+
+  const [wholeCompany, setWholeCompany] = useState(!!companyScope);
+  const selectedProject = company?.requests.find(r => r.id === selectedRequestId && !["lost", "archived"].includes(r.status));
+  const project = wholeCompany ? null : selectedProject;
+  const callback = project ? project.reminder : company;
+  const [target, setTarget] = useState<typeof project>(null);
+  function openCallback(onCompany = false) {
+    setTarget(onCompany ? null : project);
+    setFollowUpOpen(true);
+  }
 
   function notifyError(e: unknown) {
     toast({ title: crmErrorMessage(e), variant: "destructive" });
@@ -213,7 +224,8 @@ function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCar
 
   async function handleFollowUp(date: string, reason: string, time: string) {
     try {
-      await crmFetch(`/api/crm/companies/${companyId}`, {
+      if (target) await saveReminder(target.id, target.reminder, { date, reason, time: time || null });
+      else await crmFetch(`/api/crm/companies/${companyId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ followUpDate: date, followUpReason: reason, followUpTime: time }),
@@ -222,7 +234,8 @@ function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCar
       router.refresh(); // re-fetch server-rendered queue list in work mode
       toast({ title: "Återkomst sparad" });
     } catch (e) {
-      notifyError(e);
+      void mutate();
+      throw e;
     }
   }
 
@@ -286,9 +299,10 @@ function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCar
     }
   }
 
-  async function handleClearFollowUp() {
+  async function handleClearFollowUp(onCompany = false) {
     try {
-      await crmFetch(`/api/crm/companies/${companyId}`, {
+      if (project && !onCompany) await saveReminder(project.id, project.reminder, null);
+      else await crmFetch(`/api/crm/companies/${companyId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ followUpDate: null, followUpTime: null, followUpReason: null }),
@@ -456,21 +470,18 @@ function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCar
             }
           />
           <div className="-mx-4 mb-2.5 border-t border-dashed border-nordic-200" />
-          <span className="text-xs font-medium uppercase tracking-wide text-amber-800">Återkomst</span>
-
-          {company.followUpDate ? (
-            <>
-              <p className="text-sm font-medium text-amber-900">
-                {company.followUpDate}
-                {company.followUpTime && <span className="font-normal"> kl. {company.followUpTime}</span>}
-              </p>
-              {company.followUpReason && (
-                <p className="text-xs text-amber-800/80 mt-0.5">{company.followUpReason}</p>
-              )}
-            </>
-          ) : (
-            <p className="text-sm text-muted-foreground italic">Ingen bokad återkomst</p>
-          )}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <strong>{project ? `${t("crm.day.request")} #${project.requestNumber ?? ""} · ${project.city ?? ""}` : t("crm.day.companyCall")}</strong>
+            {selectedProject && <Button variant="link" size="sm" onClick={() => setWholeCompany(!wholeCompany)}>
+              {wholeCompany ? `${t("crm.day.request")} #${selectedProject.requestNumber}` : t("crm.day.companyOnly")}
+            </Button>}
+          </div>
+          {callback?.followUpDate ? (
+            <div className="text-sm">
+              <time>{callback.followUpDate} {callback.followUpTime}</time>
+              <p>{callback.followUpReason}</p>
+            </div>
+          ) : <p className="text-sm text-muted-foreground">{t("crm.day.noDate")}</p>}
           {workMode && recent && (
             <details className="mt-2 text-xs text-muted-foreground">
               <summary className="cursor-pointer">Senaste registrerade: {recent.label} · {format(new Date(recent.at), "d MMM HH:mm", { locale: sv })}</summary>
@@ -509,15 +520,15 @@ function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCar
               </button>
             )}
             <button
-              onClick={() => setFollowUpOpen(true)}
+              onClick={() => openCallback()}
               className="inline-flex h-9 items-center gap-1.5 rounded-md border border-amber-300 bg-white px-3 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-100"
             >
               <CalendarClock className="h-4 w-4" />
-              {company.followUpDate ? "Flytta återkomst" : "Sätt återkomst"}
+              {callback?.followUpDate ? "Flytta återkomst" : "Sätt återkomst"}
             </button>
-            {company.followUpDate && (
+            {callback?.followUpDate && (
               <button
-                onClick={handleClearFollowUp}
+                onClick={() => handleClearFollowUp()}
                 className="inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-white px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted"
               >
                 Ta bort återkomst
@@ -586,14 +597,14 @@ function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCar
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
               {company.followUpDate
-                ? `Återkomsten ${company.followUpDate} ligger kvar — vad ska hända med den?`
+                ? `Företagets återkomst ${company.followUpDate} ligger kvar. Vill du ändra den?`
                 : "Vill du boka en återkomst på företaget?"}
             </p>
             <div className="mt-4 space-y-2">
               <button
                 onClick={() => {
                   setFollowUpPrompt(null);
-                  setFollowUpOpen(true);
+                  openCallback(true);
                 }}
                 className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100"
               >
@@ -604,7 +615,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCar
                 <button
                   onClick={() => {
                     setFollowUpPrompt(null);
-                    handleClearFollowUp();
+                    handleClearFollowUp(true);
                   }}
                   className="flex min-h-11 w-full items-center justify-center rounded-md border border-input bg-white text-sm font-medium text-nordic-800 transition-colors hover:bg-muted"
                 >
@@ -630,7 +641,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCar
         style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom))" }}
       >
         <button
-          onClick={() => setFollowUpOpen(true)}
+          onClick={() => openCallback()}
           className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 text-sm font-semibold text-amber-900"
         >
           <CalendarClock className="h-4 w-4" />
@@ -675,7 +686,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCar
             chooseOnly={showRequestChoices}
             onNewRequest={() => setRequestForm({ open: true, request: null })}
             onEditRequest={(r) => setRequestForm({ open: true, request: r })}
-            onSelectRequest={(id) => { setSelectedId(id); setShowRequestChoices(false); }}
+            onSelectRequest={(id) => { setSelectedId(id); setWholeCompany(false); setShowRequestChoices(false); }}
             onMatch={handleMatch}
             onStatusChange={handleStatusChange}
           /></div>
@@ -687,7 +698,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCar
           {!workMode && <SearchAreasPanel
             requests={searchAreaRequests}
             activeRequestId={selectedRequestId}
-            onSelect={setSelectedId}
+            onSelect={id => { setSelectedId(id); setWholeCompany(false); }}
           />}
           <NotesPanel
             notes={company.notes ?? []}
@@ -763,9 +774,10 @@ function CompanyCardContent({ companyId, activeRequestId, workMode }: CompanyCar
 
       <FollowUpModal
         open={followUpOpen}
-        initialDate={company.followUpDate}
-        initialReason={company.followUpReason}
-        initialTime={company.followUpTime}
+        initialDate={target ? target.reminder?.followUpDate : company.followUpDate}
+        initialReason={target ? target.reminder?.followUpReason : company.followUpReason}
+        initialTime={target ? target.reminder?.followUpTime : company.followUpTime}
+        scope={target ? `${t("crm.day.request")} #${target.requestNumber} · ${target.city ?? ""}` : t("crm.day.companyCall")}
         onClose={() => setFollowUpOpen(false)}
         onSave={handleFollowUp}
       />

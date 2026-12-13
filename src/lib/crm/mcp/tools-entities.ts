@@ -1,3 +1,4 @@
+import { getRequestFollowUp } from "../request-follow-ups";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -161,10 +162,11 @@ export function registerEntityTools(server: McpServer, opts?: { db?: DB }) {
 
       return jsonContent({
         ...request,
+        followUp: await getRequestFollowUp(db(), id),
         notes: truncate(request.notes, NOTE_CHARS),
         companyName: company?.name ?? null,
         matches: matchRows.map((m) => ({ ...m, notes: truncate(m.notes, 300), crmUrl: crmRoute.property(m.propertyId) })),
-        crmUrl: crmRoute.company(request.companyId),
+        crmUrl: `${crmRoute.company(request.companyId)}?request=${encodeURIComponent(id)}`,
       });
     },
   );

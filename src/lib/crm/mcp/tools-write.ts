@@ -1,3 +1,4 @@
+import { changeRequestFollowUp, getRequestFollowUp, reminderInput } from "../request-follow-ups";
 // Icke-destruktiva skrivverktyg — registreras BARA med skriv-token
 // (CRM_MCP_WRITE_TOKEN). Inga raderingar, inga utskick: crm_draft_message lägger
 // utkast som Kajsa godkänner i Utkast-panelen innan något lämnar systemet.
@@ -60,7 +61,7 @@ export async function addPropertyNote(
 }
 
 export async function setFollowUp(
-  args: { entity: "company" | "owner"; id: string; date: string; time?: string; reason?: string },
+  args: { entity: "company" | "owner" | "request"; id: string; date: string; time?: string; reason?: string },
   opts?: {
     db?: DB;
     indexCompany?: (id: string) => Promise<unknown>;
@@ -70,6 +71,15 @@ export async function setFollowUp(
   const db = opts?.db ?? defaultDb;
   const now = new Date().toISOString();
 
+  if (args.entity === "request") {
+    const current = await getRequestFollowUp(db, args.id);
+    const input = reminderInput.safeParse({ date: args.date, time: args.time ?? current?.followUpTime,
+      reason: args.reason ?? current?.followUpReason ?? "Följ upp förfrågan" });
+    if (!input.success) return { ok: false, message: "Ogiltig återkomst" };
+    const result = await changeRequestFollowUp(db, args.id, input.data, current?.revision ?? null);
+    if (result.status !== 200) return { ok: false, message: result.error };
+    return { ok: true, row: { ...result.reminder, companyId: result.companyId } };
+  }
   if (args.entity === "company") {
     const [row] = await db
       .update(companies)
@@ -177,10 +187,10 @@ export function registerWriteTools(server: McpServer, opts?: { db?: DB }) {
     {
       title: "Set follow-up",
       description:
-        "Set the follow-up date (återkomst) on a company (kund) or owner (uthyrare) so it " +
+        "Set the follow-up date (återkomst) on a specific request (preferred for projects), company or owner so it " +
         `appears in the follow-up queue on that day. ${BASE_URL_NOTE}`,
       inputSchema: {
-        entity: z.enum(["company", "owner"]),
+        entity: z.enum(["company", "owner", "request"]),
         id: z.string(),
         date: z.string().regex(YMD).describe("YYYY-MM-DD (Swedish calendar day)"),
         time: z.string().regex(HM).optional().describe("HH:MM, optional time for the follow-up"),
@@ -190,7 +200,8 @@ export function registerWriteTools(server: McpServer, opts?: { db?: DB }) {
     async (args) => {
       const result = await setFollowUp(args, { db: opts?.db });
       if (result.ok === false) return errorContent(result.message);
-      const crmUrl = args.entity === "company" ? crmRoute.company(args.id) : crmRoute.owner(args.id);
+      const crmUrl = args.entity === "request" ? `${crmRoute.company(String(result.row.companyId))}?request=${args.id}`
+        : args.entity === "company" ? crmRoute.company(args.id) : crmRoute.owner(args.id);
       return jsonContent({ ...result.row, crmUrl });
     },
   );

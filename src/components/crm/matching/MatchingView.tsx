@@ -1,5 +1,7 @@
 "use client";
 
+import { matchReadiness } from "@/lib/crm/match-readiness";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { usePageTrail } from "@/components/crm/layout/PageTrail";
 import {
@@ -51,6 +53,7 @@ interface Props {
 }
 
 interface MatchRow extends DealTermsMatch {
+  imageCount: number;
   id: string;
   propertyId: string;
   status: string;
@@ -73,19 +76,10 @@ interface MatchRow extends DealTermsMatch {
 
 const fetcher = swrFetcher;
 
-const MATCH_STATUS_LABEL: Record<string, string> = {
-  suggested: "Förslag",
-  sent: "Skickad",
-  withdrawn: "Tillbakadraget",
-  accepted: "Accepterad",
-  rejected: "Avböjd",
-};
-const MATCH_STATUS_CLS: Record<string, string> = {
-  suggested: "bg-nordic-100 text-nordic-700",
-  sent: "bg-blue-100 text-blue-800",
-  withdrawn: "bg-amber-100 text-amber-800",
-  accepted: "bg-green-100 text-green-800",
-  rejected: "bg-red-100 text-red-800",
+const readinessTone = {
+  inactive: "bg-muted text-muted-foreground", sent: "bg-blue-50 text-blue-900",
+  wait: "bg-amber-50 text-amber-900", missing: "bg-orange-50 text-orange-900",
+  ready: "bg-emerald-50 text-emerald-900", accepted: "bg-emerald-50 text-emerald-900",
 };
 
 // Tillbakadraget är ett härlett läge: villkor stämplas bara i skickaögonblicket,
@@ -498,7 +492,9 @@ export function MatchingView({ request, companyName, companyInvoiceEmail }: Prop
               <p className="text-sm text-muted-foreground italic">Inga förslag tillagda ännu.</p>
             ) : (
               <div className="space-y-2">
-                {matches.map((m) => (
+                {matches.map((m) => {
+                  const readiness = matchReadiness(request, properties.find(p => p.id === m.propertyId), m);
+                  return (
                   <div key={m.id} className="border rounded-lg p-2.5 text-sm">
                     <div className="flex items-center justify-between gap-2 mb-1.5">
                       <span className="inline-flex items-center gap-1 min-w-0">
@@ -517,9 +513,11 @@ export function MatchingView({ request, companyName, companyInvoiceEmail }: Prop
                           <ArrowUpRight className="h-3 w-3" />
                         </button>
                       </span>
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium shrink-0 ${MATCH_STATUS_CLS[displayStatus(m)]}`}>
-                        {MATCH_STATUS_LABEL[displayStatus(m)]}
-                      </span>
+                      {displayStatus(m) === "withdrawn" && <span className="text-xs">{t("crm.day.withdrawn")}</span>}
+                    </div>
+                    <div className={cn("mb-2 rounded-md px-3 py-2 text-xs", readinessTone[readiness.kind])}>
+                      <strong>{readiness.label}</strong>
+                      {readiness.reasons.length > 0 && <p className="mt-1">{readiness.reasons.join(" · ")}</p>}
                     </div>
                     <div className="text-xs text-muted-foreground mb-2">
                       {[
@@ -738,7 +736,8 @@ export function MatchingView({ request, companyName, companyInvoiceEmail }: Prop
                       onSaved={() => mutateMatches()}
                     />
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

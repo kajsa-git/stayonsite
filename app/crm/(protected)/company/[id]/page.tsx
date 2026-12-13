@@ -9,7 +9,7 @@ export default function CompanyPage() {
 
   return (
     <div className="max-w-6xl mx-auto p-6">
-      <CompanyCard companyId={params.id} activeRequestId={activeRequestId} />
+      <CompanyCard companyId={params.id} activeRequestId={activeRequestId} companyScope={searchParams.get("scope") === "company" && !activeRequestId} />
     </div>
   );
 }
