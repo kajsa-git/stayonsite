@@ -43,7 +43,7 @@ import HeroIntentForm from '@/components/HeroIntentForm';
 import CityReviews from '@/components/CityReviews';
 import Image from 'next/image';
 import { cityImage } from '@/data/city-images';
-import InquiryForm from '@/components/InquiryForm';
+import BottomContactBand from '@/components/BottomContactBand';
 import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
 import { trackPhoneClick, trackWhatsAppClick } from '@/lib/gtag';
 import CityGuideSections, { CityGuideNavigation } from '@/components/CityGuideSections';
@@ -1037,8 +1037,8 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
           </section>
         )}
 
-        {/* Inquiry Form */}
-        <InquiryForm />
+        {/* Direktkontakt & länk upp till intresseanmälan */}
+        <BottomContactBand />
       </main>
 
       <Footer />

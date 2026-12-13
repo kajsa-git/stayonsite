@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { ArrowRight, BedDouble, CalendarDays, MapPin, Phone } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import InquiryForm from '@/components/InquiryForm';
+import BottomContactBand from '@/components/BottomContactBand';
 import HeroIntentForm from '@/components/HeroIntentForm';
 import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
 import SEO from '@/components/SEO';
@@ -164,7 +164,7 @@ export default function DatacenterBoende() {
             <Link href="/blogg/datacenter-montorboende-guide-2026" hrefLang="sv" className="mt-5 inline-block font-semibold underline decoration-[#ff6300] underline-offset-4">{t('datacenter.related')}</Link>
           </div>
         </section>
-        <InquiryForm />
+        <BottomContactBand />
       </main>
       <Footer />
       <MobileStickyFormCTA

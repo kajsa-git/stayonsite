@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { ArrowRight, Briefcase, CalendarDays, Home, Phone } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import InquiryForm from '@/components/InquiryForm';
+import BottomContactBand from '@/components/BottomContactBand';
 import HeroIntentForm from '@/components/HeroIntentForm';
 import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
 import SEO from '@/components/SEO';
@@ -189,7 +189,7 @@ export default function RelocationBoende() {
             </div>
           </div>
         </section>
-        <InquiryForm />
+        <BottomContactBand />
       </main>
       <Footer />
       <MobileStickyFormCTA

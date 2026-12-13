@@ -10,7 +10,7 @@ import CityLinks from '@/components/CityLinks';
 import BlogTeasers from '@/components/BlogTeasers';
 import References from '@/components/References';
 import FAQ from '@/components/FAQ';
-import InquiryForm from '@/components/InquiryForm';
+import BottomContactBand from '@/components/BottomContactBand';
 import Footer from '@/components/Footer';
 import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
 import SEO from '@/components/SEO';
@@ -108,7 +108,7 @@ const Index = () => {
           <CaseStudy linkToCity />
           <References />
           <FAQ maxItems={5} />
-          <InquiryForm />
+          <BottomContactBand />
           <TwoTrack />
           <BlogTeasers />
         </main>
