@@ -23,7 +23,7 @@ import { buildDay, filters, type DayItem } from "./day-items";
 import { CaseHistory, DraftHelper } from "./CaseHistory";
 
 const icons = { sms: MessageSquare, move: Truck, followUps: Phone, openWithoutFollowUp: ClipboardList,
-  agreements: FileSignature, toInvoice: Receipt, chaseLandlords: House, renewal: CalendarClock };
+  agreements: FileSignature, toInvoice: Receipt, chaseLandlords: House, rentalReview: CalendarClock, renewal: CalendarClock };
 
 type Props = {
   today: string;

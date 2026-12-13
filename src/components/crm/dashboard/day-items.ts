@@ -14,7 +14,7 @@ export const filters = {
 
 export interface DayItem {
   key: string;
-  section: keyof typeof filters | "sms" | "move" | "renewal";
+  section: keyof typeof filters | "sms" | "move" | "renewal" | "rentalReview";
   title: string;
   name: string;
   step: string;
@@ -70,7 +70,8 @@ export function buildDay(queues: QueueData, replies: ReplyGroup[], moves: MoveDa
   }
   for (const o of [...queues.chaseLandlords, ...queues.rentalReviews, ...(queues.plannedLandlords ?? [])]) {
     const date = o.earliestDate;
-    result.push({ key: o.source + ":" + (o.reminderId || o.propertyId || o.ownerId), section: "chaseLandlords",
+    result.push({ key: o.source + ":" + (o.reminderId || o.propertyId || o.ownerId),
+      section: o.source === "rentalReview" ? "rentalReview" : "chaseLandlords",
       owner: o, title: o.source === "rentalReview" ? t("crm.day.availability") : t("crm.day.owner"),
       name: [o.address, o.ownerName].filter(Boolean).join(" · ") || t("crm.day.owner"),
       step: o.reason || t("crm.day.missingInfo"), date, time: o.earliestTime, later: !!date && date > today,

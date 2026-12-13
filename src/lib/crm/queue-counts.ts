@@ -8,7 +8,6 @@ import { listDayRequests } from "./day-requests";
 import { ensureRequestFollowUps } from "./request-follow-ups";
 import * as schema from "./schema";
 import { companies, inboxMessages, outboxMessages, requests, requestFollowUps } from "./schema";
-import { dueRentalReviews } from "./rental-review";
 import { dueLandlordReminders } from "./landlord-day-queue";
 
 type DB = LibSQLDatabase<typeof schema>;
@@ -34,12 +33,11 @@ export async function computeQueueCounts(opts?: { db?: DB; today?: string; actor
   const horizon = addDaysYmd(today, 7);
 
   await ensureRequestFollowUps(db);
-  const [followUps, cases, landlordReminders, reviews, moveRows, unreadReplies, draftRows, renewalRows] = await Promise.all([
+  const [followUps, cases, landlordReminders, moveRows, unreadReplies, draftRows, renewalRows] = await Promise.all([
     db.select({ id: companies.id }).from(companies).where(lte(companies.followUpDate, today)),
 
     listDayRequests(db, today),
     dueLandlordReminders(db, today, opts?.actorId),
-    dueRentalReviews(db, today),
 
     // In-/avflyttningar att hantera: aktiva uppdrag med datum.
     db
@@ -90,7 +88,7 @@ export async function computeQueueCounts(opts?: { db?: DB; today?: string; actor
     openWithoutFollowUp: cases.filter(r => r.group === "openWithoutFollowUp").length,
     agreements: cases.filter(r => r.group === "agreements").length,
     toInvoice: cases.filter(r => r.group === "toInvoice").length,
-    chaseLandlords: landlordReminders.filter((row) => row.kind !== "waiting").length + reviews.length,
+    chaseLandlords: landlordReminders.filter((row) => row.kind !== "waiting").length,
     moveSchedule,
     replies: unreadReplies.length,
     drafts: draftRows.length,

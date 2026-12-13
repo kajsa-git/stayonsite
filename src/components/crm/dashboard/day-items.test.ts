@@ -23,6 +23,14 @@ it("keeps the separate company call and several requests navigable in priority o
   expect(day.later.map(i => i.href)).toEqual(["/crm/company/c?request=d"]);
 });
 
+it("keeps rental checks visible today and separate from landlord conversations", () => {
+  const review = { source: "rentalReview" as const, propertyId: "p", ownerId: "o", address: "Gatan 1",
+    ownerName: "Test", ownerPhone: null, earliestDate: today, earliestTime: null, reason: "Kontrollera" };
+  const day = buildDay({ ...queues, rentalReviews: [review] }, [], undefined, today);
+  expect(day.today.filter(i => i.section === "rentalReview")).toHaveLength(1);
+  expect(day.today.filter(i => i.section === "chaseLandlords")).toHaveLength(0);
+});
+
 it("uses the selected contact and city in a draft without copying notes, other projects or prices", () => {
   const item = buildDay(queues, [], undefined, today).today[2];
   for (const mail of [false, true]) {
