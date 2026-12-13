@@ -1,4 +1,3 @@
-import { remindRequest } from "./request-follow-ups";
 import { hasManualLandlordReminder } from "./landlord-day-queue";
 import { desc, eq, or } from "drizzle-orm";
 import { nanoid } from "nanoid";
@@ -251,6 +250,25 @@ export function quickBriefExtras(f: Record<string, string | undefined>) {
   return { startDate, budgetAmount, budgetCurrency };
 }
 
+// Speed to lead: en ny webbförfrågan ska synas i Återkomster direkt — även från
+// en återkommande kund vars återkomst ligger längre fram. En återkomst som redan
+// förfaller idag eller är försenad lämnas orörd; kortet syns ändå i listan.
+async function surfaceNewRequestInFollowUps(company: Company, requestNumber: number): Promise<Company> {
+  const todayYmd = today();
+  if (company.followUpDate && company.followUpDate <= todayYmd) return company;
+  const [updated] = await db
+    .update(companies)
+    .set({
+      followUpDate: todayYmd,
+      followUpTime: timeStockholm(),
+      followUpReason: `Ny webbförfrågan #${requestNumber}`,
+      updatedAt: new Date().toISOString(),
+    })
+    .where(eq(companies.id, company.id))
+    .returning();
+  return updated ?? company;
+}
+
 async function nextRequestNumber() {
   const [latest] = await db.select({ requestNumber: requests.requestNumber }).from(requests).orderBy(desc(requests.requestNumber)).limit(1);
   return (latest?.requestNumber ?? 0) + 1;
@@ -312,9 +330,7 @@ async function createCompanyRequest(
     })
     .returning();
 
-  await remindRequest(db, request.id, {
-    date: today(), time: timeStockholm(), reason: `Ny webbförfrågan #${requestNumber}`,
-  });
+  const updatedCompany = await surfaceNewRequestInFollowUps(company, requestNumber);
 
   await Promise.all([
     indexCompany(company.id),
@@ -322,7 +338,7 @@ async function createCompanyRequest(
     indexRequest(request.id),
   ]);
 
-  return { company, contact, request };
+  return { company: updatedCompany, contact, request };
 }
 
 async function findOwner(email: string | null, phone: string | null, fallbackPhone?: string | null, submittedName?: string | null): Promise<Owner | null> {
