@@ -28,6 +28,10 @@ function VerifyEmail({ token, lang, expired, onVerified }: {
   const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
+    if (error && entering && !pending && !code) document.getElementById("code")?.focus();
+  }, [code, entering, error, pending]);
+
+  useEffect(() => {
     if (!seconds) return;
     const timeout = window.setTimeout(() => setSeconds(seconds - 1), 1000);
     return () => window.clearTimeout(timeout);
@@ -48,6 +52,7 @@ function VerifyEmail({ token, lang, expired, onVerified }: {
       }
       setCode("");
     } catch (e) {
+      if (action === "verify") setCode("");
       setError(message(lang, e));
     } finally {
       setPending(null);

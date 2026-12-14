@@ -106,6 +106,9 @@ describe("personal signing link", () => {
     fireEvent.change(input, { target: { value: "000001" } });
     click("Open agreement");
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid code");
+    expect(input).toHaveValue("");
+    expect(input).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Open agreement" })).toBeDisabled();
     expect(screen.queryByText(view.title)).toBeNull();
     expect(actions()).toEqual([{ action: "verify", token, code: "000001" }]);
   });
