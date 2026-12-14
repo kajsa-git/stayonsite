@@ -408,17 +408,17 @@ export const cities: City[] = [
     neighborhoods: [
       {
         name: ls('Rosendal', 'Rosendal', 'Rosendal'),
-        description: ls('Nybyggen nära Akademiska och SLU.', 'New developments close to the hospital and SLU.', 'Nowe osiedla blisko szpitala i SLU.'),
+        description: ls('Ny stadsdel i södra Uppsala mellan Uppsala universitet, SLU och Akademiska sjukhuset, med BMC och Uppsala Science Park på promenadavstånd. Passar forskare, relocation och team som arbetar på sjukhuset eller campus. Stadsdelen är planerad för gång, cykel och kollektivtrafik, så vi stämmer av parkering för servicebilar bostad för bostad.', 'A new district in south Uppsala between Uppsala University, SLU and the university hospital, with BMC and Uppsala Science Park within walking distance. It suits researchers, relocations and teams working at the hospital or on campus. The district is planned around walking, cycling and public transport, so we check van parking property by property.', 'Nowa dzielnica w południowej Uppsali między Uniwersytetem w Uppsali, SLU a szpitalem Akademiska, z BMC i Uppsala Science Park w zasięgu spaceru. Pasuje naukowcom, relokacjom i zespołom pracującym w szpitalu lub na kampusie. Dzielnica jest zaplanowana pod ruch pieszy, rowerowy i komunikację publiczną, dlatego parking dla aut serwisowych sprawdzamy osobno dla każdego lokum.'),
         distance: ls('8 min cykel till campus', '8 min by bike to campus', '8 min rowerem na kampus')
       },
       {
         name: ls('Gränby', 'Gränby', 'Gränby'),
-        description: ls('Bra för logistiklag med behov av parkering.', 'Good for logistics teams needing parking.', 'Dobre dla ekip logistycznych z potrzebą parkowania.'),
+        description: ls('Nordöstra Uppsala med egen avfart från E4, vilket ger snabb väg norrut, mot Arlanda och till industriområdena. Handelsområdet Gränbystaden har stora livsmedelsbutiker och byggvaruhus, så laget kan handla efter skiftet utan att åka in till city. Bra för logistik-, installations- och anläggningslag som kör egna fordon.', 'North-east Uppsala with its own E4 exit, giving quick access north, towards Arlanda and to the industrial areas. The Gränbystaden retail area has large supermarkets and building-supply stores, so the crew can shop after a shift without driving into the city. A good fit for logistics, installation and civil-works crews that drive their own vehicles.', 'Północno-wschodnia Uppsala z własnym zjazdem z E4, co daje szybki dojazd na północ, w stronę Arlandy i do stref przemysłowych. W strefie handlowej Gränbystaden są duże supermarkety i markety budowlane, więc ekipa zrobi zakupy po zmianie bez jazdy do centrum. Dobre dla ekip logistycznych, instalacyjnych i budowlanych jeżdżących własnymi autami.'),
         distance: ls('6 min till E4', '6 min to the E4', '6 min do E4')
       },
       {
         name: ls('Bäcklösa & Gottsunda', 'Bäcklösa & Gottsunda', 'Bäcklösa i Gottsunda'),
-        description: ls('Större hus där team kan dela kök och vardagsrum.', 'Larger houses where crews share kitchens and lounges.', 'Większe domy, w których ekipy dzielą kuchnię i salon.'),
+        description: ls('Södra Uppsala intill SLU Ultuna, med Gottsunda centrum för mat och service. Här finns fler större hus och radhus där ett team kan dela kök och vardagsrum. Passar arbetslag på uppdrag i södra Uppsala och vid SLU, och personal som vill bo lugnare än i city.', 'South Uppsala next to SLU Ultuna, with Gottsunda centre for groceries and services. There are more larger houses and townhouses here where a team can share a kitchen and living room. Suits crews on assignments in south Uppsala and at SLU, and staff who prefer a quieter base than downtown.', 'Południowa Uppsala obok SLU Ultuna, z centrum Gottsunda na zakupy i usługi. Jest tu więcej większych domów i segmentów, w których zespół może dzielić kuchnię i salon. Pasuje ekipom pracującym w południowej Uppsali i przy SLU oraz osobom, które wolą spokojniejszą okolicę niż centrum.'),
         distance: ls('12 min till city', '12 min to downtown', '12 min do centrum')
       }
     ],
