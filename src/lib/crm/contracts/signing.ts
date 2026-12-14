@@ -64,7 +64,7 @@ function codeHash(linkHash: string, requestedAt: number, code: string) {
 async function requestCode(token: string) {
   requireMailer();
   const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
-  const { signer, language, issued } = await db.transaction(async tx => {
+  const { signer, language, issued, hash } = await db.transaction(async tx => {
     const { signer, doc, link } = await resolveSigner(tx, token, false);
     const issued = Date.now();
     const reset = !link.windowStart || issued - link.windowStart >= 60 * minute;
@@ -72,17 +72,23 @@ async function requestCode(token: string) {
       throw new ContractError(429, "Vänta lite innan du begär en ny kod. Du kan få högst sex koder per timme.",
         "Please wait before requesting another code. You can receive up to six codes per hour.");
     }
+    const hash = codeHash(link.linkHash, issued, code);
     await tx.update(access).set({
-      requestedAt: issued, codeHash: codeHash(link.linkHash, issued, code), attempts: 0,
+      requestedAt: issued, codeHash: hash, attempts: 0,
       windowStart: reset ? issued : link.windowStart, requests: reset ? 1 : link.requests + 1,
     }).where(eq(access.linkHash, link.linkHash));
-    return { signer, language: doc.language, issued };
+    return { signer, language: doc.language, issued, hash };
   });
   try {
-    await sendMail(signer.email, codeMail(code, language), `code-${signer.id}-${issued}`);
-  } catch {
+    await sendMail(signer.email, codeMail(code, language), `code-${signer.id}-${issued}`, async () => {
+      const { link } = await resolveSigner(db, token, false);
+      if (link.signerId !== signer.id || link.requestedAt !== issued || link.codeHash !== hash ||
+          Date.now() >= issued + 10 * minute) throw wrongCode();
+    });
+  } catch (error) {
+    if (error instanceof ContractError) throw error;
     await db.update(access).set({ codeHash: null }).where(and(
-      eq(access.signerId, signer.id), eq(access.requestedAt, issued),
+      eq(access.signerId, signer.id), eq(access.requestedAt, issued), eq(access.codeHash, hash),
     ));
     throw new ContractError(503, "Koden kunde inte skickas. Försök igen om en minut.", "Could not send the code. Try again in a minute.");
   }

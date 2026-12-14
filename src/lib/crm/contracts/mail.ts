@@ -10,10 +10,14 @@ export function requireMailer() {
   }
 }
 
-export async function sendMail(to: string, mail: { subject: string; text: string }, key: string) {
+export async function sendMail(
+  to: string, mail: { subject: string; text: string }, key: string, beforeRetry?: () => Promise<void>,
+) {
   requireMailer();
   const service = new Resend(process.env.RESEND_API_KEY);
   for (let attempt = 0; attempt < 4; attempt++) {
+    // A link or code can be replaced while the provider asks us to wait.
+    if (attempt > 0 && beforeRetry) await beforeRetry();
     const result = await service.emails.send({
       from: process.env.RESEND_FROM!,
       to,

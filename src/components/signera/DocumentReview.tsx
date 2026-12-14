@@ -74,11 +74,10 @@ function Signature({ view, onSigned, onDeclined }: ReviewProps) {
           <Field data-invalid={wrongName}>
             <FieldLabel htmlFor="full-name">{ui.name}</FieldLabel>
             <Input id="full-name" maxLength={100} value={name} disabled={pending}
-              autoComplete="off" aria-invalid={wrongName} aria-describedby="hint"
+              autoComplete="off" aria-invalid={wrongName} aria-describedby={wrongName ? "hint name-error" : "hint"}
               onBlur={() => setTouched(true)} onChange={event => setName(event.target.value)} />
             <FieldDescription id="hint">
               {ui.nameHint} <strong className="break-words">{view.name}</strong>.
-              {wrongName && <span className="block text-destructive" role="alert">{ui.wrongName}</span>}
             </FieldDescription>
           </Field>
           <Field orientation="horizontal" className="items-start">
@@ -86,6 +85,8 @@ function Signature({ view, onSigned, onDeclined }: ReviewProps) {
               onCheckedChange={value => setAccepted(value === true)} />
             <FieldLabel className="cursor-pointer" htmlFor="accept">{acceptanceText(view.language)}</FieldLabel>
           </Field>
+          {/* Name validation runs on blur. Keep the consent target still between touch and click. */}
+          {wrongName && <p id="name-error" className="text-sm text-destructive" role="alert">{ui.wrongName}</p>}
           <FieldDescription>{ui.parties}</FieldDescription>
           {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
           {pending ? <LoaderCircle aria-label={ui.heading} className="mx-auto animate-spin" /> :

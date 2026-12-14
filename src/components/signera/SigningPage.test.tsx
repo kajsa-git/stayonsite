@@ -113,6 +113,23 @@ describe("personal signing link", () => {
     expect(actions()).toEqual([{ action: "verify", token, code: "000001" }]);
   });
 
+  it("shows a name error below the consent target without moving it during a tap", async () => {
+    await verify();
+    const name = await screen.findByLabelText("Ditt fullständiga namn");
+    const consent = screen.getByRole("checkbox", { name: acceptanceText("sv") });
+    fireEvent.change(name, { target: { value: "Fel namn" } });
+    fireEvent.blur(name);
+    const error = screen.getByRole("alert");
+    expect(consent.compareDocumentPosition(error) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(name.getAttribute("aria-describedby")?.split(" ")).toContain(error.id);
+    fireEvent.click(consent);
+    expect(consent).toBeChecked();
+    expect(screen.getByRole("button", { name: "Signera avtalet" })).toBeDisabled();
+    fireEvent.change(name, { target: { value: view.name } });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("button", { name: "Signera avtalet" })).toBeEnabled();
+  });
+
   it("requires a matching name, checkbox, and final confirmation before signing the verified PDF", async () => {
     await verify();
     const name = await screen.findByLabelText("Ditt fullständiga namn");

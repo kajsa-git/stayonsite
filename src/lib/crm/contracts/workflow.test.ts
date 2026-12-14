@@ -270,6 +270,45 @@ describe("Avtal i CRM", () => {
     expect((await file(b)).status).toBe(401);
     expect((await post({ action: "request", token: fresh })).status).toBe(410);
   });
+  it("retries a still valid invitation and code without changing credentials or duplicating other invitations", async () => {
+    state.send.mockResolvedValueOnce({ error: { statusCode: 429 } });
+    const doc = await sent();
+    expect(doc.signers.every(s => s.sentAt && !s.failed)).toBe(true);
+    const invites = state.send.mock.calls.filter(([mail]) => mail.to === people[0].email);
+    expect(invites).toHaveLength(2);
+    expect(invites[0][1].idempotencyKey).toBeTruthy();
+    expect(invites[1]).toEqual(invites[0]);
+    expect(state.send.mock.calls.filter(([mail]) => mail.to === people[1].email)).toHaveLength(1);
+    const link = token(0);
+    state.send.mockClear().mockResolvedValueOnce({ error: { statusCode: 500 } });
+    const view = await verify(link);
+    expect(state.send).toHaveBeenCalledTimes(2);
+    expect(state.send.mock.calls[1]).toEqual(state.send.mock.calls[0]);
+    expect((await file(view)).status).toBe(200);
+    expect((await sign(view)).status).toBe(200);
+  }, 15_000);
+  it.each(["invitation", "reminder", "code"] as const)("cancels a stale %s retry without another email or revision", async kind => {
+    const doc = kind === "invitation" ? await create() : await sent();
+    const person = doc.signers[0];
+    const originalLink = kind === "code" ? token(0) : undefined;
+    state.send.mockClear();
+    let newer: Contract | undefined;
+    // A second tab replaces the reminder or withdraws the agreement before the retry.
+    state.send.mockImplementationOnce(async () => {
+      const current = await latest();
+      const result = kind === "reminder" ? await change(current, "remind", person.id) : await change(current, "revoke");
+      newer = (await result.json()).contract;
+      return { error: { statusCode: kind === "reminder" ? 500 : 429 } };
+    });
+    const response = kind === "code" ? await post({ action: "request", token: originalLink })
+      : kind === "reminder" ? await change(doc, "remind", person.id) : await change(doc, "send");
+    expect(newer?.status).toBe(kind === "reminder" ? "pending" : "revoked");
+    expect([409, 410]).toContain(response.status);
+    expect((await latest()).revision).toBe(newer?.revision);
+    expect(state.send.mock.calls.filter(([mail]) => mail.to === person.email)).toHaveLength(kind === "reminder" ? 2 : 1);
+    expect((await post({ action: "request", token: originalLink ?? token(0) })).status).toBe(410);
+    if (kind === "reminder") expect((await verify(token(1))).name).toBe(person.name);
+  });
   it("refuses expired access and refuses to sign a changed file", async () => {
     const doc = await sent();
     const a = await verify(token(0));

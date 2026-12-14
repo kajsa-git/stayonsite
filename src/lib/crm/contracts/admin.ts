@@ -9,7 +9,7 @@ import { validatePdf } from "./pdf";
 import { textPdf } from "./text-pdf";
 import { ContractError } from "./response";
 import { access, contracts, files } from "./schema";
-import { conflict, day, digest, loadPdf, now, owned, record, save, storePdf, type Row } from "./store";
+import { conflict, current, day, digest, loadPdf, now, owned, record, save, storePdf, type Row } from "./store";
 import { hasUnfilledFields, maxBytes, maxSigners, type Contract, type Signer } from "./types";
 
 const clean = (length: number) => z.string().trim().min(2).max(length)
@@ -161,7 +161,13 @@ export async function changeContract(creatorId: string, input: unknown) {
     const url = `${origin}/signera?lang=${contract.language}#${token}`;
     const mail = invitation(contract, signer, url, reminder);
     try {
-      await sendMail(signer.email, mail, `invite-${signer.id}-${contract.revision}`);
+      await sendMail(signer.email, mail, `invite-${signer.id}-${contract.revision}`, async () => {
+        const [live] = await db.select({ doc: contracts.document }).from(contracts)
+          .innerJoin(access, eq(contracts.id, access.contractId))
+          .where(and(eq(contracts.id, contract.id), eq(access.signerId, signer.id), eq(access.linkHash, digest(token))));
+        if (!live || current(live.doc).status !== "pending" ||
+            !live.doc.signers.some(s => s.id === signer.id && !s.signedAt)) throw conflict();
+      });
       return { signer, token, sent: true };
     } catch {
       return { signer, token, sent: false };
@@ -169,14 +175,18 @@ export async function changeContract(creatorId: string, input: unknown) {
   }));
   const updated = await db.transaction(async tx => {
     const row: Row = await owned(tx, creatorId, cmd.id);
+    if (row.document.status !== "pending") throw conflict();
+    let applied = false;
     for (const { signer, token, sent } of deliveries) {
       const [link] = await tx.select({ hash: access.linkHash }).from(access).where(eq(access.signerId, signer.id));
-      if (link?.hash !== digest(token)) continue;
-      const target = row.document.signers.find(s => s.id === signer.id)!;
+      const target = row.document.signers.find(s => s.id === signer.id);
+      if (link?.hash !== digest(token) || !target || target.signedAt) continue;
+      applied = true;
       target.failed = !sent;
       if (sent) target.sentAt = now();
       record(row.document, (sent ? reminder ? "Ny länk skickad till " : "Inbjudan skickad till " : "Utskick ej bekräftat till ") + target.email);
     }
+    if (!applied) throw conflict();
     return save(tx, row);
   });
   return { contract: updated, warning: deliveries.some(d => !d.sent)
