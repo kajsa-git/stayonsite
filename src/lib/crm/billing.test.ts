@@ -105,6 +105,29 @@ describe("monthly billing with Fortnox drafts", () => {
     return createBillingDraft({ periodId: preview.periodId, reviewId: preview.reviewId }, "u1", db);
   }
 
+  it("visar och använder samma försäljningskonto som Fortnox för planens momssats", async () => {
+    const accounts = [[0, 3004], [6, 3003], [12, 3002], [25, 3001]] as const;
+    for (const [vat, account] of accounts) vi.stubEnv(`FORTNOX_INVOICE_ACCOUNT_${vat}`, String(account));
+    for (const [vatRate, account] of accounts) {
+      await db.update(billingPlans).set({ vatRate }).where(eq(billingPlans.id, plan.id));
+      const { snapshot, blockers } = await review();
+      expect(blockers).toEqual([]);
+      expect(snapshot.accountNumber).toBe(account);
+      expect(billingInvoicePayload(snapshot).Invoice.InvoiceRows[0]).toMatchObject({ AccountNumber: account, VAT: vatRate });
+    }
+    expect(posts).toHaveLength(0);
+  });
+
+  it("stoppar utkast om rätt konto saknas i en momsspecifik konfiguration", async () => {
+    vi.stubEnv("FORTNOX_INVOICE_ACCOUNT_0", "3004");
+    vi.stubEnv("FORTNOX_INVOICE_ACCOUNT_12", undefined);
+    const preview = await review();
+    expect(preview.snapshot.accountNumber).toBeNull();
+    expect(preview.blockers.join(" ")).toContain("försäljningskonto");
+    expect(preview.reviewId).toBeNull();
+    expect(posts).toHaveLength(0);
+  });
+
   it("återanvänder priset men fakturerar november och december som två olika perioder", async () => {
     const november = await create("2026-11");
     const december = await create("2026-12");

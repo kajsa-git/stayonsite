@@ -78,6 +78,7 @@ export function BillingReviewDialog({ plan, month, onClose, onChanged }: { plan:
                 <dt className="text-muted-foreground">{t("billing.customer")}</dt><dd>{snapshot.companyName}</dd>
                 <dt className="text-muted-foreground">{t("billing.fortnoxCustomer")}</dt><dd>{snapshot.fortnoxCustomerName ?? t("billing.notVerified")} · {snapshot.customerNumber}</dd>
                 <dt className="text-muted-foreground">{t("billing.reference")}</dt><dd>{snapshot.reference || "—"}</dd>
+                <dt className="text-muted-foreground">{t("billing.salesAccount")}</dt><dd>{snapshot.accountNumber ?? "—"}</dd>
                 <dt className="text-muted-foreground">{t("billing.invoiceDate")}</dt><dd>{snapshot.invoiceDate}</dd>
                 <dt className="text-muted-foreground">{t("billing.dueDate")}</dt><dd>{snapshot.dueDate}</dd>
               </dl>

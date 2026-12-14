@@ -104,6 +104,24 @@ export async function getFortnoxConnectionStatus(db: DB = defaultDb) {
   };
 }
 
+// On-demand only. Report access without returning any customer, invoice or
+// Fortnox error details. Run sequentially to avoid competing token refreshes.
+export async function verifyFortnoxAccess(db: DB = defaultDb) {
+  async function check(resource: "Customers" | "Invoices") {
+    try {
+      const body = await fortnoxRequest<Record<string, unknown>>(
+        `/${resource.toLowerCase()}?limit=1`,
+        { method: "GET", cache: "no-store", signal: AbortSignal.timeout(10000) },
+        db,
+      );
+      return Array.isArray(body?.[resource]);
+    } catch {
+      return false;
+    }
+  }
+  return { customers: await check("Customers"), invoices: await check("Invoices") };
+}
+
 async function requestToken(body: URLSearchParams): Promise<TokenResponse> {
   const { clientId, clientSecret } = fortnoxCredentials();
   const res = await fetch(TOKEN_URL, {

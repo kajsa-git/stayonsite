@@ -1,6 +1,7 @@
 // Intern faktureringsvy delar sajtens översättningssystem.
 export const billingTranslations = {
   sv: {
+    "billing.salesAccount": "Försäljningskonto",
     "billing.title": "Uthyrningar & fakturering",
     "billing.subtitle": "Månadshyror, kommande perioder och utkast i Fortnox.",
     "billing.reviewOnly": "Du granskar och skickar i Fortnox",
@@ -89,6 +90,7 @@ export const billingTranslations = {
     "billing.request": "Förfrågan",
   },
   en: {
+    "billing.salesAccount": "Sales account",
     "billing.actualTotal": "Total in Fortnox",
     "billing.markInvoicedHelp": "Mark as invoiced only after the invoice has been sent. Create and review drafts in Rentals & invoicing.",
     "billing.title": "Rentals & invoicing", "billing.subtitle": "Monthly rent, upcoming periods and Fortnox drafts.",
@@ -111,6 +113,7 @@ export const billingTranslations = {
     "billing.createDraft": "Create draft in Fortnox", "billing.creatingDraft": "Creating draft…", "billing.draftCreated": "Draft created in Fortnox", "billing.draftCreatedDescription": "Open the invoice in Fortnox to review and send it. CRM has not booked or sent the invoice.", "billing.blocked": "Complete these details before creating a draft", "billing.checked": "Invoice confirmed in Fortnox", "billing.invoiceNumber": "Invoice number", "billing.request": "Request",
   },
   pl: {
+    "billing.salesAccount": "Konto sprzedaży",
     "billing.actualTotal": "Suma w Fortnox",
     "billing.markInvoicedHelp": "Oznacz jako zafakturowane dopiero po wysłaniu faktury. Twórz i sprawdzaj wersje robocze w Wynajem i fakturowanie.",
     "billing.title": "Wynajem i fakturowanie", "billing.subtitle": "Miesięczne czynsze, kolejne okresy i wersje robocze w Fortnox.",

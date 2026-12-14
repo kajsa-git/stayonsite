@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildInvoicePeriods, createFortnoxInvoiceDraftPatch, normalizeOrgNr, refreshFortnoxKeepAlive } from "./fortnox";
+import { buildInvoicePeriods, createFortnoxInvoiceDraftPatch, normalizeOrgNr, refreshFortnoxKeepAlive, verifyFortnoxAccess } from "./fortnox";
 import { companies, integrations, matches, properties, requests } from "./schema";
 import { createTestDb, type TestDB } from "./test-db";
 
@@ -39,6 +39,20 @@ describe("refreshFortnoxKeepAlive", () => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     cleanup();
+  });
+
+  it("kontrollerar båda läsbehörigheterna utan att returnera kunduppgifter eller feltexter", async () => {
+    await db.insert(integrations).values({
+      provider: "fortnox", accessToken: "test", refreshToken: "test-refresh", expiresAt: new Date(Date.now() + 3600000),
+    });
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(Response.json({ Customers: [{ Name: "Testbolag" }] }))
+      .mockResolvedValueOnce(Response.json({ ErrorInformation: { Message: "Nekad" } }, { status: 403 }));
+    expect(await verifyFortnoxAccess(db)).toEqual({ customers: true, invoices: false });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    for (const resource of ["customers", "invoices"]) {
+      expect(fetch).toHaveBeenCalledWith(`https://api.fortnox.se/3/${resource}?limit=1`, expect.objectContaining({ method: "GET" }));
+    }
   });
 
   it("hoppar över en oanvänd koppling utan att kontakta Fortnox", async () => {

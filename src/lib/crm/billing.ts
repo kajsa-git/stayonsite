@@ -185,7 +185,17 @@ export async function previewBillingPeriod(input: unknown, userId: string, db: D
   const connection = await getFortnoxConnectionStatus(db);
   if (!connection.connected || !process.env.FORTNOX_CLIENT_ID || !process.env.FORTNOX_CLIENT_SECRET) blockers.push("Koppla Fortnox innan du skapar utkast. Underlaget kan granskas här under tiden.");
   const articleNumber = process.env.FORTNOX_INVOICE_ARTICLE_NUMBER || null;
-  const rawAccount = process.env.FORTNOX_INVOICE_ACCOUNT_NUMBER;
+  // Match Fortnox's domestic sales defaults. A missing rate in a configured
+  // chart must not silently use the account for a different VAT rate.
+  const accounts: Record<number, string | undefined> = {
+    0: process.env.FORTNOX_INVOICE_ACCOUNT_0,
+    6: process.env.FORTNOX_INVOICE_ACCOUNT_6,
+    12: process.env.FORTNOX_INVOICE_ACCOUNT_12,
+    25: process.env.FORTNOX_INVOICE_ACCOUNT_25,
+  };
+  const rawAccount = Object.values(accounts).some(value => value !== undefined)
+    ? accounts[plan.vatRate]
+    : process.env.FORTNOX_INVOICE_ACCOUNT_NUMBER;
   const accountNumber = rawAccount && /^\d{4}$/.test(rawAccount) ? Number(rawAccount) : null;
   if (!accountNumber) blockers.push("Fakturakopplingen behöver ett försäljningskonto i Fortnox innan utkast kan skapas.");
   let fortnoxCustomerName: string | null = null;
