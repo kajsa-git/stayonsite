@@ -22,7 +22,7 @@ function message(text: string, html: string, subject = "", snippet = "") {
 describe("signeringsuppgifter i Gmail-synken", () => {
   it.each(["sv", "en"] as const)("döljer personliga länkar och engångskoder även i citerade svar (%s)", language => {
     const url = `${origin}/signera?lang=${language}#${token}`;
-    const invite = invitation({ language, title: "Test", message: "", days: 7 },
+    const invite = invitation({ id: "demo", language, title: "Test", message: "", days: 7 },
       { name: "Exempel", email: "signer@example.com" }, url, false);
     const otp = codeMail(code, language);
     const line = otp.text.split("\n")[0];
