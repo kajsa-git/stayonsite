@@ -1,4 +1,5 @@
 import { remindRequest } from "./request-follow-ups";
+import { requestBudgetLabel } from "@/lib/monthly-budget";
 import { Resend } from "resend";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
@@ -120,6 +121,17 @@ export function stripQuotedReply(text: string): string {
     .filter((line) => !line.trimStart().startsWith(">"))
     .join("\n")
     .trim();
+}
+
+// Keep the web answer in the summary without writing the ceiling back to the
+// request. In particular, an amount in EUR must never become a SEK filter.
+export function withSubmittedBudget(
+  parsed: QualificationExtraction,
+  request: { notes: string | null; budgetMax: number | null },
+): QualificationExtraction {
+  if (parsed.budgetAnswered || parsed.budgetMonthly != null || !request.notes?.includes("Budget per månad: ")) return parsed;
+  const budgetText = requestBudgetLabel(request);
+  return budgetText ? { ...parsed, budgetAnswered: true, budgetText } : parsed;
 }
 
 export function qualificationIsComplete(
@@ -415,12 +427,12 @@ async function processQualificationReply(
   const existingCompanyName = clearCorporateCompanyName(company?.name);
   const reply = replyContext?.trim() || stripQuotedReply(message.text || "");
   if (!reply) throw new Error("Kundsvaret saknar läsbart textinnehåll.");
-  const parsed = await extractQualificationReply({
+  const parsed = withSubmittedBudget(await extractQualificationReply({
     reply,
     locale: state.locale,
     city: request.city,
     persons: request.persons,
-  });
+  }), request);
   if (parsed.confidence < 0.6) throw new Error(`Svaret kunde inte kopplas säkert till behovet (confidence ${parsed.confidence}).`);
 
   const privateCustomer = parsed.companyAnswered && parsed.companyConfirmed === false;

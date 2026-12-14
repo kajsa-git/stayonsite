@@ -1,4 +1,5 @@
 import { validYmd } from "./rental-review-date";
+import { formatMonthlyBudget, parseMonthlyBudget } from "@/lib/monthly-budget";
 import { remindRequest } from "./request-follow-ups";
 import { hasManualLandlordReminder } from "./landlord-day-queue";
 import { desc, eq, or } from "drizzle-orm";
@@ -247,10 +248,9 @@ async function ensureCompanyAndContact({
 export function quickBriefExtras(f: Record<string, string | undefined>) {
   const moveIn = clean(f.fran);
   const startDate = validYmd(moveIn) ? moveIn : null;
-  const budget = clean(f.budget);
-  const budgetAmount = budget && /^\d{1,9}$/.test(budget) ? int(budget) || null : null;
+  const budget = parseMonthlyBudget(f.budget);
   const budgetCurrency: "SEK" | "EUR" = clean(f.budget_valuta) === "EUR" ? "EUR" : "SEK";
-  return { startDate, budgetAmount, budgetCurrency };
+  return { startDate, budgetAmount: budget?.max ?? null, budgetMin: budget?.min ?? null, budgetCurrency };
 }
 
 async function nextRequestNumber() {
@@ -274,7 +274,7 @@ async function createCompanyRequest(
   const rentalPeriod = clean(f.rentalPeriod) ?? clean(f.hyrestid);
   // A project brief allows ranges, foreign currencies and per-person amounts.
   // Keep the original budget in the note. Only the quick form has a monthly total.
-  const { startDate, budgetAmount, budgetCurrency } = quickBriefExtras(
+  const { startDate, budgetAmount, budgetMin, budgetCurrency } = quickBriefExtras(
     isProjectBrief ? { fran: f.moveInDate } : f,
   );
   const end = clean(f.endDate);
@@ -317,7 +317,7 @@ async function createCompanyRequest(
         workplace ? `Arbetsplats: ${workplace}` : null,
         clean(f.objekt) ? `Gäller boende: ${clean(f.objekt)}` : null,
         !isProjectBrief && startDate ? `Önskad inflytt: ${startDate}` : null,
-        budgetAmount ? `Budget per månad: ${budgetAmount.toLocaleString("sv-SE")} ${budgetCurrency}` : null,
+        budgetAmount ? `Budget per månad: ${formatMonthlyBudget({ min: budgetMin, max: budgetAmount })} ${budgetCurrency}` : null,
         message ? `Meddelande:\n${message}` : null,
         email ? `E-post: ${email}` : null,
         phone ? `Telefon: ${phone}` : null,

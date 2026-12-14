@@ -25,15 +25,15 @@ describe("isFreemailDomain", () => {
 describe("quickBriefExtras", () => {
   it("läser inflytt och budget i SEK", () => {
     expect(quickBriefExtras({ fran: "2027-01-15", budget: "40000", budget_valuta: "SEK" }))
-      .toEqual({ startDate: "2027-01-15", budgetAmount: 40000, budgetCurrency: "SEK" });
+      .toEqual({ startDate: "2027-01-15", budgetMin: null, budgetAmount: 40000, budgetCurrency: "SEK" });
   });
 
   it("behåller EUR som valuta och ignorerar felaktiga datum", () => {
     expect(quickBriefExtras({ fran: "15/1", budget: "3500", budget_valuta: "EUR" }))
-      .toEqual({ startDate: null, budgetAmount: 3500, budgetCurrency: "EUR" });
+      .toEqual({ startDate: null, budgetMin: null, budgetAmount: 3500, budgetCurrency: "EUR" });
   });
 
   it("lämnar allt tomt när fälten saknas", () => {
-    expect(quickBriefExtras({})).toEqual({ startDate: null, budgetAmount: null, budgetCurrency: "SEK" });
+    expect(quickBriefExtras({})).toEqual({ startDate: null, budgetMin: null, budgetAmount: null, budgetCurrency: "SEK" });
   });
 });

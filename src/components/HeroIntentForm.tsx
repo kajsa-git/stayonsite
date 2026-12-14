@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { isValidEmail, isValidPhoneNumber } from '@/lib/contact';
+import { parseMonthlyBudget } from '@/lib/monthly-budget';
 import {
   trackFormPhoneError,
   trackFormStart,
@@ -48,7 +49,6 @@ const COPY: Record<
     editBtn: string;
     companyLabel: string;
     companyPlaceholder: string;
-    optionalToggle: string;
     siteLabel: string;
     sitePlaceholder: string;
     cityError: string;
@@ -80,7 +80,6 @@ const COPY: Record<
     editBtn: 'Ändra',
     companyLabel: 'Företag',
     companyPlaceholder: 'Ert företag AB',
-    optionalToggle: '+ Lägg till inflyttningsdatum eller arbetsplats (valfritt)',
     siteLabel: 'Arbetsplats / projekt',
     sitePlaceholder: 't.ex. Stegra, OKG, Scania',
     cityError: 'Ange vilken ort projektet ligger i.',
@@ -112,7 +111,6 @@ const COPY: Record<
     editBtn: 'Edit',
     companyLabel: 'Company',
     companyPlaceholder: 'Your company name',
-    optionalToggle: '+ Add move-in date or project site (optional)',
     siteLabel: 'Project site / facility',
     sitePlaceholder: 'e.g. Stegra, OKG, data centre',
     cityError: 'Enter the town or area for your project.',
@@ -144,7 +142,6 @@ const COPY: Record<
     editBtn: 'Zmień',
     companyLabel: 'Firma',
     companyPlaceholder: 'Nazwa firmy',
-    optionalToggle: '+ Dodaj datę przyjazdu lub miejsce projektu (opcjonalnie)',
     siteLabel: 'Miejsce pracy / projekt',
     sitePlaceholder: 'np. Stegra, OKG, stocznia',
     cityError: 'Podaj miejscowość projektu.',
@@ -187,6 +184,10 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
   const [phone, setPhone] = useState('');
   const [moveIn, setMoveIn] = useState('');
   const [site, setSite] = useState('');
+  const [budget, setBudget] = useState('');
+  const [currency, setCurrency] = useState(language === 'sv' ? 'SEK' : 'EUR');
+  const [budgetError, setBudgetError] = useState(false);
+  const details = useRef<HTMLDetailsElement>(null);
 
   const [cityError, setCityError] = useState('');
   const [peopleError, setPeopleError] = useState('');
@@ -278,6 +279,8 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
     const phoneValue = String(formData.get('phone') ?? phone).trim();
     const moveInValue = String(formData.get('fran') ?? moveIn).trim();
     const siteValue = String(formData.get('arbetsplats') ?? site).trim();
+    const budgetValue = String(formData.get('budget') ?? budget).trim();
+    const monthly = parseMonthlyBudget(budgetValue);
 
     let hasError = false;
     if (!isValidEmail(emailValue)) {
@@ -289,8 +292,11 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
       setPhoneError(t('homeowner.form.phoneError'));
       hasError = true;
     }
-    if (hasError) {
-      const focusName = !isValidEmail(emailValue) ? 'email' : 'phone';
+    const invalidBudget = Boolean(budgetValue && !monthly);
+    setBudgetError(invalidBudget);
+    if (invalidBudget && details.current) details.current.open = true;
+    if (hasError || invalidBudget) {
+      const focusName = !isValidEmail(emailValue) ? 'email' : !isValidPhoneNumber(phoneValue) ? 'phone' : 'budget';
       const focusInput = e.currentTarget.elements.namedItem(focusName);
       if (focusInput instanceof HTMLInputElement) {
         focusInput.focus();
@@ -315,6 +321,10 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
           phone: phoneValue,
           ...(moveInValue ? { fran: moveInValue } : {}),
           ...(siteValue ? { arbetsplats: siteValue } : {}),
+          ...(monthly ? {
+            budget: monthly.min == null ? String(monthly.max) : `${monthly.min}-${monthly.max}`,
+            budget_valuta: currency,
+          } : {}),
         },
         utmParams,
       });
@@ -649,12 +659,46 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
               </div>
             </div>
 
-            {/* Optional move-in + site collapsed to keep Step 2 crisp */}
-            <details className="rounded-lg border border-nordic-200/80 bg-nordic-50/70 px-3.5 py-2.5 text-xs">
+            <details ref={details} className="rounded-lg border border-nordic-200/80 bg-nordic-50/70 px-3.5 py-2.5 text-xs">
               <summary className="cursor-pointer font-semibold text-primary select-none">
-                {c.optionalToggle}
+                {t('heroForm.optionalDetails')}
               </summary>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label htmlFor="hero-budget" className={labelClass}>{t('heroForm.budget')}</label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="hero-budget"
+                      name="budget"
+                      type="text"
+                      autoComplete="off"
+                      placeholder={t('heroForm.budgetPlaceholder')}
+                      aria-invalid={budgetError}
+                      aria-describedby={budgetError ? 'hero-budget-error' : undefined}
+                      value={budget}
+                      onChange={(e) => {
+                        setBudget(e.target.value);
+                        setBudgetError(false);
+                      }}
+                      className={`${inputClass} min-w-0 tabular-nums ${budgetError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                    />
+                    <select
+                      name="budget_valuta"
+                      aria-label={t('heroForm.budgetCurrency')}
+                      value={currency}
+                      onChange={(e) => setCurrency(e.target.value)}
+                      className="h-11 shrink-0 rounded-lg border border-nordic-300 bg-white px-2 text-base font-medium text-nordic-900"
+                    >
+                      <option value="SEK">SEK</option>
+                      <option value="EUR">EUR</option>
+                    </select>
+                  </div>
+                  {budgetError && (
+                    <p role="alert" id="hero-budget-error" className="mt-1 text-xs text-red-700">
+                      {t('heroForm.budgetError')}
+                    </p>
+                  )}
+                </div>
                 <div>
                   <label htmlFor="hero-move-in" className={labelClass}>
                     {t('heroForm.moveIn')}

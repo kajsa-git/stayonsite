@@ -1,3 +1,4 @@
+import { parseMonthlyBudget } from "@/lib/monthly-budget";
 import { isGeneratedCompanyLabel, isPlaceholderCompanyName } from "./company-name";
 
 export type CorporateQualificationLocale = "sv" | "en" | "pl";
@@ -163,6 +164,8 @@ export function buildCorporateQualificationEmail(
   const knownCompany = clearCompanyName(f);
   const company = knownCompany ?? "företaget";
   const askAboutCompany = !knownCompany;
+  const askAboutBudget = submission.formType !== "hero-intent" || !parseMonthlyBudget(f.budget);
+  const questionNote = `Frågor skickade: ${askAboutCompany ? "företag/juridiskt namn/organisationsnummer, " : ""}startdatum, längd, område/arbetsplats/adress, typ av eget boende, sovrum/bäddar, krav${askAboutBudget ? " och budget" : ""}.`;
   const locale = submission.locale ?? "sv";
   const label = personLabel(people, locale);
   const english = submission.locale === "en";
@@ -215,7 +218,7 @@ export function buildCorporateQualificationEmail(
       "What type of private accommodation are you looking for: apartment, studio, house or several separate homes?",
       `How many bedrooms/beds do you need for ${label}?`,
       "Do you have any requirements, for example parking, a kitchen or laundry facilities?",
-      "Do you have an approximate monthly budget?",
+      ...(askAboutBudget ? ["Do you have an approximate monthly budget?"] : []),
     ];
     const text = [
       "Hi,",
@@ -253,7 +256,7 @@ export function buildCorporateQualificationEmail(
         "Automatiskt kvalificeringsmejl skickat på engelska.",
         "",
         `Förfrågan: ${company}, ${city}, ${label}.`,
-        `Frågor skickade: ${askAboutCompany ? "företag/juridiskt namn/organisationsnummer, " : ""}startdatum, längd, område/arbetsplats/adress, typ av eget boende, sovrum/bäddar, krav och budget.`,
+        questionNote,
         "Nästa steg: invänta svar och kvalificera innan matchning.",
       ].join("\n"),
     };
@@ -270,7 +273,7 @@ export function buildCorporateQualificationEmail(
       "Jakiego rodzaju samodzielnego zakwaterowania Państwo szukają: mieszkania, studia, domu czy kilku oddzielnych lokali?",
       `Ile sypialni i osobnych łóżek potrzeba dla ${label}?`,
       "Czy są szczególne wymagania, na przykład parking, kuchnia lub możliwość prania?",
-      "Jaki jest orientacyjny miesięczny budżet?",
+      ...(askAboutBudget ? ["Jaki jest orientacyjny miesięczny budżet?"] : []),
     ];
     const text = [
       "Dzień dobry,",
@@ -308,7 +311,7 @@ export function buildCorporateQualificationEmail(
         "Automatiskt kvalificeringsmejl skickat på polska.",
         "",
         `Förfrågan: ${company}, ${city}, ${label}.`,
-        `Frågor skickade: ${askAboutCompany ? "företag/juridiskt namn/organisationsnummer, " : ""}startdatum, längd, område/arbetsplats/adress, typ av eget boende, sovrum/bäddar, krav och budget.`,
+        questionNote,
         "Nästa steg: invänta svar och kvalificera innan matchning.",
       ].join("\n"),
     };
@@ -324,7 +327,7 @@ export function buildCorporateQualificationEmail(
     "Vilken typ av eget boende söker ni: lägenhet, studio, hus eller flera separata boenden?",
     `Hur många sovrum/bäddar behöver ni för ${label}?`,
     "Finns det särskilda krav, till exempel på parkering, kök eller tvättmöjlighet?",
-    "Har ni en ungefärlig budget per månad?",
+    ...(askAboutBudget ? ["Har ni en ungefärlig budget per månad?"] : []),
   ];
   const text = [
     "Hej,",
@@ -362,7 +365,7 @@ export function buildCorporateQualificationEmail(
       "Automatiskt kvalificeringsmejl skickat på svenska.",
       "",
       `Förfrågan: ${company}, ${city}, ${label}.`,
-      `Frågor skickade: ${askAboutCompany ? "företag/juridiskt namn/organisationsnummer, " : ""}startdatum, längd, område/arbetsplats/adress, typ av eget boende, sovrum/bäddar, krav och budget.`,
+      questionNote,
       "Nästa steg: invänta svar och kvalificera innan matchning.",
     ].join("\n"),
   };

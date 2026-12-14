@@ -84,7 +84,7 @@ describe('HeroIntentForm 2-step qualifying flow', () => {
     expect(mocks.trackStep2).not.toHaveBeenCalled();
   });
 
-  function completeStep1AndFillStep2(phone: string) {
+  function completeStep1AndFillStep2(phone: string, budget?: string) {
     render(<HeroIntentForm defaultCity="Luleå" />);
     fireEvent.change(screen.getByLabelText('Antal personer'), { target: { value: '8' } });
     fireEvent.click(screen.getByRole('button', { name: /Fortsätt till kontaktuppgifter/i }));
@@ -92,10 +92,37 @@ describe('HeroIntentForm 2-step qualifying flow', () => {
     fireEvent.change(screen.getByLabelText('Företag'), { target: { value: 'Nordic Montage AB' } });
     fireEvent.change(screen.getByLabelText(/E-post/), { target: { value: 'test@example.com' } });
     fireEvent.change(screen.getByLabelText(/Telefon/), { target: { value: phone } });
+    if (budget) {
+      fireEvent.click(screen.getByText(/Budget, inflytt/));
+      fireEvent.change(screen.getByLabelText(/Total månadsbudget/), { target: { value: budget } });
+      fireEvent.click(screen.getByText(/Budget, inflytt/));
+    }
     const form = screen.getByRole('button', { name: 'Få boendeförslag' }).closest('form');
     if (!form) throw new Error('Form missing');
     fireEvent.submit(form);
   }
+
+  it.each([['3500-4000', '3500-4000'], ['3 500 – 4 000', '3500-4000'], ['4 000', '4000']])(
+    'keeps the monthly budget %s intact', async (input, budget) => {
+      completeStep1AndFillStep2('0701234567', input);
+      expect(mocks.submit.mock.calls[0][0].fields).toMatchObject({ budget, budget_valuta: 'SEK' });
+      await waitFor(() => expect(mocks.trackSubmit).toHaveBeenCalledTimes(1));
+    },
+  );
+
+  it('reopens the optional fields and lets the customer correct joined amounts', async () => {
+    completeStep1AndFillStep2('0701234567', '35004000');
+    expect(mocks.submit).not.toHaveBeenCalled();
+    const field = screen.getByLabelText(/Total månadsbudget/);
+    expect(field).toHaveFocus();
+    expect(field.closest('details')).toHaveAttribute('open');
+    expect(screen.getByRole('alert')).toHaveTextContent('3500-4000');
+    fireEvent.change(field, { target: { value: '3500-4000' } });
+    fireEvent.change(screen.getByLabelText('Valuta för budget'), { target: { value: 'EUR' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Få boendeförslag' }));
+    expect(mocks.submit.mock.calls[0][0].fields).toMatchObject({ budget: '3500-4000', budget_valuta: 'EUR' });
+    await waitFor(() => expect(mocks.trackSubmit).toHaveBeenCalledTimes(1));
+  });
 
   it('shows an actionable error without sending an incomplete number', () => {
     completeStep1AndFillStep2('070123');

@@ -7,6 +7,13 @@ import {
 } from "./corporate-qualification-email";
 
 describe("corporate qualification email", () => {
+  it.each(["sv", "en", "pl"] as const)("frågar bara om budget när den saknas (%s)", (locale) => {
+    const submission = { formType: "hero-intent", locale, fields: { ort: "Linköping", antal_personer: "2" } };
+    expect(buildCorporateQualificationEmail(submission).text).toMatch(/budget|budżet/i);
+    const email = buildCorporateQualificationEmail({ ...submission, fields: { ...submission.fields, budget: "3500-4000" } });
+    expect(email.text + email.html + email.crmNote).not.toMatch(/budget|budżet/i);
+  });
+
   it("identifierar svenska företagslead från snabbförfrågan", () => {
     const submission = {
       formType: "hero-intent",

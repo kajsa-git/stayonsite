@@ -12,6 +12,7 @@ import { isHomeownerLeadForm, queueHomeownerLeadIntakeSms, shouldQueueHomeownerL
 import { buildHomeownerLeadConfirmationEmail } from "@/lib/crm/homeowner-lead-email";
 import { sendMetaLeadEvent } from "@/lib/meta-conversions";
 import { PHONE_ALLOWED_CHARS_REGEX } from "@/lib/contact";
+import { parseMonthlyBudget } from "@/lib/monthly-budget";
 
 // Node-runtime route handler. Importing @/lib/crm/* directly lets Next.js bundle
 // the CRM intake into the function — the old standalone api/contact.ts function
@@ -50,6 +51,11 @@ const base = {
   }).optional(),
 };
 
+const monthlyBudgetFields = {
+  budget: z.string().trim().refine(value => parseMonthlyBudget(value) !== null).optional(),
+  budget_valuta: z.enum(["SEK", "EUR"]).optional(),
+};
+
 const submissionSchema = z.discriminatedUnion("formType", [
   // Legacy hero-intent: ort + antal_personer + kontakt (used by Index, CityPage)
   z.object({ ...base, formType: z.literal("hero-intent"), fields: z.union([
@@ -57,6 +63,7 @@ const submissionSchema = z.discriminatedUnion("formType", [
       ort: z.string().min(2).max(100),
       antal_personer: z.string().regex(/^\d{1,3}$/),
       kontakt: z.string().min(3).max(200).refine(isValidContact),
+      ...monthlyBudgetFields,
     }),
     z.object({
       ort: z.string().min(2).max(100),
@@ -69,14 +76,14 @@ const submissionSchema = z.discriminatedUnion("formType", [
       rentalPeriod: z.string().min(1).max(60).optional(),
       contractParty: z.string().min(1).max(60).optional(),
       fran: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-      budget: z.string().regex(/^\d{1,9}$/).optional(),
-      budget_valuta: z.enum(["SEK", "EUR"]).optional(),
+      ...monthlyBudgetFields,
       // Objektsidans formulär: vilket boende förfrågan gäller.
       objekt: z.string().max(300).optional(),
     }),
     // Foretag conversion form. Company is required to qualify business leads
     // and filter out private housing requests.
     z.object({
+      ...monthlyBudgetFields,
       city: z.string().min(2).max(100),
       people: z.string().regex(/^\d{1,4}$/),
       company: z.string().min(1).max(200),

@@ -4,6 +4,7 @@ import {
   qualificationExtractionSchema,
   qualificationIsComplete,
   stripQuotedReply,
+  withSubmittedBudget,
 } from "./corporate-qualification-workflow";
 
 function parsed(overrides: Record<string, unknown> = {}) {
@@ -43,6 +44,17 @@ function parsed(overrides: Record<string, unknown> = {}) {
 }
 
 describe("corporate qualification workflow", () => {
+  it("räknar en budget från webbformuläret utan att skriva om belopp eller valuta", () => {
+    const request = { notes: "Budget per månad: 3 500–4 000 EUR", budgetMax: null };
+    const reply = parsed({ budgetAnswered: false, budgetMonthly: null });
+    const combined = withSubmittedBudget(reply, request);
+    expect(qualificationIsComplete(combined)).toBe(true);
+    expect(combined.budgetMonthly).toBeNull();
+    expect(combined.budgetText?.replace(/\s/g, " ")).toBe("3 500–4 000 EUR/mån");
+    expect(withSubmittedBudget(parsed(), request).budgetMonthly).toBe(30000);
+    expect(withSubmittedBudget(reply, { ...request, notes: null })).toBe(reply);
+  });
+
   it("kräver att alla sju frågeområden är besvarade", () => {
     expect(qualificationIsComplete(parsed())).toBe(true);
     expect(qualificationIsComplete(parsed({ budgetAnswered: false, budgetMonthly: null }))).toBe(false);

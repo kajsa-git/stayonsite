@@ -1,6 +1,7 @@
 "use client";
 
 import { matchReadiness } from "@/lib/crm/match-readiness";
+import { requestBudgetLabel } from "@/lib/monthly-budget";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { usePageTrail } from "@/components/crm/layout/PageTrail";
@@ -408,7 +409,7 @@ export function MatchingView({ request, companyName, companyInvoiceEmail }: Prop
               `${request.bedroomsFrom ?? "?"}-${request.bedroomsTo ?? "?"} sovrum`,
             (request.bedsFrom || request.bedsTo) &&
               `${request.bedsFrom ?? "?"}-${request.bedsTo ?? "?"} bäddar`,
-            request.budgetMax && `≤ ${request.budgetMax.toLocaleString("sv-SE")} kr`,
+            requestBudgetLabel(request),
             request.projectDurationMonths && `${request.projectDurationMonths} mån`,
             request.startDate,
             (request.billingProjectId ?? request.requestNumber) &&
@@ -466,7 +467,7 @@ export function MatchingView({ request, companyName, companyInvoiceEmail }: Prop
                     : undefined
                 }
               />
-              <Row label="Budget (max)" value={request.budgetMax ? `${request.budgetMax.toLocaleString("sv-SE")} kr/mån` : undefined} />
+              <Row label="Budget" value={requestBudgetLabel(request)} />
               <Row label="Projekttid" value={request.projectDurationMonths ? `${request.projectDurationMonths} mån` : undefined} />
               <Row label="Projekt-id faktura" value={request.billingProjectId ?? request.requestNumber?.toString()} />
               <Row label="Möblerat krävs" value={request.furnishedRequired ? "Ja" : undefined} />

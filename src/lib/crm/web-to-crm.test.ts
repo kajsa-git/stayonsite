@@ -5,6 +5,7 @@ import { todayStockholm } from "./date";
 import { listDayRequests } from "./day-requests";
 import { companies, contacts, owners, properties, requests } from "./schema";
 import { POST } from "../../../app/api/contact/route";
+import { requestBudgetLabel } from "@/lib/monthly-budget";
 
 // Exercise the route's actual validation and CRM writes, with no external delivery.
 const state = vi.hoisted(() => ({ db: null as unknown as TestDB }));
@@ -53,6 +54,23 @@ async function submit(formType: string, fields: Record<string, string>, status =
 }
 
 describe("webbformulär till CRM", () => {
+  it.each(["SEK", "EUR"])("sparar båda gränserna och använder bara SEK för matchning (%s)", async (currency) => {
+    await submit("hero-intent", { ...contact, ort: "Linköping", antal_personer: "1",
+      budget: "3 500 – 4 000", budget_valuta: currency });
+    const [request] = await state.db.select().from(requests);
+    expect(request.budgetMax).toBe(currency === "SEK" ? 4000 : null);
+    expect(request.notes?.replace(/\s/g, " ")).toContain(`Budget per månad: 3 500–4 000 ${currency}`);
+    expect(requestBudgetLabel(request)?.replace(/\s/g, " ")).toBe(`3 500–4 000 ${currency === "SEK" ? "kr" : "EUR"}/mån`);
+    expect(requestBudgetLabel({ ...request, budgetMax: 6000 })?.replace(/\s/g, " ")).toBe("6 000 kr/mån");
+  });
+
+  it("stoppar tvetydiga belopp innan någon förfrågan skapas", async () => {
+    for (const budget of ["35004000", "4000-3500", "3500 4000", "3500-", "-5", "0", "35-40-60"]) {
+      await submit("hero-intent", { ...contact, ort: "Linköping", antal_personer: "1", budget }, 400);
+    }
+    expect(await state.db.select().from(requests)).toHaveLength(0);
+  });
+
   it("kopplar snabbformulärets arbetsplats och hyrestid till rätt ärende i Min dag", async () => {
     await submit("hero-intent", { ...contact, ort: "Luleå", antal_personer: "8", company: "Exempel Bygg AB",
       fran: "2027-01-15", hyrestid: "3–6 mån", arbetsplats: "Luleå hamn" });

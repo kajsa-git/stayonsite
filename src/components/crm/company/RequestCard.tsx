@@ -1,6 +1,7 @@
 "use client";
 
 import { PhoneActions } from "@/components/crm/PhoneActions";
+import { requestBudgetLabel } from "@/lib/monthly-budget";
 import type { Contact, Request } from "@/lib/crm/schema";
 import { format } from "date-fns";
 import { sv } from "date-fns/locale";
@@ -187,14 +188,7 @@ export function RequestCard({ request, contact, isActive, compact, onSelect, onE
             label="Projekttid"
             value={request.projectDurationMonths ? `${request.projectDurationMonths} mån` : undefined}
           />
-          <Field
-            label="Budget"
-            value={
-              request.budgetMax
-                ? `${request.budgetMax.toLocaleString("sv-SE")} kr/mån`
-                : undefined
-            }
-          />
+          <Field label="Budget" value={requestBudgetLabel(request)} />
           <Field
             label="Krav"
             value={[

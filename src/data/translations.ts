@@ -195,6 +195,9 @@ export type TranslationKey =
   | "heroForm.moveIn"
   | "heroForm.budget"
   | "heroForm.budgetPlaceholder"
+  | "heroForm.optionalDetails"
+  | "heroForm.budgetCurrency"
+  | "heroForm.budgetError"
   | "heroForm.submit"
   | "heroForm.success"
   | "companyForm.durationNote"
@@ -723,8 +726,11 @@ export const translations: Record<
     "heroForm.phone": "Telefon",
     "heroForm.phonePlaceholder": "070-123 45 67",
     "heroForm.moveIn": "Inflytt (valfritt)",
-    "heroForm.budget": "Budget/mån, kr (valfritt)",
-    "heroForm.budgetPlaceholder": "t.ex. 40 000",
+    "heroForm.optionalDetails": "Budget, inflytt och arbetsplats (valfritt)",
+    "heroForm.budget": "Total månadsbudget – belopp eller spann",
+    "heroForm.budgetPlaceholder": "T.ex. 3 500–4 000",
+    "heroForm.budgetCurrency": "Valuta för budget",
+    "heroForm.budgetError": "Ange ett belopp eller ett spann med det lägre beloppet först, t.ex. 3500-4000. Använd högst sju siffror per belopp.",
     "heroForm.submit": "Få boendeförslag",
     "heroForm.success": "Tack! Vi återkommer, oftast inom ett par timmar.",
     "companyForm.durationNote":
@@ -1316,8 +1322,11 @@ export const translations: Record<
     "heroForm.phone": "Phone",
     "heroForm.phonePlaceholder": "070-123 45 67",
     "heroForm.moveIn": "Move-in (optional)",
-    "heroForm.budget": "Budget/month, EUR (optional)",
-    "heroForm.budgetPlaceholder": "e.g. 3,500",
+    "heroForm.optionalDetails": "Budget, move-in date and work site (optional)",
+    "heroForm.budget": "Total monthly budget – amount or range",
+    "heroForm.budgetPlaceholder": "e.g. 3 500–4 000",
+    "heroForm.budgetCurrency": "Budget currency",
+    "heroForm.budgetError": "Enter one amount or a range, lower amount first, e.g. 3500-4000. Use up to seven digits per amount.",
     "heroForm.submit": "Get housing proposal",
     "heroForm.success": "Thanks! We'll get back to you, usually within a couple of hours.",
     "companyForm.durationNote":
@@ -1911,8 +1920,11 @@ export const translations: Record<
     "heroForm.phone": "Telefon",
     "heroForm.phonePlaceholder": "070-123 45 67",
     "heroForm.moveIn": "Data przyjazdu (opcjonalnie)",
-    "heroForm.budget": "Budżet/mies., EUR (opcjonalnie)",
-    "heroForm.budgetPlaceholder": "np. 3 500",
+    "heroForm.optionalDetails": "Budżet, data przyjazdu i miejsce pracy (opcjonalnie)",
+    "heroForm.budget": "Łączny miesięczny budżet – kwota lub zakres",
+    "heroForm.budgetPlaceholder": "np. 3 500–4 000",
+    "heroForm.budgetCurrency": "Waluta budżetu",
+    "heroForm.budgetError": "Podaj kwotę lub zakres od niższej do wyższej kwoty, np. 3500-4000. Każda kwota może mieć maksymalnie siedem cyfr.",
     "heroForm.submit": "Uzyskaj propozycję",
     "heroForm.success": "Dziękujemy! Odezwiemy się, zwykle w ciągu kilku godzin.",
     "companyForm.durationNote":
