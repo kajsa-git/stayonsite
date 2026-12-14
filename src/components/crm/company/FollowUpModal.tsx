@@ -45,15 +45,28 @@ export function FollowUpModal(props: Props) {
 }
 
 function BookingForm({ scope, initialDate, initialReason, initialTime, onClose, onClear, onSave }: Props) {
-  const [date, setDate] = useState<Date | undefined>(() => new Date((initialDate || plusDaysStockholm(1)) + "T12:00:00"));
+  const [date, setDate] = useState<Date | undefined>(() => initialDate ? new Date(initialDate + "T12:00:00") : undefined);
   const [reason, setReason] = useState(initialReason ?? "");
-  const [time, setTime] = useState(initialTime || "08:00");
+  const [time, setTime] = useState(initialDate ? initialTime ?? "" : "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   // Skäl är obligatoriskt: en återkomst utan "varför" är bara ett datum —
   // kön ska säga vad som ska göras när dagen kommer.
   const save = date && reason.trim() ? () => onSave(format(date, "yyyy-MM-dd"), reason.trim(), time) : null;
+
+  function chooseDate(next: Date | undefined) {
+    if (!initialDate && !date && next && !time) setTime("08:00");
+    setDate(next);
+  }
+
+  function clear() {
+    if (onClear) return submit(onClear);
+    // An unsaved choice belongs only to this dialog.
+    setDate(undefined);
+    setTime("");
+    setError("");
+  }
 
   async function submit(action: (() => Promise<void>) | null) {
     if (!action || busy) return;
@@ -78,15 +91,16 @@ function BookingForm({ scope, initialDate, initialReason, initialTime, onClose, 
         {error && <p className="text-destructive" role="alert">{error}</p>}
         <div className="flex flex-col gap-2">
           <Button variant="outline" className="min-h-11" disabled={busy}
-            onClick={() => setDate(new Date(plusDaysStockholm(1) + "T12:00:00"))}>{t("crm.day.nextDay")}</Button>
-          {onClear && (
-            <Button type="button" variant="outline" disabled={busy} onClick={() => submit(onClear)}
-              className="min-h-11 border-red-200 bg-red-50/50 text-red-700 shadow-none hover:bg-red-50 hover:text-red-800">
-              <CalendarMinus data-icon="inline-start" />{t("crm.day.clear")}
-            </Button>
-          )}
+            onClick={() => chooseDate(new Date(plusDaysStockholm(1) + "T12:00:00"))}>{t("crm.day.nextDay")}</Button>
+          <Button type="button" variant="outline" disabled={busy || (!onClear && !date && !time)} onClick={clear}
+            className="min-h-11 border-red-200 bg-red-50/50 text-red-700 shadow-none hover:bg-red-50 hover:text-red-800 disabled:opacity-70">
+            <CalendarMinus data-icon="inline-start" />{t("crm.day.clear")}
+          </Button>
+          {!onClear && <p role="status" className="text-center text-sm text-muted-foreground">
+            {t(date || time ? "crm.day.unsaved" : "crm.day.notBooked")}
+          </p>}
         </div>
-        <Calendar key={date?.getTime()} defaultMonth={date} mode="single" selected={date} onSelect={setDate} locale={sv} className="rounded-md border mx-auto" />
+        <Calendar key={date?.getTime()} defaultMonth={date} mode="single" selected={date} onSelect={chooseDate} locale={sv} className="rounded-md border mx-auto" />
         <div className="space-y-1">
           <Label htmlFor="time">Klockslag</Label>
           <Input id="time" type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-32" />

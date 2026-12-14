@@ -152,7 +152,9 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                 {!!r?.persons && <span className="inline-flex items-center gap-1.5"><Users className="size-4" />{r.persons} {t(r.persons === 1 ? "crm.day.person" : "crm.day.people")}</span>}
                 {r?.startDate && <span>{[r.startDate, r.endDate].filter(Boolean).join(" – ")}</span>}
-                {hasTime && <span className="inline-flex items-center gap-1.5"><CalendarClock className="size-4" />{hasTime}</span>}
+                {(hasTime || r) && <span className="inline-flex items-center gap-1.5">
+                  <CalendarClock className="size-4" />{hasTime || t("crm.day.notBooked")}
+                </span>}
                 {waiting && <Badge variant="outline">{t("crm.day.replyWait")}</Badge>}
                 {item.stale && <Badge variant="secondary">{t("crm.day.risk")}</Badge>}
               </div>
@@ -200,7 +202,7 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
         </div>}
       </div>
       {booking && <FollowUpModal open scope={booking.name + " · #" + booking.number}
-        initialDate={booking.date && booking.date > today ? booking.date : tomorrow} initialTime={booking.time} initialReason={booking.step}
+        initialDate={booking.project?.reminder?.followUpDate} initialTime={booking.project?.reminder?.followUpTime} initialReason={booking.step}
         onClose={() => setBooking(null)}
         onClear={booking.project?.reminder ? () => book(booking, null) : undefined}
         onSave={(date,reason,time) => book(booking,{date,reason,time:time || null})} />}

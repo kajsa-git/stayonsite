@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { SWRConfig } from "swr";
 import { afterEach, expect, it, vi } from "vitest";
+import type { RequestFollowUp } from "@/lib/crm/request-follow-ups";
 import { DayAgenda } from "./DayAgenda";
 import type { QueueData } from "./MyDayView";
 
@@ -12,21 +13,24 @@ const reminder = {
   requestId: "b", followUpDate: "2026-12-18", followUpTime: "14:30",
   followUpReason: "Ring om parkering", revision: "v1", source: "manual" as const,
 };
+function booked(reminder: RequestFollowUp) {
+  return {
+    id: "c", name: "Testbolaget", followUpDate: reminder.followUpDate,
+    followUpTime: reminder.followUpTime, followUpReason: reminder.followUpReason,
+    openRequests: [{ ...request, id: reminder.requestId, requestNumber: 2, city: "Gävle", reminder }],
+  };
+}
 const queues: QueueData = {
   followUps: [], agreements: [], toInvoice: [], chaseLandlords: [], rentalReviews: [], renewals: [],
   openWithoutFollowUp: [{ id: "c", name: "Testbolaget", openRequests: [request] }],
-  planned: [{
-    id: "c", name: "Testbolaget", followUpDate: reminder.followUpDate,
-    followUpTime: reminder.followUpTime, followUpReason: reminder.followUpReason,
-    openRequests: [{ ...request, id: "b", requestNumber: 2, city: "Gävle", reminder }],
-  }],
+  planned: [booked(reminder)],
 };
 
 const clear = { name: "Ta bort återkomst" };
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const removal = ["/api/crm/requests/b/follow-up", "PATCH", { reminder: null, revision: "v1" }];
 
-function setup() {
+function setup(data: QueueData = queues) {
   const writes: unknown[] = [];
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     if (url.startsWith("/api/crm/day-history?")) return Response.json([]);
@@ -35,17 +39,39 @@ function setup() {
     return Response.json({ companyId: "c", reminder: body.reminder ? { ...reminder, revision: "v2" } : null });
   });
   render(<SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
-    <DayAgenda today="2026-12-14" queues={queues} replies={[]} loading={false} actions={() => null} onSchedule={vi.fn()} />
+    <DayAgenda today="2026-12-14" queues={data} replies={[]} loading={false} actions={() => null} onSchedule={vi.fn()} />
   </SWRConfig>);
   return writes;
 }
 
-it("visar inte borttagning på en förfrågan utan återkomst hos samma kund", async () => {
-  setup();
+it("börjar utan datum och tid och rensar ett osparat val utan att ändra kundens återkomster", async () => {
+  const writes = setup();
   await screen.findByText("Ingen kontakt loggad här ännu");
+  expect(within(screen.getByRole("article")).getByText("Ingen återkomst bokad")).toBeVisible();
   expect(screen.queryByRole("button", clear)).toBeNull();
   click("Välj datum");
-  expect(within(screen.getByRole("dialog")).queryByRole("button", clear)).toBeNull();
+  const dialog = within(screen.getByRole("dialog"));
+  const tomorrow = dialog.getByRole("button", { name: "I morgon" });
+  const remove = dialog.getByRole("button", clear);
+  const save = dialog.getByRole("button", { name: "Spara återkomst" });
+  const time = dialog.getByLabelText("Klockslag");
+  expect(tomorrow.nextElementSibling).toBe(remove);
+  expect(remove).toBeVisible();
+  function expectUnscheduled() {
+    expect(dialog.getByText("Ingen återkomst bokad")).toBeVisible();
+    expect(dialog.queryByRole("gridcell", { selected: true })).toBeNull();
+    expect(time).toHaveValue("");
+    expect(save).toBeDisabled();
+    expect(remove).toBeDisabled();
+  }
+  expectUnscheduled();
+  fireEvent.click(tomorrow);
+  expect(time).toHaveValue("08:00");
+  expect(save).toBeEnabled();
+  expect(remove).toBeEnabled();
+  fireEvent.click(remove);
+  expectUnscheduled();
+  expect(writes).toEqual([]);
 });
 
 it("tar bort återkomsten via Välj datum i Planerat och återställer datum, tid och skäl med Ångra", async () => {
@@ -67,11 +93,13 @@ it("tar bort återkomsten via Välj datum i Planerat och återställer datum, ti
   }]]);
 });
 
-it("kan ta bort återkomsten i datumdialogen även med tomt skäl", async () => {
-  const writes = setup();
-  click(/Planerat/);
+it("visar dagens bokade datum utan klockslag och kan ta bort återkomsten även med tomt skäl", async () => {
+  const due = { ...reminder, followUpDate: "2026-12-14", followUpTime: null };
+  const writes = setup({ ...queues, planned: [], followUps: [booked(due)] });
   click("Välj datum");
   const dialog = within(screen.getByRole("dialog"));
+  expect(dialog.getByRole("gridcell", { selected: true })).toHaveTextContent(/^14$/);
+  expect(dialog.getByLabelText("Klockslag")).toHaveValue("");
   fireEvent.change(dialog.getByLabelText(/Skäl till återkomsten/), { target: { value: "" } });
   expect(dialog.getByRole("button", { name: "Spara återkomst" })).toBeDisabled();
   fireEvent.click(dialog.getByRole("button", clear));

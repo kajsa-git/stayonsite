@@ -466,7 +466,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
               <time>{callback.followUpDate} {callback.followUpTime}</time>
               <p>{callback.followUpReason}</p>
             </div>
-          ) : <p className="text-sm text-muted-foreground">{t("crm.day.noDate")}</p>}
+          ) : <p className="text-sm text-muted-foreground">{t("crm.day.notBooked")}</p>}
           {workMode && <div className="mt-3">
             <HistoryPanel kind={project ? "request" : "company"} id={project?.id ?? companyId} />
           </div>}
