@@ -219,9 +219,11 @@ export function MyDayView() {
   const replies = useSWR<ReplyInboxData>("/api/crm/replies", fetcher, { refreshInterval: 15000 });
   const replyCompanyIds = new Set((replies.data?.groups ?? []).map((g) => g.companyId).filter(Boolean) as string[]);
   const replyOwnerIds = new Set((replies.data?.groups ?? []).map((g) => g.ownerId).filter(Boolean) as string[]);
-  const loading = isLoading && !data;
-
   const moves = useSWR<MoveData>("/api/crm/move-schedule", fetcher, { refreshInterval: 30000 });
+
+  // Vänta in prioriterade sms och flyttar första gången. SWR sätter isLoading
+  // även vid nya försök efter fel. Då måste det öppna ärendet vara kvar.
+  const loading = (isLoading && !data) || (replies.isLoading && !replies.error) || (moves.isLoading && !moves.error);
 
   // Dagens aktivitet — kompakt sammanfattning av vad som hänt idag.
   const todayStats = useSWR<{ notes: number; calls: number; owners: number; ownerLogs: number; ownerCalls: number; newCompanies: number; newRequests: number; won: number; lost: number }>(
@@ -625,7 +627,7 @@ export function MyDayView() {
       {replies.error && <p role="alert" className="mb-4 text-destructive">{crmErrorMessage(replies.error)} <button onClick={() => replies.mutate()}>{t("crm.day.retry")}</button></p>}
       {(!error || data) && <DayAgenda key={filter ?? "all"} filter={filter} today={today} queues={queues}
         replies={replies.data?.groups ?? []} moves={moves.data}
-        loading={loading || replies.isLoading || moves.isLoading}
+        loading={loading}
         onSchedule={async (item, bringBack) => {
           if (item.owner) await chaseAction(item.owner, bringBack ? "today" : "snooze1");
           else if (item.company && !item.project) await scheduleFollowUp(item.company.id, plusDays(bringBack ? 0 : 1), item.time ?? "");

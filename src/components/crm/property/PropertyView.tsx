@@ -16,7 +16,7 @@ import type { PropertyIntakeFollowUpView } from "@/lib/crm/property-intake-follo
 import { formatPhoneSv } from "@/lib/crm/phone-links";
 import { propertyRentalRight, propertyRentalRightLabel } from "@/lib/crm/property-rental-right";
 import { Calculator, Home, Pencil, Plus, Trash2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AgreementStatusPanel } from "@/components/crm/AgreementStatusPanel";
 import { ProfitCalculatorDialog } from "@/components/crm/ProfitCalculatorDialog";
 import { PropertyImages } from "./PropertyImages";
@@ -129,17 +129,9 @@ export function PropertyView({ property, onUpdate, onDelete, startEditing }: Pro
     }
   }
 
-  // Resynka formuläret när objektet byts ELLER när en write returnerat (ny updatedAt) —
-  // så t.ex. en nyskapad/auto-länkad uthyrare (ownerId) reflekteras direkt.
-  // Vid mount respekteras startEditing (nyskapat objekt öppnas i redigera-läge).
-  // Senare ändringar av samma objekt (t.ex. updatedAt efter sparning) resyncar form och stänger redigering.
-  const firstRun = useRef(true);
+  // En bakgrundsgranskning kan ändra updatedAt mitt i redigeringen.
+  // Bara raderingsbekräftelsen måste då göras om.
   useEffect(() => {
-    if (firstRun.current) {
-      firstRun.current = false;
-      return;
-    }
-    setEditing(false);
     setDeleteOpen(false);
     setDeleteConfirm("");
   }, [property.id, property.updatedAt]);

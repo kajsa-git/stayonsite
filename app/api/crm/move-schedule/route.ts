@@ -11,8 +11,30 @@ export async function GET() {
   const session = await requireApprovedSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  // Cloudflare SQLite tillåter högst 100 resultatkolumner. Hämta bara
+  // uppgifterna som behövs för flyttlistan och utflyttningsmeddelandena.
   const rows = await db
-    .select({ request: requests, company: companies, property: properties, owner: owners })
+    .select({
+      request: {
+        id: requests.id,
+        requestNumber: requests.requestNumber,
+        companyId: requests.companyId,
+        contactId: requests.contactId,
+        street: requests.street,
+        city: requests.city,
+        status: requests.status,
+        startDate: requests.startDate,
+        endDate: requests.endDate,
+        endDateOngoing: requests.endDateOngoing,
+        moveInChecklist: requests.moveInChecklist,
+        moveOutChecklist: requests.moveOutChecklist,
+        moveInDoneAt: requests.moveInDoneAt,
+        moveOutDoneAt: requests.moveOutDoneAt,
+      },
+      company: { id: companies.id, name: companies.name },
+      property: { id: properties.id, address: properties.address, city: properties.city },
+      owner: { id: owners.id, name: owners.name, phone: owners.phone },
+    })
     .from(requests)
     .innerJoin(companies, eq(requests.companyId, companies.id))
     .leftJoin(properties, eq(requests.wonPropertyId, properties.id))

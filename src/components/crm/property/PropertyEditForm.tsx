@@ -14,42 +14,31 @@ import {
 } from "./property-form-state";
 import { ChevronRight, Languages, Loader2, Navigation, Plus, Sparkles, X } from "lucide-react";
 import { loadGoogleMapsLibrary } from "@/hooks/use-google-places";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { OwnerPicker, type OwnerPickerValue } from "./OwnerPicker";
 import { FIELD_CLS, Labeled, PropertyFact } from "./property-ui";
 
-// Redigeringsläget för ett objekt. Utbrutet ur PropertyView — oförändrat beteende.
-// Äger formulär-state + AI/kart-actions; resynkar form om objektet ändras (updatedAt
-// efter sparning, t.ex. auto-länkad uthyrare). onClose() stänger redigeringen.
-export function PropertyEditForm({
-  property,
-  onUpdate,
-  onClose,
-}: {
+type Props = {
   property: PropertyWithOwner;
   onUpdate: (data: Partial<PropertyWithOwner>) => Promise<void>;
   onClose: () => void;
-}) {
+};
+
+// Även dialoger kan byta bostad utan att stängas. Varje bostad får eget
+// utkast och jämförelsevärde som ligger kvar vid bakgrundsuppdateringar.
+export function PropertyEditForm(props: Props) {
+  return <PropertyEditor key={props.property.id} {...props} />;
+}
+
+function PropertyEditor({ property, onUpdate, onClose }: Props) {
   const rentalRightInputId = useId();
-  const [form, setForm] = useState<EditForm>(toPropertyForm(property));
-  const initialForm = useRef<EditForm>(toPropertyForm(property));
+  const [initialForm] = useState(() => toPropertyForm(property));
+  const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
   const [translating, setTranslating] = useState(false);
   const [showI18n, setShowI18n] = useState(false);
   const [describing, setDescribing] = useState(false);
   const [computingDist, setComputingDist] = useState(false);
-
-  // Resynka formuläret när objektet ändras (ny updatedAt efter sparning) — så t.ex.
-  // en nyskapad/auto-länkad uthyrare (ownerId) reflekteras. Hoppar över första körningen.
-  const firstRun = useRef(true);
-  useEffect(() => {
-    if (firstRun.current) {
-      firstRun.current = false;
-      return;
-    }
-    initialForm.current = toPropertyForm(property);
-    setForm(initialForm.current);
-  }, [property.id, property.updatedAt]);
 
   function set<K extends keyof EditForm>(field: K, value: EditForm[K]) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -66,7 +55,7 @@ export function PropertyEditForm({
     }
     setSaving(true);
     try {
-      const changes = changedPropertyFormPayload(form, initialForm.current);
+      const changes = changedPropertyFormPayload(form, initialForm);
       if (Object.keys(changes).length > 0) await onUpdate(changes);
       onClose();
       toast({ title: "Objekt sparat" });
@@ -553,7 +542,7 @@ export function PropertyEditForm({
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <Button variant="ghost" size="sm" onClick={() => { setForm(toPropertyForm(property)); onClose(); }}>
+          <Button variant="ghost" size="sm" onClick={onClose}>
             Avbryt
           </Button>
           <Button size="sm" onClick={handleSave} disabled={saving}>
