@@ -380,86 +380,88 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
       >
         {step === 1 ? (
           <div className="space-y-4">
-            {/* Ort */}
-            <div>
-              <label htmlFor="hero-city" className={labelClass}>
-                {t('heroForm.city')}
-              </label>
-              <Input
-                id="hero-city"
-                name="ort"
-                type="text"
-                required
-                autoComplete="off"
-                aria-invalid={Boolean(cityError)}
-                aria-describedby={cityError ? 'hero-city-error' : undefined}
-                value={city}
-                onChange={(e) => {
-                  setCity(e.target.value);
-                  if (cityError) setCityError('');
-                }}
-                placeholder={t('heroForm.cityPlaceholder')}
-                className={`${inputClass} ${cityError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
-              />
-              {cityError && (
-                <p id="hero-city-error" role="alert" className="mt-1 text-xs font-medium text-red-700">
-                  {cityError}
-                </p>
-              )}
-            </div>
-
-            {/* Antal personer */}
-            <div>
-              <label htmlFor="hero-people" className={labelClass}>
-                {t('heroForm.people')}
-              </label>
-              <div className="relative">
+            <div className="grid grid-cols-1 gap-x-3 gap-y-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+              {/* Ort */}
+              <div>
+                <label htmlFor="hero-city" className={labelClass}>
+                  {t('heroForm.city')}
+                </label>
                 <Input
-                  ref={peopleInput}
-                  id="hero-people"
-                  name="antal_personer"
-                  type="number"
-                  min={1}
-                  max={MAX_PEOPLE}
-                  step={1}
+                  id="hero-city"
+                  name="ort"
+                  type="text"
                   required
-                  inputMode="numeric"
                   autoComplete="off"
-                  aria-invalid={Boolean(peopleError)}
-                  aria-describedby={peopleError ? 'hero-people-error' : undefined}
-                  value={people}
-                  onChange={(e) => updatePeople(e.target.value)}
-                  placeholder={t('heroForm.peoplePlaceholder')}
-                  className={`${inputClass} pr-24 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${peopleError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                  aria-invalid={Boolean(cityError)}
+                  aria-describedby={cityError ? 'hero-city-error' : undefined}
+                  value={city}
+                  onChange={(e) => {
+                    setCity(e.target.value);
+                    if (cityError) setCityError('');
+                  }}
+                  placeholder={t('heroForm.cityPlaceholder')}
+                  className={`${inputClass} ${cityError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
                 />
-                <div className="absolute inset-y-px right-px flex overflow-hidden rounded-r-lg">
-                  <button
-                    type="button"
-                    aria-label={t('heroForm.decreasePeople')}
-                    aria-controls="hero-people"
-                    disabled={peopleCount <= 1}
-                    onClick={() => stepPeople('down')}
-                    className={stepButtonClass}
-                  >
-                    <ChevronDown size={20} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={t('heroForm.increasePeople')}
-                    aria-controls="hero-people"
-                    disabled={peopleCount >= MAX_PEOPLE}
-                    onClick={() => stepPeople('up')}
-                    className={stepButtonClass}
-                  >
-                    <ChevronUp size={20} aria-hidden="true" />
-                  </button>
-                </div>
+                {cityError && (
+                  <p id="hero-city-error" role="alert" className="mt-1 text-xs font-medium text-red-700">
+                    {cityError}
+                  </p>
+                )}
               </div>
-              {peopleError && (
-                <p id="hero-people-error" role="alert" className="mt-1 text-xs font-medium text-red-700">
-                  {peopleError}
-                </p>
-              )}
+
+              {/* Antal personer */}
+              <div>
+                <label htmlFor="hero-people" className={labelClass}>
+                  {t('heroForm.people')}
+                </label>
+                <div className="relative">
+                  <Input
+                    ref={peopleInput}
+                    id="hero-people"
+                    name="antal_personer"
+                    type="number"
+                    min={1}
+                    max={MAX_PEOPLE}
+                    step={1}
+                    required
+                    inputMode="numeric"
+                    autoComplete="off"
+                    aria-invalid={Boolean(peopleError)}
+                    aria-describedby={peopleError ? 'hero-people-error' : undefined}
+                    value={people}
+                    onChange={(e) => updatePeople(e.target.value)}
+                    placeholder={t('heroForm.peoplePlaceholder')}
+                    className={`${inputClass} pr-24 lg:max-xl:pl-2 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${peopleError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                  />
+                  <div className="absolute inset-y-px right-px flex overflow-hidden rounded-r-lg">
+                    <button
+                      type="button"
+                      aria-label={t('heroForm.decreasePeople')}
+                      aria-controls="hero-people"
+                      disabled={peopleCount <= 1}
+                      onClick={() => stepPeople('down')}
+                      className={stepButtonClass}
+                    >
+                      <ChevronDown size={20} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t('heroForm.increasePeople')}
+                      aria-controls="hero-people"
+                      disabled={peopleCount >= MAX_PEOPLE}
+                      onClick={() => stepPeople('up')}
+                      className={stepButtonClass}
+                    >
+                      <ChevronUp size={20} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+                {peopleError && (
+                  <p id="hero-people-error" role="alert" className="mt-1 text-xs font-medium text-red-700">
+                    {peopleError}
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* Hyrestid (mjuka kvalificeringen) */}
