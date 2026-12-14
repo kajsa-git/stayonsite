@@ -49,6 +49,15 @@ jobs:
           NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${{ secrets.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}
           NEXT_PUBLIC_OPENAI_PIXEL_ID: ${{ secrets.NEXT_PUBLIC_OPENAI_PIXEL_ID }}
           NEXT_PUBLIC_FB_PIXEL_ID: ${{ secrets.NEXT_PUBLIC_FB_PIXEL_ID }}
+      # HTML comes from a Durable Object which can finish requests on older
+      # code while the edge is already serving the new asset manifest.
+      - uses: actions/cache/restore@v5
+        with:
+          path: .open-next/previous-static
+          key: sos-static-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sos-static-v1-
+      - name: Keep two releases of public Next assets for open pages
+        run: node scripts/cloudflare/retain-static.mjs
       # Individual Workers Editor can publish code on this Worker only.
       # DNS, routes, migrations and schedules are managed separately.
       - name: Publish the tested version
@@ -62,4 +71,14 @@ jobs:
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           tag="ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           pnpm exec wrangler versions upload --keep-vars --tag "$tag"
-          pnpm exec wrangler versions deploy --version-tag "$tag" --percentage 100 --yes
+          strategy=()
+          if [[ ! -d .open-next/previous-static/older ]]; then
+            strategy+=(--durable-objects-code-update-mode immediate)
+          fi
+          pnpm exec wrangler versions deploy --version-tag "$tag" --percentage 100 --yes "${strategy[@]}"
+      - uses: actions/cache/save@v5
+        with:
+          path: .open-next/previous-static
+          key: sos-static-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify live scripts and styles
+        run: node scripts/cloudflare/check-live-assets.mjs
