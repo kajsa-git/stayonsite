@@ -10,6 +10,12 @@ export function defaultBody(language: Language, days: number) {
     : `Hi [förnamn],\n\nStayOnSite has sent you an agreement. You have ${days} ${days === 1 ? "day" : "days"} to review and sign it.`;
 }
 
+export function codeInstructions(language: Language) {
+  return language === "sv"
+    ? "När du öppnar länken får du en engångskod i ett separat mejl om du inte redan har en giltig kod. Använd den senaste koden för det här avtalet."
+    : "When you open the link, we'll send you a one-time code in a separate email unless you already have a valid code. Use the latest code for this agreement.";
+}
+
 export function invitation(
   contract: Pick<Contract, "id" | "language" | "title" | "message" | "days" | "subject" | "body">,
   person: Person,
@@ -30,8 +36,7 @@ export function invitation(
       personalize(opening),
       (sv ? "Avtalsreferens " : "Agreement reference ") + contract.id,
       !body && message ? personalize(message) : "",
-      sv ? `Öppna avtalet och begär en engångskod till den här mejladressen.\n${url}`
-        : `Open the agreement and request a one-time code at this email address.\n${url}`,
+      codeInstructions(language) + "\n" + url,
       sv ? "Spara mejlet så att du kan hämta din kopia när alla har signerat. Dela inte länken eller koden med någon."
         : "Keep this email to download your copy once everyone has signed. Please keep the link and code private.",
       sv ? "Har du frågor eller har mejlet kommit fel? Svara gärna på det här mejlet.\n\nVänliga hälsningar\nStayOnSite"

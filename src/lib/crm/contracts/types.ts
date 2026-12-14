@@ -32,10 +32,29 @@ export type Contract = {
   signers: Signer[];
   events: { at: string; description: string }[];
 };
-export function hasUnfilledFields(doc: Pick<Contract, "title" | "content" | "body" | "message" | "subject">) {
-  return [doc.title, doc.content, doc.body, doc.message, doc.subject].some(s => s?.includes("[[") || s?.includes("]]"));
+
+type DraftFields = Pick<Contract, "title" | "content" | "body" | "message" | "subject">;
+
+export function unfilledSections(doc: DraftFields): string[] {
+  const sections = {
+    "Avtalets namn": doc.title,
+    Avtalstext: doc.content,
+    Ämne: doc.subject,
+    Mejltext: doc.body,
+    "Personligt meddelande": doc.message,
+  };
+  return Object.entries(sections)
+    .filter(([, text]) => text?.includes("[[") || text?.includes("]]"))
+    .map(([label]) => label);
 }
+
+export function hasUnfilledFields(doc: DraftFields) {
+  return unfilledSections(doc).length > 0;
+}
+
 export type SigningView = {
+  // Included only when the text can reproduce the exact original PDF.
+  readingText?: string;
   language: Language;
   session: string;
   title: string;

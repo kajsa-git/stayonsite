@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { acceptanceText, type SigningView } from "@/lib/crm/contracts/types";
 import { SigningPage } from "./SigningPage";
 
+vi.mock("./PdfPages", () => ({
+  PdfPages: ({ file }: { file: Blob }) => <div data-testid="pages">{file.type}</div>,
+}));
+
 const token = "Test_1-".repeat(6) + "0";
 const pdf = "%PDF-1.7\n...\n%%EOF";
 const signedPdf = "%PDF-1.7\n...\nsigning certificate\n%%EOF";
@@ -36,7 +40,7 @@ function serve(overrides: Partial<SigningView> = {}, receipt = signedPdf) {
     if (action === "verify") return Response.json({ ...view, ...overrides });
     if (action === "file") return new Response(file === "original" ? pdf : receipt, { headers: { "content-type": "application/pdf" } });
     if (action === "sign") return Response.json({ ...view, signed: true, completed: true, signedHash });
-    return Response.json({ ok: true });
+    return Response.json({ ok: true, reused: false, retryAfter: 60 });
   });
 }
 
@@ -46,7 +50,7 @@ function click(name: string) {
 
 async function verify() {
   open();
-  click("Skicka engångskod");
+  await screen.findByRole("button", { name: "Skicka ny kod (60 s)" });
   const input = await screen.findByLabelText("Sexsiffrig engångskod");
   expect(screen.getByRole("button", { name: /Skicka ny kod/ })).toBeDisabled();
   fireEvent.change(input, { target: { value: "000012" } });
@@ -77,31 +81,101 @@ afterEach(() => {
 });
 
 describe("personal signing link", () => {
-  it("removes the fragment and sends nothing until a person explicitly requests a code", async () => {
+  it("removes the fragment and requests one code for a visible link in Strict Mode", async () => {
     open("en");
-    expect(await screen.findByRole("button", { name: "Send one-time code" })).toBeEnabled();
+    const input = await screen.findByLabelText("Six-digit code");
+    expect(input).toHaveAttribute("autocomplete", "one-time-code");
+    expect(input).toHaveAttribute("inputmode", "numeric");
+    expect(await screen.findByText(/We sent the code in a separate email/)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Open agreement" })).toBeDisabled();
     expect(location.hash).toBe("");
-    expect(request).not.toHaveBeenCalled();
     expect(screen.queryByText(view.title)).toBeNull();
-    click("Send one-time code");
-    await screen.findByLabelText("Six-digit code");
+    fireEvent(document, new Event("visibilitychange"));
     expect(request).toHaveBeenCalledOnce();
     expect(request).toHaveBeenCalledWith("/api/signera", expect.objectContaining({
       method: "POST", cache: "no-store", credentials: "omit", redirect: "error",
-      body: JSON.stringify({ action: "request", token }),
+      body: JSON.stringify({ action: "request", token, automatic: true }),
     }));
   });
 
-  it("does not submit missing or malformed tokens", async () => {
-    open("sv", "not-a-token");
+  it("waits for visibility and prerender activation before requesting a code", async () => {
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    open();
+    expect(location.hash).toBe("");
+    expect(request).not.toHaveBeenCalled();
+    Object.defineProperty(document, "prerendering", { value: true, configurable: true });
+    try {
+      visibility.mockReturnValue("visible");
+      fireEvent(document, new Event("visibilitychange"));
+      expect(request).not.toHaveBeenCalled();
+    } finally {
+      Reflect.deleteProperty(document, "prerendering");
+    }
+    fireEvent(document, new Event("prerenderingchange"));
+    fireEvent(document, new Event("visibilitychange"));
+    await screen.findByRole("button", { name: "Skicka ny kod (60 s)" });
+    expect(actions()).toEqual([{ action: "request", token, automatic: true }]);
+  });
+
+  it("uses the current code, accepts a pasted code with leading zeros and waits for confirmation", async () => {
+    request.mockResolvedValueOnce(Response.json({ ok: true, reused: true, retryAfter: 0 }));
+    open();
+    expect(await screen.findByText(/gäller fortfarande/)).toBeVisible();
+    const input = screen.getByLabelText("Sexsiffrig engångskod");
+    fireEvent.paste(input, { clipboardData: { getData: () => "000 012" } });
+    expect(input).toHaveValue("000012");
+    expect(screen.getByRole("button", { name: "Skicka ny kod" })).toBeEnabled();
+    expect(request).toHaveBeenCalledOnce();
+    click("Öppna avtalet");
+    await screen.findByLabelText("Ditt fullständiga namn");
+    expect(actions()[1]).toEqual({ action: "verify", token, code: "000012" });
+  });
+
+  it("uses the server's cooldown and only requests a replacement code manually", async () => {
+    request.mockResolvedValueOnce(Response.json({ ok: true, reused: true, retryAfter: 17 }));
+    open();
+    const resend = await screen.findByRole("button", { name: "Skicka ny kod (17 s)" });
+    expect(resend).toBeDisabled();
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + 18_000);
+    fireEvent(document, new Event("visibilitychange"));
+    expect(resend).toBeEnabled();
+    expect(request).toHaveBeenCalledOnce();
+    click("Skicka ny kod");
+    expect(await screen.findByRole("button", { name: "Skicka ny kod (60 s)" })).toBeDisabled();
+    expect(actions()).toEqual([{ action: "request", token, automatic: true }, { action: "request", token }]);
+  });
+
+  it("allows a manual retry if the automatic email request fails", async () => {
+    request.mockRejectedValueOnce(new Error("offline"));
+    open();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Kontrollera din uppkoppling");
+    fireEvent(document, new Event("visibilitychange"));
+    expect(request).toHaveBeenCalledOnce();
+    click("Skicka ny kod");
+    await screen.findByRole("button", { name: "Skicka ny kod (60 s)" });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(actions()[1]).toEqual({ action: "request", token });
+  });
+
+  it("guides recipients to a new link instead of allowing retries on a revoked link", async () => {
+    request.mockResolvedValueOnce(Response.json({ error: "Ogiltig länk" }, { status: 410 }));
+    open();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Behöver du en ny länk");
+    expect(screen.queryByLabelText("Sexsiffrig engångskod")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it.each(["", "not-a-token"])("does not submit missing or malformed tokens (%s)", async hash => {
+    open("sv", hash);
     expect(await screen.findByText("Öppna din personliga länk")).toBeInTheDocument();
     expect(request).not.toHaveBeenCalled();
   });
 
   it("shows a bilingual API error without exposing any agreement details", async () => {
-    request.mockResolvedValueOnce(Response.json({ error: "Fel kod", errorEn: "Invalid code" }, { status: 400 }));
     open("en");
-    click("I already have a code");
+    await screen.findByRole("button", { name: "Send new code (60 s)" });
+    request.mockResolvedValueOnce(Response.json({ error: "Fel kod", errorEn: "Invalid code" }, { status: 400 }));
     const input = await screen.findByLabelText("Six-digit code");
     fireEvent.change(input, { target: { value: "000001" } });
     click("Open agreement");
@@ -110,7 +184,30 @@ describe("personal signing link", () => {
     expect(input).toHaveFocus();
     expect(screen.getByRole("button", { name: "Open agreement" })).toBeDisabled();
     expect(screen.queryByText(view.title)).toBeNull();
-    expect(actions()).toEqual([{ action: "verify", token, code: "000001" }]);
+    expect(actions()).toEqual([{ action: "request", token, automatic: true }, { action: "verify", token, code: "000001" }]);
+  });
+
+  it("reads the complete text, navigates and checks the original without leaving the signing page", async () => {
+    const readingText = "Parter\nLina och StayOnSite\n\nHyrestid\nMars till maj\n\nHyra\nBelopp enligt bilaga";
+    serve({ readingText });
+    await verify();
+    const name = await screen.findByLabelText("Ditt fullständiga namn");
+    const article = screen.getByRole("article");
+    expect(article.querySelectorAll("section")).toHaveLength(3);
+    expect(screen.getByText("Mars till maj")).toBeVisible();
+    fireEvent.change(name, { target: { value: view.name } });
+    fireEvent.click(screen.getByText("Hitta i avtalet"));
+    click("Hyrestid");
+    expect(document.activeElement).toHaveTextContent("Mars till maj");
+    expect(location.hash).toBe("");
+    click("Visa PDF");
+    expect(screen.getByTestId("pages")).toHaveTextContent("application/pdf");
+    expect(screen.queryByRole("article")).toBeNull();
+    click("Läs som webbsida");
+    expect(screen.getByText("Belopp enligt bilaga")).toBeVisible();
+    expect(name).toHaveValue(view.name);
+    expect(document.querySelector('iframe, a[target="_blank"]')).toBeNull();
+    expect(actions().map(i => i.action)).toEqual(["request", "verify", "file"]);
   });
 
   it("shows a name error below the consent target without moving it during a tap", async () => {
@@ -156,9 +253,10 @@ describe("personal signing link", () => {
   });
 
   it("hides the signature controls and the link when PDF bytes differ from the expected digest", async () => {
-    serve({ sha256: "0".repeat(64) });
+    serve({ sha256: "0".repeat(64), readingText: "Ska aldrig visas" });
     await verify();
     expect(await screen.findByRole("alert")).toHaveTextContent("Filen stämmer inte");
+    expect(screen.queryByText("Ska aldrig visas")).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(create).not.toHaveBeenCalled();
@@ -172,7 +270,7 @@ describe("personal signing link", () => {
     await verify();
     expect(await screen.findByText("You have signed")).toBeVisible();
     expect(screen.queryByRole("checkbox")).toBeNull();
-    expect(await screen.findByRole("link", { name: "Download" })).toHaveAttribute("download", "original.pdf");
+    expect(await screen.findByRole("link", { name: "Download PDF" })).toHaveAttribute("download", "original.pdf");
   });
 
   it("only fetches a completed agreement's original on explicit request and retries a failed download", async () => {
@@ -199,6 +297,7 @@ describe("personal signing link", () => {
     await screen.findByRole("link", { name: "Hämta signerat avtal" });
     click("Hämta original");
     expect(await screen.findByRole("alert")).toHaveTextContent("Filen stämmer inte");
+    expect(screen.queryByText("Ska aldrig visas")).toBeNull();
     expect(download).not.toHaveBeenCalled();
     expect(screen.queryByRole("link", { name: "Hämta original" })).toBeNull();
   });
@@ -226,7 +325,11 @@ describe("personal signing link", () => {
     expect(screen.getByText(/Din session har gått ut/)).toBeInTheDocument();
     expect(screen.queryByText(view.title)).toBeNull();
     expect(revoke).toHaveBeenCalledWith("blob:testing");
+    fireEvent(document, new Event("visibilitychange"));
     expect(request).toHaveBeenCalledTimes(calls);
+    click("Skicka engångskod");
+    await screen.findByRole("button", { name: "Skicka ny kod (60 s)" });
+    expect(actions().at(-1)).toEqual({ action: "request", token });
   });
 
   it("requires an explicit decline and then removes the PDF", async () => {

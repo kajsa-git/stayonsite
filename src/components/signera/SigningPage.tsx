@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { ArrowRight, CircleCheck, LoaderCircle, LockKeyhole, Mail, MailCheck, Unlink } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Language, SigningView } from "@/lib/crm/contracts/types";
 import { copy } from "./copy";
-import { message, post } from "./request";
+import { message, post, SigningError } from "./request";
+import { verificationCopy } from "./verification-copy";
 import { DocumentReview } from "./DocumentReview";
 
 function VerifyEmail({ token, lang, expired, onVerified }: {
@@ -21,43 +22,102 @@ function VerifyEmail({ token, lang, expired, onVerified }: {
   onVerified: (view: SigningView) => void;
 }) {
   const ui = copy[lang];
-  const [entering, setEntering] = useState(false);
+  const text = verificationCopy[lang];
+  const [delivery, setDelivery] = useState<"expired" | "existing" | "sending" | "sent" | "reused" | "failed" | "invalid">(
+    expired ? "expired" : "sending",
+  );
+  const requested = useRef(false);
+  const resendAt = useRef(0);
   const [code, setCode] = useState("");
-  const [pending, setPending] = useState<"request" | "verify" | null>(null);
+  const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState("");
   const [seconds, setSeconds] = useState(0);
+  const entering = delivery !== "expired";
+  const pending = delivery === "sending" || verifying;
+  const coolingDown = seconds > 0;
+
+  const requestCode = useCallback(async (automatic: boolean) => {
+    try {
+      const response = await post(lang, automatic
+        ? { action: "request", token, automatic: true }
+        : { action: "request", token });
+      const { reused, retryAfter } = await response.json();
+      const wait = Number.isFinite(retryAfter) ? Math.max(0, Math.ceil(retryAfter)) : 60;
+      resendAt.current = Date.now() + wait * 1000;
+      setSeconds(wait);
+      setDelivery(reused ? "reused" : "sent");
+    } catch (e) {
+      setDelivery(e instanceof SigningError && e.status === 410 ? "invalid" : "failed");
+      setError(message(lang, e));
+    }
+  }, [lang, token]);
+
+  useEffect(() => {
+    if (expired) return;
+    // One automatic request per link, even when Strict Mode replays effects.
+    function whenVisible() {
+      if (requested.current || document.visibilityState !== "visible" || document.hidden ||
+        ("prerendering" in document && document.prerendering)) return;
+      requested.current = true;
+      void requestCode(true);
+    }
+    whenVisible();
+    document.addEventListener("visibilitychange", whenVisible);
+    document.addEventListener("prerenderingchange", whenVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", whenVisible);
+      document.removeEventListener("prerenderingchange", whenVisible);
+    };
+  }, [expired, requestCode]);
 
   useEffect(() => {
     if (error && entering && !pending && !code) document.getElementById("code")?.focus();
   }, [code, entering, error, pending]);
 
   useEffect(() => {
-    if (!seconds) return;
-    const timeout = window.setTimeout(() => setSeconds(seconds - 1), 1000);
-    return () => window.clearTimeout(timeout);
-  }, [seconds]);
+    if (!coolingDown) return;
+    const update = () => setSeconds(Math.max(0, Math.ceil((resendAt.current - Date.now()) / 1000)));
+    const timer = window.setInterval(update, 1000);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [coolingDown]);
 
-  async function submit(action: "request" | "verify") {
-    if (pending || (action === "request" ? seconds > 0 : code.length !== 6)) return;
+  function resend() {
+    if (pending || coolingDown) return;
+    setCode("");
     setError("");
-    setPending(action);
+    setDelivery("sending");
+    void requestCode(false);
+  }
+
+  async function verify() {
+    if (pending || code.length !== 6) return;
+    setError("");
+    setVerifying(true);
     try {
-      if (action === "request") {
-        await post(lang, { action, token });
-        setSeconds(60);
-        setEntering(true);
-      } else {
-        const response = await post(lang, { action, token, code });
-        onVerified(await response.json());
-      }
-      setCode("");
+      const response = await post(lang, { action: "verify", token, code });
+      onVerified(await response.json());
     } catch (e) {
-      if (action === "verify") setCode("");
+      if (e instanceof SigningError && e.status === 410) setDelivery("invalid");
+      setCode("");
       setError(message(lang, e));
     } finally {
-      setPending(null);
+      setVerifying(false);
     }
   }
+
+  if (delivery === "invalid") return (
+    <Card className="mx-auto max-w-md" role="alert">
+      <CardHeader>
+        <Unlink aria-hidden />
+        <h1 className="text-2xl">{text.invalid}</h1>
+        <CardDescription>{text.newLink}</CardDescription>
+      </CardHeader>
+    </Card>
+  );
 
   return (
     <Card className="mx-auto max-w-md">
@@ -66,35 +126,37 @@ function VerifyEmail({ token, lang, expired, onVerified }: {
           {entering ? <MailCheck /> : <LockKeyhole />}
         </div>
         <h1 className="text-2xl">{entering ? ui.enter : ui.verify}</h1>
-        <CardDescription>{entering ? ui.enterHelp : expired ? ui.session : ui.verifyHelp}</CardDescription>
+        <CardDescription role="status">{delivery === "expired" ? ui.session : text[delivery]}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={e => { e.preventDefault(); void submit(entering ? "verify" : "request"); }}>
+        <form onSubmit={e => { e.preventDefault(); if (entering) void verify(); else resend(); }}>
           <FieldGroup className="gap-4">
             {entering && (
               <Field>
                 <FieldLabel htmlFor="code">{ui.code}</FieldLabel>
                 <InputOTP id="code" maxLength={6} value={code} autoFocus inputMode="numeric"
-                  autoComplete="one-time-code" pattern={REGEXP_ONLY_DIGITS} disabled={!!pending}
-                  pasteTransformer={text => text.replace(/\s/g, "")}
+                  autoComplete="one-time-code" pattern={REGEXP_ONLY_DIGITS} disabled={verifying}
+                  aria-describedby={error ? "code-help code-error" : "code-help"}
+                  pasteTransformer={value => value.replace(/[\s-]/g, "")}
                   onChange={value => { setError(""); setCode(value); }}>
                   <InputOTPGroup>
                     {[0, 1, 2, 3, 4, 5].map(i => <InputOTPSlot key={i} index={i} className="w-9 sm:w-10" />)}
                   </InputOTPGroup>
                 </InputOTP>
+                <FieldDescription id="code-help">{text.help}</FieldDescription>
               </Field>
             )}
-            {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-            <Button type="submit" size="lg" disabled={!!pending || (entering && code.length !== 6)}>
+            {error && <Alert id="code-error" variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+            <Button type="submit" size="lg" disabled={pending || (entering && code.length !== 6)}>
               {pending ? <LoaderCircle className="animate-spin" aria-hidden /> : entering ? <ArrowRight aria-hidden /> : <Mail aria-hidden />}
               {entering ? ui.open : ui.request}
             </Button>
             {entering ? (
-              <Button type="button" variant="link" disabled={!!pending || seconds > 0} onClick={() => submit("request")}>
-                {ui.resend}{seconds > 0 && ` (${seconds} s)`}
+              <Button type="button" variant="link" disabled={pending || coolingDown} onClick={resend}>
+                {ui.resend}{coolingDown && ` (${seconds} s)`}
               </Button>
             ) : (
-              <Button type="button" variant="link" disabled={!!pending} onClick={() => { setEntering(true); setError(""); }}>
+              <Button type="button" variant="link" onClick={() => setDelivery("existing")}>
                 {ui.haveCode}
               </Button>
             )}

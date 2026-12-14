@@ -12,10 +12,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { defaultBody, defaultSubject } from "@/lib/crm/contracts/mail-text";
 import type { Party } from "@/lib/crm/contracts/terms";
-import { maxBytes, maxSigners, type Contract, type Person } from "@/lib/crm/contracts/types";
+import { maxBytes, maxSigners, unfilledSections, type Contract, type Person } from "@/lib/crm/contracts/types";
 import { crmErrorMessage, crmFetchJson } from "@/lib/crm/fetcher";
 import { endpoint } from "./presentation";
 import { TermsGuide } from "./TermsGuide";
+import { TermFields } from "./TermFields";
+import { documentText, parseBlock, parseText } from "./term-fields";
 
 type Props = {
   draft?: Contract;
@@ -27,12 +29,15 @@ type Props = {
   onSaved: (contract: Contract) => void;
 };
 
+const requiredLabel = "after:text-destructive after:content-['*']";
 const emptyPerson = { name: "", email: "" };
 
 export function DraftDialog({ draft, copyFrom, person, prefillParty, user, onClose, onSaved }: Props) {
   const [file, setFile] = useState<File>();
   const [title, setTitle] = useState(draft?.title ?? copyFrom?.title ?? "");
-  const [content, setContent] = useState(draft?.content ?? copyFrom?.content ?? "");
+  const [blocks, setBlocks] = useState(() => parseText(draft?.content ?? copyFrom?.content ?? ""));
+  const content = documentText(blocks);
+  const [active, setActive] = useState(() => String(blocks.findIndex(b => b.fields.length)));
   const [party, setParty] = useState(draft?.party ?? copyFrom?.party ?? prefillParty);
   const editor = useRef<HTMLTextAreaElement>(null);
   const [textMode, setTextMode] = useState(!!content);
@@ -52,6 +57,15 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, user, onClo
   const savedPdf = draft && !draft.content ? draft.filename : null;
   const fileError = !textMode && file && (file.size === 0 || file.size > maxBytes || !/\.pdf$/i.test(file.name))
     ? "Välj en PDF som är högst 5 MB och inte tom." : "";
+  const tooLong = textMode && content.length > 40_000;
+  const unfinished = unfilledSections({
+    title, content: textMode ? content : undefined, message: custom ? "" : message,
+    subject: custom ? subject ?? defaultSubject(language, title) : undefined,
+    body: custom ? body ?? message : undefined,
+  });
+  const looseMarker = textMode && /\[\[|\]\]/.test(content.replace(/\[\[[^\[\]\n]*\]\]/g, ""));
+  const mismatch = textMode && blocks.some(({ template }) => template && (template.language !== language ||
+    (party && template.term.party && template.term.party !== party)));
   const me = user?.email?.trim() ?? "";
   const blank = people.findIndex(p => !p.email.trim() && !p.name.trim());
 
@@ -80,20 +94,27 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, user, onClo
     else setPeople([...people, own]);
   }
 
-  function appendClause(addition: string) {
+  function appendClause(clause: string) {
     setDirty(true);
-    setContent(previous => previous + addition);
-    const marker = /\[\[.*?\]\]/.exec(addition);
-    const start = content.length + (marker?.index ?? addition.length);
+    const previous = content ? blocks : [];
+    setBlocks([...previous, parseBlock(clause)]);
+    setActive(String(previous.length));
     requestAnimationFrame(() => {
-      editor.current?.focus();
-      editor.current?.setSelectionRange(start, start + (marker?.[0].length ?? 0));
+      const first = document.getElementById("term-" + previous.length + "-0");
+      first?.focus({ preventScroll: true });
+      first?.closest("section")?.scrollIntoView?.({ block: "start" });
     });
+  }
+
+  function locateClause(start: number) {
+    editor.current?.focus();
+    editor.current?.setSelectionRange(start, content.indexOf("\n", start));
+    editor.current?.scrollIntoView?.({ block: "center" });
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (duplicate || fileError || saving) return;
+    if (duplicate || fileError || tooLong || saving) return;
     if (!textMode && !savedPdf && !file) { setError("Välj en PDF för avtalet."); return; }
     const form = new FormData(event.currentTarget);
     form.set("title", title.trim());
@@ -123,7 +144,7 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, user, onClo
         onInteractOutside={event => event.preventDefault()}>
         <DialogHeader>
           <DialogTitle>{draft ? "Redigera utkast" : copyFrom ? "Nytt avtal från kopia" : "Nytt avtal"}</DialogTitle>
-          <DialogDescription>Du granskar PDF och mejl i nästa steg. Inget skickas när du sparar.</DialogDescription>
+          <DialogDescription>Fält med * krävs för att spara utkastet. Du granskar PDF och mejl före utskick.</DialogDescription>
         </DialogHeader>
         <form className="flex min-w-0 flex-col gap-5" onSubmit={save} onChange={() => setDirty(true)}>
           <FieldGroup className="gap-4">
@@ -131,7 +152,6 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, user, onClo
               value={textMode ? "text" : "pdf"} onValueChange={value => {
                 if (!value) return;
                 setTextMode(value === "text");
-                setFile(undefined);
                 setError("");
               }}>
               <ToggleGroupItem value="pdf">Ladda upp PDF</ToggleGroupItem>
@@ -141,9 +161,9 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, user, onClo
               <FieldLabel htmlFor="agreement-file"
                 className="relative flex cursor-pointer flex-wrap items-center justify-center rounded-lg border border-dashed bg-muted p-4 text-center focus-within:ring-2 focus-within:ring-ring">
                 <Upload className="size-5 shrink-0" />
-                <span className="min-w-0 break-all">{file?.name ?? savedPdf ?? "Välj eller dra hit en PDF"}</span>
+                <span className="min-w-0 break-all">{file?.name ?? savedPdf ?? "Välj eller dra hit en PDF *"}</span>
                 <span className="text-xs text-muted-foreground">{file || savedPdf ? "Byt PDF" : "Högst 5 MB"}</span>
-                <Input id="agreement-file" type="file" accept=".pdf,application/pdf" aria-label="Avtal som PDF" required={!savedPdf}
+                <Input id="agreement-file" type="file" accept=".pdf,application/pdf" aria-label="Avtal som PDF" required={!savedPdf && !file}
                   className="absolute inset-0 h-full cursor-pointer opacity-0" aria-invalid={!!fileError}
                   onChange={event => {
                     const next = event.target.files?.[0];
@@ -154,13 +174,13 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, user, onClo
               <FieldError>{fileError}</FieldError>
             </Field>}
             <Field>
-              <FieldLabel htmlFor="contract-title">Avtalets namn</FieldLabel>
+              <FieldLabel className={requiredLabel} htmlFor="contract-title">Avtalets namn</FieldLabel>
               <Input id="contract-title" minLength={2} maxLength={140} required value={title}
                 onChange={event => setTitle(event.target.value)} placeholder="Till exempel Hyresavtal, Storgatan 4" />
             </Field>
             {textMode && <Field>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <FieldLabel htmlFor="agreement-content">Avtalstext</FieldLabel>
+                <FieldLabel className={requiredLabel} htmlFor="agreement-content">Avtalstext</FieldLabel>
                 <Button type="button" size="sm" variant="outline" onClick={() => setExpanded(!expanded)}>
                   {expanded ? <><Minimize2 />Minska textytan</> : <><Expand />Utöka textytan</>}
                 </Button>
@@ -168,13 +188,21 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, user, onClo
               {copyFrom && <Alert><AlertDescription>Granska namn, adresser, datum och belopp i kopian. Mottagare och mejl har nollställts.</AlertDescription></Alert>}
               <Textarea ref={editor} id="agreement-content" aria-describedby="content-hint" value={content}
                 className={expanded ? "h-[60dvh] resize-y" : "h-60 resize-y"} required maxLength={40000}
-                onChange={event => setContent(event.target.value)} placeholder="Skriv eller klistra in avtalstexten här." />
+                aria-invalid={tooLong} onChange={event => {
+                  const parsed = parseText(event.target.value);
+                  setBlocks(parsed);
+                  setActive(String(parsed.findIndex(b => b.fields.length)));
+                }} placeholder="Skriv eller klistra in avtalstexten här." />
               <FieldDescription id="content-hint">
                 Avtalets namn blir rubrik i PDF-filen. Texten sparas som ren text med radbrytningar. {content.length.toLocaleString("sv-SE")} av 40 000 tecken.
               </FieldDescription>
-              {content.includes("[[") && <FieldDescription>Fyll i eller ta bort alla [[…]] innan du skickar.</FieldDescription>}
+              {looseMarker && <FieldError>Rätta ofullständiga markeringar med [[ eller ]] i avtalstexten före utskick.</FieldError>}
+              {tooLong && <FieldError>Avtalstexten är för lång. Korta den till högst 40 000 tecken.</FieldError>}
             </Field>}
-            <TermsGuide language={language} party={party} content={textMode ? content : undefined}
+            {mismatch && <Alert><AlertDescription>Det finns villkor för en annan motpart eller på ett annat språk. Granska avtalstexten. Dina val ändrar bara nya förslag.</AlertDescription></Alert>}
+            {textMode && <TermFields blocks={blocks} active={active} onActive={setActive}
+              onChange={updated => { setDirty(true); setBlocks(updated); }} />}
+            <TermsGuide onLocate={locateClause} language={language} party={party} content={textMode ? content : undefined}
               onParty={value => { setDirty(true); setParty(value); }} onAppend={appendClause} />
           </FieldGroup>
           <FieldSet className="min-w-0 gap-3">
@@ -183,12 +211,12 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, user, onClo
             {people.map((person, i) => (
               <FieldGroup key={i} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_auto]">
                 <Field>
-                  <FieldLabel htmlFor={"sign-name-" + i}>För- och efternamn {i + 1}</FieldLabel>
+                  <FieldLabel className={requiredLabel} htmlFor={"sign-name-" + i}>För- och efternamn {i + 1}</FieldLabel>
                   <Input id={"sign-name-" + i} autoComplete="off" minLength={2} maxLength={100} required
                     value={person.name} onChange={event => updatePerson(i, { name: event.target.value })} />
                 </Field>
                 <Field className="col-span-2 sm:col-span-1">
-                  <FieldLabel htmlFor={"sign-email-" + i}>E-post {i + 1}</FieldLabel>
+                  <FieldLabel className={requiredLabel} htmlFor={"sign-email-" + i}>E-post {i + 1}</FieldLabel>
                   <Input id={"sign-email-" + i} type="email" autoComplete="off" maxLength={254} required
                     value={person.email} onChange={event => updatePerson(i, { email: event.target.value })} />
                 </Field>
@@ -219,7 +247,7 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, user, onClo
               </ToggleGroup>
             </Field>
             <Field className="w-auto">
-              <FieldLabel htmlFor="agreement-days">Dagar att signera (1–30)</FieldLabel>
+              <FieldLabel className={requiredLabel} htmlFor="agreement-days">Dagar att signera (1–30)</FieldLabel>
               <Input type="number" id="agreement-days" name="days" min={1} max={30} value={days}
                 onChange={event => setDays(event.target.value)} required />
             </Field>
@@ -230,12 +258,12 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, user, onClo
           </Field>
           {custom ? <FieldGroup className="gap-4">
             <Field>
-              <FieldLabel htmlFor="custom-subject">Ämne</FieldLabel>
+              <FieldLabel className={requiredLabel} htmlFor="custom-subject">Ämne</FieldLabel>
               <Input id="custom-subject" name="subject" required maxLength={180}
                 value={subject ?? defaultSubject(language, title)} onChange={event => setSubject(event.target.value)} />
             </Field>
             <Field>
-              <FieldLabel htmlFor="custom-body">Mejltext</FieldLabel>
+              <FieldLabel className={requiredLabel} htmlFor="custom-body">Mejltext</FieldLabel>
               <Textarea id="custom-body" name="body" required maxLength={3000} rows={7}
                 value={body ?? [defaultBody(language, Number(days) || 14), message].filter(Boolean).join("\n\n")}
                 onChange={event => setBody(event.target.value)} />
@@ -249,10 +277,13 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, user, onClo
             <Textarea id="contract-msg" name="message" rows={3} maxLength={1500} value={message} onChange={e => setMessage(e.target.value)}
               placeholder="Lägg till några rader i inbjudan" />
           </Field>}
+          {unfinished.length > 0 && <Alert role="status"><AlertDescription>
+            <strong>Kvar före utskick</strong> · {unfinished.join(", ")}. Fyll i eller ta bort markeringarna. Du kan spara utkastet nu.
+          </AlertDescription></Alert>}
           {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" onClick={close} disabled={saving}>Avbryt</Button>
-            <Button type="submit" disabled={saving || duplicate || !!fileError}>
+            <Button type="submit" disabled={saving || tooLong || duplicate || !!fileError}>
               {saving && <Loader2 className="animate-spin" />}Spara utkast och granska
             </Button>
           </DialogFooter>

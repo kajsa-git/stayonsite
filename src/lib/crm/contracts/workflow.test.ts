@@ -80,9 +80,11 @@ async function sent() {
 function token(i: number) {
   return state.send.mock.calls.at(i)![0].text.match(/#([\w-]{43})/)[1];
 }
+const automatic = (token: string) => post({ action: "request", token, automatic: true });
+const lastCode = () => state.send.mock.calls.at(-1)![0].text.match(/\b\d{6}\b/)[0];
 async function request(t: string) {
   expect((await post({ action: "request", token: t })).status).toBe(200);
-  return state.send.mock.calls.at(-1)![0].text.match(/\b\d{6}\b/)[0];
+  return lastCode();
 }
 async function verify(t: string) {
   const code = await request(t);
@@ -99,6 +101,21 @@ const latest = async () => (await (await get()).json()).contracts[0] as Contract
 const advance = (by: number) => vi.spyOn(Date, "now").mockReturnValue(Date.now() + by);
 
 describe("Avtal i CRM", () => {
+  it("only sends matching web text to a verified signer and never sends internal contract data", async () => {
+    const doc = await sent();
+    const first = token(0), second = token(1);
+    const reserved = await automatic(first);
+    expect(await reserved.json()).not.toHaveProperty("readingText");
+    const verified = await (await post({ action: "verify", token: first, code: lastCode() })).json();
+    expect(verified.readingText).toBe(doc.content);
+    for (const key of ["events", "signers", "party", "body", "message"]) expect(verified).not.toHaveProperty(key);
+    expect((await sign(verified)).status).toBe(409);
+    await state.db.update(contracts).set({ document: { ...doc, content: "Annan text" } }).where(eq(contracts.id, doc.id));
+    const fallback = await verify(second);
+    expect(fallback).not.toHaveProperty("readingText");
+    expect(digest(new Uint8Array(await (await file(fallback)).arrayBuffer()))).toBe(doc.sha256);
+  });
+
   it("uses the same additive schema on fresh and existing databases", () => {
     expect(ddl).toBe(readFileSync("drizzle/0058_contracts.sql", "utf8").trim());
   });
@@ -175,6 +192,110 @@ describe("Avtal i CRM", () => {
     const next = await request(t);
     advance(600_001);
     expect((await post({ action: "verify", token: t, code: next })).status).toBe(400);
+  });
+  it("reuses one code across simultaneous openings without sending another email", async () => {
+    await sent();
+    const t = token(0);
+    advance(0);
+    const responses = await Promise.all([automatic(t), automatic(t)]);
+    expect(await Promise.all(responses.map(r => r.json()))).toEqual(expect.arrayContaining([
+      { ok: true, reused: false, retryAfter: 60 }, { ok: true, reused: true, retryAfter: 60 },
+    ]));
+    expect(state.send).toHaveBeenCalledTimes(3);
+    expect((await post({ action: "verify", token: t, code: lastCode() })).status).toBe(200);
+  });
+  it("keeps the original ten-minute expiry and attempts on reopen, even after the resend cooldown", async () => {
+    await sent();
+    const t = token(0);
+    advance(0);
+    const code = await request(t);
+    const wrong = code === "999999" ? "999998" : "999999";
+    expect((await post({ action: "verify", token: t, code: wrong })).status).toBe(400);
+    const before = await state.db.select().from(access);
+    advance(30_001);
+    expect(await (await automatic(t)).json()).toEqual({ ok: true, reused: true, retryAfter: 30 });
+    expect((await post({ action: "request", token: t, automatic: false })).status).toBe(429);
+    advance(30_000);
+    expect(await (await automatic(t)).json()).toEqual({ ok: true, reused: true, retryAfter: 0 });
+    advance(539_998);
+    expect(await (await automatic(t)).json()).toEqual({ ok: true, reused: true, retryAfter: 0 });
+    expect(await state.db.select().from(access)).toEqual(before);
+    expect(state.send).toHaveBeenCalledTimes(3);
+    advance(1);
+    expect(await (await automatic(t)).json()).toEqual({ ok: true, reused: false, retryAfter: 60 });
+    expect(state.send).toHaveBeenCalledTimes(4);
+    expect((await post({ action: "verify", token: t, code: lastCode() })).status).toBe(200);
+  });
+  it.each(["used", "locked", "undelivered"] as const)("respects the cooldown instead of reusing a code marked %s", async kind => {
+    const doc = await sent();
+    const t = token(0);
+    if (kind === "undelivered") state.send.mockResolvedValueOnce({ error: { statusCode: 422 } });
+    expect((await automatic(t)).status).toBe(kind === "undelivered" ? 503 : 200);
+    const code = lastCode();
+    if (kind === "used") expect((await post({ action: "verify", token: t, code })).status).toBe(200);
+    if (kind === "locked") {
+      const wrong = code === "999999" ? "999998" : "999999";
+      for (let i = 0; i < 5; i++) expect((await post({ action: "verify", token: t, code: wrong })).status).toBe(400);
+    }
+    expect((await automatic(t)).status).toBe(429);
+    expect(state.send).toHaveBeenCalledTimes(3);
+    advance(61_000);
+    expect(await (await automatic(t)).json()).toEqual({ ok: true, reused: false, retryAfter: 60 });
+    expect((await change(doc, "revoke")).status).toBe(200);
+    expect((await automatic(t)).status).toBe(410);
+    expect(state.send).toHaveBeenCalledTimes(4);
+  });
+  it("refuses a replaced link and stops automatic requests at the exact deadline even with a valid code", async () => {
+    const doc = await sent();
+    const original = token(0);
+    await request(original);
+    expect((await change(doc, "remind", doc.signers[0].id)).status).toBe(200);
+    const fresh = token(-1);
+    expect((await automatic(original)).status).toBe(410);
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse(doc.expiresAt!) - 1);
+    expect((await automatic(fresh)).status).toBe(200);
+    const before = await state.db.select().from(access);
+    advance(1);
+    expect((await automatic(fresh)).status).toBe(410);
+    expect((await post({ action: "verify", token: fresh, code: lastCode() })).status).toBe(410);
+    expect(await state.db.select().from(access)).toEqual(before);
+    expect(state.send).toHaveBeenCalledTimes(5);
+  });
+  it("allows explicit resends and enforces the hourly budget without blocking reuse", async () => {
+    await sent();
+    const t = token(0);
+    advance(0);
+    expect((await post({ action: "request", token: t, automatic: "true" })).status).toBe(400);
+    await automatic(t);
+    for (let i = 1; i < 6; i++) {
+      advance(60_000);
+      expect(await (await post({ action: "request", token: t, automatic: false })).json()).toEqual({ ok: true });
+    }
+    expect(await (await automatic(t)).json()).toEqual({ ok: true, reused: true, retryAfter: 3300 });
+    advance(600_000);
+    expect((await automatic(t)).status).toBe(429);
+    expect(state.send).toHaveBeenCalledTimes(8);
+    advance(2_700_000);
+    expect(await (await automatic(t)).json()).toEqual({ ok: true, reused: false, retryAfter: 60 });
+  });
+  it.each(["sv", "en"] as const)("explains automatic delivery in %s and shares one code between invitation and final link", async language => {
+    const draft = (await (await edit(undefined, { language, signers: JSON.stringify([people[0]]) })).json()).contract;
+    expect((await change(draft, "send")).status).toBe(200);
+    const original = token(0);
+    const view = await verify(original);
+    await file(view);
+    expect((await sign(view)).status).toBe(200);
+    const final = token(2);
+    for (const i of [0, 2]) {
+      const mail = state.send.mock.calls[i][0].text;
+      expect(mail).toContain(language === "sv" ? "separat mejl" : "separate email");
+      expect(mail).toContain(language === "sv" ? "senaste koden" : "latest code");
+    }
+    advance(61_000);
+    expect((await automatic(final)).status).toBe(200);
+    expect((await (await automatic(original)).json()).reused).toBe(true);
+    const verified = await post({ action: "verify", token: original, code: lastCode() });
+    expect((await verified.json()).completed).toBe(true);
   });
   it("locks recipients, accepts only the opened PDF in the verified session and preserves two signatures and both files", async () => {
     const doc = await sent();

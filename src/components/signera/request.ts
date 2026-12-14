@@ -2,13 +2,17 @@ import type { Language } from "@/lib/crm/contracts/types";
 import { copy } from "./copy";
 
 type SigningAction =
-  | { action: "request"; token: string }
+  | { action: "request"; token: string; automatic?: true }
   | { action: "verify"; token: string; code: string }
   | { action: "file"; session: string; file: "original" | "signed" }
   | { action: "sign"; session: string; name: string; sha256: string; accepted: true }
   | { action: "decline"; session: string };
 
-export class SigningError extends Error {}
+export class SigningError extends Error {
+  constructor(message: string, public readonly status?: number) {
+    super(message);
+  }
+}
 
 export async function post(lang: Language, data: SigningAction, signal?: AbortSignal) {
   const response = await fetch("/api/signera", {
@@ -23,7 +27,7 @@ export async function post(lang: Language, data: SigningAction, signal?: AbortSi
   });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw new SigningError((lang === "en" ? body?.errorEn : body?.error) || copy[lang].network);
+    throw new SigningError((lang === "en" ? body?.errorEn : body?.error) || copy[lang].network, response.status);
   }
   return response;
 }

@@ -66,3 +66,6 @@ scripts/*backup*.json
 /.open-next/
 .wrangler/
 .dev.vars*
+
+# Versionsbundna PDF-resurser för avtalsvyn, genereras av pnpm dev/build
+/public/avtal-pdf/

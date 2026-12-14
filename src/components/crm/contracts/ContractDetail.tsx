@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Ban, CheckCircle2, Copy, Download, ExternalLink, FileArchive, FileText, Mail, Pencil, ShieldCheck, Trash2 } from "lucide-react";
+import { Ban, CheckCircle2, Copy, Download, FileArchive, FileText, Mail, Pencil, ShieldCheck, Trash2 } from "lucide-react";
+import { AgreementReader } from "@/components/signera/AgreementReader";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { hasUnfilledFields, type Contract, type Signer } from "@/lib/crm/contracts/types";
+import { unfilledSections, type Contract, type Signer } from "@/lib/crm/contracts/types";
 import { crmFetch } from "@/lib/crm/fetcher";
 import { ActionDialog, type Action } from "./ActionDialog";
 import { dateTime, endpoint, signatureCount, Status } from "./presentation";
@@ -31,7 +32,7 @@ export function ContractDetail({ contract, onEdit, onCopy, onChange, refresh }: 
   const [dialog, setDialog] = useState<{ action: Action; snapshot: Contract }>();
   const { status, signers, expiresAt, completedAt, events } = contract;
   const draft = status === "draft";
-  const incomplete = hasUnfilledFields(contract);
+  const incomplete = draft ? unfilledSections(contract) : [];
   const pending = status === "pending";
   const done = status === "completed";
   const file = endpoint + "?id=" + encodeURIComponent(contract.id) + "&file=";
@@ -44,7 +45,7 @@ export function ContractDetail({ contract, onEdit, onCopy, onChange, refresh }: 
         <Status contract={contract} />
         <h1 className="break-words text-2xl">{contract.title}</h1>
         <p className="text-sm text-muted-foreground">
-          {draft ? "Kontrollera PDF och mottagare. I nästa steg granskar du mejlet."
+          {draft ? "Kontrollera avtalet och mottagarna. I nästa steg granskar du mejlet."
             : done && completedAt ? "Alla har signerat. Du kan hämta avtalet med signeringsintyg."
             : pending && expiresAt ? signatureCount(contract) + " · Senast " + dateTime(expiresAt)
             : "Länkarna till avtalet är stängda."}
@@ -85,8 +86,15 @@ export function ContractDetail({ contract, onEdit, onCopy, onChange, refresh }: 
             </CardContent>
             {draft && (
               <CardFooter className="flex-wrap gap-2">
-                {incomplete && <Alert variant="destructive"><AlertDescription>Välj Redigera och ersätt alla fält inom [[dubbla hakparenteser]] innan du skickar.</AlertDescription></Alert>}
-                <Button disabled={incomplete} onClick={() => confirm({ type: "send" })}><Mail />Granska utskick</Button>
+                {incomplete.length > 0 && (
+                  <Alert variant="destructive">
+                    <AlertDescription>
+                      Välj Redigera och fyll i eller ta bort [[…]] i <strong>{new Intl.ListFormat("sv").format(incomplete)}</strong>.
+                      Ta även bort ensamma [[ och ]].
+                    </AlertDescription>
+                  </Alert>
+                )}
+                <Button disabled={incomplete.length > 0} onClick={() => confirm({ type: "send" })}><Mail />Granska utskick</Button>
                 <Button variant="outline" onClick={onEdit}><Pencil />Redigera</Button>
               </CardFooter>
             )}
@@ -128,13 +136,12 @@ export function ContractDetail({ contract, onEdit, onCopy, onChange, refresh }: 
 }
 
 function DocumentPreview({ url, original, contract }: { url: string; original: string; contract: Contract }) {
-  const [preview, setPreview] = useState<string>();
+  const [preview, setPreview] = useState<Blob>();
   const [failed, setFailed] = useState(false);
   const completed = contract.status === "completed";
 
   useEffect(() => {
     const controller = new AbortController();
-    let localUrl: string | undefined;
     async function load() {
       const result = await crmFetch(url, { signal: controller.signal, cache: "no-store" });
       const blob = await result.blob();
@@ -144,16 +151,10 @@ function DocumentPreview({ url, original, contract }: { url: string; original: s
         const hex = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
         if (hex !== contract.sha256) throw new Error();
       }
-      if (!controller.signal.aborted) {
-        localUrl = URL.createObjectURL(blob);
-        setPreview(localUrl);
-      }
+      if (!controller.signal.aborted) setPreview(blob);
     }
     void load().catch(() => { if (!controller.signal.aborted) setFailed(true); });
-    return () => {
-      controller.abort();
-      if (localUrl) URL.revokeObjectURL(localUrl);
-    };
+    return () => controller.abort();
   }, [url, completed, contract.sha256]);
 
   return (
@@ -167,14 +168,10 @@ function DocumentPreview({ url, original, contract }: { url: string; original: s
           <Button asChild variant={completed ? "default" : "outline"} size="sm">
             <a href={url} download><Download />{completed ? "Hämta signerat avtal" : "Hämta PDF"}</a>
           </Button>
-          {preview && <Button asChild size="sm" variant="outline"><a href={preview} target="_blank" rel="noopener noreferrer">
-            <ExternalLink />Öppna i ny flik
-          </a></Button>}
           {completed && <Button asChild size="sm" variant="ghost"><a href={original} download><FileText />Hämta original</a></Button>}
         </div>
         {preview ? (
-          <iframe title="Förhandsvisning av avtalet" className="h-[40dvh] w-full rounded-md border lg:h-[65dvh]"
-            referrerPolicy="no-referrer" src={preview + "#view=FitH&navpanes=0"} />
+          <AgreementReader file={preview} language={contract.language} text={completed ? undefined : contract.content} />
         ) : failed ? (
           <Alert variant="destructive"><AlertDescription>Förhandsvisningen kunde inte läsas in. Uppdatera avtalet eller hämta PDF-filen för att granska den.</AlertDescription></Alert>
         ) : <Skeleton className="h-[40dvh] w-full lg:h-[65dvh]" aria-label="Laddar PDF" />}

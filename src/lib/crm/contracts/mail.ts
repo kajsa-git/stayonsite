@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { codeInstructions } from "./mail-text";
 import { ContractError } from "./response";
 import type { Contract, Language } from "./types";
 
@@ -36,10 +37,10 @@ export async function sendMail(
 export function codeMail(code: string, language: Language) {
   return language === "sv" ? {
     subject: "Din engångskod för avtal hos StayOnSite",
-    text: `StayOnSite-kod: ${code}\n\nKoden gäller i 10 minuter. Skriv in den på sidan där du öppnade avtalet. Dela aldrig koden med någon. Om du inte har begärt koden kan du bortse från mejlet.`,
+    text: `StayOnSite-kod: ${code}\n\nKoden gäller i 10 minuter. Skriv in den på sidan där du öppnade avtalet. Dela aldrig koden med någon. Om du inte har öppnat avtalslänken kan du bortse från mejlet.`,
   } : {
     subject: "Your one-time code for a StayOnSite agreement",
-    text: `StayOnSite code: ${code}\n\nEnter this code on the page where you opened the agreement within 10 minutes. Never share it with anyone. If you did not request a code, ignore this email.`,
+    text: `StayOnSite code: ${code}\n\nEnter this code on the page where you opened the agreement within 10 minutes. Never share it with anyone. If you did not open the agreement link, ignore this email.`,
   };
 }
 
@@ -47,9 +48,9 @@ export function completedMail(doc: Contract, token: string) {
   const url = `${origin}/signera?lang=${doc.language}#${token}`;
   return doc.language === "sv" ? {
     subject: `Alla har signerat – ${doc.title}`,
-    text: "Alla har nu signerat avtalet. Öppna din personliga länk och begär en engångskod för att hämta avtalet med signeringsintyg inom 30 dagar. Dela inte länken eller koden.\n\nAvtalsreferens " + doc.id + "\n" + url + "\n\nOm du behöver hjälp kan du svara på det här mejlet.\n\nVänliga hälsningar\nStayOnSite",
+    text: "Alla har nu signerat avtalet. Hämta avtalet med signeringsintyg via din personliga länk inom 30 dagar. Dela inte länken eller koden.\n\n" + codeInstructions(doc.language) + "\n\nAvtalsreferens " + doc.id + "\n" + url + "\n\nOm du behöver hjälp kan du svara på det här mejlet.\n\nVänliga hälsningar\nStayOnSite",
   } : {
     subject: `Everyone has signed – ${doc.title}`,
-    text: "Everyone has now signed the agreement. Open your personal link and request a one-time code to download the agreement with the signing record within 30 days. Keep your link and code private.\n\nAgreement reference " + doc.id + "\n" + url + "\n\nPlease reply to this email if you need help.\n\nBest regards,\nStayOnSite",
+    text: "Everyone has now signed the agreement. Use your personal link to download the agreement with the signing record within 30 days. Keep your link and code private.\n\n" + codeInstructions(doc.language) + "\n\nAgreement reference " + doc.id + "\n" + url + "\n\nPlease reply to this email if you need help.\n\nBest regards,\nStayOnSite",
   };
 }

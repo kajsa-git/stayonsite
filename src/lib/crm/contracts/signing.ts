@@ -1,9 +1,10 @@
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import { and, eq, or } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db";
 import { codeMail, completedMail, origin, requireMailer, sendMail } from "./mail";
 import { signedPdf } from "./pdf";
+import { textPdf } from "./text-pdf";
 import { ContractError, json } from "./response";
 import { access, contracts, signatures } from "./schema";
 import {
@@ -13,7 +14,7 @@ import { acceptanceText, type Contract, type Signer, type SigningView } from "./
 
 const credential = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 const inputSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("request"), token: credential }).strict(),
+  z.object({ action: z.literal("request"), token: credential, automatic: z.boolean().optional() }).strict(),
   z.object({ action: z.literal("verify"), token: credential, code: z.string().regex(/^\d{6}$/) }).strict(),
   z.object({ action: z.literal("file"), session: credential, file: z.enum(["original", "signed"]) }).strict(),
   z.object({ action: z.literal("decline"), session: credential }).strict(),
@@ -61,24 +62,48 @@ function codeHash(linkHash: string, requestedAt: number, code: string) {
     .update(`contract-code-v1:${linkHash}:${requestedAt}:${code}`).digest("hex");
 }
 
-async function requestCode(token: string) {
-  requireMailer();
-  const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
-  const { signer, language, issued, hash } = await db.transaction(async tx => {
-    const { signer, doc, link } = await resolveSigner(tx, token, false);
+function hasActiveCode(link: typeof access.$inferSelect, at: number) {
+  return !!link.codeHash && !!link.requestedAt && link.attempts < 5 && at < link.requestedAt + 10 * minute;
+}
+
+function retryAfter(link: typeof access.$inferSelect, at: number) {
+  const wait = Math.max(0, link.requestedAt ? link.requestedAt + minute - at : 0,
+    link.windowStart && link.requests >= 6 ? link.windowStart + 60 * minute - at : 0);
+  return Math.ceil(wait / 1000);
+}
+
+async function reserveCode(token: string, automatic: boolean) {
+  // Only the first tab may replace the code for this link and timestamp.
+  // A concurrent opening rechecks the winner's code and all link restrictions.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { signer, doc, link } = await resolveSigner(db, token, false);
     const issued = Date.now();
+    if (issued >= deadline(doc)) throw invalid();
     const reset = !link.windowStart || issued - link.windowStart >= 60 * minute;
-    if ((link.requestedAt && issued - link.requestedAt < minute) || (!reset && link.requests >= 6)) {
-      throw new ContractError(429, "Vänta lite innan du begär en ny kod. Du kan få högst sex koder per timme.",
-        "Please wait before requesting another code. You can receive up to six codes per hour.");
-    }
+    const wait = retryAfter(link, issued);
+    // Reopening a link must not extend a code's lifetime or reset failed attempts.
+    if (automatic && hasActiveCode(link, issued)) return { retryAfter: wait };
+    if (wait > 0) break;
+    const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
     const hash = codeHash(link.linkHash, issued, code);
-    await tx.update(access).set({
+    const [reserved] = await db.update(access).set({
       requestedAt: issued, codeHash: hash, attempts: 0,
       windowStart: reset ? issued : link.windowStart, requests: reset ? 1 : link.requests + 1,
-    }).where(eq(access.linkHash, link.linkHash));
-    return { signer, language: doc.language, issued, hash };
-  });
+    }).where(and(
+      eq(access.linkHash, link.linkHash),
+      link.requestedAt === null ? isNull(access.requestedAt) : eq(access.requestedAt, link.requestedAt),
+    )).returning({ id: access.signerId });
+    if (reserved) return { signer, language: doc.language, issued, hash, code };
+  }
+  throw new ContractError(429, "Vänta lite innan du begär en ny kod. Du kan få högst sex koder per timme.",
+    "Please wait before requesting another code. You can receive up to six codes per hour.");
+}
+
+async function requestCode(token: string, automatic = false) {
+  requireMailer();
+  const result = await reserveCode(token, automatic);
+  if ("retryAfter" in result) return json({ ok: true, reused: true, retryAfter: result.retryAfter });
+  const { signer, language, issued, hash, code } = result;
   try {
     await sendMail(signer.email, codeMail(code, language), `code-${signer.id}-${issued}`, async () => {
       const { link } = await resolveSigner(db, token, false);
@@ -92,15 +117,13 @@ async function requestCode(token: string) {
     ));
     throw new ContractError(503, "Koden kunde inte skickas. Försök igen om en minut.", "Could not send the code. Try again in a minute.");
   }
-  return json({ ok: true });
+  return json(automatic ? { ok: true, reused: false, retryAfter: 60 } : { ok: true });
 }
 
 async function verify(token: string, code: string) {
   const result = await db.transaction(async tx => {
     const { link, doc, signer, row } = await resolveSigner(tx, token, false);
-    if (!link.requestedAt || !link.codeHash || link.attempts >= 5 || Date.now() >= link.requestedAt + 10 * minute) {
-      throw wrongCode();
-    }
+    if (!hasActiveCode(link, Date.now())) throw wrongCode();
     const where = and(eq(access.linkHash, link.linkHash), eq(access.codeHash, link.codeHash), eq(access.attempts, link.attempts));
     if (!timingSafeEqual(Buffer.from(link.codeHash), Buffer.from(codeHash(link.linkHash, link.requestedAt, code)))) {
       // Return instead of throwing so a failed attempt is not rolled back.
@@ -113,10 +136,19 @@ async function verify(token: string, code: string) {
       verifiedAt: now(), viewedAt: null,
     }).where(where).returning({ id: access.signerId });
     if (!claimed) throw wrongCode();
-    return view(doc, signer, session, row.signedHash);
+    return { verified: view(doc, signer, session, row.signedHash), content: doc.content };
   });
   if (!result) throw wrongCode();
-  return json(result);
+  const { verified, content } = result;
+  // Only serve a reading version that reproduces the exact bytes offered for
+  // signature. Older templates or a changed renderer fall back to the PDF.
+  if (content && !verified.completed) {
+    try {
+      const pdf = await textPdf(verified.title, content, verified.language);
+      if (digest(pdf) === verified.sha256) verified.readingText = content;
+    } catch { /* The immutable PDF remains available after its own integrity check. */ }
+  }
+  return json(verified);
 }
 
 function normalized(name: string) {
@@ -159,7 +191,7 @@ async function notify(row: Row, finalLinks: Map<string, string>) {
 
 export async function signingAction(input: unknown) {
   const data = inputSchema.parse(input);
-  if (data.action === "request") return requestCode(data.token);
+  if (data.action === "request") return requestCode(data.token, data.automatic);
   if (data.action === "verify") return verify(data.token, data.code);
   const finalLinks = new Map<string, string>();
   const { response, notice } = await db.transaction(async tx => {

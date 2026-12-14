@@ -129,6 +129,35 @@ it("kopierar avtalstexten utan att ta med tidigare mottagare eller mejl", () => 
   expect(screen.queryByLabelText("Avtalstext")).toBeNull();
 });
 
+it.each([
+  { fields: { title: "Avtal [[adress]]", content: "Hyra [[belopp]] per [[period]]" }, labels: "Avtalets namn och Avtalstext" },
+  { fields: { language: "en", subject: "Agreement [[", body: "Hi [förnamn]!" }, labels: "Ämne" },
+  { fields: { subject: "Avtal", body: "Hej [förnamn], se bilagan ]]" }, labels: "Mejltext" },
+  { fields: { message: "Tack för mötet [[dag]]!" }, labels: "Personligt meddelande" },
+] as const)("spärrar utskick och visar exakt vilka fält som återstår i $labels", ({ fields, labels }) => {
+  vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+  const handlers = { onEdit: vi.fn(), onCopy: vi.fn(), onChange: vi.fn(), refresh: vi.fn() };
+  render(<ContractDetail contract={{ ...draft, ...fields }} {...handlers} />);
+  const alert = screen.getByRole("alert");
+  expect(alert).toHaveTextContent("Välj Redigera");
+  expect(within(alert).getByText(labels)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Granska utskick" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "Redigera" }));
+  expect(handlers.onEdit).toHaveBeenCalledOnce();
+});
+
+it.each([["sv", "Hej"], ["en", "Hi"]] as const)("tillåter [förnamn] och visar personliga mejl på %s", (language, greeting) => {
+  vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+  const contract = { ...draft, language, subject: "[förnamn]", body: greeting + " [förnamn]!", message: "" };
+  render(<ContractDetail contract={contract} onEdit={vi.fn()} onCopy={vi.fn()} onChange={vi.fn()} refresh={vi.fn()} />);
+  expect(screen.queryByRole("alert")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Granska utskick" }));
+  const review = screen.getByRole("alertdialog");
+  expect(review).toHaveTextContent(greeting + " Anna!");
+  expect(review).toHaveTextContent(greeting + " Kim!");
+  expect(review).not.toHaveTextContent("[förnamn]");
+});
+
 it("visar hämtning av avtalsmappen enbart för ett färdigsignerat avtal", () => {
   vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
   const handlers = { onEdit: vi.fn(), onCopy: vi.fn(), onChange: vi.fn(), refresh: vi.fn() };

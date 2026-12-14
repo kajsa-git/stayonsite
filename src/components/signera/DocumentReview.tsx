@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CircleCheck, Download, ExternalLink, FileText, LoaderCircle, PenLine } from "lucide-react";
+import { CircleCheck, Download, LoaderCircle, PenLine, ShieldCheck } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -14,6 +14,7 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { acceptanceText, type SigningView } from "@/lib/crm/contracts/types";
+import { AgreementReader } from "./AgreementReader";
 import { copy } from "./copy";
 import { message, post, SigningError } from "./request";
 
@@ -45,7 +46,9 @@ function Signature({ view, onSigned, onDeclined }: ReviewProps) {
       const { session, language, sha256 } = view;
       if (action === "sign") {
         const response = await post(language, { action, session, sha256, name: name.trim(), accepted: true });
-        onSigned(await response.json());
+        const next: SigningView = await response.json();
+        if (!next.completed && next.sha256 === sha256) next.readingText = view.readingText;
+        onSigned(next);
       } else {
         await post(language, { action, session });
         onDeclined();
@@ -59,9 +62,9 @@ function Signature({ view, onSigned, onDeclined }: ReviewProps) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <h2 className="text-xl">{ui.signing}</h2>
+    <Card className="overflow-hidden rounded-2xl">
+      <CardHeader className="gap-1 bg-primary/5 p-5 sm:px-9 sm:py-6">
+        <h2 className="flex items-center gap-2 text-xl"><PenLine className="size-5" aria-hidden />{ui.signing}</h2>
         <CardDescription>
           {ui.deadline} <time dateTime={view.expiresAt}>{new Date(view.expiresAt).toLocaleString(
             view.language === "sv" ? "sv-SE" : "en-GB",
@@ -69,7 +72,7 @@ function Signature({ view, onSigned, onDeclined }: ReviewProps) {
           )}</time>
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-5 sm:p-9">
         <FieldGroup className="gap-5">
           <Field data-invalid={wrongName}>
             <FieldLabel htmlFor="full-name">{ui.name}</FieldLabel>
@@ -124,7 +127,7 @@ function Signature({ view, onSigned, onDeclined }: ReviewProps) {
 }
 
 function useDocument({ language, session, sha256, signedHash }: SigningView, file: "original" | "signed" | null) {
-  const [url, setUrl] = useState("");
+  const [document, setDocument] = useState<{ url: string; blob: Blob }>();
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
 
@@ -148,10 +151,14 @@ function useDocument({ language, session, sha256, signedHash }: SigningView, fil
       const hex = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
       if (hex !== expected) throw new SigningError(mismatch);
       if (controller.signal.aborted) return;
-      blobUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-      setUrl(blobUrl);
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      blobUrl = URL.createObjectURL(blob);
+      setDocument({ url: blobUrl, blob });
     }
-    load().catch(e => {
+    // A render can be superseded before the request even starts.
+    void Promise.resolve().then(() => {
+      if (!controller.signal.aborted) return load();
+    }).catch(e => {
       if (!controller.signal.aborted) setError(message(language, e));
     });
     return () => {
@@ -160,7 +167,7 @@ function useDocument({ language, session, sha256, signedHash }: SigningView, fil
     };
   }, [session, file, language, sha256, signedHash, attempt]);
 
-  return { url, error, retry: () => { setError(""); setAttempt(n => n + 1); } };
+  return { url: document?.url, blob: document?.blob, error, retry: () => { setError(""); setAttempt(n => n + 1); } };
 }
 
 function OriginalDownload({ view }: { view: SigningView }) {
@@ -194,7 +201,7 @@ function Review(props: ReviewProps) {
   const { view } = props;
   const { title, filename, language, completed, signed } = view;
   const ui = copy[language];
-  const { url, error, retry } = useDocument(view, completed ? "signed" : "original");
+  const { url, blob, error, retry } = useDocument(view, completed ? "signed" : "original");
   const download = completed ? filename.replace(/\.pdf$/i, "") + (language === "en" ? "-signed.pdf" : "-signerat.pdf") : filename;
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -203,9 +210,9 @@ function Review(props: ReviewProps) {
   }, [signed]);
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
+    <div className="mx-auto flex w-full max-w-[52rem] flex-col gap-5">
       {signed && (
-        <Card className="min-w-0 lg:col-start-2 lg:row-start-1" role="status">
+        <Card className="min-w-0 rounded-2xl" role="status">
           <CardHeader>
             <CircleCheck aria-hidden className="mb-2 size-8 text-primary" />
             <h1 ref={heading} tabIndex={-1} className="text-2xl">{completed ? ui.done : ui.pending}</h1>
@@ -221,35 +228,29 @@ function Review(props: ReviewProps) {
           )}
         </Card>
       )}
-      <Card className="min-w-0 lg:col-start-1 lg:row-start-1">
-        <CardHeader>
-          <div className="mb-2 flex items-center gap-2 text-sm text-muted-foreground">
-            <FileText className="size-4 shrink-0" aria-hidden /><span className="truncate">{download}</span>
+      <Card className="min-w-0 overflow-hidden rounded-2xl border-t-4 border-t-accent">
+        <CardHeader className="gap-1.5 border-b p-5 sm:px-9 sm:py-7">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <ShieldCheck className="size-4 shrink-0" aria-hidden /><span className="break-words">{ui.verified} · {view.name}</span>
           </div>
           {signed ? <h2 className="break-words text-xl">{title}</h2> :
-            <h1 ref={heading} tabIndex={-1} className="break-words text-2xl">{title}</h1>}
-          <CardDescription>{!signed && <strong>{ui.review}. </strong>}{ui.reviewHelp}</CardDescription>
+            <h1 ref={heading} tabIndex={-1} className="break-words text-2xl leading-tight outline-none sm:text-3xl">{title}</h1>}
+          {!signed && <CardDescription className="leading-relaxed">{ui.reviewHelp}</CardDescription>}
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <CardContent className="flex min-w-0 flex-col gap-5 p-5 sm:px-9 sm:py-7">
           {error ? (
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
               <Button className="mt-3" variant="outline" type="button" onClick={retry}>{ui.retry}</Button>
             </Alert>
-          ) : !url ? (
+          ) : !url || !blob ? (
             <div role="status"><p className="mb-3 text-sm text-muted-foreground">{ui.loading}</p><Skeleton className="h-64" /></div>
           ) : (
             <>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" asChild>
-                  <a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden />{ui.openPdf}</a>
-                </Button>
-                {!completed && <Button variant="outline" asChild>
+              <AgreementReader language={language} file={blob} text={completed ? undefined : view.readingText}
+                controls={!completed && <Button variant="outline" size="sm" asChild>
                   <a href={url} download={download}><Download aria-hidden />{ui.download}</a>
-                </Button>}
-              </div>
-              <iframe className="h-[55vh] min-h-80 w-full rounded-md border lg:h-[72vh]"
-                title={title} src={url} referrerPolicy="no-referrer" />
+                </Button>} />
               {completed && (
                 <details className="text-xs text-muted-foreground">
                   <summary className="cursor-pointer">{ui.signedChecksum}</summary>
@@ -264,7 +265,7 @@ function Review(props: ReviewProps) {
           )}
         </CardContent>
       </Card>
-      {!signed && url && <Signature {...props} />}
+      {!signed && url && blob && <Signature {...props} />}
     </div>
   );
 }
