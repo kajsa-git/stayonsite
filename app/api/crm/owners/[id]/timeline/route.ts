@@ -8,7 +8,8 @@ import { db } from "@/lib/crm/db";
 import { emails, inboxMessages, outboxMessages, ownerOutreach, owners, properties, propertyNotes } from "@/lib/crm/schema";
 import { messengerMessagesForOwner } from "@/lib/crm/messenger";
 import { matchOutgoingSms } from "@/lib/crm/sms-timeline";
-import { desc, eq, or } from "drizzle-orm";
+import { directSmsCondition, smsReplyTarget, type SmsReplyTarget } from "@/lib/crm/sms-reply-target";
+import { desc, eq, getTableColumns, or } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,7 @@ export const dynamic = "force-dynamic";
 const MAX_ITEMS = 500;
 
 export interface OwnerTimelineItem {
+  smsReply?: SmsReplyTarget;
   id: string;
   kind: "sms" | "email" | "note" | "outreach";
   direction: "in" | "out" | null;
@@ -70,7 +72,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
     // Inkorg: ownerId-taggade + telefonmatchade (rader som matchats mot en kontakt
     // med samma nummer får ändå plats i uthyrarens tråd).
     db
-      .select()
+      .select({ ...getTableColumns(inboxMessages), directSms: directSmsCondition() })
       .from(inboxMessages)
       .where(phone ? or(eq(inboxMessages.ownerId, id), eq(inboxMessages.fromPhone, phone)) : eq(inboxMessages.ownerId, id))
       .orderBy(desc(inboxMessages.sentAt))
@@ -125,6 +127,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
   const items: OwnerTimelineItem[] = [
     ...smsRows.map((m): OwnerTimelineItem => ({
       id: `sms:${m.id}`,
+      smsReply: smsReplyTarget(m),
       kind: "sms",
       direction: m.direction === "out" ? "out" : "in",
       at: toIso(m.sentAt),

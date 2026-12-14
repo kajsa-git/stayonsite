@@ -13,7 +13,7 @@ function group(i: number, over: Partial<ReplyGroup> = {}): ReplyGroup {
   return {
     key: phone, name: `Person ${i}`, context: `Bolag ${i}`, companyName: `Bolag ${i}`, companyId: `co${i}`, contactId: `c${i}`,
     ownerId: null, phone, latestAt: sentAt, preview: `Meddelande ${i}`, openRequests: 1,
-    sms: [{ id: `i${i}`, fromPhone: phone, body: `Meddelande ${i}`, service: "SMS", sentAt,
+    sms: [{ id: `i${i}`, fromPhone: phone, body: `Meddelande ${i}`, service: "SMS", sentAt, directSms: true,
       ownerId: null, contactId: `c${i}`, companyId: `co${i}`, ownerName: null, contactName: `Person ${i}`,
       companyName: `Bolag ${i}`, repliedTo: null, replyStatus: null }],
     ...over,
@@ -27,6 +27,7 @@ function data(groups: ReplyGroup[]): ReplyInboxData {
 function props(over: Partial<Parameters<typeof ReplyInbox>[0]> = {}) {
   return {
     data: data([group(1)]),
+    openSms: vi.fn(),
     onChanged: vi.fn(),
     onRefresh: vi.fn(async () => {}),
     canMarkWon: () => false,
@@ -41,6 +42,18 @@ function props(over: Partial<Parameters<typeof ReplyInbox>[0]> = {}) {
 afterEach(() => fetchJson.mockClear());
 
 describe("Att svara på", () => {
+  it("öppnar bara direkta sms i svarsfönstret även när samma nummer finns i en grupp", () => {
+    const row = group(1);
+    row.sms.unshift({ ...row.sms[0], id: "group", directSms: false, body: "Gruppmeddelande" });
+    const p = props({ data: data([row]) });
+    render(<ReplyInbox {...p} focused />);
+    fireEvent.click(screen.getByRole("button", { name: /Besvara sms · 070-111 11 11/ }));
+    expect(p.openSms).toHaveBeenCalledWith(expect.objectContaining({
+      phone: row.phone, contactId: "c1", replyToInboxIds: ["i1"], preview: "Meddelande 1",
+    }));
+    expect(fetchJson).not.toHaveBeenCalled();
+  });
+
   it("is hidden when nothing is waiting", () => {
     const { container } = render(<ReplyInbox {...props({ data: data([]) })} />);
     expect(container).toBeEmptyDOMElement();

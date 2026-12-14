@@ -4,7 +4,8 @@
 // — kontaktuppgifter, betyg, anteckningar och alla objekt med status, utan att
 // lämna sidan. Objektraderna länkar vidare till objektsbanken.
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { formatPhoneSv, smsHref, whatsappHref } from "@/lib/crm/phone-links";
+import { formatPhoneSv } from "@/lib/crm/phone-links";
+import { PhoneActions } from "@/components/crm/PhoneActions";
 import { propertyRentalRightLabel, type PropertyRentalRight } from "@/lib/crm/property-rental-right";
 import { swrFetcher } from "@/lib/crm/fetcher";
 import { ArrowRight, Loader2 } from "lucide-react";
@@ -100,8 +101,7 @@ export function OwnerQuickDialog({
               {data.phone && (
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-muted-foreground">Telefon:</span> {formatPhoneSv(data.phone)}
-                  <a className="text-[11px] underline text-nordic-600" href={smsHref(data.phone) ?? "#"}>SMS</a>
-                  <a className="text-[11px] underline text-nordic-600" href={whatsappHref(data.phone) ?? "#"} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                  <PhoneActions phone={data.phone} ownerId={ownerId} />
                   <a className="text-[11px] underline text-nordic-600" href={`tel:${data.phone}`}>Ring</a>
                 </div>
               )}

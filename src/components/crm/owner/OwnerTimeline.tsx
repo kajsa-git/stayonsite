@@ -1,7 +1,10 @@
 "use client";
 
 // Uthyrarens samlade kommunikationstidslinje: SMS (in/ut), e-post, kontaktlogg
-// och outreach-rundor i ett flöde. Läsvy — nya anteckningar loggas på objektkortet.
+// och outreach-rundor i ett flöde.
+import { useSmsDialog } from "@/components/crm/SendMessageDialog";
+import { t } from "@/data/crm-translations";
+import type { OwnerTimelineItem } from "../../../../app/api/crm/owners/[id]/timeline/route";
 import { swrFetcher } from "@/lib/crm/fetcher";
 import { format } from "date-fns";
 import { sv } from "date-fns/locale";
@@ -9,20 +12,6 @@ import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useSWR from "swr";
-
-interface TimelineItem {
-  id: string;
-  kind: "sms" | "email" | "note" | "outreach";
-  direction: "in" | "out" | null;
-  at: string;
-  title: string | null;
-  body: string;
-  status: string | null;
-  service: string | null;
-  propertyId: string | null;
-  propertyAddress: string | null;
-  error: string | null;
-}
 
 type KindFilter = "all" | "sms" | "email" | "note";
 
@@ -54,7 +43,8 @@ function timeLabel(iso: string): string {
 export function OwnerTimeline({ ownerId }: { ownerId: string }) {
   const router = useRouter();
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
-  const { data, isLoading } = useSWR<{ items: TimelineItem[] }>(
+  const { openSms, smsDialog } = useSmsDialog();
+  const { data, isLoading } = useSWR<{ items: OwnerTimelineItem[] }>(
     `/api/crm/owners/${ownerId}/timeline`,
     swrFetcher,
     { refreshInterval: 15000 },
@@ -133,11 +123,16 @@ export function OwnerTimeline({ ownerId }: { ownerId: string }) {
                   <p className="text-sm text-nordic-800 mt-1 whitespace-pre-wrap break-words">{item.body}</p>
                 )}
                 {item.error && <p className="text-[11px] text-red-700 mt-1">{item.error}</p>}
+                {item.smsReply && (
+                  <button type="button" className="mt-1 min-h-9 text-xs font-semibold text-blue-800 hover:underline"
+                    onClick={() => openSms({ ...item.smsReply, preview: item.body })}>{t("crm.day.reply")}</button>
+                )}
               </div>
             );
           })}
         </div>
       )}
+      {smsDialog}
     </div>
   );
 }

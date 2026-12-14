@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { t } from "@/data/crm-translations";
 
 // Arbetsbeskrivningar — hur CRM:et är tänkt att användas, flöde för flöde.
 // Länkas från BottomBar (#-ankare per sektion). Ren serverkomponent, statiskt
@@ -70,6 +71,7 @@ const SECTIONS = [
       "Följ upp i morgon flyttar förfrågan till Planerat. Med Välj datum kan du ange tid och skäl. Ångra återställer den senaste ändringen på förfrågan.",
       "Varje förfrågan har en egen återkomst. Äldre bokningar gäller hela företaget och visas som egna ärenden. Under Förfrågningar kan du söka på nummer, ort eller företag.",
       "Under Förbered svar kan du redigera och kopiera ett sms eller mejl. Granska text och mottagare innan du skickar.",
+      t("crm.sms.guide"),
       "De klickbara siffrorna längst ner på datorn filtrerar dagens ärenden. Under Mer hittar du bland annat företag, uthyrare och flyttar.",
     ],
   },

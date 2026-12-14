@@ -1,115 +1,156 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/use-toast";
+import { t } from "@/data/crm-translations";
 import { crmFetchJson, crmErrorMessage, swrFetcher } from "@/lib/crm/fetcher";
 import { formatPhoneSv, normalizePhoneE164 } from "@/lib/crm/phone-links";
+import type { SmsReplyTarget } from "@/lib/crm/sms-reply-target";
+import type { SmsThreadMessage } from "@/lib/crm/sms-thread";
 import { Loader2, Send } from "lucide-react";
-import { useState } from "react";
-import useSWR from "swr";
+import { useEffect, useRef, useState } from "react";
+import useSWR, { useSWRConfig } from "swr";
 
-type OutboxMessage = {
-  id: string;
-  body: string;
-  status: "pending_publication" | "waiting_intake" | "draft" | "queued" | "sending" | "sent" | "failed" | "cancelled";
-  error: string | null;
-  deliveredAt: string | null;
-  createdAt: string | null;
+export type SmsRecipient = Omit<SmsReplyTarget, "replyToInboxIds"> & {
+  replyToInboxIds?: string[];
+  preview?: string;
+  initialBody?: string;
 };
+type Thread = { messages: SmsThreadMessage[] };
 
-const STATUS_LABEL: Record<OutboxMessage["status"], { label: string; cls: string }> = {
-  pending_publication: { label: "Väntar på publicering", cls: "bg-slate-100 text-slate-700" },
-  waiting_intake: { label: "Väntar – stoppas om bostaden registreras", cls: "bg-slate-100 text-slate-700" },
-  queued: { label: "Köad", cls: "bg-amber-100 text-amber-800" },
-  sending: { label: "Skickas…", cls: "bg-blue-100 text-blue-800" },
-  sent: { label: "Skickad", cls: "bg-green-100 text-green-800" },
-  failed: { label: "Misslyckades", cls: "bg-red-100 text-red-800" },
-  draft: { label: "Utkast", cls: "bg-violet-100 text-violet-800" },
-  cancelled: { label: "Avbrutet", cls: "bg-slate-100 text-slate-700" },
-};
-
-// Köar ett iMessage/SMS i CRM:ts utkorg — Mac-agenten skickar via Messages.app
-// inom ~30 s. Visar även de senaste meddelandena till numret med status.
-export function SendMessageDialog({
-  phone,
-  ownerId,
-  open,
-  onOpenChange,
-}: {
-  phone: string;
-  ownerId?: string; // kopplar utskicket till uthyraren i historik/tidslinje
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const [body, setBody] = useState("");
-  const [sending, setSending] = useState(false);
-  const e164 = normalizePhoneE164(phone);
-
-  const { data: history = [], mutate } = useSWR<OutboxMessage[]>(
-    open && e164 ? `/api/crm/messages?phone=${encodeURIComponent(e164)}` : null,
-    swrFetcher,
-    { refreshInterval: open ? 10_000 : 0 }, // plocka upp statusbyten medan dialogen är öppen
+// Keep the chosen number and inbox IDs fixed if the underlying list refreshes.
+export function useSmsDialog() {
+  const [recipient, openSms] = useState<SmsRecipient | null>(null);
+  const smsDialog = recipient && (
+    <SendMessageDialog recipient={recipient} onClose={() => openSms(null)} />
   );
+  return { openSms, smsDialog };
+}
+
+function messageTime(iso: string) {
+  return new Date(iso).toLocaleString("sv-SE", {
+    timeZone: "Europe/Stockholm", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+  });
+}
+
+function SendMessageDialog({ recipient, onClose }: { recipient: SmsRecipient; onClose: () => void }) {
+  const { ownerId, contactId, preview } = recipient;
+  const phone = normalizePhoneE164(recipient.phone);
+  const [body, setBody] = useState(recipient.initialBody ?? "");
+  const [sending, setSending] = useState(false);
+  const [failure, setFailure] = useState("");
+  const [target, setTarget] = useState<string[] | null | undefined>(recipient.replyToInboxIds);
+  const log = useRef<HTMLDivElement>(null);
+  const { mutate: refresh } = useSWRConfig();
+  const { data, error, mutate } = useSWR<Thread>(
+    phone ? `/api/crm/messages?thread=1&phone=${encodeURIComponent(phone)}` : null,
+    swrFetcher,
+    { refreshInterval: 10_000 },
+  );
+  const history = data?.messages ?? [];
+  const last = history.at(-1);
+  // From a phone shortcut, a reply goes to the last incoming message shown
+  // on opening. Never include a later incoming SMS in the acknowledgement.
+  if (data && target === undefined) setTarget(last?.inboxId ? [last.inboxId] : null);
+  const text = body.trim();
+  const pending = history.some(m => (m.status === "queued" || m.status === "sending")
+    && (target && m.replyToInboxIds ? m.replyToInboxIds.some(id => target.includes(id)) : m.body.trim() === text));
+  const selected = history.findLast(m => m.inboxId && target?.includes(m.inboxId));
+  const quote = selected?.body ?? preview;
+  const canSend = phone && data && !pending && !sending && text.length > 0 && text.length <= 1600;
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [last?.id]);
 
   async function queueMessage() {
-    if (sending || !body.trim()) return;
+    if (!canSend) return;
     setSending(true);
+    setFailure("");
     try {
-      await crmFetchJson("/api/crm/messages", {
+      const row = await crmFetchJson<{ id: string }>("/api/crm/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ toPhone: e164, body: body.trim(), ownerId }),
+        body: JSON.stringify({ toPhone: phone, body: text, ownerId, contactId, replyToInboxIds: target ?? undefined }),
       });
       setBody("");
-      mutate();
-      toast({ title: "Köat — skickas från din Mac inom ~30 sekunder" });
+      toast({ title: t("crm.sms.queued") });
+      // A slow history refresh must not make a successful POST look like a failed send.
+      const queued: SmsThreadMessage = {
+        id: "outbox:" + row.id, direction: "out", body: text, at: new Date().toISOString(),
+        status: "queued", error: null, replyToInboxIds: target,
+      };
+      void mutate({ messages: [...history, queued] });
+      void refresh("/api/crm/replies");
+      if (ownerId) void refresh(`/api/crm/owners/${ownerId}/timeline`);
     } catch (e) {
-      toast({ title: crmErrorMessage(e), variant: "destructive" });
+      setFailure(crmErrorMessage(e));
+      void mutate();
     } finally {
       setSending(false);
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="text-base">Meddelande till {formatPhoneSv(e164) ?? phone}</DialogTitle>
+    <Dialog open onOpenChange={open => { if (!open && !sending) onClose(); }}>
+      <DialogContent closeLabel={t("crm.sms.close")} className="flex max-h-[94dvh] w-[calc(100%-1rem)] max-w-lg flex-col gap-3 overflow-y-auto rounded-xl p-4 sm:p-5"
+        onClick={e => e.stopPropagation()}>
+        <DialogHeader className="pr-6 text-left">
+          <DialogTitle className="text-base">{t("crm.sms.title")} {formatPhoneSv(phone)}</DialogTitle>
+          <DialogDescription className="text-xs">{t("crm.sms.sentFrom")}</DialogDescription>
         </DialogHeader>
-        <textarea
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          placeholder="Skriv ditt meddelande…"
-          autoFocus
-          className="w-full text-sm border rounded px-2 py-1.5 min-h-[90px] resize-y focus:outline-none focus:ring-1 focus:ring-primary-500"
-        />
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] text-muted-foreground">{body.trim().length} tecken · skickas via din Meddelanden-app</span>
-          <Button size="sm" className="gap-1.5" onClick={queueMessage} disabled={sending || !body.trim() || !e164}>
-            {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-            Skicka
-          </Button>
-        </div>
+        {error && <div role="alert" className="text-sm text-destructive">
+          {t("crm.day.noHistory")} <Button type="button" variant="link" onClick={() => mutate()}>{t("crm.day.retry")}</Button>
+        </div>}
+        {!data && !error && <p role="status" className="text-sm">{t("crm.sms.loading")}</p>}
         {history.length > 0 && (
-          <div className="space-y-1.5 border-t pt-2">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Tidigare till numret</p>
-            {history.map((m) => {
-              const st = m.status === "sent"
-                ? { label: m.deliveredAt ? "Levererat" : "Skickat · leverans okänd", cls: "bg-green-100 text-green-800" }
-                : STATUS_LABEL[m.status] ?? STATUS_LABEL.queued;
+          <div ref={log} role="log" aria-label={t("crm.sms.thread")} className="max-h-[42dvh] min-h-24 space-y-3 overflow-y-auto overscroll-contain rounded-lg bg-nordic-50 p-3">
+            {history.map(m => {
+              const outgoing = m.direction === "out";
               return (
-                <div key={m.id} className="flex items-start gap-2 text-xs">
-                  <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${st.cls}`} title={m.error ?? undefined}>
-                    {st.label}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-nordic-700" title={m.body}>{m.body}</span>
-                  <span className="shrink-0 text-muted-foreground">{(m.createdAt ?? "").slice(5, 16)}</span>
+                <div key={m.id} className={`w-fit max-w-[90%] rounded-xl border px-3 py-2 ${outgoing ? "ml-auto rounded-br-sm border-blue-100 bg-blue-50" : "rounded-bl-sm bg-white"}`}>
+                  <p className="whitespace-pre-wrap break-words text-sm text-nordic-900">{m.body}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-nordic-600">
+                    <span>{outgoing ? t("crm.sms.you") : t("crm.day.in")} · {messageTime(m.at)}</span>
+                    {m.status && <span className={m.status === "failed" ? "font-semibold text-destructive" : "font-medium"}>{t(`crm.sms.${m.status}`)}</span>}
+                  </div>
+                  {m.error && <p className="mt-1 break-words text-xs text-destructive">{m.error}</p>}
+                  {m.status === "failed" && !text && !pending && m.replyToInboxIds?.length > 0
+                    && m.replyToInboxIds.every(id => history.some(row => row.inboxId === id)) && (
+                    <button type="button" className="mt-1 text-xs underline" onClick={() => {
+                      setTarget(m.replyToInboxIds);
+                      setBody(m.body);
+                      setFailure("");
+                    }}>{t("crm.sms.retry")}</button>
+                  )}
                 </div>
               );
             })}
           </div>
         )}
+        <div className="space-y-2">
+          {quote && <p className="line-clamp-2 break-words border-l-2 border-blue-300 pl-2 text-xs text-muted-foreground">
+            <strong>{t("crm.sms.replyTo")}</strong> · {quote}
+          </p>}
+          <Textarea
+            aria-label={t("crm.sms.write")}
+            placeholder={t("crm.sms.write")}
+            value={body}
+            disabled={sending}
+            onChange={e => { setBody(e.target.value); setFailure(""); }}
+            rows={3}
+            className="min-h-20 resize-y px-3 py-2"
+          />
+          {failure && <p role="alert" className="text-sm text-destructive">{failure}</p>}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className={`text-xs tabular-nums ${text.length > 1600 ? "text-destructive" : "text-muted-foreground"}`}>{text.length} / 1600</span>
+            <Button type="button" onClick={queueMessage} disabled={!canSend}>
+              {sending ? <Loader2 className="animate-spin" /> : <Send />}
+              {t("crm.sms.send")}
+            </Button>
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );

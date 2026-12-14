@@ -11,7 +11,7 @@ type DB = LibSQLDatabase<typeof schema>;
 export type SmsReply = Pick<
   InboxItem,
   "id" | "fromPhone" | "body" | "service" | "sentAt" | "ownerId" | "contactId" | "companyId" |
-  "ownerName" | "contactName" | "companyName" | "repliedTo" | "replyStatus"
+  "ownerName" | "contactName" | "companyName" | "repliedTo" | "replyStatus" | "directSms"
 >;
 
 export interface ReplyGroup {

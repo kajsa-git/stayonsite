@@ -12,6 +12,7 @@ import type { MoveData } from "./MoveScheduleView";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, CalendarClock, Check, FileSignature, MessageSquare, NotebookPen, Phone, Send, Undo2, X } from "lucide-react";
 import { PhoneActions } from "@/components/crm/PhoneActions";
+import { useSmsDialog } from "@/components/crm/SendMessageDialog";
 import { toast } from "@/components/ui/use-toast";
 import { crmErrorMessage, swrFetcher } from "@/lib/crm/fetcher";
 import { formatPhoneSv, normalizePhoneE164 } from "@/lib/crm/phone-links";
@@ -189,6 +190,8 @@ export interface QueueData {
 const fetcher = swrFetcher;
 
 export function MyDayView() {
+  // Keep the thread open when a sent reply leaves the waiting list.
+  const { openSms, smsDialog } = useSmsDialog();
   const router = useRouter();
   const today = todayStockholm();
   const [verse, setVerse] = useState<{ text: string; ref: string } | null>(null);
@@ -603,6 +606,7 @@ export function MyDayView() {
 
   return (
     <div className="mx-auto max-w-6xl p-3 sm:p-6">
+      {smsDialog}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-nordic-900">Min dag</h1>
         <p className="text-sm text-muted-foreground mt-1">
@@ -635,7 +639,7 @@ export function MyDayView() {
         actions={item => {
           if (item.sms) {
             const projects = item.sms.companyId ? companyProjects(item.sms.companyId) : [];
-            return <ReplyInbox focused projects={projects} data={{ groups: [item.sms] }} onRefresh={() => replies.mutate()}
+            return <ReplyInbox focused openSms={openSms} projects={projects} data={{ groups: [item.sms] }} onRefresh={() => replies.mutate()}
               onChanged={() => Promise.all([replies.mutate(), mutate()])}
               canMarkWon={() => projects.length === 1 && projects[0].status !== "won" && item.sms.openRequests === 1}
               onMarkWon={() => { if (projects.length === 1) return markWon(projects, true); }}

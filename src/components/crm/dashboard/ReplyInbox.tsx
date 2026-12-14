@@ -7,7 +7,8 @@
 import { t } from "@/data/crm-translations";
 import { toast } from "@/components/ui/use-toast";
 import { crmErrorMessage, crmFetchJson } from "@/lib/crm/fetcher";
-import { formatPhoneSv } from "@/lib/crm/phone-links";
+import type { SmsRecipient } from "@/components/crm/SendMessageDialog";
+import { formatPhoneSv, normalizePhoneE164 } from "@/lib/crm/phone-links";
 import type { ReplyGroup, ReplyInbox as ReplyInboxData } from "@/lib/crm/reply-inbox";
 import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -32,6 +33,7 @@ function displayName(g: ReplyGroup): string {
 }
 
 export interface ReplyInboxProps {
+  openSms: (recipient: SmsRecipient) => void;
   focused?: boolean;
   projects?: { id: string; city?: string | null; requestNumber: number | null }[];
   data: ReplyInboxData | undefined;
@@ -46,15 +48,13 @@ export interface ReplyInboxProps {
   onCreateRequest: (companyId: string) => Promise<void>;
 }
 
-export function ReplyInbox({ data, focused, projects = [], onChanged, error, onRefresh, canMarkWon, onMarkWon, onCompanyFollowUp, onOwnerFollowUp, onCreateRequest }: ReplyInboxProps) {
+export function ReplyInbox({ data, focused, openSms, projects = [], onChanged, error, onRefresh, canMarkWon, onMarkWon, onCompanyFollowUp, onOwnerFollowUp, onCreateRequest }: ReplyInboxProps) {
   const router = useRouter();
   const groups = data?.groups ?? [];
   const [projectId, setProjectId] = useState("");
   const [collapsed, setCollapsed] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [smsReplyFor, setSmsReplyFor] = useState<string | null>(null);
-  const [smsText, setSmsText] = useState("");
   const [propertyThread, setPropertyThread] = useState<string | null>(null);
   const propertyFor = groups.find((g) => g.key === propertyThread && g.ownerId);
   const [publishFor, setPublishFor] = useState<ReplyGroup | null>(null);
@@ -103,33 +103,6 @@ export function ReplyInbox({ data, focused, projects = [], onChanged, error, onR
       if (done) toast({ title: done });
     } catch (e) {
       toast({ title: "Kunde inte spara", description: crmErrorMessage(e), variant: "destructive" });
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  // SMS-svaret köas; meddelandena prickas av när Mac-agenten rapporterat att det gått iväg.
-  async function sendSms(g: ReplyGroup) {
-    if (!smsText.trim() || busy) return;
-    setBusy(g.key);
-    try {
-      await crmFetchJson("/api/crm/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          toPhone: g.phone,
-          body: smsText.trim(),
-          ownerId: g.ownerId ?? undefined,
-          contactId: g.contactId ?? undefined,
-          replyToInboxIds: g.sms.map((s) => s.id),
-        }),
-      });
-      setSmsReplyFor(null);
-      setSmsText("");
-      await onChanged();
-      toast({ title: "SMS-svaret är köat — status visas på raden" });
-    } catch (e) {
-      toast({ title: "Kunde inte skicka", description: crmErrorMessage(e), variant: "destructive" });
     } finally {
       setBusy(null);
     }
@@ -188,8 +161,9 @@ export function ReplyInbox({ data, focused, projects = [], onChanged, error, onR
           {visible.map((g) => {
             const open = focused || expanded === g.key;
             const project = projects.length === 1 ? projects[0].id : projects.find(r => r.id === projectId)?.id;
-            const smsPending = g.sms.find((s) => s.replyStatus?.status === "queued" || s.replyStatus?.status === "sending");
-            const smsFailed = g.sms.find((s) => s.replyStatus?.status === "failed");
+            const direct = g.sms.filter(s => s.directSms && s.fromPhone === g.phone && normalizePhoneE164(s.fromPhone) === s.fromPhone);
+            const smsPending = direct.find((s) => s.replyStatus?.status === "queued" || s.replyStatus?.status === "sending");
+            const smsFailed = direct.find((s) => s.replyStatus?.status === "failed");
             const isBusy = busy === g.key;
             return (
               <div key={g.key} className={open ? "bg-nordic-50/40" : undefined}>
@@ -216,6 +190,7 @@ export function ReplyInbox({ data, focused, projects = [], onChanged, error, onR
                     {g.sms.map((s) => (
                       <div key={s.id} className="border-l-2 border-blue-300 pl-3">
                         <div className="text-[11px] text-muted-foreground">💬 SMS · {timeLabel(s.sentAt)}</div>
+                        {!direct.includes(s) && <p className="text-xs text-amber-900">{t("crm.sms.other")}</p>}
                         {s.repliedTo && (
                           <p className="text-[11px] text-muted-foreground italic line-clamp-1" title={s.repliedTo.body}>
                             ↳ Svar på ditt SMS: ”{s.repliedTo.body}”
@@ -224,19 +199,24 @@ export function ReplyInbox({ data, focused, projects = [], onChanged, error, onR
                         <p className="text-sm text-nordic-800 whitespace-pre-wrap break-words">{s.body}</p>
                       </div>
                     ))}
-                    {smsFailed && <p className="text-xs text-destructive" role="alert">Ditt SMS-svar kunde inte skickas. Kontrollera texten och försök igen.</p>}
+                    {smsPending && <div role="status" className="rounded-md bg-blue-50 p-2 text-sm text-blue-900">
+                      <strong>{t(smsPending.replyStatus.status === "sending" ? "crm.sms.sending" : "crm.sms.queued")}</strong>
+                      <p className="whitespace-pre-wrap break-words">{smsPending.replyStatus.body}</p>
+                    </div>}
+                    {!smsPending && smsFailed && <p className="text-xs text-destructive" role="alert">Ditt SMS-svar kunde inte skickas. Kontrollera texten och försök igen.</p>}
 
                     <div className="flex flex-wrap items-center gap-1 pt-2 border-t border-dashed">
-                      <button
+                      {direct.length > 0 && <button
+                        type="button"
                         className={btnPrimary}
-                        disabled={Boolean(smsPending)}
-                        onClick={() => {
-                          setSmsReplyFor(smsReplyFor === g.key ? null : g.key);
-                          setSmsText(smsFailed?.replyStatus?.body ?? "");
-                        }}
+                        onClick={() => openSms({
+                          phone: g.phone, replyToInboxIds: direct.map(s => s.id),
+                          ownerId: direct[0].ownerId ?? undefined, contactId: direct[0].contactId ?? undefined,
+                          preview: direct[0].body,
+                        })}
                       >
-                        ↩ Svara SMS
-                      </button>
+                        {t(smsPending ? "crm.sms.thread" : "crm.day.reply")} · {formatPhoneSv(g.phone)}
+                      </button>}
                       {g.ownerId && <button className={btnPrimary} onClick={() => setPropertyThread(g.key)}>Uppdatera CRM enligt senaste info</button>}
                       {g.ownerId && (
                         <button
@@ -257,26 +237,6 @@ export function ReplyInbox({ data, focused, projects = [], onChanged, error, onR
                         </button>
                       )}
                     </div>
-
-                    {smsReplyFor === g.key && (
-                      <div className="space-y-1.5">
-                        <textarea
-                          value={smsText}
-                          onChange={(e) => setSmsText(e.target.value)}
-                          rows={3}
-                          placeholder={`SMS till ${displayName(g)}…`}
-                          className="w-full border rounded-md px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"
-                        />
-                        <div className="flex gap-1.5">
-                          <button className={btnPrimary} disabled={isBusy || !smsText.trim()} onClick={() => sendSms(g)}>
-                            Skicka
-                          </button>
-                          <button className={btn} onClick={() => setSmsReplyFor(null)}>
-                            Avbryt
-                          </button>
-                        </div>
-                      </div>
-                    )}
 
                     <div className="flex flex-wrap items-center gap-1">
                       <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mr-1">Beslut</span>

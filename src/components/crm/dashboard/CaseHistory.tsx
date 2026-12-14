@@ -3,6 +3,8 @@
 import { useState } from "react";
 import useSWR from "swr";
 import { t } from "@/data/crm-translations";
+import { useSmsDialog, type SmsRecipient } from "@/components/crm/SendMessageDialog";
+import { normalizePhoneE164 } from "@/lib/crm/phone-links";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,7 +13,7 @@ import type { HistoryEntry, HistoryTarget } from "@/lib/crm/day-history";
 import { swrFetcher } from "@/lib/crm/fetcher";
 import type { DayItem } from "./day-items";
 
-function HistoryLine({ row, owner }: { row: HistoryEntry; owner: boolean }) {
+function HistoryLine({ row, owner, openSms }: { row: HistoryEntry; owner: boolean; openSms: (recipient: SmsRecipient) => void }) {
   const date = new Date(row.at);
   return (
     <div className="flex flex-col gap-1 break-words">
@@ -21,6 +23,10 @@ function HistoryLine({ row, owner }: { row: HistoryEntry; owner: boolean }) {
       </div>
       <p className="text-sm leading-relaxed">{row.text}{row.text.length === 420 && "…"}</p>
       {row.shared && <span className="text-xs text-muted-foreground">{t(owner ? "crm.day.historyOwner" : "crm.day.shared")}</span>}
+      {row.smsReply && (
+        <button type="button" className="min-h-9 self-start text-sm font-medium text-blue-800 hover:underline"
+          onClick={() => openSms({ ...row.smsReply, preview: row.text })}>{t("crm.day.reply")}</button>
+      )}
     </div>
   );
 }
@@ -33,18 +39,20 @@ export function CaseHistory({ item }: { item: DayItem }) {
 }
 
 export function HistoryPanel({ kind, id }: { kind: HistoryTarget; id: string }) {
+  const { openSms, smsDialog } = useSmsDialog();
   const owner = kind === "owner" || kind === "property";
   const { data, error, mutate } = useSWR<HistoryEntry[]>(id ? `/api/crm/day-history?kind=${kind}&id=${encodeURIComponent(id)}` : null, swrFetcher, { refreshInterval: 30000 });
   if (!id) return null;
-  if (error) return <p role="alert">{t("crm.day.noHistory")} <Button variant="link" onClick={() => mutate()}>{t("crm.day.retry")}</Button></p>;
+  if (error && !data) return <p role="alert">{t("crm.day.noHistory")} <Button variant="link" onClick={() => mutate()}>{t("crm.day.retry")}</Button></p>;
   if (!data) return <Skeleton className="h-20" />;
   if (!data.length) return <p className="text-sm text-muted-foreground">{t("crm.day.noContact")}</p>;
   return <section aria-label={t("crm.day.contact")} className="rounded-xl bg-muted/60 p-4">
-    <HistoryLine row={data[0]} owner={owner} />
+    <HistoryLine row={data[0]} owner={owner} openSms={openSms} />
     {data.length > 1 && <details className="mt-2">
       <summary className="cursor-pointer py-1 text-sm font-medium underline underline-offset-4">{t("crm.day.history")}</summary>
-      <div className="mt-2 flex flex-col gap-4">{data.slice(1).map((r,i) => <HistoryLine key={i} row={r} owner={owner} />)}</div>
+      <div className="mt-2 flex flex-col gap-4">{data.slice(1).map((r,i) => <HistoryLine key={i} row={r} owner={owner} openSms={openSms} />)}</div>
     </details>}
+    {smsDialog}
   </section>;
 }
 
@@ -68,6 +76,8 @@ export function draftFor(item: DayItem, email: boolean) {
 }
 
 export function DraftHelper({ item }: { item: DayItem }) {
+  const { openSms, smsDialog } = useSmsDialog();
+  const phone = normalizePhoneE164(item.phone);
   const [mode, setMode] = useState("sms");
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
@@ -81,12 +91,16 @@ export function DraftHelper({ item }: { item: DayItem }) {
       </ToggleGroup>
       <label htmlFor="day-draft" className="text-xs text-muted-foreground">{t("crm.day.draftHint")}</label>
       <Textarea id="day-draft" rows={mode === "mail" ? 8 : 4} value={message} onChange={e => { setNotice(""); setEdits({...edits,[mode]:e.target.value}); }} />
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {mode === "sms" && phone && <Button type="button" disabled={!message.trim()} onClick={() => openSms({
+          phone, ownerId: item.owner?.ownerId ?? undefined, contactId: item.project?.contactId ?? undefined, initialBody: message,
+        })}>{t("crm.sms.review")}</Button>}
         <Button variant="outline" disabled={!message.trim()} onClick={async () => {
           try { await navigator.clipboard.writeText(message); setNotice(t("crm.day.copied")); }
           catch { setNotice(t("crm.day.manual")); }
         }}>{t("crm.day.copy")}</Button><span aria-live="polite" className="text-sm">{notice}</span>
       </div>
+      {smsDialog}
     </div>
   </details>;
 }

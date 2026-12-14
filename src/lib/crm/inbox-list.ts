@@ -1,15 +1,17 @@
 // Inkorgen: inkommande iMessage/SMS-svar som Mac-agenten läst in, berikade med
 // namn på uthyrare/kontakt/företag + senaste skickade meddelandet per nummer
 // ("vad svarar de på?"). Delas av /api/crm/inbox GET och MCP-verktyget crm_inbox.
-import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, inArray, sql, type SQL } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { db as defaultDb } from "./db";
 import * as schema from "./schema";
 import { companies, contacts, inboxMessages, landlordSmsReceipts, outboxMessages, owners } from "./schema";
+import { directSmsCondition, mobileService } from "./sms-reply-target";
 
 type DB = Pick<LibSQLDatabase<typeof schema>, "select" | "all">;
 
 export type InboxItem = typeof inboxMessages.$inferSelect & {
+  directSms?: boolean;
   ownerName: string | null;
   contactName: string | null;
   companyName: string | null;
@@ -17,12 +19,7 @@ export type InboxItem = typeof inboxMessages.$inferSelect & {
   replyStatus: { status: string; body: string; error: string | null } | null;
 };
 
-// Äldre agentmeddelanden kan sakna service. Övriga kanaler delar SMS-tabellerna.
-function mobileService(column: SQL) {
-  return sql`lower(coalesce(${column}, '')) IN ('sms', 'imessage', 'mms', 'rcs', '')`;
-}
-
-async function smsOutboxFilter(db: DB) {
+export async function smsOutboxFilter(db: DB) {
   // Kanalregistret tillkom med svarsmotorn. Äldre databaser har bara SMS i utkorgen.
   const [table] = await db.all(sql`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'crm_outbox_channels'`);
   return table
@@ -74,7 +71,10 @@ export async function listInbox(opts?: {
   const unreadOnly = opts?.unreadOnly || opts?.waitingSmsOnly;
   const limit = opts?.limit ?? (unreadOnly ? 200 : 100);
 
-  const rows = await db.select().from(inboxMessages)
+  const rows = await db.select({
+    ...getTableColumns(inboxMessages),
+    ...(opts?.waitingSmsOnly && { directSms: directSmsCondition() }),
+  }).from(inboxMessages)
     .where(and(
       ...(unreadOnly ? [eq(inboxMessages.isRead, false), eq(inboxMessages.direction, "in")] : []),
       smsOutbox && waitingSms(smsOutbox),

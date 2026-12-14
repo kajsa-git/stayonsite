@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { computeReplyInbox } from "./reply-inbox";
+import { dayHistory } from "./day-history";
 import { companies, contacts, emails, inboxMessages, landlordSmsReceipts, outboxMessages, requests } from "./schema";
 import { LANDLORD_SMS_SOURCE } from "./landlord-sms-source";
 import { createTestDb, type TestDB } from "./test-db";
@@ -20,6 +21,24 @@ beforeEach(async () => { ({ db, cleanup } = await createTestDb("crm-reply-inbox"
 afterEach(() => cleanup());
 
 describe("Att svara på", () => {
+  it("svarar på ursprungsnumret i historiken och skiljer direkta sms från gruppmeddelanden", async () => {
+    await db.insert(companies).values({ id: "co", name: "Test" });
+    await db.insert(contacts).values({ id: "ct", companyId: "co", name: "Test", phone: otherPhone });
+    const person = { companyId: "co", contactId: "ct" };
+    await db.insert(inboxMessages).values([
+      message("sms", 1, person), message("group", 2, person),
+      message("wa", 3, { ...person, service: "WhatsApp" }),
+      message("out", 4, { ...person, direction: "out", service: "WhatsApp" }),
+    ]);
+    await db.insert(landlordSmsReceipts).values({ guid: "group", conversationKind: "group" });
+    const rows = await dayHistory(db, "company", "co");
+    expect(rows.filter(row => row.smsReply).map(row => row.smsReply)).toEqual([
+      { phone, replyToInboxIds: ["sms"], contactId: "ct" },
+    ]);
+    const { groups } = await computeReplyInbox({ db });
+    expect(groups[0].sms.map(row => [row.id, row.directSms])).toEqual([["group", false], ["sms", true]]);
+  });
+
   it("groups waiting SMS by reply number and counts open requests", async () => {
     await db.insert(companies).values({ id: "co", name: "Bygg AB" });
     await db.insert(contacts).values({ id: "ct", companyId: "co", name: "Anna" });

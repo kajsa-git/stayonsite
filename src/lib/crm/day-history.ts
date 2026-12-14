@@ -3,8 +3,9 @@ import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import type * as schema from "./schema";
 import { emails, inboxMessages, notes, outboxMessages, properties, propertyNotes, requests } from "./schema";
 import { parseWebRequestNote } from "./request-notes";
+import { directSmsCondition, smsReplyTarget, type SmsReplyTarget } from "./sms-reply-target";
 
-export type HistoryEntry = { at: string; label: string; text: string; direction?: string; shared?: boolean };
+export type HistoryEntry = { at: string; label: string; text: string; direction?: string; shared?: boolean; smsReply?: SmsReplyTarget };
 export type HistoryTarget = "company" | "request" | "property" | "owner";
 
 export async function dayHistory(db: LibSQLDatabase<typeof schema>, kind: HistoryTarget, id: string) {
@@ -40,6 +41,8 @@ export async function dayHistory(db: LibSQLDatabase<typeof schema>, kind: Histor
     mailWhere ? db.select({ at: emails.sentAt, label: emails.subject, direction: emails.direction, requestId: emails.requestId,
       text: sql<string>`substr(${emails.body},1,650)` }).from(emails).where(mailWhere).orderBy(desc(emails.sentAt)).limit(5) : [],
     phoneWhere ? db.select({ at: inboxMessages.sentAt, label: inboxMessages.service, text: inboxMessages.body,
+      id: inboxMessages.id, fromPhone: inboxMessages.fromPhone, ownerId: inboxMessages.ownerId,
+      contactId: inboxMessages.contactId, directSms: directSmsCondition(),
       direction: inboxMessages.direction }).from(inboxMessages).where(phoneWhere).orderBy(desc(inboxMessages.sentAt)).limit(5) : [],
     sentWhere ? db.select({ at: outboxMessages.sentAt, text: outboxMessages.body }).from(outboxMessages)
       .where(and(sentWhere, eq(outboxMessages.status, "sent"))).orderBy(desc(outboxMessages.sentAt)).limit(5) : [],
@@ -49,7 +52,8 @@ export async function dayHistory(db: LibSQLDatabase<typeof schema>, kind: Histor
         .where(eq(notes.companyId, companyId)).orderBy(desc(notes.createdAt)).limit(5) : [],
   ]);
   for (const m of mail) entries.push({ at: m.at, direction: m.direction, label: m.label || "Mejl", text: m.text.split(/\n(?:On .*wrote:|Den .*skrev|From:|Från:|>)/i)[0], shared: kind === "property" || (request && !m.requestId) });
-  for (const m of sms) entries.push({ ...m, label: m.label || "SMS", shared: request || kind === "property" });
+  for (const m of sms) entries.push({ at: m.at, text: m.text, direction: m.direction, label: m.label || "SMS",
+    shared: request || kind === "property", smsReply: smsReplyTarget(m) });
   for (const m of sent) if (m.at && !sms.some(s => s.direction === "out" && s.text === m.text && Math.abs(Date.parse(s.at) - Date.parse(m.at)) < 120000))
     entries.push({ ...m, direction: "out", label: "Meddelande", shared: request || kind === "property" });
   for (const m of log) entries.push({ ...m, shared: request });
