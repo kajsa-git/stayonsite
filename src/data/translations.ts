@@ -183,6 +183,8 @@ export type TranslationKey =
   | "heroForm.cityPlaceholder"
   | "heroForm.people"
   | "heroForm.peoplePlaceholder"
+  | "heroForm.decreasePeople"
+  | "heroForm.increasePeople"
   | "heroForm.email"
   | "heroForm.emailPlaceholder"
   | "heroForm.emailError"
@@ -592,7 +594,7 @@ export const translations: Record<
     "nav.primaryNavigation": "Huvudmeny",
     "nav.call": "Ring oss",
 
-    "hero.title": "Personalboende i hela Sverige - vi ordnar boendet för ert projekt",
+    "hero.title": "Personalboende i hela Sverige",
     "hero.subtitle": "Från första ingenjör till sista montör",
     "hero.cta": "Skicka förfrågan",
     "hero.tagline": "Etableringspartner i Sverige",
@@ -707,9 +709,11 @@ export const translations: Record<
     "references.testimonial14.author": "Ludo Kiss",
 
     "heroForm.city": "Ort",
-    "heroForm.cityPlaceholder": "T.ex. Boden, Gävle, Luleå",
+    "heroForm.cityPlaceholder": "Ange ort",
     "heroForm.people": "Antal personer",
     "heroForm.peoplePlaceholder": "Antal",
+    "heroForm.decreasePeople": "Minska antalet personer",
+    "heroForm.increasePeople": "Öka antalet personer",
     "heroForm.email": "E-post",
     "heroForm.emailPlaceholder": "namn@foretag.se",
     "heroForm.emailError": "Ange giltig e-postadress",
@@ -1298,9 +1302,11 @@ export const translations: Record<
     "references.testimonial14.author": "Ludo Kiss",
 
     "heroForm.city": "Location",
-    "heroForm.cityPlaceholder": "e.g. Boden, Gävle, Luleå",
+    "heroForm.cityPlaceholder": "Enter location",
     "heroForm.people": "Number of people",
     "heroForm.peoplePlaceholder": "Count",
+    "heroForm.decreasePeople": "Decrease number of people",
+    "heroForm.increasePeople": "Increase number of people",
     "heroForm.email": "Email",
     "heroForm.emailPlaceholder": "name@company.com",
     "heroForm.emailError": "Enter a valid email address",
@@ -1890,9 +1896,11 @@ export const translations: Record<
     "references.testimonial14.author": "Ludo Kiss",
 
     "heroForm.city": "Miejscowość",
-    "heroForm.cityPlaceholder": "np. Boden, Gävle, Luleå",
+    "heroForm.cityPlaceholder": "Wpisz miejscowość",
     "heroForm.people": "Liczba osób",
     "heroForm.peoplePlaceholder": "Liczba",
+    "heroForm.decreasePeople": "Zmniejsz liczbę osób",
+    "heroForm.increasePeople": "Zwiększ liczbę osób",
     "heroForm.email": "E-mail",
     "heroForm.emailPlaceholder": "nazwa@firma.pl",
     "heroForm.emailError": "Podaj prawidłowy adres e-mail",

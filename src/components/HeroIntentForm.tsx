@@ -19,7 +19,7 @@ import {
   getContactFormErrorMessage,
   submitContactForm,
 } from '@/lib/contact-form';
-import { ArrowLeft, ArrowRight, CheckCircle2, Info, Loader2, Phone, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, ChevronUp, Info, Loader2, Phone, Send } from 'lucide-react';
 import type { AvailableLanguages } from '@/data/translations';
 
 /** Ortssöket på startsidan fyller i orten här när orten saknar egen sida. */
@@ -33,14 +33,7 @@ interface HeroIntentFormProps {
 
 type DurationChoice = '3-6' | '6-12' | '12+' | 'short';
 
-const QUICK_CITIES = ['Boden', 'Luleå', 'Oskarshamn', 'Gävle'] as const;
-
-const PEOPLE_PRESETS = [
-  { label: '1–5', value: '4' },
-  { label: '6–15', value: '10' },
-  { label: '16–40', value: '25' },
-  { label: '40+', value: '50' },
-] as const;
+const MAX_PEOPLE = 9999;
 
 const COPY: Record<
   AvailableLanguages,
@@ -174,6 +167,9 @@ const inputClass =
 
 const labelClass = 'mb-1.5 block text-xs font-semibold text-nordic-800';
 
+const stepButtonClass =
+  'flex w-11 items-center justify-center border-l border-nordic-200 text-primary hover:bg-nordic-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent disabled:opacity-40 disabled:hover:bg-transparent';
+
 const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
   const { t, language } = useLanguage();
   const c = COPY[language] ?? COPY.sv;
@@ -183,6 +179,8 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
   const [step, setStep] = useState<1 | 2>(1);
   const [city, setCity] = useState(defaultCity);
   const [people, setPeople] = useState('');
+  const peopleInput = useRef<HTMLInputElement>(null);
+  const peopleCount = Number(people);
   const [duration, setDuration] = useState<DurationChoice>('3-6');
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
@@ -219,10 +217,22 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
     trackFormStart();
   };
 
+  const updatePeople = (value: string) => {
+    setPeople(value);
+    setPeopleError('');
+  };
+
+  const stepPeople = (direction: 'up' | 'down') => {
+    const input = peopleInput.current;
+    if (!input) return;
+    if (direction === 'up') input.stepUp();
+    else input.stepDown();
+    updatePeople(input.value);
+  };
+
   const goToStep2 = () => {
     handleFormFocus();
     const cleanCity = city.trim();
-    const cleanPeople = people.replace(/[^\d]/g, '').slice(0, 4);
 
     let hasErr = false;
     if (!cleanCity) {
@@ -231,7 +241,7 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
     } else {
       setCityError('');
     }
-    if (!cleanPeople || Number(cleanPeople) <= 0) {
+    if (!Number.isInteger(peopleCount) || peopleCount < 1 || peopleCount > MAX_PEOPLE) {
       setPeopleError(c.peopleError);
       hasErr = true;
     } else {
@@ -242,7 +252,7 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
       document.getElementById(targetId)?.focus();
       return;
     }
-    setPeople(cleanPeople);
+    setPeople(String(peopleCount));
     setStep(2);
     trackHeroFormStep2();
     window.setTimeout(() => {
@@ -263,7 +273,6 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
 
     const formData = new FormData(e.currentTarget);
     const cityValue = city.trim();
-    const peopleValue = people.replace(/[^\d]/g, '').slice(0, 4);
     const companyValue = String(formData.get('company') ?? company).trim();
     const emailValue = String(formData.get('email') ?? email).trim();
     const phoneValue = String(formData.get('phone') ?? phone).trim();
@@ -299,7 +308,7 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
         source: 'hero-intent-form',
         fields: {
           ort: cityValue,
-          antal_personer: peopleValue,
+          antal_personer: people,
           hyrestid: c.durations[duration],
           ...(companyValue ? { company: companyValue } : {}),
           email: emailValue,
@@ -381,7 +390,7 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
                 name="ort"
                 type="text"
                 required
-                autoComplete="address-level2"
+                autoComplete="off"
                 aria-invalid={Boolean(cityError)}
                 aria-describedby={cityError ? 'hero-city-error' : undefined}
                 value={city}
@@ -397,27 +406,6 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
                   {cityError}
                 </p>
               )}
-              {!defaultCity && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {QUICK_CITIES.map((qc) => (
-                    <button
-                      key={qc}
-                      type="button"
-                      onClick={() => {
-                        setCity(qc);
-                        setCityError('');
-                      }}
-                      className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                        city.toLowerCase() === qc.toLowerCase()
-                          ? 'bg-primary text-white'
-                          : 'bg-nordic-100 text-nordic-800 hover:bg-nordic-200'
-                      }`}
-                    >
-                      {qc}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
             {/* Antal personer */}
@@ -425,47 +413,46 @@ const HeroIntentForm = ({ defaultCity = '' }: HeroIntentFormProps) => {
               <label htmlFor="hero-people" className={labelClass}>
                 {t('heroForm.people')}
               </label>
-              <div className="grid grid-cols-12 gap-2">
-                <div className="col-span-5">
-                  <Input
-                    id="hero-people"
-                    name="antal_personer"
-                    type="text"
-                    required
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    aria-invalid={Boolean(peopleError)}
-                    aria-describedby={peopleError ? 'hero-people-error' : undefined}
-                    value={people}
-                    onChange={(e) => {
-                      setPeople(e.target.value);
-                      if (peopleError) setPeopleError('');
-                    }}
-                    placeholder={t('heroForm.peoplePlaceholder')}
-                    className={`${inputClass} tabular-nums ${peopleError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
-                  />
-                </div>
-                <div className="col-span-7 grid grid-cols-4 gap-1.5">
-                  {PEOPLE_PRESETS.map((preset) => {
-                    const active = people === preset.value;
-                    return (
-                      <button
-                        key={preset.label}
-                        type="button"
-                        onClick={() => {
-                          setPeople(preset.value);
-                          setPeopleError('');
-                        }}
-                        className={`h-11 rounded-lg border text-xs font-semibold tabular-nums transition-colors ${
-                          active
-                            ? 'border-primary bg-primary/10 text-primary'
-                            : 'border-nordic-200 bg-nordic-50 text-nordic-800 hover:border-primary/50'
-                        }`}
-                      >
-                        {preset.label}
-                      </button>
-                    );
-                  })}
+              <div className="relative">
+                <Input
+                  ref={peopleInput}
+                  id="hero-people"
+                  name="antal_personer"
+                  type="number"
+                  min={1}
+                  max={MAX_PEOPLE}
+                  step={1}
+                  required
+                  inputMode="numeric"
+                  autoComplete="off"
+                  aria-invalid={Boolean(peopleError)}
+                  aria-describedby={peopleError ? 'hero-people-error' : undefined}
+                  value={people}
+                  onChange={(e) => updatePeople(e.target.value)}
+                  placeholder={t('heroForm.peoplePlaceholder')}
+                  className={`${inputClass} pr-24 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${peopleError ? 'border-red-500 ring-1 ring-red-500' : ''}`}
+                />
+                <div className="absolute inset-y-px right-px flex overflow-hidden rounded-r-lg">
+                  <button
+                    type="button"
+                    aria-label={t('heroForm.decreasePeople')}
+                    aria-controls="hero-people"
+                    disabled={peopleCount <= 1}
+                    onClick={() => stepPeople('down')}
+                    className={stepButtonClass}
+                  >
+                    <ChevronDown size={20} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t('heroForm.increasePeople')}
+                    aria-controls="hero-people"
+                    disabled={peopleCount >= MAX_PEOPLE}
+                    onClick={() => stepPeople('up')}
+                    className={stepButtonClass}
+                  >
+                    <ChevronUp size={20} aria-hidden="true" />
+                  </button>
                 </div>
               </div>
               {peopleError && (

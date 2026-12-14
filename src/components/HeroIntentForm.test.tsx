@@ -1,6 +1,7 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { translations, type TranslationKey } from '@/data/translations';
 
 const mocks = vi.hoisted(() => ({
   submit: vi.fn(),
@@ -15,23 +16,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/contexts/LanguageContext', () => ({
   useLanguage: () => ({
     language: 'sv',
-    t: (key: string) => ({
-      'inquiry.title': 'Skicka en förfrågan',
-      'heroForm.city': 'Ort',
-      'heroForm.cityPlaceholder': 't.ex. Boden',
-      'heroForm.people': 'Antal personer',
-      'heroForm.peoplePlaceholder': 't.ex. 6',
-      'heroForm.email': 'E-post',
-      'heroForm.emailPlaceholder': 'namn@foretag.se',
-      'heroForm.emailError': 'Ange en giltig e-postadress.',
-      'heroForm.phone': 'Telefon',
-      'heroForm.phonePlaceholder': '070-123 45 67',
-      'heroForm.moveIn': 'Inflytt',
-      'heroForm.submit': 'Få boendeförslag',
-      'heroForm.success': 'Tack!',
-      'companyForm.durationNote': 'Minsta hyrestid 3 månader.',
-      'homeowner.form.phoneError': 'Kontrollera numret, till exempel 070-123 45 67 eller +48 123 456 789.',
-    } as Record<string, string>)[key] ?? key,
+    t: (key: TranslationKey) => translations.sv[key],
   }),
 }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
@@ -57,6 +42,47 @@ describe('HeroIntentForm 2-step qualifying flow', () => {
     mocks.submit.mockResolvedValue({ success: true });
   });
   afterEach(cleanup);
+
+  it('starts without location or group suggestions and steps the typed count by one', () => {
+    render(<HeroIntentForm />);
+    const city = screen.getByLabelText('Ort');
+    const people = screen.getByRole('spinbutton', { name: 'Antal personer' });
+    const down = screen.getByRole('button', { name: 'Minska antalet personer' });
+    const up = screen.getByRole('button', { name: 'Öka antalet personer' });
+
+    expect(city).toHaveValue('');
+    expect(city).toHaveAttribute('placeholder', 'Ange ort');
+    expect(people).toHaveValue(null);
+    expect(screen.queryByRole('button', {
+      name: /^(Boden|Luleå|Oskarshamn|Gävle|1–5|6–15|16–40|40\+)$/,
+    })).not.toBeInTheDocument();
+
+    fireEvent.change(city, { target: { value: 'Finspång' } });
+    fireEvent.click(up);
+    expect(people).toHaveValue(1);
+    expect(down).toBeDisabled();
+    fireEvent.change(people, { target: { value: '12' } });
+    fireEvent.click(up);
+    expect(people).toHaveValue(13);
+    fireEvent.click(down);
+    expect(people).toHaveValue(12);
+    expect(mocks.trackStep2).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /Fortsätt/ }));
+    expect(screen.getByText('Finspång · 12 pers · 3–6 mån')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ändra' }));
+    expect(screen.getByLabelText('Antal personer')).toHaveValue(12);
+  });
+
+  it.each(['', '0', '-2', '1.5', '10000'])('rejects invalid counts without silently changing "%s"', (value) => {
+    render(<HeroIntentForm defaultCity="Boden" />);
+    const people = screen.getByLabelText('Antal personer');
+    fireEvent.change(people, { target: { value } });
+    fireEvent.click(screen.getByRole('button', { name: /Fortsätt/ }));
+    expect(people).toHaveAttribute('aria-invalid', 'true');
+    expect(people).toHaveFocus();
+    expect(mocks.trackStep2).not.toHaveBeenCalled();
+  });
 
   function completeStep1AndFillStep2(phone: string) {
     render(<HeroIntentForm defaultCity="Luleå" />);
