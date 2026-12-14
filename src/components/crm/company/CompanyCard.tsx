@@ -1,5 +1,5 @@
 "use client";
-import { saveReminder, type CallbackInput } from "@/lib/crm/reminder-client";
+import { changeDayTask, isDayTask, saveReminder, type CallbackInput } from "@/lib/crm/reminder-client";
 import { AgreementStatusPanel } from "@/components/crm/AgreementStatusPanel";
 import { CompanyHeader } from "./CompanyHeader";
 import { CompanyStickyBar, DealProgress, dealNextStep, dealRequests } from "./DealProgress";
@@ -220,6 +220,20 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
       toast({ title: "Skattning sparad" });
     } catch (e) {
       notifyError(e);
+    }
+  }
+
+  async function updateDayTask(forProject: NonNullable<typeof project>) {
+    if (!isDayTask(forProject.status) || forProject.reminder) return;
+    const revision = forProject.dismissalRevision;
+    setQuickBusy(true);
+    try {
+      await changeDayTask(forProject.id, revision ? { action: "restore", revision } : { action: "dismiss", status: forProject.status });
+      router.refresh();
+      toast({ title: t(revision ? "crm.day.restored" : "crm.day.dismissed") });
+    } finally {
+      void mutate();
+      setQuickBusy(false);
     }
   }
 
@@ -466,7 +480,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
               <time>{callback.followUpDate} {callback.followUpTime}</time>
               <p>{callback.followUpReason}</p>
             </div>
-          ) : <p className="text-sm text-muted-foreground">{t("crm.day.notBooked")}</p>}
+          ) : <p className="text-sm text-muted-foreground">{t(project?.dismissalRevision ? "crm.day.dismissed" : "crm.day.notBooked")}</p>}
           {workMode && <div className="mt-3">
             <HistoryPanel kind={project ? "request" : "company"} id={project?.id ?? companyId} />
           </div>}
@@ -508,6 +522,10 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
               <CalendarClock className="h-4 w-4" />
               {callback?.followUpDate ? "Flytta återkomst" : "Sätt återkomst"}
             </button>
+            {project?.dismissalRevision && (
+              <Button variant="outline" size="sm" disabled={quickBusy}
+                onClick={() => updateDayTask(project).catch(notifyError)}>{t("crm.day.restore")}</Button>
+            )}
             {callback?.followUpDate && (
               <button
                 onClick={() => updateFollowUp(project, null).catch(notifyError)}
@@ -762,6 +780,8 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
         scope={target ? `${t("crm.day.request")} #${target.requestNumber} · ${target.city ?? ""}` : t("crm.day.companyCall")}
         onClose={() => setFollowUpOpen(false)}
         onClear={targetReminder?.followUpDate ? () => updateFollowUp(target, null) : undefined}
+        onDismiss={target && isDayTask(target.status) && !target.reminder && !target.dismissalRevision
+          ? () => updateDayTask(target) : undefined}
         onSave={(date, reason, time) => updateFollowUp(target, { date, reason, time: time || null })}
       />
 

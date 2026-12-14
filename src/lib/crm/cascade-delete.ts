@@ -76,6 +76,7 @@ export async function deleteCompanyDeep(tx: Tx, companyId: string): Promise<void
   if (reqIds.length) {
     await removeReviewRequests(tx, reqIds);
     await ensureRequestFollowUps(tx);
+    await tx.delete(schema.requestDayDismissals).where(inArray(schema.requestDayDismissals.requestId, reqIds));
     await tx.delete(schema.requestFollowUps).where(inArray(schema.requestFollowUps.requestId, reqIds));
     await tx.delete(matches).where(inArray(matches.requestId, reqIds));
     await tx.delete(matchEvents).where(inArray(matchEvents.requestId, reqIds));
@@ -96,6 +97,7 @@ export async function deleteCompanyDeep(tx: Tx, companyId: string): Promise<void
 export async function deleteRequestDeep(tx: Tx, requestId: string): Promise<void> {
   await removeReviewRequests(tx, [requestId]);
   await ensureRequestFollowUps(tx);
+  await tx.delete(schema.requestDayDismissals).where(eq(schema.requestDayDismissals.requestId, requestId));
   await tx.delete(schema.requestFollowUps).where(eq(schema.requestFollowUps.requestId, requestId));
   await tx.delete(matches).where(eq(matches.requestId, requestId));
   await tx.delete(matchEvents).where(eq(matchEvents.requestId, requestId));

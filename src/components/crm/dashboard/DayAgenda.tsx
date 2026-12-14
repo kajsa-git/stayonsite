@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { addDaysYmd } from "@/lib/crm/date";
 import { crmErrorMessage } from "@/lib/crm/fetcher";
 import { normalizePhoneE164 } from "@/lib/crm/phone-links";
-import { asInput, saveReminder, type CallbackInput } from "@/lib/crm/reminder-client";
+import { asInput, changeDayTask, isDayTask, saveReminder, type CallbackInput } from "@/lib/crm/reminder-client";
 import type { RequestFollowUp } from "@/lib/crm/request-follow-ups";
 import type { ReplyGroup } from "@/lib/crm/reply-inbox";
 import type { QueueData } from "./MyDayView";
@@ -54,7 +54,7 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [booking, setBooking] = useState<DayItem | null>(null);
-  const [undo, setUndo] = useState<{ item: DayItem; saved: RequestFollowUp | null; wasLater: boolean } | null>(null);
+  const [undo, setUndo] = useState<{ item: DayItem; saved: RequestFollowUp | null; wasLater: boolean; dismissalRevision?: string } | null>(null);
   const group = Object.hasOwn(filters, filter ?? "") ? filter as keyof typeof filters : null;
   const current = group ? day.today.filter(i => i.section === group) : day.today;
   const items = later ? day.later : current;
@@ -89,11 +89,27 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
       choose(moved ? next?.key ?? null : row.key);
     } finally { setBusy(false); }
   }
+  async function dismiss(row: DayItem) {
+    const project = row.project;
+    if (!project || !isDayTask(project.status) || project.reminder || busy) return;
+    const pos = items.findIndex(i => i.key === row.key);
+    setBusy(true);
+    try {
+      const { dismissalRevision } = await changeDayTask(project.id, { action: "dismiss", status: project.status });
+      if (!dismissalRevision) throw new Error(t("crm.day.dismissError"));
+      setUndo({ item: row, saved: null, dismissalRevision, wasLater: false });
+      choose(items[pos + 1]?.key ?? items.find(i => i.key !== row.key)?.key ?? null);
+    } finally { setBusy(false); }
+  }
   async function restore() {
     if (!undo?.item.project || busy) return;
     setBusy(true);
     try {
-      await saveReminder(undo.item.project.id, undo.saved, asInput(undo.item.project.reminder));
+      if (undo.dismissalRevision) {
+        await changeDayTask(undo.item.project.id, { action: "restore", revision: undo.dismissalRevision });
+      } else {
+        await saveReminder(undo.item.project.id, undo.saved, asInput(undo.item.project.reminder));
+      }
       setLater(undo.wasLater);
       choose(undo.item.key);
       setUndo(null);
@@ -197,7 +213,8 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
         </div>
         {error && <p role="alert" className="border-t p-4 text-sm text-destructive">{error}</p>}
         {undo && <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-muted/50 px-4 py-2 text-sm">
-          <span role="status">{undo.item.number && `#${undo.item.number} · `}{undo.item.name} · {undo.saved?.followUpDate ?? t("crm.day.cleared")}</span>
+          <span role="status">{undo.item.number && `#${undo.item.number} · `}{undo.item.name} · {undo.dismissalRevision
+            ? t("crm.day.dismissed") : undo.saved?.followUpDate ?? t("crm.day.cleared")}</span>
           <Button variant="outline" className="min-h-11" disabled={busy} onClick={restore}><Undo2 data-icon="inline-start" />{t("crm.day.undo")}</Button>
         </div>}
       </div>
@@ -205,6 +222,8 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
         initialDate={booking.project?.reminder?.followUpDate} initialTime={booking.project?.reminder?.followUpTime} initialReason={booking.step}
         onClose={() => setBooking(null)}
         onClear={booking.project?.reminder ? () => book(booking, null) : undefined}
+        onDismiss={booking.section === "openWithoutFollowUp" && isDayTask(booking.project?.status)
+          ? () => dismiss(booking) : undefined}
         onSave={(date,reason,time) => book(booking,{date,reason,time:time || null})} />}
     </div>
   );

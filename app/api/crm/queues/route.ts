@@ -79,6 +79,6 @@ export async function GET() {
   }));
   const renewals = endings.map(r => ({ ...r, ...details(r.companyId, r.contactId) }));
   return NextResponse.json({ followUps, planned, openWithoutFollowUp: group("openWithoutFollowUp"),
-    agreements: group("agreements"), toInvoice: group("toInvoice"), renewals, chaseLandlords,
+    dismissed: group("dismissed"), agreements: group("agreements"), toInvoice: group("toInvoice"), renewals, chaseLandlords,
     plannedLandlords, waitingLandlords, rentalReviews });
 }

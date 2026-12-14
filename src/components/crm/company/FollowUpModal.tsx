@@ -28,6 +28,7 @@ interface Props {
   initialTime?: string | null;
   onClose: () => void;
   onClear?: () => Promise<void>;
+  onDismiss?: () => Promise<void>;
   onSave: (date: string, reason: string, time: string) => Promise<void>;
 }
 
@@ -44,12 +45,14 @@ export function FollowUpModal(props: Props) {
   return props.open ? <BookingForm {...props} /> : null;
 }
 
-function BookingForm({ scope, initialDate, initialReason, initialTime, onClose, onClear, onSave }: Props) {
+function BookingForm({ scope, initialDate, initialReason, initialTime, onClose, onClear, onDismiss, onSave }: Props) {
   const [date, setDate] = useState<Date | undefined>(() => initialDate ? new Date(initialDate + "T12:00:00") : undefined);
   const [reason, setReason] = useState(initialReason ?? "");
   const [time, setTime] = useState(initialDate ? initialTime ?? "" : "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmDismiss, setConfirmDismiss] = useState(false);
+  const draft = !initialDate && !!(date || time);
 
   // Skäl är obligatoriskt: en återkomst utan "varför" är bara ett datum —
   // kön ska säga vad som ska göras när dagen kommer.
@@ -62,6 +65,11 @@ function BookingForm({ scope, initialDate, initialReason, initialTime, onClose, 
 
   function clear() {
     if (onClear) return submit(onClear);
+    if (onDismiss && !draft) {
+      setError("");
+      setConfirmDismiss(true);
+      return;
+    }
     // An unsaved choice belongs only to this dialog.
     setDate(undefined);
     setTime("");
@@ -80,6 +88,25 @@ function BookingForm({ scope, initialDate, initialReason, initialTime, onClose, 
     } finally { setBusy(false); }
   }
 
+  if (confirmDismiss && onDismiss) return (
+    <Dialog open onOpenChange={open => !busy && !open && onClose()}>
+      <DialogContent key="confirm">
+        <DialogHeader>
+          <DialogTitle>{t("crm.day.dismissQuestion")}</DialogTitle>
+          <DialogDescription>{scope}</DialogDescription>
+        </DialogHeader>
+        <p className="text-sm">{t("crm.day.dismissInfo")}</p>
+        {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+        <DialogFooter className="gap-y-2">
+          <Button type="button" className="min-h-11" variant="outline" disabled={busy} onClick={onClose}>Avbryt</Button>
+          <Button type="button" className="min-h-11" variant="destructive" disabled={busy} onClick={() => submit(onDismiss)}>
+            {t("crm.day.dismiss")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+
   return (
     <Dialog open onOpenChange={(o) => !busy && !o && onClose()}>
       {/* max-h + scroll: kalender + skälfält ska funka på små mobilskärmar */}
@@ -92,12 +119,14 @@ function BookingForm({ scope, initialDate, initialReason, initialTime, onClose, 
         <div className="flex flex-col gap-2">
           <Button variant="outline" className="min-h-11" disabled={busy}
             onClick={() => chooseDate(new Date(plusDaysStockholm(1) + "T12:00:00"))}>{t("crm.day.nextDay")}</Button>
-          <Button type="button" variant="outline" disabled={busy || (!onClear && !date && !time)} onClick={clear}
-            className="min-h-11 border-red-200 bg-red-50/50 text-red-700 shadow-none hover:bg-red-50 hover:text-red-800 disabled:opacity-70">
-            <CalendarMinus data-icon="inline-start" />{t("crm.day.clear")}
-          </Button>
+          {(onClear || onDismiss || draft) && (
+            <Button type="button" variant="outline" disabled={busy} onClick={clear}
+              className="min-h-11 border-red-200 bg-red-50/50 text-red-700 shadow-none hover:bg-red-50 hover:text-red-800">
+              <CalendarMinus data-icon="inline-start" />{t(draft ? "crm.day.clearDraft" : "crm.day.clear")}
+            </Button>
+          )}
           {!onClear && <p role="status" className="text-center text-sm text-muted-foreground">
-            {t(date || time ? "crm.day.unsaved" : "crm.day.notBooked")}
+            {t(draft ? "crm.day.unsaved" : onDismiss ? "crm.day.automatic" : "crm.day.notBooked")}
           </p>}
         </div>
         <Calendar key={date?.getTime()} defaultMonth={date} mode="single" selected={date} onSelect={chooseDate} locale={sv} className="rounded-md border mx-auto" />

@@ -177,6 +177,7 @@ export interface ChaseRow {
 
 export interface QueueData {
   planned?: CompanyCard[];
+  dismissed?: CompanyCard[];
   plannedLandlords?: ChaseRow[];
   followUps: CompanyCard[];
   openWithoutFollowUp: CompanyCard[];
@@ -522,7 +523,7 @@ export function MyDayView() {
   // A phone thread belongs to a contact, not necessarily a single project.
   function companyProjects(id: string) {
     return [...queues.followUps, ...queues.openWithoutFollowUp, ...queues.agreements,
-      ...queues.toInvoice, ...(queues.planned ?? [])].filter(c => c.id === id)
+      ...queues.toInvoice, ...(queues.planned ?? []), ...(queues.dismissed ?? [])].filter(c => c.id === id)
       .flatMap(c => c.openRequests).filter(r => ["incoming", "matching", "won"].includes(r.status));
   }
 

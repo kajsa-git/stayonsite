@@ -421,6 +421,13 @@
       "when": 1797321600000,
       "tag": "0059_move_in_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "6",
+      "when": 1797408000000,
+      "tag": "0060_request_day_dismissals",
+      "breakpoints": true
     }
   ]
 }

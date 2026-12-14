@@ -218,6 +218,14 @@ export const requestFollowUps = sqliteTable("crm_request_follow_ups", {
   revision: text("revision").notNull(),
 });
 
+// En borttagen automatisk uppgift gäller bara den aktuella fasen i Min dag.
+export const requestDayDismissals = sqliteTable("crm_request_day_dismissals", {
+  requestId: text("request_id").primaryKey().references(() => requests.id, { onDelete: "cascade" }),
+  status: text("status", { enum: ["incoming", "matching"] }).notNull(),
+  statusChangedAt: text("status_changed_at"),
+  revision: text("revision").notNull(),
+});
+
 export const properties = sqliteTable("crm_properties", {
   id: text("id").primaryKey(),
   ownerId: text("owner_id").references(() => owners.id, { onDelete: "set null" }),

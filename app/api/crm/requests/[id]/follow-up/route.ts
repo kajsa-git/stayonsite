@@ -1,6 +1,6 @@
 import { requireApprovedSession } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
-import { changeRequestFollowUp, getRequestFollowUp, reminderInput } from "@/lib/crm/request-follow-ups";
+import { changeDayDismissal, changeRequestFollowUp, dayDismissalInput, getRequestFollowUp, reminderInput } from "@/lib/crm/request-follow-ups";
 import { z } from "zod";
 
 type Context = { params: Promise<{ id: string }> };
@@ -15,7 +15,14 @@ export async function GET(_: Request, { params }: Context) {
 export async function PATCH(req: Request, { params }: Context) {
   if (!await requireApprovedSession()) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const { id } = await params;
-  const parsed = input.safeParse(await req.json().catch(() => null));
+  const body = await req.json().catch(() => null);
+  if (body && typeof body === "object" && "action" in body) {
+    const change = dayDismissalInput.safeParse(body);
+    if (!change.success) return Response.json({ error: "Ogiltig åtgärd för Min dag." }, { status: 400 });
+    const result = await changeDayDismissal(db, id, change.data);
+    return Response.json(result, { status: result.status });
+  }
+  const parsed = input.safeParse(body);
   if (!parsed.success) return Response.json({ error: "Kontrollera datum, tid och skäl." }, { status: 400 });
   const result = await changeRequestFollowUp(db, id, parsed.data.reminder, parsed.data.revision);
   return Response.json(result, { status: result.status });

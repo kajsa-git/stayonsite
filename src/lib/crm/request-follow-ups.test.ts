@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { createTestDb, type TestDB } from "./test-db";
 import { deleteRequestDeep } from "./cascade-delete";
+import { getCompanyDetail } from "./company-detail";
 import { companies, contacts, emails, matches, notes, properties, requests } from "./schema";
-import { changeRequestFollowUp, getRequestFollowUp, reminderInput, remindRequest } from "./request-follow-ups";
+import { changeDayDismissal, changeRequestFollowUp, getRequestFollowUp, reminderInput, remindRequest } from "./request-follow-ups";
 import { listDayRequests } from "./day-requests";
 import { dayHistory } from "./day-history";
 import { fetchQueueItems } from "./queue";
@@ -26,6 +27,62 @@ beforeEach(async () => {
 afterEach(() => cleanup());
 
 describe("uppföljning per förfrågan", () => {
+  it("döljer bara vald obokad uppgift i Min dag och kan ångras med rätt revision", async () => {
+    await db.run(sql.raw("DROP TABLE crm_request_day_dismissals"));
+    const result = await changeDayDismissal(db, "a", { action: "dismiss", status: "matching" });
+    expect(result).toMatchObject({ status: 200, companyId: "c", dismissalRevision: expect.any(String) });
+    if (result.status !== 200 || !result.dismissalRevision) throw new Error("Saknar revision");
+    const revision = result.dismissalRevision;
+    expect(await listDayRequests(db, "2026-03-01")).toMatchObject([
+      { id: "a", status: "matching", group: "dismissed", reminder: null, dismissalRevision: revision },
+      { id: "b", status: "incoming", group: "openWithoutFollowUp", reminder: null },
+    ]);
+    expect(await fetchQueueItems("matching", { db })).toEqual([]);
+    expect(await fetchQueueItems("incoming", { db })).toMatchObject([{ requestId: "b" }]);
+    expect(await computeQueueCounts({ db })).toMatchObject({ openWithoutFollowUp: 1, followUps: 1 });
+    expect((await changeDayDismissal(db, "a", { action: "restore", revision: "gammal" })).status).toBe(409);
+    const card = await getCompanyDetail("c", { db });
+    expect(card).toMatchObject({ followUpDate: "2020-01-05", followUpReason: "Årlig kontakt" });
+    expect(card?.requests.find(r => r.id === "a")).toMatchObject({ status: "matching", dismissalRevision: revision });
+    expect(await changeDayDismissal(db, "a", { action: "restore", revision })).toMatchObject({
+      status: 200, dismissalRevision: null,
+    });
+    expect(await fetchQueueItems("matching", { db })).toMatchObject([{ requestId: "a" }]);
+    expect(await computeQueueCounts({ db })).toMatchObject({ openWithoutFollowUp: 2, followUps: 1 });
+  });
+
+  it("nekar borttagning om statusen har ändrats eller en återkomst redan bokats", async () => {
+    expect((await changeDayDismissal(db, "a", { action: "dismiss", status: "incoming" })).status).toBe(409);
+    await remindRequest(db, "b", call);
+    expect((await changeDayDismissal(db, "b", { action: "dismiss", status: "incoming" })).status).toBe(409);
+    expect(await listDayRequests(db, "2026-03-01")).toMatchObject([
+      { id: "a", group: "openWithoutFollowUp" },
+      { id: "b", group: "planned", reminder: { followUpDate: call.date } },
+    ]);
+  });
+
+  it("låter ett nytt steg i förfrågan visas i Min dag igen", async () => {
+    expect((await changeDayDismissal(db, "b", { action: "dismiss", status: "incoming" })).status).toBe(200);
+    await db.update(requests).set({ status: "matching" }).where(eq(requests.id, "b"));
+    expect(await fetchQueueItems("matching", { db })).toHaveLength(2);
+    expect((await changeDayDismissal(db, "b", { action: "dismiss", status: "matching" })).status).toBe(200);
+    await db.update(requests).set({ status: "won" }).where(eq(requests.id, "b"));
+    expect(await fetchQueueItems("agreement", { db })).toMatchObject([{ requestId: "b" }]);
+  });
+
+  it("visar dolda uppgifter igen vid både manuell och automatisk bokning", async () => {
+    expect((await changeDayDismissal(db, "a", { action: "dismiss", status: "matching" })).status).toBe(200);
+    expect((await changeDayDismissal(db, "b", { action: "dismiss", status: "incoming" })).status).toBe(200);
+    expect(await computeQueueCounts({ db })).toMatchObject({ openWithoutFollowUp: 0, followUps: 1 });
+    expect((await changeRequestFollowUp(db, "a", call, null)).status).toBe(200);
+    await remindRequest(db, "b", due, "offer");
+    expect(await listDayRequests(db, "2026-03-01")).toMatchObject([
+      { id: "a", group: "planned", reminder: { source: "manual" } },
+      { id: "b", group: "followUps", reminder: { source: "offer" } },
+    ]);
+    expect((await getCompanyDetail("c", { db }))?.requests.map(r => r.dismissalRevision)).toEqual([null, null]);
+  });
+
   it("stöder en befintlig databas och visar företag och enskilda projekt oberoende av varandra", async () => {
     await db.run(sql.raw("DROP TABLE crm_request_follow_ups"));
     await db.insert(properties).values({ id: "p", city: "Boden" });

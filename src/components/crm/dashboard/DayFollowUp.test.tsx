@@ -36,6 +36,7 @@ function setup(data: QueueData = queues) {
     if (url.startsWith("/api/crm/day-history?")) return Response.json([]);
     const body = JSON.parse(String(init?.body));
     writes.push([url, init?.method, body]);
+    if (body.action) return Response.json({ companyId: "c", dismissalRevision: body.action === "dismiss" ? "rev" : null });
     return Response.json({ companyId: "c", reminder: body.reminder ? { ...reminder, revision: "v2" } : null });
   });
   render(<SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
@@ -58,20 +59,62 @@ it("börjar utan datum och tid och rensar ett osparat val utan att ändra kunden
   expect(tomorrow.nextElementSibling).toBe(remove);
   expect(remove).toBeVisible();
   function expectUnscheduled() {
-    expect(dialog.getByText("Ingen återkomst bokad")).toBeVisible();
+    expect(dialog.getByText(/Automatisk påminnelse/)).toBeVisible();
     expect(dialog.queryByRole("gridcell", { selected: true })).toBeNull();
     expect(time).toHaveValue("");
     expect(save).toBeDisabled();
-    expect(remove).toBeDisabled();
+    expect(dialog.getByRole("button", clear)).toBeEnabled();
   }
   expectUnscheduled();
   fireEvent.click(tomorrow);
   expect(time).toHaveValue("08:00");
   expect(save).toBeEnabled();
-  expect(remove).toBeEnabled();
-  fireEvent.click(remove);
+  fireEvent.click(dialog.getByRole("button", { name: "Rensa valt datum och tid" }));
   expectUnscheduled();
   expect(writes).toEqual([]);
+});
+
+it.each(["matching", "incoming"])("kan ta bort en automatisk påminnelse för %s och ångra utan att boka tid", async status => {
+  const writes = setup({ ...queues, openWithoutFollowUp: [
+    { id: "c", name: "Testbolaget", openRequests: [{ ...request, status }] },
+  ] });
+  if (status === "matching") expect(screen.getByRole("link", { name: "Matcha bostäder" })).toHaveAttribute("href", "/crm/matching/a");
+  click("Välj datum");
+  click(clear.name);
+  expect(screen.getByText(/Förfrågan ligger kvar som öppen/)).toBeVisible();
+  click("Avbryt");
+  expect(writes).toEqual([]);
+
+  click("Välj datum");
+  click(clear.name);
+  click("Ta bort från Min dag");
+  expect(await screen.findByText(/#1 .*Påminnelsen borttagen från Min dag/)).toBeVisible();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  click("Ångra");
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Ångra" })).toBeNull());
+  expect(writes).toEqual([
+    ["/api/crm/requests/a/follow-up", "PATCH", { action: "dismiss", status }],
+    ["/api/crm/requests/a/follow-up", "PATCH", { action: "restore", revision: "rev" }],
+  ]);
+});
+
+it("erbjuder inte borttagning av en avtalsuppgift utan bokad tid", async () => {
+  setup({ ...queues, openWithoutFollowUp: [], agreements: [
+    { id: "c", name: "Testbolaget", openRequests: [{ ...request, status: "won" }] },
+  ] });
+  await screen.findByText("Ingen kontakt loggad här ännu");
+  click("Välj datum");
+  expect(screen.queryByRole("button", clear)).toBeNull();
+});
+
+it("låter en ny bokning i en annan flik gå före borttagning av en automatisk uppgift", async () => {
+  setup();
+  click("Välj datum");
+  click(clear.name);
+  vi.stubGlobal("fetch", async () => Response.json({ error: "Återkomsten har ändrats." }, { status: 409 }));
+  click("Ta bort från Min dag");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Återkomsten har ändrats.");
+  expect(screen.queryByRole("button", { name: "Ångra" })).toBeNull();
 });
 
 it("tar bort återkomsten via Välj datum i Planerat och återställer datum, tid och skäl med Ångra", async () => {

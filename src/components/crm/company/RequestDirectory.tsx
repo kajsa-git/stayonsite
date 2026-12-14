@@ -36,7 +36,8 @@ export function RequestDirectory() {
                 r.persons ? `${r.persons} ${t(r.persons === 1 ? "crm.day.person" : "crm.day.people")}` : "",
                 [r.startDate, r.endDate].filter(Boolean).join(" – "),
               ].filter(Boolean).join(" · ")}</span>
-              <span className="text-sm">{r.reminder ? [r.reminder.followUpDate, r.reminder.followUpTime, r.reminder.followUpReason].filter(Boolean).join(" · ") : t("crm.day.noDate")}</span>
+              <span className="text-sm">{r.reminder ? [r.reminder.followUpDate, r.reminder.followUpTime, r.reminder.followUpReason].filter(Boolean).join(" · ")
+                : t(r.group === "dismissed" ? "crm.day.dismissed" : "crm.day.noDate")}</span>
             </Link>
             <Badge variant="secondary">{r.sent ? t("crm.day.sent") : requestStatusLabel(r.status)}</Badge>
             <Button asChild variant="outline"><Link href={`/crm/matching/${r.id}`}>{t("crm.day.match")}<ArrowRight data-icon="inline-end" /></Link></Button>

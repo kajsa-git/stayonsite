@@ -9,14 +9,29 @@ export function asInput(row: RequestFollowUp | null | undefined): CallbackInput 
 }
 
 export async function saveReminder(id: string, previous: RequestFollowUp | null | undefined, reminder: CallbackInput | null) {
+  const saved = await patchReminder<{ reminder: RequestFollowUp | null }>(id, { reminder, revision: previous?.revision ?? null });
+  return saved.reminder;
+}
+
+export function isDayTask(status?: string): status is "incoming" | "matching" {
+  return status === "incoming" || status === "matching";
+}
+
+export function changeDayTask(id: string, change:
+  | { action: "dismiss"; status: "incoming" | "matching" }
+  | { action: "restore"; revision: string }) {
+  return patchReminder<{ dismissalRevision: string | null }>(id, change);
+}
+
+async function patchReminder<T>(id: string, body: object) {
   const path = `/api/crm/requests/${encodeURIComponent(id)}/follow-up`;
   try {
-    const saved = await crmFetchJson<{ reminder: RequestFollowUp | null; companyId: string }>(path, {
+    const saved = await crmFetchJson<T & { companyId: string }>(path, {
       method: "PATCH", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reminder, revision: previous?.revision ?? null }),
+      body: JSON.stringify(body),
     });
     void mutate(`/api/crm/companies/${saved.companyId}`);
-    return saved.reminder;
+    return saved;
   } finally {
     void mutate(path);
     await mutate("/api/crm/queues");
