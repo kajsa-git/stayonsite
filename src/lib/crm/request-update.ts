@@ -9,7 +9,9 @@ import {
   hasSignedMoveInContract,
   isMoveInChecklistComplete,
   isMoveOutChecklistComplete,
+  withSentReview,
 } from "./move-checklists";
+import { reviewStatuses } from "./move-in-review-status";
 import * as schema from "./schema";
 import { matches, outboxMessages, properties, requests, type Request } from "./schema";
 import { moveOutSmsSource, withSentMoveOutSms } from "./move-out-sms";
@@ -101,11 +103,14 @@ export async function applyRequestUpdate(
 
   // En in-/avflytt får bara klarmarkeras när hela checklistan är avbockad.
   if (data.moveInDoneAt && !isMoveInChecklistComplete(merged.moveInChecklist)) {
-    return {
-      ok: false,
-      status: 400,
-      body: { error: "checklist_incomplete", message: "Bocka av hela inflyttningschecklistan först." },
-    };
+    const review = (await reviewStatuses(db, [id])).get(id);
+    if (!isMoveInChecklistComplete(withSentReview(merged.moveInChecklist, review?.status === "sent"))) {
+      return {
+        ok: false,
+        status: 400,
+        body: { error: "checklist_incomplete", message: "Bocka av hela inflyttningschecklistan först." },
+      };
+    }
   }
   if (data.moveOutDoneAt) {
     const sentSms = await db.select({ source: outboxMessages.source }).from(outboxMessages)

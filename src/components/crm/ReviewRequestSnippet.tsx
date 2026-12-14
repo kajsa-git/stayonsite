@@ -1,11 +1,9 @@
 "use client";
 
 import { toast } from "@/components/ui/use-toast";
+import { REVIEW_URL } from "@/lib/crm/move-in-review";
 import { Check, Copy, Star } from "lucide-react";
 import { useState } from "react";
-
-// Direkt skriv-recension-länk till StayOnSites Google-profil.
-const REVIEW_URL = "https://g.page/r/CcBH36cXOKj8EBM/review";
 
 /** Färdig copy-paste-text att skicka i mejl/SMS efter en lyckad/avslutad uthyrning. */
 export function reviewRequestText(name: string | null | undefined, variant: "company" | "owner") {
@@ -13,7 +11,7 @@ export function reviewRequestText(name: string | null | undefined, variant: "com
   if (variant === "owner") {
     return `${hej} Tack för att du hyr ut din bostad via StayOnSite. Om du är nöjd med samarbetet skulle ett kort omdöme på Google betyda mycket för oss – det tar bara 30 sekunder: ${REVIEW_URL}\n\nStort tack!\nKajsa, StayOnSite`;
   }
-  return `${hej} Tack för att ni valde StayOnSite för ert boende. Om ni är nöjda hjälper ett kort omdöme på Google oss enormt – det tar bara 30 sekunder: ${REVIEW_URL}\n\nStort tack!\nKajsa, StayOnSite`;
+  return `${hej} Tack för att ni valde StayOnSite för ert boende. Vill du skriva några rader på Google om hur du upplevde vår hjälp med boendet?\n${REVIEW_URL}\n\nStort tack!\nKajsa, StayOnSite`;
 }
 
 /**

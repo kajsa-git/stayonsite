@@ -1,15 +1,21 @@
 "use client";
 
 import { toast } from "@/components/ui/use-toast";
+import { Button } from "@/components/ui/button";
+import { t } from "@/data/move-in-review-translations";
+import type { ReviewStatus } from "@/lib/crm/move-in-review-status";
+import { MoveInReviewDialog } from "./MoveInReviewDialog";
 import {
   LEGACY_MOVE_OUT_SMS_KEY,
   MOVE_IN_CHECKLIST,
+  MOVE_IN_REVIEW_KEY,
   MOVE_OUT_CHECKLIST,
   MOVE_OUT_LANDLORD_MESSAGE_KEY,
   MOVE_OUT_TENANT_MESSAGE_KEY,
   isChecklistItemDone,
   isMoveInChecklistComplete,
   isMoveOutChecklistComplete,
+  withSentReview,
   type ChecklistItem,
 } from "@/lib/crm/move-checklists";
 import { withSentMoveOutSms, type MoveOutRecipient } from "@/lib/crm/move-out-sms";
@@ -35,6 +41,7 @@ interface MoveItem {
   date: string;
   checklist: string[];
   doneAt: string | null;
+  review?: ReviewStatus | null;
   smsAddress?: string | null;
   requestContactId?: string | null;
   contacts?: MoveOutContact[];
@@ -312,7 +319,7 @@ function MoveCard({
   const effectiveChecklist = kind === "out" ? withSentMoveOutSms(item.checklist, {
     tenant: item.messages?.tenant?.hasSent ?? false,
     landlord: item.messages?.landlord?.hasSent ?? false,
-  }) : item.checklist;
+  }) : withSentReview(item.checklist, item.review?.status === "sent");
   const complete = kind === "in" ? isMoveInChecklistComplete(effectiveChecklist) : isMoveOutChecklistComplete(effectiveChecklist);
   const checkedCount = template.filter((t) => isChecklistItemDone(t, effectiveChecklist)).length;
 
@@ -347,6 +354,9 @@ function MoveCard({
 
         <div className="mt-3 space-y-1.5">
           {template.map((t) => {
+            if (kind === "in" && t.key === MOVE_IN_REVIEW_KEY) {
+              return <ReviewItem key={t.key} item={item} onToggle={() => onToggle(kind, item, t.key)} onSent={onSmsQueued} />;
+            }
             if (kind === "out" && (t.key === MOVE_OUT_TENANT_MESSAGE_KEY || t.key === MOVE_OUT_LANDLORD_MESSAGE_KEY)) {
               const recipient: MoveOutRecipient = t.key === MOVE_OUT_TENANT_MESSAGE_KEY ? "tenant" : "landlord";
               const message = item.messages?.[recipient];
@@ -472,6 +482,46 @@ function MoveCard({
           onOpenChange={(open) => { if (!open) setMessageFor(null); }}
           onQueued={onSmsQueued}
         />
+      )}
+    </div>
+  );
+}
+
+function ReviewItem({ item, onToggle, onSent }: { item: MoveItem; onToggle: () => void; onSent: () => Promise<unknown> }) {
+  const [dialog, setDialog] = useState<{ retryOf?: string } | null>(null);
+  const { review } = item;
+  const pending = review?.status === "queued" || review?.status === "sending";
+  const sent = review?.status === "sent";
+  const checked = sent || item.checklist.includes(MOVE_IN_REVIEW_KEY);
+  const failed = review?.status === "failed" || review?.status === "uncertain";
+  const status = sent ? (review.channel === "sms" ? t("moveInReview.smsSent") : t("moveInReview.sent"))
+    : checked ? t("moveInReview.done")
+    : review?.status === "queued" ? t("moveInReview.queued")
+    : pending ? t("moveInReview.sending")
+    : review?.status === "uncertain" ? t("moveInReview.uncertain")
+    : failed ? t("moveInReview.failed") : null;
+  const destination = review?.channel === "sms" ? formatPhoneSv(review.to) : review?.to;
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={checked} disabled={pending || sent} onChange={onToggle}
+            className="size-4 rounded border-nordic-300 accent-[#ff6300]" />
+          <span className={checked ? "line-through text-muted-foreground" : ""}>{t("moveInReview.title")}</span>
+        </label>
+        {!checked && !pending && (
+          <Button type="button" size="sm" variant="outline" onClick={() => {
+            if (review?.status === "uncertain" && !window.confirm(t("moveInReview.confirmRetry"))) return;
+            setDialog({ retryOf: review?.retryOf });
+          }}>{failed ? t("moveInReview.retry") : t("moveInReview.preview")}</Button>
+        )}
+      </div>
+      {status && <span role={failed && !checked ? "alert" : "status"} className="ml-6 break-words text-xs text-muted-foreground">
+        {[status, (sent || pending) && destination].filter(Boolean).join(" · ")}
+      </span>}
+      {dialog && !checked && !pending && dialog.retryOf === review?.retryOf && (
+        <MoveInReviewDialog requestId={item.requestId} companyName={item.companyName}
+          retryOf={dialog.retryOf} onClose={() => setDialog(null)} onSent={onSent} />
       )}
     </div>
   );

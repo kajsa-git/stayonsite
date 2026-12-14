@@ -199,6 +199,16 @@ export const requests = sqliteTable("crm_requests", {
   index("crm_requests_status_changed_at_idx").on(t.statusChangedAt),
 ]);
 
+// Ett utskick per inflyttning. Själva meddelandet finns i mejlloggen eller
+// sms-utkorgen, som också är källa för Macens aktuella sändstatus.
+export const moveInReviews = sqliteTable("crm_move_in_reviews", {
+  requestId: text("request_id").primaryKey().references(() => requests.id, { onDelete: "cascade" }),
+  channel: text("channel", { enum: ["email", "sms"] }).notNull(),
+  messageId: text("message_id").notNull(),
+  emailStatus: text("email_status", { enum: ["sending", "sent", "failed", "uncertain"] }),
+  createdAt: text("created_at").notNull(),
+});
+
 export const requestFollowUps = sqliteTable("crm_request_follow_ups", {
   requestId: text("request_id").primaryKey().references(() => requests.id, { onDelete: "cascade" }),
   followUpDate: text("follow_up_date").notNull(),

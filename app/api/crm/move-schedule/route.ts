@@ -1,5 +1,6 @@
 import { requireApprovedSession } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
+import { reviewStatuses } from "@/lib/crm/move-in-review-status";
 import { moveOutSmsSource, type MoveOutRecipient } from "@/lib/crm/move-out-sms";
 import { companies, contacts, outboxMessages, owners, properties, requests } from "@/lib/crm/schema";
 import { desc, eq, inArray, sql } from "drizzle-orm";
@@ -44,7 +45,8 @@ export async function GET() {
   const moveOutRows = rows.filter((r) => r.request.endDate && !r.request.endDateOngoing);
   const companyIds = [...new Set(moveOutRows.map((r) => r.request.companyId))];
   const sources = moveOutRows.flatMap((r) => [moveOutSmsSource(r.request.id, "tenant"), moveOutSmsSource(r.request.id, "landlord")]);
-  const [contactRows, smsRows] = await Promise.all([
+  const [reviews, contactRows, smsRows] = await Promise.all([
+    reviewStatuses(db, rows.filter((r) => r.request.startDate && !r.request.moveInDoneAt).map((r) => r.request.id)),
     companyIds.length ? db.select({ id: contacts.id, companyId: contacts.companyId, name: contacts.name,
       phone: contacts.phone, isPrimary: contacts.isPrimary }).from(contacts).where(inArray(contacts.companyId, companyIds)) : [],
     sources.length ? db.select({ id: outboxMessages.id, source: outboxMessages.source,
@@ -70,6 +72,7 @@ export async function GET() {
       ...base(r),
       date: r.request.startDate as string,
       checklist: r.request.moveInChecklist ?? [],
+      review: reviews.get(r.request.id) ?? null,
       doneAt: r.request.moveInDoneAt ?? null,
     }))
     .sort((a, b) => a.date.localeCompare(b.date));

@@ -1,3 +1,5 @@
+import { t } from "@/data/move-in-review-translations";
+
 // Standardchecklistor för in- och avflyttning.
 // Alla punkter måste bockas av innan ett uppdrags in- respektive avflytt kan klarmarkeras.
 // Lagring: crm_requests.moveInChecklist / moveOutChecklist innehåller listan med avbockade nyckel-id.
@@ -13,6 +15,8 @@ export interface ChecklistItem {
   options?: { key: string; label: string }[];
 }
 
+export const MOVE_IN_REVIEW_KEY = "reference_requested";
+
 export const MOVE_IN_CHECKLIST: ChecklistItem[] = [
   { key: "contract", label: "Avtal signerat" },
   { key: "keys", label: "Nycklar överlämnade/skickade" },
@@ -26,7 +30,7 @@ export const MOVE_IN_CHECKLIST: ChecklistItem[] = [
     ],
   },
   { key: "customer_info", label: "Kund informerad (adress, wifi, instruktioner)" },
-  { key: "reference_requested", label: "Be om referens" },
+  { key: MOVE_IN_REVIEW_KEY, label: t("moveInReview.title") },
 ];
 
 export const MOVE_IN_CONTRACT_SENT_KEY = "contract_sent";
@@ -79,6 +83,12 @@ const isComplete = (template: ChecklistItem[], checked: string[] | null | undefi
 
 export const isMoveInChecklistComplete = (checked: string[] | null | undefined) =>
   isComplete(MOVE_IN_CHECKLIST, checked);
+
+// Precis som för utflyttnings-sms hålls manuella markeringar isär från
+// skickade meddelanden. Ett senare sändfel måste kunna synas igen.
+export function withSentReview(checked: string[] | null | undefined, sent: boolean) {
+  return sent ? Array.from(new Set([...(checked ?? []), MOVE_IN_REVIEW_KEY])) : checked ?? [];
+}
 
 export const isMoveOutChecklistComplete = (checked: string[] | null | undefined) =>
   isComplete(MOVE_OUT_CHECKLIST, checked);

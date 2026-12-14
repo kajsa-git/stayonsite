@@ -414,6 +414,13 @@
       "when": 1797235200000,
       "tag": "0058_contracts",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "6",
+      "when": 1797321600000,
+      "tag": "0059_move_in_reviews",
+      "breakpoints": true
     }
   ]
 }

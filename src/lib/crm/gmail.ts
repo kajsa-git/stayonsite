@@ -182,6 +182,9 @@ function buildRfc2822(opts: {
 
 // ─── Skicka mejl ─────────────────────────────────────────────────────────────
 
+// Skilj ett uttryckligt avslag från ett avbrott med okänt sändresultat.
+export class GmailSendRejectedError extends Error {}
+
 export async function gmailSend(
   userId: string,
   opts: { from: string; to: string; subject: string; text: string; html?: string; threadId?: string; inReplyTo?: string; references?: string },
@@ -198,7 +201,9 @@ export async function gmailSend(
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(`Gmail send error: ${JSON.stringify(err)}`);
+    const message = `Gmail send error: ${JSON.stringify(err)}`;
+    if (res.status >= 400 && res.status < 500 && res.status !== 408) throw new GmailSendRejectedError(message);
+    throw new Error(message);
   }
   const data = await res.json();
   return { messageId: data.id as string, threadId: data.threadId as string };

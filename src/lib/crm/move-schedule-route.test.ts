@@ -2,7 +2,7 @@ import type { Client } from "@libsql/client";
 import { expect, it, vi } from "vitest";
 import { GET } from "../../../app/api/crm/move-schedule/route";
 import { moveOutSmsSource } from "./move-out-sms";
-import { companies, contacts, outboxMessages, owners, properties, requests } from "./schema";
+import { companies, contacts, moveInReviews, outboxMessages, owners, properties, requests } from "./schema";
 import { createTestDb, type TestDB } from "./test-db";
 
 const state = vi.hoisted(() => ({ db: null as unknown as TestDB }));
@@ -26,6 +26,12 @@ it("hämtar flyttar med checklistor och sms-status inom Cloudflares kolumngräns
     await db.insert(outboxMessages).values({
       id: "sms", source: moveOutSmsSource("r", "tenant"), toPhone: "+46700000000", body: "Test", status: "sent",
     });
+    await db.insert(outboxMessages).values({
+      id: "review", source: "move_in_review:ongoing", toPhone: "+46700000000", body: "Recension", status: "queued",
+    });
+    await db.insert(moveInReviews).values({
+      requestId: "ongoing", channel: "sms", messageId: "review", createdAt: new Date().toISOString(),
+    });
 
     // Lokal SQLite accepterar bredare resultat än Cloudflare. Kontrollera de
     // faktiska kolumnerna även om fler fält läggs till i tabellerna senare.
@@ -38,8 +44,8 @@ it("hämtar flyttar med checklistor och sms-status inom Cloudflares kolumngräns
     }
     const { moveIns, moveOuts } = await response.json();
     expect(moveIns).toMatchObject([
-      { requestId: "ongoing", propertyId: null, address: "Gatan 2", city: "Luleå" },
-      { requestId: "r", date: "2026-12-01", checklist: ["avtal"], address: "Gatan 1", city: "Boden" },
+      { requestId: "ongoing", propertyId: null, address: "Gatan 2", city: "Luleå", review: { channel: "sms", status: "queued" } },
+      { requestId: "r", date: "2026-12-01", checklist: ["avtal"], address: "Gatan 1", city: "Boden", review: null },
     ]);
     expect(moveOuts).toMatchObject([{
       requestId: "r", requestNumber: 7, companyName: "Testbolaget", date: "2026-12-31", checklist: ["nycklar"],
