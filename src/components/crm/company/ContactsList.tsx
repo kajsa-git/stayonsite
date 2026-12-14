@@ -6,7 +6,8 @@ import type { Contact } from "@/lib/crm/schema";
 import { isValidEmail, isValidPhoneNumber } from "@/lib/contact";
 import { formatPhoneSv } from "@/lib/crm/phone-links";
 import { PhoneActions } from "@/components/crm/PhoneActions";
-import { Check, Mail, Pencil, Phone, Plus, Star, Trash2, X } from "lucide-react";
+import { Check, FileSignature, Mail, Pencil, Phone, Plus, Star, Trash2, X } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 interface Props {
@@ -160,6 +161,10 @@ export function ContactsList({ contacts, companyId, onAdd, onUpdate, onDelete }:
                     </a>
                   )}
                 </div>
+                <Link href={"/crm/avtal?contactId=" + encodeURIComponent(c.id)}
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                  <FileSignature className="size-4" /> Nytt avtal
+                </Link>
               </div>
 
               {confirmDeleteId === c.id ? (

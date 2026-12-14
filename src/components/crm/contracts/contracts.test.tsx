@@ -1,0 +1,189 @@
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { SWRConfig } from "swr";
+import type { Contract, Signer } from "@/lib/crm/contracts/types";
+import { ContractsView } from "./ContractsView";
+import { ContractDetail } from "./ContractDetail";
+import { DraftDialog } from "./DraftDialog";
+import { ActionDialog } from "./ActionDialog";
+
+const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("next-auth/react", () => ({ useSession: () => ({ data: { user: { id: "staff" } } }) }));
+vi.mock("sonner", () => ({ Toaster: () => null, toast: { success: vi.fn(), warning: vi.fn() } }));
+
+const first: Signer = { id: "p1", name: "Anna A", email: "anna@example.com", sentAt: null, openedAt: null, signedAt: null, failed: false };
+const second = { ...first, id: "p2", name: "Kim B", email: "kim@example.com" };
+const draft: Contract = {
+  status: "draft", title: "Testavtal", language: "sv", id: "a1", filename: "Avtal.pdf", sha256: "abcd",
+  message: "Tack för mötet!", days: 7, revision: 3, signers: [first, second], createdAt: "2026-12-01T10:00:00Z",
+  expiresAt: null, completedAt: null, events: [],
+};
+
+beforeEach(() => {
+  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+it.each(["ownerId", "contactId"])("förifyller enbart via %s och stänger utan att spara eller skicka", async key => {
+  const request = vi.fn(async (url: string, _init?: RequestInit) =>
+    Response.json(url.includes("?") ? { person: first } : { contracts: [] }));
+  vi.stubGlobal("fetch", request);
+  const prefill = key === "ownerId" ? { ownerId: "123" } : { contactId: "123" };
+  render(<SWRConfig value={{ provider: () => new Map() }}><ContractsView prefill={prefill} /></SWRConfig>);
+  expect(await screen.findByLabelText("E-post 1")).toHaveValue(first.email);
+  expect(screen.getByLabelText("För- och efternamn 1")).toHaveValue(first.name);
+  fireEvent.click(screen.getByRole("button", { name: "Avbryt" }));
+  expect(router.replace).toHaveBeenCalledWith("/crm/avtal");
+  expect(request.mock.calls.some(([url]) => url === "/api/crm/contracts?" + key + "=123")).toBe(true);
+  expect(request.mock.calls.every(([, options]) => !options?.method || options.method === "GET")).toBe(true);
+});
+
+it("visar hämtfel för kontakt utan att skapa något avtal", async () => {
+  const request = vi.fn(async (url: string) => url.includes("?")
+    ? Response.json({ error: "Kontakten saknas." }, { status: 404 }) : Response.json({ contracts: [] }));
+  vi.stubGlobal("fetch", request);
+  render(<SWRConfig value={{ provider: () => new Map() }}><ContractsView prefill={{ contactId: "missing" }} /></SWRConfig>);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Kontakten saknas.");
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("sparar fritext med radbrytningar och redigerbar mejltext utan PDF-bilaga", async () => {
+  const request = vi.fn().mockResolvedValue(Response.json({ contract: draft }));
+  vi.stubGlobal("fetch", request);
+  const onSaved = vi.fn();
+  render(<DraftDialog person={first} onClose={vi.fn()} onSaved={onSaved} />);
+  fireEvent.click(screen.getByText("Skriv eller klistra in"));
+  fireEvent.change(screen.getByLabelText("Avtalets namn"), { target: { value: draft.title } });
+  fireEvent.change(screen.getByLabelText("Avtalstext"), { target: { value: "Ett\nTvå" } });
+  fireEvent.click(screen.getByRole("checkbox"));
+  expect((screen.getByLabelText("Mejltext") as HTMLTextAreaElement).value).toContain("[förnamn]");
+  fireEvent.change(screen.getByLabelText("Ämne"), { target: { value: "Vårt avtal" } });
+  fireEvent.change(screen.getByLabelText("Mejltext"), { target: { value: "Hej [förnamn]!" } });
+  fireEvent.click(screen.getByRole("button", { name: "Spara utkast och granska" }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  const [, { method, body }] = request.mock.calls[0];
+  expect(method).toBe("POST");
+  expect(body.has("file")).toBe(false);
+  expect(body.has("message")).toBe(false);
+  expect(body.get("content")).toBe("Ett\nTvå");
+  expect(body.get("subject")).toBe("Vårt avtal");
+  expect(body.get("body")).toBe("Hej [förnamn]!");
+});
+
+it("kopierar avtalstexten utan att ta med tidigare mottagare eller mejl", () => {
+  const original = { ...draft, content: "Kopierad text", subject: "Privat", body: "Hej!" };
+  render(<DraftDialog copyFrom={original} onClose={vi.fn()} onSaved={vi.fn()} />);
+  expect(screen.getByLabelText("Avtalstext")).toHaveValue(original.content);
+  expect(screen.getByLabelText("Avtalets namn")).toHaveValue(original.title);
+  expect(screen.getByLabelText("E-post 1")).toHaveValue("");
+  expect(screen.getByRole("checkbox")).not.toBeChecked();
+  expect(screen.getByLabelText(/Personligt meddelande/)).toHaveValue("");
+  fireEvent.click(screen.getByText("Ladda upp PDF"));
+  expect(screen.getByLabelText("Avtal som PDF")).toBeRequired();
+  expect(screen.queryByLabelText("Avtalstext")).toBeNull();
+});
+
+it("visar hämtning av avtalsmappen enbart för ett färdigsignerat avtal", () => {
+  vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+  const handlers = { onEdit: vi.fn(), onCopy: vi.fn(), onChange: vi.fn(), refresh: vi.fn() };
+  const { rerender } = render(<ContractDetail contract={draft} {...handlers} />);
+  expect(screen.queryByRole("link", { name: /Hämta avtalsmapp/ })).toBeNull();
+  rerender(<ContractDetail contract={{ ...draft, status: "completed", completedAt: draft.createdAt }} {...handlers} />);
+  expect(screen.getByRole("link", { name: /Hämta avtalsmapp/ })).toHaveAttribute("href", "/api/crm/contracts?id=a1&file=archive");
+});
+
+it("lägger till användaren, stoppar dubbla adresser och sparar enbart ett utkast", async () => {
+  const request = vi.fn().mockResolvedValue(Response.json({ contract: draft }));
+  vi.stubGlobal("fetch", request);
+  const onSaved = vi.fn();
+  render(<DraftDialog user={second} onClose={vi.fn()} onSaved={onSaved} />);
+  const file = new File(["%PDF"], "Testavtal.pdf", { type: "application/pdf" });
+  fireEvent.change(screen.getByLabelText("Avtal som PDF"), { target: { files: [file] } });
+  fireEvent.change(screen.getByLabelText("För- och efternamn 1"), { target: { value: first.name } });
+  fireEvent.change(screen.getByLabelText("E-post 1"), { target: { value: first.email } });
+  fireEvent.click(screen.getByRole("button", { name: "Lägg till mig" }));
+  expect(screen.getByLabelText("E-post 2")).toHaveValue(second.email);
+  const save = screen.getByRole("button", { name: "Spara utkast och granska" });
+  fireEvent.change(screen.getByLabelText("E-post 1"), { target: { value: second.email.toUpperCase() } });
+  expect(save).toBeDisabled();
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText("E-post 1"), { target: { value: first.email } });
+  // jsdom's file input validity flag ignores a FileList assigned by fireEvent.change.
+  fireEvent.submit(save.closest("form")!);
+  await waitFor(() => expect(onSaved).toHaveBeenCalledWith(draft));
+  expect(request).toHaveBeenCalledTimes(1);
+  const [, { method, body }] = request.mock.calls[0];
+  expect(method).toBe("POST");
+  expect(body.get("title")).toBe("Testavtal");
+  expect(body.get("file").name).toBe("Testavtal.pdf");
+  expect(body.get("days")).toBe("14");
+  expect(JSON.parse(body.get("signers"))).toEqual([first, second].map(({ name, email }) => ({ name, email })));
+});
+
+it("behåller PDF vid redigering och skickar med utkastets revision", async () => {
+  const request = vi.fn().mockResolvedValue(Response.json({ contract: draft }));
+  vi.stubGlobal("fetch", request);
+  const onSaved = vi.fn();
+  render(<DraftDialog draft={draft} onClose={vi.fn()} onSaved={onSaved} />);
+  fireEvent.click(screen.getByRole("button", { name: "Spara utkast och granska" }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  const [, { method, body }] = request.mock.calls[0];
+  expect(method).toBe("PUT");
+  expect(body.has("file")).toBe(false);
+  expect(body.get("revision")).toBe("3");
+});
+
+it("visar varje mejl och inväntar ett uttryckligt godkännande av utskicket", async () => {
+  const request = vi.fn().mockResolvedValue(Response.json({ contract: { ...draft, status: "pending" } }));
+  vi.stubGlobal("fetch", request);
+  const onChange = vi.fn();
+  render(<ActionDialog contract={draft} action={{ type: "send" }} onChange={onChange} refresh={vi.fn()} onClose={vi.fn()} />);
+  expect(screen.getByText(first.email)).toBeInTheDocument();
+  expect(screen.getByText(second.email)).toBeInTheDocument();
+  expect(screen.getByText(/Hej Anna!/)).toHaveTextContent(draft.message);
+  expect(screen.getByText(/Hej Kim!/)).toHaveTextContent(draft.message);
+  const send = screen.getByRole("button", { name: "Skicka för signering" });
+  expect(send).toBeDisabled();
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(send);
+  await waitFor(() => expect(onChange).toHaveBeenCalled());
+  expect(JSON.parse(request.mock.calls[0][1].body)).toEqual({ id: "a1", revision: 3, action: "send" });
+});
+
+it("påminner bara den valda mottagaren och behåller den granskade versionen vid en ny serverläsning", async () => {
+  const request = vi.fn().mockImplementation((_url, init) => init.method === "PATCH"
+    ? Response.json({ error: "Avtalet har uppdaterats" }, { status: 409 }) : new Promise(() => {}));
+  vi.stubGlobal("fetch", request);
+  const contract: Contract = { ...draft, status: "pending", signers: [{ ...first, signedAt: draft.createdAt }, { ...second, failed: true }] };
+  const handlers = { onEdit: vi.fn(), onCopy: vi.fn(), onChange: vi.fn(), refresh: vi.fn() };
+  const { rerender } = render(<ContractDetail contract={contract} {...handlers} />);
+  expect(screen.queryByRole("button", { name: /Påminn Anna/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /Försök igen för Kim/ }));
+  const review = within(screen.getByRole("alertdialog"));
+  expect(review.queryByText(first.email)).toBeNull();
+  expect(review.getByText(/Hej Kim!/)).toHaveTextContent("ny personlig länk");
+  rerender(<ContractDetail contract={{ ...contract, revision: 4 }} {...handlers} />);
+  fireEvent.click(review.getByRole("checkbox"));
+  fireEvent.click(review.getByRole("button", { name: "Skicka ny länk" }));
+  await waitFor(() => expect(handlers.refresh).toHaveBeenCalled());
+  expect(handlers.onChange).not.toHaveBeenCalled();
+  expect(review.getByRole("alert")).toHaveTextContent("Avtalet har uppdaterats");
+  expect(JSON.parse(request.mock.calls[1][1].body)).toEqual({ id: "a1", revision: 3, action: "remind", signerId: "p2" });
+});
+
+it.each(["revoke", "discard"] as const)("låter användaren avbryta %s utan att ändra avtalet", type => {
+  const request = vi.fn();
+  vi.stubGlobal("fetch", request);
+  const onClose = vi.fn();
+  render(<ActionDialog contract={draft} action={{ type }} onChange={vi.fn()} refresh={vi.fn()} onClose={onClose} />);
+  fireEvent.click(screen.getByRole("button", { name: "Avbryt" }));
+  expect(request).not.toHaveBeenCalled();
+  expect(onClose).toHaveBeenCalled();
+});

@@ -6,6 +6,8 @@
 // Visar signerat av/när, giltig till (12 mån), och flaggar utgånget/gammal version.
 
 import { ShareLinkButton } from "@/components/crm/property/ShareLinkButton";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import { toast } from "@/components/ui/use-toast";
 import { swrFetcher } from "@/lib/crm/fetcher";
 import type { ShareLink } from "@/lib/crm/schema";
@@ -203,6 +205,16 @@ export function AgreementStatusPanel({
           </button>
         )}
       </div>
+      {kind === "owner" && (
+        <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+          <Button size="sm" variant="outline" asChild>
+            <Link href={"/crm/avtal?ownerId=" + encodeURIComponent(id)}>
+              <FileSignature /> Nytt avtal med uthyraren
+            </Link>
+          </Button>
+          <span className="text-xs text-muted-foreground">Separat signering via mejl</span>
+        </div>
+      )}
     </div>
   );
 }

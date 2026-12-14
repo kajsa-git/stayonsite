@@ -494,10 +494,10 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
                 onClick={handleBulkWon}
                 disabled={quickBusy}
                 className="inline-flex h-9 items-center gap-1.5 rounded-md border border-green-300 bg-green-600 px-3 text-sm font-semibold text-white transition-colors hover:bg-green-700 disabled:opacity-40"
-                title="Flytta förfrågan till avtal"
+                title="Markera förfrågan som vunnen. Du skapar avtal separat under Kontakter."
               >
                 <CheckCircle2 className="h-4 w-4" />
-                Till avtal
+                Markera vunnen
               </button>
             )}
             {hasOpenRequests && !hasSeveralOpenRequests && (
@@ -649,7 +649,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
             disabled={quickBusy}
             className="flex min-h-11 flex-1 items-center justify-center rounded-md bg-green-600 text-sm font-semibold text-white disabled:opacity-40"
           >
-            ✓ Till avtal
+            Markera vunnen
           </button>
         )}
         {hasOpenRequests && !hasSeveralOpenRequests && (

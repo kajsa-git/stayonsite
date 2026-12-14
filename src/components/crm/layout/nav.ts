@@ -4,6 +4,7 @@ import {
   Building2,
   ClipboardList,
   CalendarDays,
+  FileSignature,
   FileText,
   Home,
   KeyRound,
@@ -40,6 +41,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: "/crm/uthyrningar", label: t("crm.day.rentals"), icon: FileText, key: "h" },
 ];
 export const MORE_NAV: NavItem[] = [
+  { href: "/crm/avtal", label: "Avtal & signering", icon: FileSignature, key: "k" },
   { href: "/crm/foretag", label: "Företagsbank", icon: Building2, key: "f", also: ["/crm/company"] },
   { href: "/crm/uthyrare", label: "Uthyrare", icon: KeyRound, key: "u" },
   { href: "/crm/flyttar", label: "In- & avflyttningar", icon: Truck, key: "m", badge: "moveSchedule" },

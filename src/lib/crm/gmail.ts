@@ -308,6 +308,25 @@ function decodeHtmlEntities(value: string): string {
     .replace(/&amp;/g, "&");
 }
 
+// Mejl till en egen undertecknare och citerade svar kan synkas till den
+// gemensamma tidslinjen. Filtrera även kodade länkar i HTML och radbrytningar
+// som mejlklienter lägger in i citat. Ändra aldrig själva brevet i Gmail.
+const signingUrl = /(?:https?(?::\/\/|%3a%2f%2f)(?:www\.)?stayonsite\.se|(?<![\w.-]))/.source
+  + /(?:\/|%2f)(?:<wbr\s*\/?>)?signera(?:\?|%3f)lang(?:=|%3d)(?:sv|en)(?:#|%23|&#(?:35|x23);)/.source;
+const signingLink = new RegExp(signingUrl + /(?:(?:<wbr\s*\/?>|\u200b|\r?\n[> \t]*)?[a-z0-9_-]){43}/.source, "gi");
+const codeLabel = /(\bStayOnSite(?:-kod|(?:\s|&nbsp;)+code)\s*:(?:\s|>|&gt;|&nbsp;|<\/?[^>]+>)*)/.source;
+const signingCode = new RegExp(codeLabel + /\d{6}(?!\d)/.source, "gi");
+
+// Gmail kan klippa förhandsvisningen mitt i en länk eller en kod.
+const clippedLink = new RegExp(signingUrl + /[a-z0-9_-]{1,42}(?=(?:…|\.\.\.)?$)/.source, "i");
+const clippedCode = new RegExp(codeLabel + /\d{1,5}(?=(?:…|\.\.\.)?$)/.source, "i");
+
+function redactSigningCredentials(value: string): string {
+  return value
+    .replace(signingLink, "[signeringslänk dold]")
+    .replace(signingCode, "$1[kod dold]");
+}
+
 // Gemensam tolkning av ett Gmail-meddelande (format=full eller format=metadata;
 // metadata saknar kropp och ger då tom text).
 export function parseGmailMessage(msg: RawGmailMessage): GmailMessage {
@@ -323,16 +342,18 @@ export function parseGmailMessage(msg: RawGmailMessage): GmailMessage {
     from: header(msg, "from"),
     to: header(msg, "to"),
     cc: header(msg, "cc"),
-    subject: header(msg, "subject"),
+    subject: redactSigningCredentials(header(msg, "subject")),
     date: header(msg, "date"),
-    text,
-    html,
+    text: redactSigningCredentials(text),
+    html: html === null ? null : redactSigningCredentials(html),
     autoSubmitted: header(msg, "auto-submitted"),
     precedence: header(msg, "precedence"),
     listUnsubscribe: header(msg, "list-unsubscribe"),
     labelIds: msg.labelIds ?? [],
     // Gmails förhandsvisning kommer HTML-kodad (&#39; m.m.).
-    snippet: decodeHtmlEntities(msg.snippet ?? ""),
+    snippet: redactSigningCredentials(decodeHtmlEntities(msg.snippet ?? ""))
+      .replace(clippedLink, "[signeringslänk dold]")
+      .replace(clippedCode, "$1[kod dold]"),
     receivedAt: msg.internalDate && Number.isFinite(Number(msg.internalDate))
       ? new Date(Number(msg.internalDate)).toISOString()
       : null,

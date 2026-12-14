@@ -36,6 +36,19 @@ const worker = {
     const response = new Response(result.body, result);
     for (const {key, value} of securityHeaders)
       response.headers.set(key, value);
+    // CRM uses client-side navigation. The initial CRM page's frame policy
+    // must allow local PDF previews even when /crm/avtal is opened later.
+    const signing = url.pathname === "/signera" || url.pathname === "/signera/";
+    if (signing || /^\/crm(?:\/|$)/.test(url.pathname)) {
+      const policy = response.headers.get("Content-Security-Policy");
+      if (policy) response.headers.set("Content-Security-Policy", policy.replace("frame-src ", "frame-src blob: "));
+    }
+    if (signing || url.pathname === "/api/signera" || url.pathname === "/api/crm/contracts") {
+      response.headers.set("Referrer-Policy", "no-referrer");
+      response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      response.headers.set("X-Frame-Options", "DENY");
+      response.headers.set("Cache-Control", "private, no-store");
+    }
     if (!live) response.headers.set("X-Robots-Tag", "noindex");
     return response;
   },
