@@ -100,7 +100,22 @@ export async function getBillingOverview(db: DB = defaultDb) {
     db.select({ plan: billingPlans, companyName: companies.name }).from(billingPlans).innerJoin(companies, eq(billingPlans.companyId, companies.id)).orderBy(asc(companies.name), asc(billingPlans.accommodation)),
     db.select({ id: billingPeriods.id, planId: billingPeriods.planId, month: billingPeriods.month, status: billingPeriods.status, invoiceNumber: billingPeriods.invoiceNumber, invoiceUrl: billingPeriods.invoiceUrl, invoiceTotalMinor: billingPeriods.invoiceTotalMinor, lastError: billingPeriods.lastError }).from(billingPeriods).orderBy(desc(billingPeriods.month)),
     db.select({ id: companies.id, name: companies.name, customerNumber: companies.customerNumber }).from(companies).orderBy(asc(companies.name)),
-    db.select({ request: requests, companyName: companies.name, property: properties, match: matches }).from(requests)
+    // Keep this projection under Cloudflare SQLite's column limit. The full
+    // request, property and match together already exceed 100 columns.
+    db.select({
+      request: {
+        id: requests.id, requestNumber: requests.requestNumber, companyId: requests.companyId,
+        city: requests.city, monthlyValue: requests.monthlyValue, startDate: requests.startDate,
+        endDate: requests.endDate, endDateOngoing: requests.endDateOngoing,
+        billingProjectId: requests.billingProjectId, moveInChecklist: requests.moveInChecklist,
+      },
+      companyName: companies.name,
+      property: { id: properties.id, address: properties.address, city: properties.city },
+      match: {
+        id: matches.id, offerRentOut: matches.offerRentOut, offerStartDate: matches.offerStartDate,
+        offerEndDate: matches.offerEndDate, offerOngoing: matches.offerOngoing,
+      },
+    }).from(requests)
       .innerJoin(companies, eq(requests.companyId, companies.id))
       .leftJoin(matches, and(eq(matches.requestId, requests.id), eq(matches.status, "accepted")))
       .leftJoin(properties, eq(properties.id, sql`coalesce(${matches.propertyId}, ${requests.wonPropertyId})`))

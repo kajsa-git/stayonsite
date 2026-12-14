@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addBillingDays, billingMonthBounds, isBillingDate, nextBillingMonth, parseBillingAmount } from "./billing-calendar";
 import { billingInvoicePayload, createBillingDraft, getBillingOverview, previewBillingPeriod, reconcileBillingDraft, saveBillingPlan } from "./billing";
-import { billingPeriods, billingPlans, companies, integrations, properties, requests, type BillingPlan } from "./schema";
+import { billingPeriods, billingPlans, companies, integrations, matches, properties, requests, type BillingPlan } from "./schema";
 import { createTestDb, type TestDB } from "./test-db";
 
 describe("billing calendar", () => {
@@ -76,6 +76,26 @@ describe("monthly billing with Fortnox drafts", () => {
   });
 
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); cleanup(); });
+
+  it("läser faktureringsöversikten med och utan accepterad match utan att anropa Fortnox", async () => {
+    await db.insert(requests).values([
+      { id: "r2", companyId: "c1", status: "won", city: "Boden", monthlyValue: 10000, endDateOngoing: true, moveInChecklist: ["contract"] },
+      { id: "r3", companyId: "c1", status: "invoiced", city: "Gävle", monthlyValue: 15000, billingProjectId: "PR-3" },
+    ]);
+    await db.insert(matches).values({
+      id: "m2", requestId: "r2", propertyId: "p1", status: "accepted", offerRentOut: 20000,
+      offerStartDate: "2026-09-10", offerEndDate: "2026-10-31", offerOngoing: false,
+    });
+    const { candidates } = await getBillingOverview(db);
+    expect(candidates).toHaveLength(2);
+    expect(candidates).toEqual(expect.arrayContaining([
+      expect.objectContaining({ sourceKey: "r2:p1", accommodation: "Gatan 1, Boden", monthlyAmountMinor: 2000000,
+        startDate: "2026-09-10", endDate: "2026-10-31", contractSigned: true }),
+      expect.objectContaining({ sourceKey: "r3:booking", accommodation: "Gävle", monthlyAmountMinor: 1500000,
+        propertyId: null, reference: "PR-3" }),
+    ]));
+    expect(calls).toHaveLength(0);
+  });
 
   async function review(month = "2026-11", extra: Record<string, unknown> = {}) {
     return previewBillingPeriod({ planId: plan.id, month, invoiceDate: "2026-10-21", ...extra }, "u1", db);
