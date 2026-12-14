@@ -1,8 +1,9 @@
 import { requireApprovedSession } from "@/lib/crm/auth";
 import { db } from "@/lib/crm/db";
+import { newestNotesFirst } from "@/lib/crm/note-order";
 import { indexNote } from "@/lib/crm/search-index";
 import { notes } from "@/lib/crm/schema";
-import { desc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -17,7 +18,7 @@ export async function GET(req: NextRequest) {
     .select()
     .from(notes)
     .where(eq(notes.companyId, companyId))
-    .orderBy(desc(notes.createdAt));
+    .orderBy(newestNotesFirst(notes.createdAt));
 
   return NextResponse.json(rows);
 }

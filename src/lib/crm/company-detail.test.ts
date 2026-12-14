@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { getCompanyDetail } from "./company-detail";
-import { companies, contacts, matches, notes, properties, requests } from "./schema";
+import { dayHistory } from "./day-history";
+import { formatNoteTime } from "./date";
+import { companies, contacts, matches, notes, properties, propertyNotes, requests } from "./schema";
 import { createTestDb, type TestDB } from "./test-db";
 
 let db: TestDB;
@@ -43,5 +45,25 @@ describe("getCompanyDetail", () => {
 
   it("returnerar null för okänt id", async () => {
     expect(await getCompanyDetail("finns-ej", { db })).toBeNull();
+  });
+
+  it("visar senaste anteckningen först även vid blandade tidsformat och flera under samma sekund", async () => {
+    const times = [
+      ...Array.from({ length: 5 }, (_, i) => `2026-12-14T08:0${i}:00.000Z`),
+      "2026-12-14 08:15:00", "2026-12-14 08:15:00",
+    ];
+    const rows = times.map((createdAt, i) => ({ id: String(i), content: String(i), channel: "anteckning", createdAt }));
+    await db.insert(notes).values(rows.map(row => ({ ...row, companyId: "c2" })));
+    await db.insert(propertyNotes).values(rows.map(row => ({ ...row, propertyId: "p1" })));
+
+    const company = await getCompanyDetail("c2", { db });
+    expect(company!.notes.map(n => n.content)).toEqual(["6", "5", "4", "3", "2", "1", "0"]);
+    for (const [kind, id] of [["company", "c2"], ["request", "r-other"], ["property", "p1"]] as const) {
+      const history = await dayHistory(db, kind, id);
+      expect(history.map(n => n.text)).toEqual(["6", "5", "4", "3", "2"]);
+      expect(history[0].at).toBe("2026-12-14T08:15:00Z");
+    }
+    expect(formatNoteTime(times[5])).toContain("09:15");
+    expect(formatNoteTime("2026-07-14T08:15:00Z")).toContain("10:15");
   });
 });

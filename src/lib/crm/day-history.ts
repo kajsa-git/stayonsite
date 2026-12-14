@@ -3,6 +3,8 @@ import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import type * as schema from "./schema";
 import { emails, inboxMessages, notes, outboxMessages, properties, propertyNotes, requests } from "./schema";
 import { parseWebRequestNote } from "./request-notes";
+import { crmTimestamp } from "./date";
+import { newestNotesFirst } from "./note-order";
 import { directSmsCondition, smsReplyTarget, type SmsReplyTarget } from "./sms-reply-target";
 
 export type HistoryEntry = { at: string; label: string; text: string; direction?: string; shared?: boolean; smsReply?: SmsReplyTarget };
@@ -47,9 +49,9 @@ export async function dayHistory(db: LibSQLDatabase<typeof schema>, kind: Histor
     sentWhere ? db.select({ at: outboxMessages.sentAt, text: outboxMessages.body }).from(outboxMessages)
       .where(and(sentWhere, eq(outboxMessages.status, "sent"))).orderBy(desc(outboxMessages.sentAt)).limit(5) : [],
     kind === "property" ? db.select({ at: propertyNotes.createdAt, label: propertyNotes.channel, text: propertyNotes.content })
-      .from(propertyNotes).where(eq(propertyNotes.propertyId, id)).orderBy(desc(propertyNotes.createdAt)).limit(5) :
+      .from(propertyNotes).where(eq(propertyNotes.propertyId, id)).orderBy(newestNotesFirst(propertyNotes.createdAt)).limit(5) :
       companyId ? db.select({ at: notes.createdAt, label: notes.channel, text: notes.content }).from(notes)
-        .where(eq(notes.companyId, companyId)).orderBy(desc(notes.createdAt)).limit(5) : [],
+        .where(eq(notes.companyId, companyId)).orderBy(newestNotesFirst(notes.createdAt)).limit(5) : [],
   ]);
   for (const m of mail) entries.push({ at: m.at, direction: m.direction, label: m.label || "Mejl", text: m.text.split(/\n(?:On .*wrote:|Den .*skrev|From:|Från:|>)/i)[0], shared: kind === "property" || (request && !m.requestId) });
   for (const m of sms) entries.push({ at: m.at, text: m.text, direction: m.direction, label: m.label || "SMS",
@@ -58,7 +60,7 @@ export async function dayHistory(db: LibSQLDatabase<typeof schema>, kind: Histor
     entries.push({ ...m, direction: "out", label: "Meddelande", shared: request || kind === "property" });
   for (const m of log) entries.push({ ...m, shared: request });
   return entries.filter(e => e.at && e.text?.trim()).map(e => ({
-    ...e, at: e.at.includes("T") ? e.at : e.at.replace(" ", "T") + "Z",
+    ...e, at: crmTimestamp(e.at),
     text: e.text.replace(/\s+/g, " ").trim().slice(0, 420), label: e.label?.slice(0, 100),
   })).sort((a,b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 5);
 }

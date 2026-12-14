@@ -5,6 +5,7 @@ import { ensureRequestFollowUps, type RequestFollowUp } from "./request-follow-u
 import { count, eq, inArray, sql } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import { db as defaultDb } from "./db";
+import { newestNotesFirst } from "./note-order";
 import * as schema from "./schema";
 import { companies, contacts, matches, notes, requests, type Company, type Contact, type Note, type Request } from "./schema";
 
@@ -26,7 +27,7 @@ export async function getCompanyDetail(id: string, opts?: { db?: DB }): Promise<
   const [companyContacts, companyRequests, companyNotes, reminders] = await Promise.all([
     db.select().from(contacts).where(eq(contacts.companyId, id)),
     db.select().from(requests).where(eq(requests.companyId, id)),
-    db.select().from(notes).where(eq(notes.companyId, id)),
+    db.select().from(notes).where(eq(notes.companyId, id)).orderBy(newestNotesFirst(notes.createdAt)),
     db.select({ row: schema.requestFollowUps }).from(schema.requestFollowUps)
       .innerJoin(requests, eq(schema.requestFollowUps.requestId, requests.id)).where(eq(requests.companyId, id)),
   ]);

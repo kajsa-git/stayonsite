@@ -3,7 +3,7 @@ import { ensureLandlordReminderSchema, saveManualLandlordReminder } from "./land
 // En implementation av whitelists, normalisering och sidoeffekter, delad av CRM:ets
 // API-routes och MCP-verktygen (Kajsas agent) — så att agenten följer samma regler
 // som gränssnittet. Raderingar finns inte här: de görs av en människa i CRM-UI:t.
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { db as defaultDb } from "./db";
 import { normalizeCompanyFields } from "./company-name";
@@ -140,6 +140,13 @@ export async function updateOwner(
 ): Promise<WriteOutcome<Owner>> {
   const db = opts?.db ?? defaultDb;
   const data = pick(body, OWNER_FIELDS);
+  if ("appendNote" in body) {
+    if (Object.keys(body).length !== 1) return fail(400, "Spara anteckningen separat");
+    const note = typeof body.appendNote === "string" ? body.appendNote.trim() : "";
+    if (!note) return fail(400, "Skriv en anteckning");
+    // Lägg till i samma UPDATE så att två samtidiga anteckningar bevaras.
+    data.notes = sql`coalesce(nullif(${owners.notes}, '') || char(10), '') || ${note}`;
+  }
   if (data.followUpTime != null && (typeof data.followUpTime !== "string" || !CLOCK.test(data.followUpTime))) {
     return fail(400, "Ogiltigt klockslag");
   }

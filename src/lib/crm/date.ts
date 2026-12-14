@@ -6,6 +6,17 @@
 // tappade dagens poster. Använd detta överallt en kalenderdag jämförs mot ett datumfält.
 const TZ = "Europe/Stockholm";
 
+// SQLite datetime('now') är UTC men saknar tidszon. ISO-tider har redan en.
+export function crmTimestamp(value: string): string {
+  return value.includes("T") ? value : value.replace(" ", "T") + "Z";
+}
+
+export function formatNoteTime(value: string): string {
+  return new Date(crmTimestamp(value)).toLocaleString("sv-SE", {
+    timeZone: TZ, day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+  });
+}
+
 // en-CA formaterar som YYYY-MM-DD, vilket matchar hur datum lagras i databasen.
 export function todayStockholm(now = new Date()): string {
   return now.toLocaleDateString("en-CA", { timeZone: TZ });

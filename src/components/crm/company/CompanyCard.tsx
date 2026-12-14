@@ -38,7 +38,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { formatRequestSearchAreas } from "@/lib/crm/request-search-areas";
 import { REQUEST_STATUS_LABEL } from "@/lib/crm/request-status";
-import { HistoryPanel } from "@/components/crm/dashboard/CaseHistory";
+import { HistoryPanel, useRefreshNotes } from "@/components/crm/dashboard/CaseHistory";
 
 
 const CLOSED_STATUSES = ["invoiced", "lost", "archived"];
@@ -95,6 +95,8 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
   const [wholeCompany, setWholeCompany] = useState(!!companyScope);
   const selectedProject = company?.requests.find(r => r.id === selectedRequestId && !["lost", "archived"].includes(r.status));
   const project = wholeCompany ? null : selectedProject;
+  const refreshNotes = useRefreshNotes();
+  const noteRecord = { kind: "company", id: companyId, requestId: project?.id } as const;
   const callback = project ? project.reminder : company;
   const [target, setTarget] = useState<typeof project>(null);
   function openCallback(onCompany = false) {
@@ -244,7 +246,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ companyId, channel, content }),
       });
-      mutate();
+      refreshNotes(noteRecord);
       toast({ title: "Anteckning sparad" });
     } catch (e) {
       notifyError(e);
@@ -258,7 +260,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content }),
       });
-      mutate();
+      refreshNotes(noteRecord);
       toast({ title: "Anteckning uppdaterad" });
     } catch (e) {
       notifyError(e);
@@ -268,7 +270,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
   async function handleDeleteNote(noteId: string) {
     try {
       await crmFetch(`/api/crm/notes/${noteId}`, { method: "DELETE" });
-      mutate();
+      refreshNotes(noteRecord);
       toast({ title: "Anteckning borttagen" });
     } catch (e) {
       notifyError(e);

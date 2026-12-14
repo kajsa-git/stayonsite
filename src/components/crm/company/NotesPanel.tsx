@@ -1,9 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { formatNoteTime } from "@/lib/crm/date";
 import type { Note } from "@/lib/crm/schema";
-import { format } from "date-fns";
-import { sv } from "date-fns/locale";
 import { Check, ChevronDown, ChevronUp, Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
@@ -88,11 +87,7 @@ function NoteItem({
       <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
         <span>{CHANNEL_ICONS[note.channel] ?? "📝"} {note.channel}</span>
         <span>·</span>
-        <span>
-          {note.createdAt
-            ? format(new Date(note.createdAt), "d MMM yyyy HH:mm", { locale: sv })
-            : ""}
-        </span>
+        <span>{note.createdAt ? formatNoteTime(note.createdAt) : ""}</span>
 
         {!editing && (
           <div className="ml-auto flex items-center gap-1">
@@ -189,12 +184,9 @@ export function NotesPanel({ notes, companyId, compact, onAdd, onUpdate, onDelet
   const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const sorted = [...notes].sort(
-    (a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime()
-  );
   const VISIBLE_COUNT = compact ? 1 : 5;
-  const visible = sorted.slice(0, VISIBLE_COUNT);
-  const rest = sorted.slice(VISIBLE_COUNT);
+  const visible = notes.slice(0, VISIBLE_COUNT);
+  const rest = notes.slice(VISIBLE_COUNT);
 
   async function handleSave() {
     if (!content.trim()) return;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import { t } from "@/data/crm-translations";
 import { useSmsDialog, type SmsRecipient } from "@/components/crm/SendMessageDialog";
 import { normalizePhoneE164 } from "@/lib/crm/phone-links";
@@ -11,14 +11,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { HistoryEntry, HistoryTarget } from "@/lib/crm/day-history";
 import { swrFetcher } from "@/lib/crm/fetcher";
-import type { DayItem } from "./day-items";
+import type { DayItem, DayRecord } from "./day-items";
 
 function HistoryLine({ row, owner, openSms }: { row: HistoryEntry; owner: boolean; openSms: (recipient: SmsRecipient) => void }) {
   const date = new Date(row.at);
   return (
     <div className="flex flex-col gap-1 break-words">
       <div className="text-xs text-muted-foreground">
-        {[row.direction && t(row.direction === "in" ? "crm.day.in" : "crm.day.out"), row.label || t("crm.day.notes"),
+        {[row.direction && t(row.direction === "in" ? "crm.day.in" : "crm.day.out"), !row.label || row.label === "anteckning" ? t("crm.day.notes") : row.label,
           Number.isFinite(date.valueOf()) && date.toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })].filter(Boolean).join(" · ")}
       </div>
       <p className="text-sm leading-relaxed">{row.text}{row.text.length === 420 && "…"}</p>
@@ -31,17 +31,40 @@ function HistoryLine({ row, owner, openSms }: { row: HistoryEntry; owner: boolea
   );
 }
 
-export function CaseHistory({ item }: { item: DayItem }) {
-  const request = item.project?.id ?? item.renewal?.requestId;
-  const [kind, id]: [HistoryTarget, string | undefined | null] = request ? ["request", request] : item.owner?.propertyId ? ["property", item.owner.propertyId]
-    : item.owner?.ownerId ? ["owner", item.owner.ownerId] : ["company", item.company?.id];
-  return id ? <HistoryPanel kind={kind} id={id} /> : null;
+export function CaseHistory({ record }: { record: DayRecord }) {
+  return record.kind === "company" && record.requestId
+    ? <HistoryPanel kind="request" id={record.requestId} />
+    : <HistoryPanel kind={record.kind} id={record.id} />;
+}
+
+function historyKey(kind: HistoryTarget, id: string) {
+  return `/api/crm/day-history?kind=${kind}&id=${encodeURIComponent(id)}`;
+}
+
+export function useRefreshNotes() {
+  const { mutate } = useSWRConfig();
+  return (record: DayRecord) => {
+    const id = encodeURIComponent(record.id);
+    if (record.kind === "owner") {
+      void mutate(`/api/crm/owners/${id}`);
+      return;
+    }
+    if (record.kind === "company") {
+      void mutate(`/api/crm/companies/${id}`);
+      if (record.requestId) void mutate(historyKey("request", record.requestId));
+      void mutate("/api/crm/queues");
+    } else {
+      void mutate(`/api/crm/properties/${id}/notes`);
+    }
+    void mutate(historyKey(record.kind, record.id));
+    void mutate("/api/crm/today");
+  };
 }
 
 export function HistoryPanel({ kind, id }: { kind: HistoryTarget; id: string }) {
   const { openSms, smsDialog } = useSmsDialog();
   const owner = kind === "owner" || kind === "property";
-  const { data, error, mutate } = useSWR<HistoryEntry[]>(id ? `/api/crm/day-history?kind=${kind}&id=${encodeURIComponent(id)}` : null, swrFetcher, { refreshInterval: 30000 });
+  const { data, error, mutate } = useSWR<HistoryEntry[]>(id ? historyKey(kind, id) : null, swrFetcher, { refreshInterval: 30000 });
   if (!id) return null;
   if (error && !data) return <p role="alert">{t("crm.day.noHistory")} <Button variant="link" onClick={() => mutate()}>{t("crm.day.retry")}</Button></p>;
   if (!data) return <Skeleton className="h-20" />;

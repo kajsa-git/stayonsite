@@ -31,9 +31,31 @@ export interface DayItem {
   variant?: CardVariant;
   owner?: ChaseRow;
   sms?: ReplyGroup;
+  move?: Pick<MoveData["moveIns"][number], "requestId" | "companyId">;
   renewal?: RenewalRow;
   number?: number | null;
   city?: string | null;
+}
+
+// Request history includes the notes on the customer card. Keep the two IDs
+// together so writing a note never overwrites the original request brief.
+export type DayRecord =
+  | { kind: "company"; id: string; requestId?: string }
+  | { kind: "property" | "owner"; id: string };
+
+export function dayRecord(item: DayItem): DayRecord | null {
+  if (item.owner?.propertyId) return { kind: "property", id: item.owner.propertyId };
+  if (item.owner?.ownerId) return { kind: "owner", id: item.owner.ownerId };
+  if (item.sms) {
+    // SMS threads are grouped by phone. Don't guess between different records.
+    const { companyId, ownerId, sms } = item.sms;
+    if (companyId && !ownerId && sms.every(s => s.companyId === companyId && !s.ownerId)) return { kind: "company", id: companyId };
+    if (ownerId && !companyId && sms.every(s => s.ownerId === ownerId && !s.companyId)) return { kind: "owner", id: ownerId };
+    return null;
+  }
+  const companyId = item.company?.id ?? item.renewal?.companyId ?? item.move?.companyId;
+  const requestId = item.project?.id ?? item.renewal?.requestId ?? item.move?.requestId;
+  return companyId ? { kind: "company", id: companyId, requestId } : null;
 }
 
 export function buildDay(queues: QueueData, replies: ReplyGroup[], moves: MoveData | undefined, today: string) {
@@ -90,6 +112,7 @@ export function buildDay(queues: QueueData, replies: ReplyGroup[], moves: MoveDa
     for (const m of (kind === "in" ? moves?.moveIns : moves?.moveOuts) ?? []) {
       if (m.doneAt || m.date > addDaysYmd(today, 7)) continue;
       result.push({ key: kind + ":" + m.requestId, section: "move", priority: m.date <= today ? 0 : 7,
+        move: { requestId: m.requestId, companyId: m.companyId },
         title: t(kind === "in" ? "crm.day.moveIn" : "crm.day.moveOut"), name: [m.city, m.companyName].filter(Boolean).join(" · "),
         step: [m.address, m.date].filter(Boolean).join(" · "), date: m.date, number: m.requestNumber,
         href: `/crm/flyttar#${kind}-${m.requestId}` });

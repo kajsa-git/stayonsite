@@ -19,8 +19,9 @@ import type { RequestFollowUp } from "@/lib/crm/request-follow-ups";
 import type { ReplyGroup } from "@/lib/crm/reply-inbox";
 import type { QueueData } from "./MyDayView";
 import type { MoveData } from "./MoveScheduleView";
-import { buildDay, filters, type DayItem } from "./day-items";
+import { buildDay, dayRecord, filters, type DayItem } from "./day-items";
 import { CaseHistory, DraftHelper } from "./CaseHistory";
+import { DayNote, type NoteDraft } from "./DayNote";
 
 const icons = { sms: MessageSquare, move: Truck, followUps: Phone, openWithoutFollowUp: ClipboardList,
   agreements: FileSignature, toInvoice: Receipt, chaseLandlords: House, rentalReview: CalendarClock, renewal: CalendarClock };
@@ -48,6 +49,7 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
   const day = buildDay(queues, replies, moves, today);
   const [later, setLater] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [notes, setNotes] = useState<Record<string, NoteDraft>>({});
   const [showList, setShowList] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -58,6 +60,8 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
   const items = later ? day.later : current;
   const index = Math.max(0, items.findIndex(i => i.key === selected));
   const item = items[index];
+  const record = item && dayRecord(item);
+  const noteKey = record && `${item.key}:${record.kind}:${record.id}`;
   // Keep the same case (and edited draft) selected if a higher-priority
   // message arrives during background refresh.
   if (!loading && item && item.key !== selected) setSelected(item.key);
@@ -153,12 +157,14 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
                 {item.stale && <Badge variant="secondary">{t("crm.day.risk")}</Badge>}
               </div>
             </header>
-            <CaseHistory item={item} />
+            {record && !item.sms && <CaseHistory record={record} />}
             {!item.sms && <div>
               <p className="mb-1 text-xs font-medium text-muted-foreground">{t("crm.day.nextStep")}</p>
               <p className="font-medium">{item.step}</p>
             </div>}
             {(item.sms || item.renewal) && actions(item)}
+            {record && <DayNote record={record} caseName={item.name} draft={notes[noteKey]}
+              onChange={draft => setNotes(prev => ({ ...prev, [noteKey]: draft }))} />}
             <div className="flex flex-wrap items-center gap-2">
               {r && <Button disabled={busy} className="min-h-11" onClick={() => book(item, {
                 date: later ? today : tomorrow, time: item.time || null, reason: item.step,

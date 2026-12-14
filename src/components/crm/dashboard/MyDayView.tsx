@@ -10,7 +10,7 @@ import { saveReminder } from "@/lib/crm/reminder-client";
 import type { RequestFollowUp } from "@/lib/crm/request-follow-ups";
 import type { MoveData } from "./MoveScheduleView";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CalendarClock, Check, FileSignature, MessageSquare, NotebookPen, Phone, Send, Undo2, X } from "lucide-react";
+import { ArrowRight, CalendarClock, Check, FileSignature, MessageSquare, Phone, Send, Undo2, X } from "lucide-react";
 import { PhoneActions } from "@/components/crm/PhoneActions";
 import { useSmsDialog } from "@/components/crm/SendMessageDialog";
 import { toast } from "@/components/ui/use-toast";
@@ -1176,10 +1176,6 @@ function ChaseCard({
             Ta bort återkomst
           </QBtn>
         )}
-        <QBtn disabled={busy} onClick={onOpen} title="Öppna och skriv en anteckning">
-          <NotebookPen className="h-3 w-3" />
-          Anteckning
-        </QBtn>
       </div>
       {smsOpen && (
         <div className="px-2.5 pb-2.5 space-y-1.5">

@@ -3,6 +3,7 @@ import { plusDaysStockholm } from "./date";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createCompany, createContact, createMatch, createRequest, updateCompany, updateContact, updateOwner } from "./entity-write";
+import { hasManualLandlordReminder } from "./landlord-day-queue";
 import { applyMatchUpdate } from "./match-update";
 import { applyPropertyUpdate, createProperty, type PropertyWriteDeps } from "./property-write";
 import { companies, contacts, matches, matchEvents, owners, properties, requests } from "./schema";
@@ -62,6 +63,39 @@ describe("uthyrare", () => {
     expect(res).toMatchObject({ ok: true, row: { name: "Anna Hyr", phone: "+46701112233", followUpTime: "09:30" } });
     const utanDatum = await updateOwner("o1", { followUpDate: null }, deps);
     expect(utanDatum).toMatchObject({ ok: true, row: { followUpDate: null, followUpTime: null } });
+  });
+
+  it("lägger till en första anteckning utan inledande radbrytning", async () => {
+    const deps = { db, indexOwner: noIndex, reindexProperties: false };
+    const result = await updateOwner("o1", { appendNote: "  Ej svar.  " }, deps);
+    expect(result).toMatchObject({ ok: true, row: { notes: "Ej svar." } });
+    expect(await updateOwner("saknas", { appendNote: "Ej svar." }, deps)).toMatchObject({ ok: false, status: 404 });
+  });
+
+  it("bevarar tidigare text och bokad återkomst när två anteckningar tillkommer samtidigt", async () => {
+    const deps = { db, indexOwner: noIndex, reindexProperties: false };
+    const reminder = { followUpDate: "2026-12-15", followUpTime: "10:00", followUpReason: "Ring igen" };
+    const existing = "Sökorter: Boden\nÄldre text  ";
+    await updateOwner("o1", { notes: existing, ...reminder }, { ...deps, manualFollowUpActor: "user1" });
+    const first = "Ej svar.";
+    const second = "Ring i morgon.";
+    await Promise.all([first, second].map((appendNote) => updateOwner("o1", { appendNote }, deps)));
+    const [owner] = await db.select().from(owners).where(eq(owners.id, "o1"));
+    expect([`${existing}\n${first}\n${second}`, `${existing}\n${second}\n${first}`]).toContain(owner.notes);
+    expect(owner).toMatchObject(reminder);
+    expect(await hasManualLandlordReminder(db, "owner", "o1", reminder.followUpDate)).toBe(true);
+  });
+
+  it("avvisar tomma anteckningar och försök att samtidigt ändra andra fält", async () => {
+    const deps = { db, indexOwner: noIndex, reindexProperties: false };
+    for (const body of [
+      { appendNote: " \n " }, { appendNote: null }, { appendNote: 1 },
+      { appendNote: "Ny", notes: "Ersätt" }, { appendNote: "Ny", followUpDate: "2026-12-15" },
+    ]) {
+      expect(await updateOwner("o1", body, deps)).toMatchObject({ ok: false, status: 400 });
+    }
+    const [owner] = await db.select().from(owners).where(eq(owners.id, "o1"));
+    expect(owner).toMatchObject({ notes: null, followUpDate: null });
   });
 });
 

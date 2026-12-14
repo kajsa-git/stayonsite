@@ -68,6 +68,7 @@ const SECTIONS = [
     title: "Min dag & köerna",
     steps: [
       "Välj ett ärende i I dag för att se senaste kontakt och nästa steg. På mobilen öppnar du listan med knappen bredvid Planerat. Nästa ärende byter kort utan att ändra status.",
+      t("crm.day.noteGuide"),
       "Följ upp i morgon flyttar förfrågan till Planerat. Med Välj datum kan du ange tid och skäl. Ångra återställer den senaste ändringen på förfrågan.",
       "Varje förfrågan har en egen återkomst. Äldre bokningar gäller hela företaget och visas som egna ärenden. Under Förfrågningar kan du söka på nummer, ort eller företag.",
       "Under Förbered svar kan du redigera och kopiera ett sms eller mejl. Granska text och mottagare innan du skickar.",
