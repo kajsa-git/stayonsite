@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { getCustomerCase } from '@/data/customer-cases';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { cityHref } from '@/components/prospekt/ListingLinks';
 
 const examples = [
   { key: 'boden', path: '/boenden/foretagsboende-boden-8-sovrum' },
@@ -49,7 +50,7 @@ export default function ProjectHousingExamples({ project = false }: { project?: 
               <p className="text-xs font-bold uppercase tracking-widest text-orange-700">{t('case.tagline')}</p>
               <h3 className="mt-2 text-2xl font-bold text-nordic-900">{item.title[language]}</h3>
               <p className="mt-3 leading-relaxed text-nordic-700">{t(project ? 'housingExamples.caseOkg' : 'housingExamples.caseSaffle')}</p>
-              <Link href={`/stad/${item.citySlug}#case`} className="mt-4 inline-flex items-center gap-2 font-semibold text-nordic-900 hover:underline">
+              <Link href={`${cityHref(item.citySlug, language)}#case`} className="mt-4 inline-flex items-center gap-2 font-semibold text-nordic-900 hover:underline">
                 {t('housingExamples.caseLink')} <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </div>

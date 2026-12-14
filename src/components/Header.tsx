@@ -14,11 +14,7 @@ import LanguageSwitcher from './LanguageSwitcher';
 import { cn } from '@/lib/utils';
 import { trackPhoneClick } from '@/lib/gtag';
 
-const HOME_PATHS = {
-  sv: '/',
-  en: '/en/corporate-housing-sweden',
-  pl: '/pl/zakwaterowanie-firmowe',
-} as const;
+import { HOME_PATHS } from '@/data/home-paths';
 
 const Header = () => {
   const { language, t } = useLanguage();

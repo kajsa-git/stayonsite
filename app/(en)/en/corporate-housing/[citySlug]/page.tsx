@@ -27,7 +27,9 @@ export async function generateMetadata({ params }: { params: Promise<{ citySlug:
   const pl = `https://www.stayonsite.se/pl/zakwaterowanie/${city.slug}`
 
   return buildMetadata({
-    title: `Corporate Housing & Apartments in ${city.name} | StayOnSite`,
+    title: city.englishPage
+      ? `${city.englishPage.title} | StayOnSite`
+      : `Corporate Housing & Apartments in ${city.name} | StayOnSite`,
     description: city.pageContent
       ? getLocalizedText(city.pageContent.metadataDescription, 'en')
       : truncateDescription(getLocalizedText(city.intro, 'en')),

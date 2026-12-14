@@ -5,7 +5,7 @@ import { cities } from '@/data/cities'
 import { blogPosts } from '@/data/blog-posts'
 import { db } from '@/lib/crm/db'
 import { properties } from '@/lib/crm/schema'
-import { CONTENT_UPDATED } from '@/lib/seo-utils'
+import { CONTENT_UPDATED, englishCityUpdated } from '@/lib/seo-utils'
 import { DATACENTER_PATHS, DATACENTER_UPDATED } from '@/data/datacenter'
 import { RELOCATION_PATHS, RELOCATION_UPDATED } from '@/data/relocation'
 import { websiteStatusWhere } from '@/lib/crm/website-status-query'
@@ -109,7 +109,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${BASE}/en/corporate-housing-sweden`,
-      lastModified: today,
+      lastModified: '2026-12-14',
       changeFrequency: 'monthly',
       priority: 0.8,
     },
@@ -193,7 +193,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       },
       {
         url: en,
-        lastModified: cityUpdated,
+        lastModified: englishCityUpdated(city),
         changeFrequency: 'monthly' as const,
         priority: 0.8,
         alternates: {

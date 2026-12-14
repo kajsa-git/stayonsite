@@ -7,6 +7,12 @@
  */
 export const CONTENT_UPDATED = '2026-07-28'
 
+export function englishCityUpdated(city: Pick<import('@/data/cities').City, 'englishPage' | 'pageContent'>) {
+  const guideDate = city.pageContent?.updatedAt ?? CONTENT_UPDATED
+  const englishDate = city.englishPage?.updatedAt
+  return englishDate && englishDate > guideDate ? englishDate : guideDate
+}
+
 /**
  * Truncate a description to fit within meta description limits (155 chars).
  * Cuts at the last sentence boundary before the limit, or at the last word boundary.

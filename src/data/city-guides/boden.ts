@@ -9,12 +9,12 @@ export const bodenGuide = defineGuide({
   ),
   intro: ls(
     'Söker ni personalboende för ett uppdrag i Boden? StayOnSite hjälper er att jämföra möblerade hus och företagslägenheter utifrån arbetsplats, separata sovrum och projektperiod. Här får ni vägledning för boende vid industriparken i Svartbyn, uppdrag i centrala Boden och arbetslag som pendlar mellan Boden och Luleå.',
-    'Looking for worker accommodation for a project in Boden? StayOnSite helps compare furnished houses and corporate apartments by worksite, separate bedrooms and project dates. This guide covers the industrial park in Svartbyn, assignments in central Boden and teams travelling between Boden and Luleå.',
+    'Working at Stegra or elsewhere in Boden Industrial Park? Tell us which entrance your crew uses in Svartbyn. We compare furnished houses and corporate apartments in Boden and Sävast by travel time, private bedrooms and space for work vans.',
     'Szukasz zakwaterowania dla pracowników w Boden? StayOnSite pomaga porównać umeblowane domy i mieszkania według miejsca pracy, oddzielnych sypialni i terminu projektu. Przewodnik obejmuje park przemysłowy w Svartbyn, zlecenia w centrum Boden i zespoły dojeżdżające między Boden a Luleå.',
   ),
   metadata: ls(
     'Se möblerade hus och lägenheter i Boden för arbetslag vid Stegra och i Svartbyn. Jämför sovrum och parkering. Begär förslag för era datum.',
-    'Corporate housing in Boden for project teams. Compare Svartbyn, central Boden and Sävast, explore properties and plan bedrooms, parking and project dates.',
+    'Find furnished houses and apartments in Boden for work at Stegra. Compare bedrooms, van parking and the drive to your site entrance in Svartbyn.',
     'Zakwaterowanie firmowe w Boden. Porównaj Svartbyn, centrum i Sävast. Sprawdź obiekty i zaplanuj sypialnie, parking oraz terminy projektu.',
   ),
   projects: [

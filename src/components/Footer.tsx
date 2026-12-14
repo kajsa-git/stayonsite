@@ -5,6 +5,7 @@ import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { trackPhoneClick, trackWhatsAppClick, trackEmailClick } from '@/lib/gtag';
 import Link from 'next/link';
+import { HOME_PATHS } from '@/data/home-paths';
 import { DATACENTER_PATHS } from '@/data/datacenter';
 import { RELOCATION_PATHS, relocationCopy, toRelocationLocale } from '@/data/relocation';
 import { OPENAI_PIXEL_ID, OPEN_CONSENT_SETTINGS_EVENT } from '@/lib/openai-pixel';
@@ -33,6 +34,7 @@ const PROJECT_LABEL = { sv: 'Projektboende', en: 'Project housing', pl: 'Zakwate
 
 const Footer = () => {
   const { t, language } = useLanguage();
+  const homeHref = HOME_PATHS[language];
   const currentYear = new Date().getFullYear();
   const cityCol = cityColumn[language] ?? cityColumn.sv;
   return <footer id="contact" className="bg-primary text-white border-t border-white/10">
@@ -96,12 +98,12 @@ const Footer = () => {
             <h3 className="text-base font-semibold uppercase tracking-wider mb-5 text-white/90">{t('footer.quickLinks')}</h3>
             <ul className="grid grid-cols-1 gap-2.5 text-sm text-white/80">
               <li>
-                <a href="/#references" className="font-light flex items-center hover:text-white transition-colors duration-300">
+                <a href={`${homeHref}#references`} className="font-light flex items-center hover:text-white transition-colors duration-300">
                   {t('nav.references')}
                 </a>
               </li>
               <li>
-                <a href="/#cities" className="font-light flex items-center hover:text-white transition-colors duration-300">
+                <a href={`${homeHref}#cities`} className="font-light flex items-center hover:text-white transition-colors duration-300">
                   {CITIES_LABEL[language]}
                 </a>
               </li>
@@ -111,12 +113,12 @@ const Footer = () => {
                 </a>
               </li>
               <li>
-                <a href="/for-foretag" className="font-light flex items-center hover:text-white transition-colors duration-300">
+                <a href={language === 'sv' ? '/for-foretag' : homeHref} className="font-light flex items-center hover:text-white transition-colors duration-300">
                   {t('nav.forCompanies')}
                 </a>
               </li>
               <li>
-                <a href="/projektboende" className="font-light flex items-center hover:text-white transition-colors duration-300">
+                <a href={language === 'sv' ? '/projektboende' : `${homeHref}#boendeexempel`} className="font-light flex items-center hover:text-white transition-colors duration-300">
                   {PROJECT_LABEL[language]}
                 </a>
               </li>
@@ -138,12 +140,12 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <a href="/om-oss" className="font-light flex items-center hover:text-white transition-colors duration-300">
+                <a href={language === 'en' ? '/en/about' : '/om-oss'} className="font-light flex items-center hover:text-white transition-colors duration-300">
                   {t('nav.about') || 'Om oss'}
                 </a>
               </li>
               <li>
-                <a href="/kontakt" className="font-light flex items-center hover:text-white transition-colors duration-300">
+                <a href={language === 'sv' ? '/kontakt' : `${homeHref}#inquiry`} className="font-light flex items-center hover:text-white transition-colors duration-300">
                   {CONTACT_LABEL[language]}
                 </a>
               </li>
@@ -165,8 +167,8 @@ const Footer = () => {
                 </li>
               )}
               <li>
-                <a href="/en/corporate-housing-sweden" className="font-light flex items-center hover:text-white transition-colors duration-300">
-                  Corporate Housing (EN)
+                <a href={HOME_PATHS.en} className="font-light flex items-center hover:text-white transition-colors duration-300">
+                  Corporate Housing in Sweden (EN)
                 </a>
               </li>
               <li>

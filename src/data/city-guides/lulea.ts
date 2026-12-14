@@ -2,13 +2,13 @@ import { defineGuide, ls } from './common';
 
 export const luleaGuide = defineGuide({
   name: 'Luleå',
-  hero: ls('Företagsboende i Luleå – för industri, bygg och installation', 'Corporate housing in Luleå – for industry, construction and installation', 'Zakwaterowanie firmowe w Luleå – dla przemysłu, budownictwa i instalacji'),
+  hero: ls('Företagsboende i Luleå – för industri, bygg och installation', 'Corporate housing in Luleå for industrial projects', 'Zakwaterowanie firmowe w Luleå – dla przemysłu, budownictwa i instalacji'),
   intro: ls(
     'Planerar ni personalboende i Luleå för ett längre uppdrag? Arbetsplatserna på Svartön, Hertsöfältet och andra delar av kommunen ger olika förutsättningar för resor och skift. StayOnSite hjälper er att jämföra möblerade företagslägenheter och hus utifrån arbetsplatsens infart, egna sovrum, parkering och hela projektperioden.',
-    'Planning worker accommodation in Luleå for a longer assignment? Worksites on Svartön, Hertsöfältet and elsewhere in the municipality involve different journeys and shift arrangements. StayOnSite helps compare furnished corporate apartments and houses by site entrance, private bedrooms, parking and the full project period.',
+    'Working at SSAB, LKAB or the Port of Luleå? Send us the gate your crew uses on Svartön and the time your first shift starts. We compare furnished houses and apartments by driving time, bedroom layout and winter parking for your vans.',
     'Planujesz dłuższy pobyt pracowników w Luleå? Zakłady na Svartön, Hertsöfältet i w innych częściach gminy oznaczają różne dojazdy i układy zmian. StayOnSite pomaga porównać umeblowane mieszkania i domy według wjazdu do zakładu, własnych sypialni, parkingu i całego okresu projektu.',
   ),
-  metadata: ls('Behöver ni personalboende för arbete på Svartön eller Hertsöfältet? Se möblerade bostäder i Luleå och få förslag med sovrum och plats för servicebilar.', 'Corporate housing in Luleå. Compare areas for Svartön, Hertsöfältet and industrial projects. Plan bedrooms, winter parking and longer assignments.', 'Noclegi pracownicze w Luleå. Porównaj okolice dla Svartön, Hertsöfältet i przemysłu. Zaplanuj sypialnie, zimowy parking i dłuższe zlecenia.'),
+  metadata: ls('Behöver ni personalboende för arbete på Svartön eller Hertsöfältet? Se möblerade bostäder i Luleå och få förslag med sovrum och plats för servicebilar.', 'Find furnished homes in Luleå for teams working at SSAB, the port or Hertsöfältet. Request monthly rent, bedroom details and winter parking options.', 'Noclegi pracownicze w Luleå. Porównaj okolice dla Svartön, Hertsöfältet i przemysłu. Zaplanuj sypialnie, zimowy parking i dłuższe zlecenia.'),
   projects: [
     {
       name: ls('Svartön: SSAB, LKAB och hamnen', 'Svartön: SSAB, LKAB and the port', 'Svartön: SSAB, LKAB i port'),

@@ -33,9 +33,9 @@ const HERO_CRO: Record<
   en: {
     badgeSuffix: 'on Google · Swedish AB est. 2016',
     bullets: [
-      { strong: 'Furnished houses & apartments across Sweden', rest: ' — kitchen, Wi-Fi and parking for service vans.' },
-      { strong: 'Book remotely without viewing', rest: ' — clear photos, bed setup and commute time upfront.' },
-      { strong: 'One contract & one Swedish VAT invoice', rest: ' — proposals within 24 hours for 3–100+ workers.' },
+      { strong: 'Plan rooms by shift.', rest: ' Tell us who needs a private bedroom and how many vans need parking.' },
+      { strong: 'Compare homes remotely.', rest: ' See photos, monthly rent and travel time to your site before you book.' },
+      { strong: 'Work with one contact.', rest: ' We handle the contract, keys and consolidated invoicing.' },
     ],
     urgent: 'Urgent?',
     ownerPrompt: 'Own a house or apartment in Sweden? Rent it to companies',

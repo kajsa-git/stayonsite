@@ -15,31 +15,13 @@ import Footer from '@/components/Footer';
 import MobileStickyFormCTA from '@/components/MobileStickyFormCTA';
 import SEO from '@/components/SEO';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { useTranslation } from '@/hooks/use-translation';
 import { COMPANY_FACTS } from '@/data/constants';
 import { cities } from '@/data/cities';
-import { usePathname } from 'next/navigation';
+import { HOME_PATHS } from '@/data/home-paths';
 
 const Index = () => {
-  const { language } = useLanguage();
-  const { t } = useTranslation();
-  const pathname = usePathname();
-  const isCompanyLanding =
-    pathname === '/en/corporate-housing-sweden' ||
-    pathname === '/pl/zakwaterowanie-firmowe';
-  const hreflangs = isCompanyLanding
-    ? [
-        { lang: 'sv', href: 'https://www.stayonsite.se/for-foretag' },
-        { lang: 'en', href: 'https://www.stayonsite.se/en/corporate-housing-sweden' },
-        { lang: 'pl', href: 'https://www.stayonsite.se/pl/zakwaterowanie-firmowe' },
-        { lang: 'x-default', href: 'https://www.stayonsite.se/for-foretag' }
-      ]
-    : [
-        { lang: 'sv', href: 'https://www.stayonsite.se/' },
-        { lang: 'en', href: 'https://www.stayonsite.se/en/corporate-housing-sweden' },
-        { lang: 'pl', href: 'https://www.stayonsite.se/pl/zakwaterowanie-firmowe' },
-        { lang: 'x-default', href: 'https://www.stayonsite.se/' }
-      ];
+  const { language, t } = useLanguage();
+  const homeUrl = COMPANY_FACTS.url + HOME_PATHS[language];
 
   const lodgingBusinessSchema = {
     '@context': 'https://schema.org',
@@ -73,7 +55,7 @@ const Index = () => {
     'description': language === 'sv'
       ? 'Vi hjälper byggbolag att snabbt hitta boenden på annan ort för deras arbetare med över 10 års erfarenhet'
       : language === 'en'
-      ? 'We help construction companies quickly find accommodation in other locations for their workers with over 10 years of experience'
+      ? t('footer.description')
       : 'Pomagamy firmom budowlanym szybko znaleźć zakwaterowanie w innych lokalizacjach dla ich pracowników z ponad 10-letnim doświadczeniem'
   };
 
@@ -82,23 +64,27 @@ const Index = () => {
     '@type': 'WebSite',
     'name': 'StayOnSite',
     'url': 'https://www.stayonsite.se',
-    'potentialAction': {
-      '@type': 'SearchAction',
-      'target': 'https://www.stayonsite.se/stad/{search_term_string}',
-      'query-input': 'required name=search_term_string'
-    }
+    'publisher': { '@id': lodgingBusinessSchema['@id'] }
   };
 
-  const structuredData = [lodgingBusinessSchema, websiteSchema];
+  const structuredData: Record<string, unknown>[] = [lodgingBusinessSchema, websiteSchema];
+  if (language === 'en') {
+    structuredData.push({
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      '@id': `${homeUrl}#service`,
+      url: homeUrl,
+      name: t('hero.title'),
+      serviceType: 'Corporate housing',
+      description: t('hero.subtitle'),
+      provider: { '@id': lodgingBusinessSchema['@id'] },
+      areaServed: { '@type': 'Country', name: 'Sweden' },
+    });
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
-        <SEO
-          title={t('seo.home.title')}
-          description={t('seo.home.description')}
-          structuredData={structuredData}
-          hreflangs={hreflangs}
-        />
+        <SEO structuredData={structuredData} />
         <Header />
         <main className="flex-grow">
           <Hero />

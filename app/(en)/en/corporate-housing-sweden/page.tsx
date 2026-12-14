@@ -1,9 +1,10 @@
 import { buildMetadata } from '@/lib/metadata'
+import { translations } from '@/data/translations'
 import Index from '@/views/Index'
 
 export const metadata = buildMetadata({
-  title: 'Staff Housing & Corporate Apartments in Sweden | StayOnSite',
-  description: 'Furnished worker accommodation for construction, energy and data centre teams across Sweden. Enquire about locations, dates and your team’s needs.',
+  title: translations.en['seo.home.title'],
+  description: translations.en['seo.home.description'],
   canonical: 'https://www.stayonsite.se/en/corporate-housing-sweden',
   hreflangs: [
     { lang: 'sv', href: 'https://www.stayonsite.se/' },

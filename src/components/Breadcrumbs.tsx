@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronRight, Home } from 'lucide-react';
+import { HOME_PATHS } from '@/data/home-paths';
 import { getCityBySlug } from '@/data/cities';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -22,7 +23,7 @@ const Breadcrumbs = () => {
     first === 'stad' ? second
     : (first === 'en' && second === 'corporate-housing') || (first === 'pl' && second === 'zakwaterowanie') ? third
     : undefined;
-  const homeHref = language === 'en' ? '/en/corporate-housing-sweden' : language === 'pl' ? '/pl/zakwaterowanie-firmowe' : '/';
+  const homeHref = HOME_PATHS[language];
 
   return (
     <nav className="bg-gray-50 border-b border-gray-200 py-3 mt-20 md:mt-24">
@@ -42,7 +43,7 @@ const Breadcrumbs = () => {
             <>
               <li className="flex items-center gap-2">
                 <ChevronRight className="h-4 w-4 text-gray-400" aria-hidden="true" />
-                <span className="text-gray-600">{CITIES_LABEL[language]}</span>
+                <Link href={`${homeHref}#cities`} className="text-gray-600 hover:text-nordic-600">{CITIES_LABEL[language]}</Link>
               </li>
               <li className="flex items-center gap-2">
                 <ChevronRight className="h-4 w-4 text-gray-400" aria-hidden="true" />

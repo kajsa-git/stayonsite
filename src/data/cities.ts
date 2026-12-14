@@ -75,11 +75,14 @@ export interface City {
   metaTitle?: string;
   /** Svensk sökbeskrivning för orter utan utökad stadsguide. */
   metaDescription?: string;
+  /** Lokalt anpassad engelsk söktitel och innehållsdatum. Stadsguider har egen beskrivning. */
+  englishPage?: { title: string; updatedAt: string };
 }
 
 export const cities: City[] = [
   {
     slug: 'stockholm',
+    englishPage: { title: 'Corporate Housing in Stockholm – Furnished Apartments', updatedAt: '2026-12-14' },
     name: 'Stockholm',
     region: 'Stockholms län',
     population: '975 000',
@@ -94,12 +97,12 @@ export const cities: City[] = [
     coordinates: [59.3293, 18.0686],
     heroHook: ls(
       'Företagsboende Stockholm – möblerade företagslägenheter nära Slussen och tunnelbanan',
-      'Corporate Housing Stockholm – Furnished Apartments Near Slussen & the Metro',
+      'Corporate housing in Stockholm for project teams',
       'Zakwaterowanie Firmowe Sztokholm – Umeblowane Mieszkania Blisko Slussen i Metra'
     ),
     intro: ls(
       'Slussen, tunnelbaneutbyggnaden och Förbifart Stockholm driver fortsatt hög efterfrågan på företagsboende i Stockholm. Vi erbjuder möblerade företagslägenheter och personalboende i Hammarby Sjöstad, Solna, Liljeholmen och Sundbyberg — alltid nära arbetsplatsen och med parkering för servicebilar. Fast månadskontrakt, komplett boendeplan inom 24 timmar och en dedikerad kontaktperson under hela projektet.',
-      'Slussen, the metro extension and the Western Bypass keep demand for corporate housing in Stockholm consistently high. We provide furnished corporate apartments and staff accommodation in Hammarby Sjöstad, Solna, Liljeholmen and Sundbyberg — always close to the worksite, with van parking included. Fixed monthly contracts, a full housing plan within 24 hours and a dedicated contact person throughout your project.',
+      'Compare furnished apartments in Stockholm for work at Slussen or on the metro extension. Ask for monthly rent, van parking and travel times for your shift.',
       'Slussen, rozbudowa metra i Trasa Zachodnia utrzymują stały wysoki popyt na zakwaterowanie firmowe w Sztokholmie. Oferujemy umeblowane mieszkania firmowe i noclegi pracownicze w Hammarby Sjöstad, Solna, Liljeholmen i Sundbyberg — zawsze blisko placu budowy, z parkingiem dla aut serwisowych. Stałe umowy miesięczne, pełny plan zakwaterowania w 24 godziny i dedykowany opiekun przez cały projekt.'
     ),
     keywords: lk(
@@ -991,6 +994,7 @@ export const cities: City[] = [
   },
   {
     slug: 'boden',
+    englishPage: { title: 'Corporate Housing in Boden for Stegra Contractors', updatedAt: '2026-12-14' },
     metaTitle: 'Företagsboende i Boden – möblerade hus för jobb vid Stegra | StayOnSite',
     name: 'Boden',
     region: 'Norrbottens län',
@@ -1005,6 +1009,7 @@ export const cities: City[] = [
   },
   {
     slug: 'saffle',
+    englishPage: { title: 'Corporate Housing in Säffle for Installation Crews', updatedAt: '2026-12-14' },
     metaTitle: 'Företagsboende i Säffle – möblerade hus för montörer | StayOnSite',
     metaDescription: 'Behöver ni hus eller lägenheter i Säffle? Se hur vi ordnade boende för 45 montörer och få förslag utifrån era datum, sovrum och servicebilar.',
     name: 'Säffle',
@@ -1016,12 +1021,12 @@ export const cities: City[] = [
     coordinates: [59.1333, 12.9333],
     heroHook: ls(
       'Företagsboende i Säffle – nära trä- och möbelindustrin i Värmland',
-      'Corporate Housing in Säffle – Near Wood & Furniture Industry in Värmland',
+      'Corporate housing in Säffle for installation crews',
       'Zakwaterowanie Firmowe w Säffle – Blisko Przemysłu Drzewnego w Värmland'
     ),
     intro: ls(
       'Möbel- och träindustrin i Säffle expanderar och kräver flexibla företagsbostäder och personalboende för monteringsteam och produktionspersonal. Vi har möblerade företagslägenheter och villor i centrala Säffle och Nysäter nära fabrikerna.',
-      'The furniture and wood industry in Säffle is expanding and requires flexible corporate housing for assembly crews and production staff. We have apartments and houses in central Säffle and Nysäter near the factories.',
+      'See how we housed 45 solar installers in Säffle. Request furnished houses or apartments for your dates, with enough bedrooms and parking for your crew.',
       'Przemysł meblarski i drzewny w Säffle się rozrasta i wymaga elastycznych noclegów firmowych dla ekip montażowych i produkcyjnych. Mamy mieszkania i domy w centrum Säffle i Nysäter blisko fabryk.'
     ),
     keywords: lk(
@@ -1092,7 +1097,7 @@ export const cities: City[] = [
         question: ls('Kan ni hantera skiftarbete?', 'Can you handle shift work?', 'Czy możecie obsłużyć pracę zmianową?'),
         answer: ls(
           'Ja, våra boenden är anpassade för natt- och dagskift med tyst miljö för sömn.',
-          'Yes, our housing is adapted for night and day shifts with a quiet environment for sleep.',
+          'Yes. Send the start and finish times for each crew. We can compare a shared house with separate apartments so that the night shift can sleep when the day shift gets home.',
           'Tak, nasze noclegi są dostosowane do zmian nocnych i dziennych z cichym otoczeniem do snu.'
         )
       },
@@ -1100,7 +1105,7 @@ export const cities: City[] = [
         question: ls('Hur nära fabrikerna kan vi bo?', 'How close to the factories can we stay?', 'Jak blisko fabryk możemy mieszkać?'),
         answer: ls(
           'Vi har boenden med 5-12 minuters körning till de största produktionsanläggningarna.',
-          'We have housing with 5-12 minutes drive to the largest production facilities.',
+          'Share the factory entrance or meeting point. We can compare the drive from central Säffle, Nysäter and Östanå and check parking for your vehicles at each home.',
           'Mamy noclegi 5-12 minut jazdy do największych zakładów produkcyjnych.'
         )
       },
@@ -1447,6 +1452,7 @@ export const cities: City[] = [
   },
   {
     slug: 'lulea',
+    englishPage: { title: 'Corporate Housing in Luleå for Work on Svartön', updatedAt: '2026-12-14' },
     metaTitle: 'Företagsboende i Luleå – hus och lägenheter för arbetslag | StayOnSite',
     name: 'Luleå',
     region: 'Norrbottens län',
@@ -1461,6 +1467,7 @@ export const cities: City[] = [
   },
   {
     slug: 'oskarshamn',
+    englishPage: { title: 'Corporate Housing in Oskarshamn for OKG Projects', updatedAt: '2026-12-14' },
     metaTitle: 'Företagsboende i Oskarshamn – hus för arbete vid OKG | StayOnSite',
     name: 'Oskarshamn',
     region: 'Kalmar län',

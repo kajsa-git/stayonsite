@@ -21,6 +21,7 @@ vi.mock('@/components/FloatingPhoneButton', () => ({ default: () => null }));
 
 const slugs = ['boden', 'oskarshamn', 'lulea', 'gavle', 'monsteras'];
 const prefixes = { sv: '/stad/', en: '/en/corporate-housing/', pl: '/pl/zakwaterowanie/' };
+const homePaths = { sv: '/', en: '/en/corporate-housing-sweden', pl: '/pl/zakwaterowanie-firmowe' };
 const cases = slugs.flatMap((slug) => (['sv', 'en', 'pl'] as const).map((locale) => ({ slug, locale })));
 
 beforeEach(() => {
@@ -68,10 +69,15 @@ describe('stadsguider som går att läsa och hitta från sök', () => {
     const webpage = schemas.find((schema) => schema['@type'] === 'WebPage');
     expect(container.querySelectorAll('h1')).toHaveLength(1);
     expect(container.querySelector('h1')?.textContent).toBe(city.heroHook[locale]);
+    const breadcrumbs = schemas.find((schema) => schema['@type'] === 'BreadcrumbList');
+    const home = 'https://www.stayonsite.se' + homePaths[locale];
+    expect(breadcrumbs.itemListElement.map((item: { item: string }) => item.item)).toEqual([
+      home, home + '#cities', 'https://www.stayonsite.se' + prefixes[locale] + slug,
+    ]);
     expect(webpage).toMatchObject({
       inLanguage: locale,
       url: 'https://www.stayonsite.se' + prefixes[locale] + slug,
-      dateModified: '2026-10-28',
+      dateModified: locale === 'en' && ['boden', 'lulea', 'oskarshamn'].includes(slug) ? '2026-12-14' : '2026-10-28',
     });
     const faqSection = container.querySelector('#faq')!;
     expect(faq.inLanguage).toBe(locale);

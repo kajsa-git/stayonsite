@@ -5,9 +5,10 @@ import { notFound } from 'next/navigation';
 import { useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { LocalizedString } from "@/types/localized";
+import { HOME_PATHS } from '@/data/home-paths';
 import type { City } from '@/data/cities';
 import { RATING_VALUE, displayRating, REVIEW_COUNT } from '@/data/constants';
-import { CONTENT_UPDATED } from '@/lib/seo-utils';
+import { CONTENT_UPDATED, englishCityUpdated } from '@/lib/seo-utils';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -278,7 +279,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
     },
     serviceType: translate(
       `Personalboende i ${city.name}`,
-      `Staff accommodation in ${city.name}`,
+      `Corporate housing in ${city.name}`,
       `Zakwaterowanie w ${city.name}`
     ),
     availableChannel: {
@@ -376,6 +377,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
     }))
   };
 
+  const homeUrl = baseUrl + HOME_PATHS[language];
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -384,13 +386,13 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
         '@type': 'ListItem',
         position: 1,
         name: translate('Hem', 'Home', 'Strona główna'),
-        item: 'https://www.stayonsite.se/'
+        item: homeUrl
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: translate('Städer', 'Cities', 'Miasta'),
-        item: 'https://www.stayonsite.se/#cities'
+        item: `${homeUrl}#cities`
       },
       {
         '@type': 'ListItem',
@@ -407,7 +409,7 @@ const CityPage = ({ citySlug, locale, city, nearbyCities, listings }: CityPagePr
     name: heroHeading,
     url: canonicalUrl,
     inLanguage: language,
-    dateModified: city.pageContent?.updatedAt ?? CONTENT_UPDATED,
+    dateModified: language === 'en' ? englishCityUpdated(city) : city.pageContent?.updatedAt ?? CONTENT_UPDATED,
     isPartOf: {
       '@type': 'WebSite',
       name: 'StayOnSite',

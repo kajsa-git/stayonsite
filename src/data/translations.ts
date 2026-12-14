@@ -1184,9 +1184,8 @@ export const translations: Record<
     "nav.primaryNavigation": "Main navigation",
     "nav.call": "Call us",
 
-    "hero.title":
-      "Worker Accommodation Across Sweden — We Handle the Housing",
-    "hero.subtitle": "From the first engineer to the last installer",
+    "hero.title": "Corporate housing in Sweden",
+    "hero.subtitle": "We find furnished houses and apartments near your worksite for construction, energy and data centre teams staying three months or longer.",
     "hero.cta": "Send Inquiry",
     "hero.tagline": "Deployment partner in Sweden",
     "hero.bullet1": "Apartments and houses - we meet your needs",
@@ -1342,23 +1341,23 @@ export const translations: Record<
     "inquiry.contactInfo.title": "Contact Information",
     "inquiry.cta.meeting": "Schedule 15 min",
 
-    "faq.title": "Frequently Asked Questions",
-    "faq.subtitle": "How we work, how fast we move, and what’s included.",
+    "faq.title": "Corporate housing for project teams",
+    "faq.subtitle": "How to plan rooms, compare monthly costs and manage changes to your stay.",
     "faq.tagline": "FAQ",
-    "faq.question1": "How quickly can you arrange accommodation?",
-    "faq.answer1": "We usually get back to you within a couple of hours. Housing proposals are normally presented within 24 hours of your inquiry. According to Byggföretagen (the Swedish Construction Federation), more construction companies plan with shorter lead times as project timelines shift, so fast response is part of how we work.",
-    "faq.question2": "Which cities do you cover?",
+    "faq.question1": "What is corporate housing?",
+    "faq.answer1": "A company rents a furnished house or apartment for employees on a temporary assignment. Your team has its own kitchen and living space. We arrange the rental agreement, key collection and invoicing with your company.",
+    "faq.question2": "How long can we rent a home in Sweden?",
     "faq.answer2":
-      "Over 40 cities across Sweden – from Malmö in the south to Luleå in the north. We cover all 19 major construction markets plus specialized locations like Boden, Oskarshamn and Säffle where large energy and infrastructure projects are underway. According to Boverket's building forecast (December 2025), 35,000 homes are expected to start in 2026, driving demand for temporary worker housing nationwide.",
-    "faq.question3": "What does it cost to rent accommodation through you?",
+      "Our standard rentals start at three months. Include your expected end date and any possible extension in your enquiry. For shorter assignments with four or more people, call us to check what we can arrange.",
+    "faq.question3": "How much does corporate housing cost per month?",
     "faq.answer3":
-      "You receive a quote with a monthly price. It depends on headcount, location, period and accommodation type (shared or individual). Rent, electricity, internet and bed linen are usually included, and cleaning can be added. Exactly what is included is agreed per project and stated in the quote. Our clients typically save 20–30% compared to hotel accommodation for the same period.",
-    "faq.question4": "Is the accommodation furnished?",
+      "The monthly rent depends on the location, dates and number of bedrooms. Send us those details and your team size for a quote. We specify which costs the rent covers, including whether electricity, Wi-Fi, linen, parking and cleaning are included or charged separately.",
+    "faq.question4": "Should we book one house or several apartments?",
     "faq.answer4":
-      "Yes, always fully furnished and move-in ready. Every accommodation has beds, kitchen, bathroom, washing machine, Wi-Fi, and workspace. We have furnished over 500 accommodations since 2016 and customize when needed – for example extra beds, office chairs, or parking for service vehicles.",
-    "faq.question5": "Can we make changes to the booking after confirmation?",
+      "A house can work well for a crew that travels together. If one shift gets home as the next is going to bed, separate apartments may give everyone more rest. Tell us how many people need their own bedroom and how many vans need parking.",
+    "faq.question5": "What if our team size or project dates change?",
     "faq.answer5":
-      "Yes, we are used to changing schedules. The construction sector is flexible by nature – Byggföretagen's economic report shows that 4 out of 5 projects change staffing during the project cycle. We handle additions, reductions, and reallocations continuously without extra fees.",
+      "Send your StayOnSite contact the revised dates and the number of people on each shift. We check whether you can extend the current rental or add a nearby home, then confirm availability, notice periods and any price changes before you decide.",
     "faq.question6": "What does it cost to hire you as accommodation coordinator?",
     "faq.answer6":
       "Zero. We charge no fees, commissions, or setup costs. You only pay for the accommodations you actually rent. Our revenue comes from the rental margin – which means we have direct incentive to find the right accommodation at the right price for you.",
@@ -1378,7 +1377,7 @@ export const translations: Record<
     "footer.rights": "All rights reserved",
     "footer.contact": "Contact us",
     "footer.description":
-      "We help construction companies quickly find accommodations in other locations for their workers.",
+      "StayOnSite arranges furnished houses and apartments for project teams across Sweden.",
     "footer.minimumStay": "Rental periods start at three months.",
     "footer.quickLinks": "Quick Links",
     "footer.location": "Solna, Sweden",
@@ -1644,9 +1643,9 @@ export const translations: Record<
     "brand.nollavgift.description": "StayOnSite's unique model where the property owner receives the full rent with no deductions – unlike competitors who charge 5–15% in fees.",
 
     "seo.home.title":
-      "Staff Housing & Corporate Apartments in Sweden | StayOnSite",
+      "Corporate Housing in Sweden for Project Teams | StayOnSite",
     "seo.home.description":
-      "We quickly and efficiently arrange housing for companies and their staff throughout Sweden. Long-term and flexible rental solutions for construction, energy, and data center projects.",
+      "Find furnished houses and apartments in Sweden for stays of 3+ months. Request a monthly quote with bedroom details and travel time to your worksite.",
     "seo.homeowner.title":
       "Rent to companies – 10,000-30,000 SEK/mo | Guaranteed rent | StayOnSite",
     "seo.homeowner.description":

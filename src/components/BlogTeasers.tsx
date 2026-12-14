@@ -8,7 +8,9 @@ import { ArrowRight, Calendar, Clock } from 'lucide-react';
 const BlogTeasers = () => {
   const { language } = useLanguage();
 
-  const latest = [...blogPosts]
+  const blogHref = language === 'en' ? '/en/blog' : '/blogg';
+  const latest = blogPosts
+    .filter((post) => language !== 'en' || (post.en?.slug && post.title.en && post.description.en))
     .sort((a, b) => b.publishedDate.localeCompare(a.publishedDate))
     .slice(0, 3);
 
@@ -31,7 +33,7 @@ const BlogTeasers = () => {
               {heading}
             </h2>
             <Link
-              href="/blogg"
+              href={blogHref}
               className="hidden sm:flex items-center gap-2 text-sm font-medium text-orange-700 hover:underline"
             >
               {readMore} <ArrowRight size={14} />
@@ -45,12 +47,14 @@ const BlogTeasers = () => {
               return (
                 <Link
                   key={post.slug}
-                  href={`/blogg/${post.slug}`}
+                  href={`${blogHref}/${language === 'en' ? post.en!.slug : post.slug}`}
                   className="group bg-nordic-50 rounded-2xl border border-nordic-100 p-6 hover:shadow-md hover:border-accent/30 transition-all duration-300 flex flex-col"
                 >
-                  <span className="inline-block self-start bg-accent/10 text-orange-700 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider mb-3">
-                    {post.category}
-                  </span>
+                  {language !== 'en' && (
+                    <span className="inline-block self-start bg-accent/10 text-orange-700 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider mb-3">
+                      {post.category}
+                    </span>
+                  )}
                   <h3 className="font-display text-lg font-bold text-nordic-900 mb-2 group-hover:text-accent transition-colors leading-snug">
                     {title}
                   </h3>
@@ -68,7 +72,7 @@ const BlogTeasers = () => {
 
           <div className="sm:hidden text-center mt-6">
             <Link
-              href="/blogg"
+              href={blogHref}
               className="inline-flex items-center gap-2 text-sm font-medium text-orange-700 hover:underline"
             >
               {readMore} <ArrowRight size={14} />

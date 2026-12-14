@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/accordion";
 
 const FAQ = ({ maxItems }: { maxItems?: number }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const allItems = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   const faqData = (maxItems ? allItems.slice(0, maxItems) : allItems).map(i => ({
@@ -21,6 +21,7 @@ const FAQ = ({ maxItems }: { maxItems?: number }) => {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    "inLanguage": language,
     "mainEntity": faqData.map(item => ({
       "@type": "Question",
       "name": item.question,
@@ -63,7 +64,7 @@ const FAQ = ({ maxItems }: { maxItems?: number }) => {
                 <AccordionTrigger className="text-left font-semibold text-nordic-900 hover:text-[#ff6300] py-6">
                   {item.question}
                 </AccordionTrigger>
-                <AccordionContent className="text-nordic-700 font-light leading-relaxed pb-6">
+                <AccordionContent forceMount className="text-nordic-700 font-light leading-relaxed pb-6">
                   {item.answer}
                 </AccordionContent>
               </AccordionItem>
