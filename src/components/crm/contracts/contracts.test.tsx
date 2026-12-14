@@ -30,6 +30,46 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+it("visar bara signerade avtal i sökurvalet och väntar på att användaren väljer mapp", async () => {
+  const completed = { ...draft, status: "completed", completedAt: draft.createdAt, id: "c".repeat(21), title: "Linden" };
+  const other = { ...completed, id: "b".repeat(21), title: "Björken" };
+  const request = vi.fn(async () => Response.json({ contracts: [draft, completed, other] }));
+  vi.stubGlobal("fetch", request);
+  const picker = vi.fn().mockRejectedValue(new DOMException("cancel", "AbortError"));
+  vi.stubGlobal("showDirectoryPicker", picker);
+  render(<SWRConfig value={{ provider: () => new Map() }}><ContractsView /></SWRConfig>);
+  await screen.findByRole("button", { name: "Spara säkerhetskopior (2)" });
+  const search = screen.getByRole("searchbox", { name: "Sök avtal" });
+  fireEvent.change(search, { target: { value: draft.title } });
+  expect(screen.queryByText(/Spara säkerhetskopior/)).not.toBeInTheDocument();
+  fireEvent.change(search, { target: { value: "Björk" } });
+  fireEvent.click(screen.getByRole("button", { name: "Spara säkerhetskopior (1)" }));
+  const dialog = within(screen.getByRole("alertdialog"));
+  expect(dialog.getByText("Björken")).toBeInTheDocument();
+  expect(dialog.queryByText("Linden")).not.toBeInTheDocument();
+  expect(picker).not.toHaveBeenCalled();
+  fireEvent.click(dialog.getByText("Välj mapp och spara"));
+  await dialog.findByText("Välj mapp och spara");
+  expect(picker).toHaveBeenCalledWith({ mode: "readwrite" });
+  expect(dialog.queryByRole("alert")).toBeNull();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("visar alternativet för enstaka ZIP när mappval saknas", async () => {
+  const doc = { ...draft, status: "completed", completedAt: draft.createdAt };
+  const request = vi.fn(async () => Response.json({ contracts: [doc] }));
+  vi.stubGlobal("fetch", request);
+  vi.stubGlobal("showDirectoryPicker", undefined);
+  render(<SWRConfig value={{ provider: () => new Map() }}><ContractsView /></SWRConfig>);
+  fireEvent.click(await screen.findByRole("button", { name: "Spara säkerhetskopior (1)" }));
+  const dialog = within(screen.getByRole("alertdialog"));
+  expect(dialog.getByText(/Hämta avtalsmapp/)).toBeInTheDocument();
+  expect(dialog.queryByText("Välj mapp och spara")).not.toBeInTheDocument();
+  fireEvent.click(dialog.getByRole("button", { name: "Stäng" }));
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
 it.each(["ownerId", "contactId"])("förifyller enbart via %s och stänger utan att spara eller skicka", async key => {
   const request = vi.fn(async (url: string, _init?: RequestInit) =>
     Response.json(url.includes("?") ? { person: first } : { contracts: [] }));

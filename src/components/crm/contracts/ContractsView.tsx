@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ChevronRight, ExternalLink, FileSignature, FolderOpen, Plus, RefreshCw, Search } from "lucide-react";
+import { ArrowLeft, ChevronRight, ExternalLink, FileSignature, FolderDown, FolderOpen, Plus, RefreshCw, Search } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,9 +13,11 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { t } from "@/data/crm-translations";
 import type { Contract, ContractState, Person } from "@/lib/crm/contracts/types";
 import { crmErrorMessage, crmFetchJson, swrFetcher } from "@/lib/crm/fetcher";
 import { ContractDetail } from "./ContractDetail";
+import { BackupDialog } from "./BackupDialog";
 import { DraftDialog } from "./DraftDialog";
 import { contractUrl, dateTime, endpoint, signatureCount, Status, workspace } from "./presentation";
 
@@ -40,6 +42,7 @@ export function ContractsView({ id, prefill }: Props) {
   const [editor, setEditor] = useState<{ draft?: Contract; copyFrom?: Contract } | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState(filters[0]);
+  const [backup, setBackup] = useState<Pick<Contract, "id" | "title">[] | null>(null);
   const { data, error, mutate, isValidating } = useSWR<{ contracts: Contract[]; archiveUrl?: string }>(
     session?.user?.id ? [endpoint, session.user.id] : null, () => swrFetcher(endpoint),
     { refreshInterval: editor || prefill ? 0 : 60_000, revalidateOnFocus: !prefill, revalidateOnReconnect: !prefill, shouldRetryOnError: false },
@@ -54,6 +57,7 @@ export function ContractsView({ id, prefill }: Props) {
   const current = contracts.find(c => c.id === id);
   const search = query.trim().toLocaleLowerCase("sv");
   const visible = contracts.filter(c => (!filter.states.length || filter.states.includes(c.status)) && matches(c, search));
+  const completed = visible.filter(c => c.status === "completed");
 
   function update(contract: Contract | null) {
     void mutate(previous => {
@@ -142,6 +146,10 @@ export function ContractsView({ id, prefill }: Props) {
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
+            {completed.length > 0 && <Button size="sm" variant="outline"
+              onClick={() => setBackup(completed.map(({ id, title }) => ({ id, title })))}>
+              <FolderDown />{t("crm.backup.open")} ({completed.length})
+            </Button>}
             <div className="relative w-full sm:max-w-xs">
               <Search className="pointer-events-none absolute left-3 top-3 size-5 text-muted-foreground" />
               <Input type="search" className="pl-10" aria-label="Sök avtal" placeholder="Sök avtal, namn eller e-post"
@@ -185,6 +193,7 @@ export function ContractsView({ id, prefill }: Props) {
           <FolderOpen className="size-4" />GetAccept-arkivet i Google Drive<ExternalLink className="size-3.5" />
         </a>
       )}
+      {backup && <BackupDialog items={backup} onClose={() => setBackup(null)} />}
       {editor && <DraftDialog draft={editor.draft} copyFrom={editor.copyFrom} user={session?.user} onClose={() => setEditor(null)}
         onSaved={contract => {
           setEditor(null);
