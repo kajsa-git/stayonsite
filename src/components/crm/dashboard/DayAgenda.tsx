@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Empty } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ClearFollowUpButton, FollowUpModal } from "@/components/crm/company/FollowUpModal";
+import { FollowUpModal } from "@/components/crm/company/FollowUpModal";
 import { t } from "@/data/crm-translations";
 import { cn } from "@/lib/utils";
 import { addDaysYmd } from "@/lib/crm/date";
@@ -180,8 +180,6 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
                 buttons[(index+1)%items.length]?.scrollIntoView?.({block:"nearest"});
               }}>{t("crm.day.next")}<ArrowRight data-icon="inline-end" /></Button>}
               {r && <Button variant="ghost" disabled={busy} className="min-h-11" onClick={() => setBooking(item)}>{t("crm.day.plan")}</Button>}
-              {r?.reminder && <ClearFollowUpButton disabled={busy}
-                onClick={() => book(item, null).catch(e => setError(crmErrorMessage(e)))} />}
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
               {item.href && <Link className="py-2 font-medium underline underline-offset-4" href={item.href}>{t(item.section === "move" ? "crm.day.checklist" : "crm.day.open")}</Link>}

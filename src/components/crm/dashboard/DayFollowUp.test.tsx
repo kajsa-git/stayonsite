@@ -48,12 +48,17 @@ it("visar inte borttagning på en förfrågan utan återkomst hos samma kund", a
   expect(within(screen.getByRole("dialog")).queryByRole("button", clear)).toBeNull();
 });
 
-it("tar bort den valda återkomsten direkt i Planerat och återställer datum, tid och skäl med Ångra", async () => {
+it("tar bort återkomsten via Välj datum i Planerat och återställer datum, tid och skäl med Ångra", async () => {
   const writes = setup();
   click(/Planerat/);
-  const button = screen.getByRole("button", clear);
+  expect(screen.queryByRole("button", clear)).toBeNull();
+  click("Välj datum");
+  const dialog = within(screen.getByRole("dialog"));
+  const button = dialog.getByRole("button", clear);
   expect(button).toBeVisible();
+  expect(dialog.getByRole("button", { name: "I morgon" }).nextElementSibling).toBe(button);
   fireEvent.click(button);
+  await screen.findByRole("button", { name: "Ångra" });
   expect(await screen.findByText("#2 · Gävle · Testbolaget · Återkomst borttagen")).toHaveAttribute("role", "status");
   click("Ångra");
   await waitFor(() => expect(screen.queryByRole("button", { name: "Ångra" })).toBeNull());
