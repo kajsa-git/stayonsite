@@ -108,9 +108,9 @@ const Footer = () => {
                 </a>
               </li>
               <li>
-                <a href="/for-husagare" className="font-light flex items-center hover:text-white transition-colors duration-300">
+                <Link prefetch={false} href="/for-husagare" className="font-light flex items-center hover:text-white transition-colors duration-300">
                   {t('nav.homeowner')}
-                </a>
+                </Link>
               </li>
               <li>
                 <a href={language === 'sv' ? '/for-foretag' : homeHref} className="font-light flex items-center hover:text-white transition-colors duration-300">

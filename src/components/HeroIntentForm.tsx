@@ -97,7 +97,7 @@ const COPY: Record<
     peopleUnit: 'pers',
   },
   en: {
-    subtitle: 'Concrete homes with pricing and commute time to your site',
+    subtitle: 'Get a monthly quote and travel time to your site.',
     subtitleCity: (city) => `We check current availability in ${city} and send options`,
     stepOf: (step) => `Step ${step} / 2`,
     durationLabel: 'Estimated stay',
