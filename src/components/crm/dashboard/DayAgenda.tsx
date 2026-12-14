@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Empty } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FollowUpModal } from "@/components/crm/company/FollowUpModal";
+import { ClearFollowUpButton, FollowUpModal } from "@/components/crm/company/FollowUpModal";
 import { t } from "@/data/crm-translations";
 import { cn } from "@/lib/utils";
 import { addDaysYmd } from "@/lib/crm/date";
@@ -180,6 +180,8 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
                 buttons[(index+1)%items.length]?.scrollIntoView?.({block:"nearest"});
               }}>{t("crm.day.next")}<ArrowRight data-icon="inline-end" /></Button>}
               {r && <Button variant="ghost" disabled={busy} className="min-h-11" onClick={() => setBooking(item)}>{t("crm.day.plan")}</Button>}
+              {r?.reminder && <ClearFollowUpButton disabled={busy}
+                onClick={() => book(item, null).catch(e => setError(crmErrorMessage(e)))} />}
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
               {item.href && <Link className="py-2 font-medium underline underline-offset-4" href={item.href}>{t(item.section === "move" ? "crm.day.checklist" : "crm.day.open")}</Link>}
@@ -189,20 +191,20 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
             {(!item.sms && item.section !== "move") && <DraftHelper item={item} />}
             {!item.sms && (item.company || item.owner) && <details>
               <summary className="cursor-pointer py-2 text-sm font-medium">{t("crm.day.actions")}</summary>
-              {r?.reminder && <Button variant="outline" disabled={busy} onClick={() => book(item, null).catch(e => setError(crmErrorMessage(e)))}>{t("crm.day.clear")}</Button>}
               {actions({ ...item, renewal: undefined })}
             </details>}
           </article>}
         </div>
         {error && <p role="alert" className="border-t p-4 text-sm text-destructive">{error}</p>}
         {undo && <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-muted/50 px-4 py-2 text-sm">
-          <span role="status">{undo.item.number && `#${undo.item.number} · `}{undo.item.name} · {undo.saved?.followUpDate ?? t("crm.day.noDate")}</span>
+          <span role="status">{undo.item.number && `#${undo.item.number} · `}{undo.item.name} · {undo.saved?.followUpDate ?? t("crm.day.cleared")}</span>
           <Button variant="outline" className="min-h-11" disabled={busy} onClick={restore}><Undo2 data-icon="inline-start" />{t("crm.day.undo")}</Button>
         </div>}
       </div>
       {booking && <FollowUpModal open scope={booking.name + " · #" + booking.number}
         initialDate={booking.date && booking.date > today ? booking.date : tomorrow} initialTime={booking.time} initialReason={booking.step}
         onClose={() => setBooking(null)}
+        onClear={booking.project?.reminder ? () => book(booking, null) : undefined}
         onSave={(date,reason,time) => book(booking,{date,reason,time:time || null})} />}
     </div>
   );

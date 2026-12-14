@@ -1,0 +1,87 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { SWRConfig } from "swr";
+import { afterEach, expect, it, vi } from "vitest";
+import { DayAgenda } from "./DayAgenda";
+import type { QueueData } from "./MyDayView";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+afterEach(() => vi.unstubAllGlobals());
+
+const request = { id: "a", companyId: "c", requestNumber: 1, city: "Boden", status: "matching" };
+const reminder = {
+  requestId: "b", followUpDate: "2026-12-18", followUpTime: "14:30",
+  followUpReason: "Ring om parkering", revision: "v1", source: "manual" as const,
+};
+const queues: QueueData = {
+  followUps: [], agreements: [], toInvoice: [], chaseLandlords: [], rentalReviews: [], renewals: [],
+  openWithoutFollowUp: [{ id: "c", name: "Testbolaget", openRequests: [request] }],
+  planned: [{
+    id: "c", name: "Testbolaget", followUpDate: reminder.followUpDate,
+    followUpTime: reminder.followUpTime, followUpReason: reminder.followUpReason,
+    openRequests: [{ ...request, id: "b", requestNumber: 2, city: "Gävle", reminder }],
+  }],
+};
+
+const clear = { name: "Ta bort återkomst" };
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+const removal = ["/api/crm/requests/b/follow-up", "PATCH", { reminder: null, revision: "v1" }];
+
+function setup() {
+  const writes: unknown[] = [];
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    if (url.startsWith("/api/crm/day-history?")) return Response.json([]);
+    const body = JSON.parse(String(init?.body));
+    writes.push([url, init?.method, body]);
+    return Response.json({ companyId: "c", reminder: body.reminder ? { ...reminder, revision: "v2" } : null });
+  });
+  render(<SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
+    <DayAgenda today="2026-12-14" queues={queues} replies={[]} loading={false} actions={() => null} onSchedule={vi.fn()} />
+  </SWRConfig>);
+  return writes;
+}
+
+it("visar inte borttagning på en förfrågan utan återkomst hos samma kund", async () => {
+  setup();
+  await screen.findByText("Ingen kontakt loggad här ännu");
+  expect(screen.queryByRole("button", clear)).toBeNull();
+  click("Välj datum");
+  expect(within(screen.getByRole("dialog")).queryByRole("button", clear)).toBeNull();
+});
+
+it("tar bort den valda återkomsten direkt i Planerat och återställer datum, tid och skäl med Ångra", async () => {
+  const writes = setup();
+  click(/Planerat/);
+  const button = screen.getByRole("button", clear);
+  expect(button).toBeVisible();
+  fireEvent.click(button);
+  expect(await screen.findByText("#2 · Gävle · Testbolaget · Återkomst borttagen")).toHaveAttribute("role", "status");
+  click("Ångra");
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Ångra" })).toBeNull());
+  expect(writes).toEqual([removal, ["/api/crm/requests/b/follow-up", "PATCH", {
+    reminder: { date: "2026-12-18", time: "14:30", reason: "Ring om parkering" }, revision: null,
+  }]]);
+});
+
+it("kan ta bort återkomsten i datumdialogen även med tomt skäl", async () => {
+  const writes = setup();
+  click(/Planerat/);
+  click("Välj datum");
+  const dialog = within(screen.getByRole("dialog"));
+  fireEvent.change(dialog.getByLabelText(/Skäl till återkomsten/), { target: { value: "" } });
+  expect(dialog.getByRole("button", { name: "Spara återkomst" })).toBeDisabled();
+  fireEvent.click(dialog.getByRole("button", clear));
+  await screen.findByRole("button", { name: "Ångra" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(writes).toEqual([removal]);
+});
+
+it("behåller datumdialogen öppen vid en ändring i en annan flik", async () => {
+  setup();
+  click(/Planerat/);
+  click("Välj datum");
+  vi.stubGlobal("fetch", async () => Response.json({ error: "Återkomsten har ändrats." }, { status: 409 }));
+  const dialog = within(screen.getByRole("dialog"));
+  fireEvent.click(dialog.getByRole("button", clear));
+  expect(await dialog.findByRole("alert")).toHaveTextContent("Återkomsten har ändrats.");
+  expect(dialog.getByRole("button", clear)).toBeEnabled();
+});

@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { format } from "date-fns";
 import { sv } from "date-fns/locale";
+import { CalendarMinus } from "lucide-react";
 import { useState } from "react";
 
 interface Props {
@@ -26,6 +27,7 @@ interface Props {
   initialReason?: string | null;
   initialTime?: string | null;
   onClose: () => void;
+  onClear?: () => Promise<void>;
   onSave: (date: string, reason: string, time: string) => Promise<void>;
 }
 
@@ -42,7 +44,16 @@ export function FollowUpModal(props: Props) {
   return props.open ? <BookingForm {...props} /> : null;
 }
 
-function BookingForm({ scope, initialDate, initialReason, initialTime, onClose, onSave }: Props) {
+export function ClearFollowUpButton({ disabled, onClick }: { disabled: boolean; onClick: () => void }) {
+  return (
+    <Button type="button" variant="ghost" className="min-h-11 text-red-700 hover:bg-red-50 hover:text-red-800"
+      disabled={disabled} onClick={onClick}>
+      <CalendarMinus data-icon="inline-start" />{t("crm.day.clear")}
+    </Button>
+  );
+}
+
+function BookingForm({ scope, initialDate, initialReason, initialTime, onClose, onClear, onSave }: Props) {
   const [date, setDate] = useState<Date | undefined>(() => new Date((initialDate || plusDaysStockholm(1)) + "T12:00:00"));
   const [reason, setReason] = useState(initialReason ?? "");
   const [time, setTime] = useState(initialTime || "08:00");
@@ -51,13 +62,14 @@ function BookingForm({ scope, initialDate, initialReason, initialTime, onClose, 
 
   // Skäl är obligatoriskt: en återkomst utan "varför" är bara ett datum —
   // kön ska säga vad som ska göras när dagen kommer.
-  const canSave = !!date && reason.trim().length > 0;
+  const save = date && reason.trim() ? () => onSave(format(date, "yyyy-MM-dd"), reason.trim(), time) : null;
 
-  async function save() {
-    if (!canSave) return;
+  async function submit(action: (() => Promise<void>) | null) {
+    if (!action || busy) return;
+    setError("");
     setBusy(true);
     try {
-      await onSave(format(date!, "yyyy-MM-dd"), reason.trim(), time);
+      await action();
       onClose();
     } catch (e) {
       setError(crmErrorMessage(e));
@@ -73,7 +85,11 @@ function BookingForm({ scope, initialDate, initialReason, initialTime, onClose, 
           <DialogDescription>{scope ?? t("crm.day.plan")}</DialogDescription>
         </DialogHeader>
         {error && <p className="text-destructive" role="alert">{error}</p>}
-        <Button variant="outline" onClick={() => setDate(new Date(plusDaysStockholm(1) + "T12:00:00"))}>{t("crm.day.nextDay")}</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" className="min-h-11 flex-1" disabled={busy}
+            onClick={() => setDate(new Date(plusDaysStockholm(1) + "T12:00:00"))}>{t("crm.day.nextDay")}</Button>
+          {onClear && <ClearFollowUpButton disabled={busy} onClick={() => submit(onClear)} />}
+        </div>
         <Calendar key={date?.getTime()} defaultMonth={date} mode="single" selected={date} onSelect={setDate} locale={sv} className="rounded-md border mx-auto" />
         <div className="space-y-1">
           <Label htmlFor="time">Klockslag</Label>
@@ -107,7 +123,7 @@ function BookingForm({ scope, initialDate, initialReason, initialTime, onClose, 
         </div>
         <DialogFooter>
           <Button variant="ghost" disabled={busy} onClick={onClose}>Avbryt</Button>
-          <Button onClick={save} disabled={!canSave || busy} title={!canSave ? "Välj datum och ange skäl" : undefined}>
+          <Button onClick={() => submit(save)} disabled={!save || busy} title={!save ? "Välj datum och ange skäl" : undefined}>
             Spara återkomst
           </Button>
         </DialogFooter>

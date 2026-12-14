@@ -1,5 +1,5 @@
 "use client";
-import { saveReminder } from "@/lib/crm/reminder-client";
+import { saveReminder, type CallbackInput } from "@/lib/crm/reminder-client";
 import { AgreementStatusPanel } from "@/components/crm/AgreementStatusPanel";
 import { CompanyHeader } from "./CompanyHeader";
 import { CompanyStickyBar, DealProgress, dealNextStep, dealRequests } from "./DealProgress";
@@ -99,6 +99,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
   const noteRecord = { kind: "company", id: companyId, requestId: project?.id } as const;
   const callback = project ? project.reminder : company;
   const [target, setTarget] = useState<typeof project>(null);
+  const targetReminder = target ? target.reminder : company;
   function openCallback(onCompany = false) {
     setTarget(onCompany ? null : project);
     setFollowUpOpen(true);
@@ -222,17 +223,21 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
     }
   }
 
-  async function handleFollowUp(date: string, reason: string, time: string) {
+  async function updateFollowUp(forProject: typeof project, value: CallbackInput | null) {
     try {
-      if (target) await saveReminder(target.id, target.reminder, { date, reason, time: time || null });
+      if (forProject) await saveReminder(forProject.id, forProject.reminder, value);
       else await crmFetch(`/api/crm/companies/${companyId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ followUpDate: date, followUpReason: reason, followUpTime: time }),
+        body: JSON.stringify({
+          followUpDate: value?.date ?? null,
+          followUpReason: value?.reason ?? null,
+          followUpTime: value?.time ?? null,
+        }),
       });
       mutate();
       router.refresh(); // re-fetch server-rendered queue list in work mode
-      toast({ title: "Återkomst sparad" });
+      toast({ title: value ? "Återkomst sparad" : t("crm.day.cleared") });
     } catch (e) {
       void mutate();
       throw e;
@@ -294,22 +299,6 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
       }
       mutate();
       toast({ title: requestId ? "Förfrågan sparad" : "Förfrågan skapad" });
-    } catch (e) {
-      notifyError(e);
-    }
-  }
-
-  async function handleClearFollowUp(onCompany = false) {
-    try {
-      if (project && !onCompany) await saveReminder(project.id, project.reminder, null);
-      else await crmFetch(`/api/crm/companies/${companyId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ followUpDate: null, followUpTime: null, followUpReason: null }),
-      });
-      mutate();
-      router.refresh();
-      toast({ title: "Återkomst borttagen" });
     } catch (e) {
       notifyError(e);
     }
@@ -521,7 +510,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
             </button>
             {callback?.followUpDate && (
               <button
-                onClick={() => handleClearFollowUp()}
+                onClick={() => updateFollowUp(project, null).catch(notifyError)}
                 className="inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-white px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted"
               >
                 Ta bort återkomst
@@ -608,7 +597,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
                 <button
                   onClick={() => {
                     setFollowUpPrompt(null);
-                    handleClearFollowUp(true);
+                    void updateFollowUp(null, null).catch(notifyError);
                   }}
                   className="flex min-h-11 w-full items-center justify-center rounded-md border border-input bg-white text-sm font-medium text-nordic-800 transition-colors hover:bg-muted"
                 >
@@ -767,12 +756,13 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
 
       <FollowUpModal
         open={followUpOpen}
-        initialDate={target ? target.reminder?.followUpDate : company.followUpDate}
-        initialReason={target ? target.reminder?.followUpReason : company.followUpReason}
-        initialTime={target ? target.reminder?.followUpTime : company.followUpTime}
+        initialDate={targetReminder?.followUpDate}
+        initialReason={targetReminder?.followUpReason}
+        initialTime={targetReminder?.followUpTime}
         scope={target ? `${t("crm.day.request")} #${target.requestNumber} · ${target.city ?? ""}` : t("crm.day.companyCall")}
         onClose={() => setFollowUpOpen(false)}
-        onSave={handleFollowUp}
+        onClear={targetReminder?.followUpDate ? () => updateFollowUp(target, null) : undefined}
+        onSave={(date, reason, time) => updateFollowUp(target, { date, reason, time: time || null })}
       />
 
       <RequestForm
