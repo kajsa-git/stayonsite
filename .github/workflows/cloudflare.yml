@@ -71,11 +71,9 @@ jobs:
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           tag="ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           pnpm exec wrangler versions upload --keep-vars --tag "$tag"
-          strategy=()
-          if [[ ! -d .open-next/previous-static/older ]]; then
-            strategy+=(--durable-objects-code-update-mode immediate)
-          fi
-          pnpm exec wrangler versions deploy --version-tag "$tag" --percentage 100 --yes "${strategy[@]}"
+          # Retained chunks support already open tabs. New CRM requests must
+          # render with this release even when the previous cache was restored.
+          pnpm exec wrangler versions deploy --version-tag "$tag" --percentage 100 --yes --durable-objects-code-update-mode immediate
       - uses: actions/cache/save@v5
         with:
           path: .open-next/previous-static
