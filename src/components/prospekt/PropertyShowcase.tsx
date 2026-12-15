@@ -104,7 +104,7 @@ export function PropertyShowcase({
       {highlights.length > 0 && (
         <div className="grid grid-cols-2 gap-3">
           {highlights.map(({ label, Icon }) => (
-            <div key={label} className="flex items-center gap-3 rounded-xl border bg-white px-4 py-3">
+            <div key={label} className="flex flex-col items-center gap-1 rounded-xl border bg-white p-2 text-center min-[420px]:flex-row min-[420px]:gap-3 min-[420px]:px-4 min-[420px]:py-3 min-[420px]:text-left">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fff1e8] text-orange-700">
                 <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </span>

@@ -59,10 +59,10 @@ export default async function ProspektPage(
     <div className="min-h-screen pb-16">
       {/* Brand bar */}
       <header className="sticky top-0 z-10 border-b bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-5">
+        <div className="mx-auto flex min-h-16 max-w-3xl flex-wrap content-center items-center gap-x-3 gap-y-1 px-5 min-[420px]:flex-nowrap">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/stayonsite-logo.png" alt="StayOnSite" className="h-7 w-auto" />
-          <span className="border-l pl-3 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <span className="order-last w-full text-[10px] uppercase tracking-[0.18em] text-muted-foreground min-[420px]:order-none min-[420px]:w-auto min-[420px]:border-l min-[420px]:pl-3">
             {tr.tagline}
           </span>
           <div className="ml-auto flex items-center gap-1">
