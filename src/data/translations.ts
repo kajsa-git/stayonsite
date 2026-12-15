@@ -1,3 +1,4 @@
+import { galleryTranslations } from "./gallery-translations";
 import { crmTranslations } from "./crm-translations";
 import { moveInReviewTranslations } from "./move-in-review-translations";
 import { billingTranslations } from "./billing-translations";
@@ -17,6 +18,7 @@ export type TranslationKey =
   | "image.photoTips.alt"
   | "image.photoTips.caption"
   | "nav.homeLink"
+  | keyof typeof galleryTranslations.sv
   | keyof typeof blogTranslations.sv
   | keyof typeof datacenterTranslations.sv
   | keyof typeof cityGuideTranslations.sv
@@ -502,6 +504,7 @@ export const translations: Record<
   Record<TranslationKey, string>
 > = {
   sv: {
+    ...galleryTranslations.sv,
     ...billingTranslations.sv,
     ...crmTranslations.sv,
     ...moveInReviewTranslations.sv,
@@ -1096,6 +1099,7 @@ export const translations: Record<
     "cookie.deny": "Nej",
   },
   en: {
+    ...galleryTranslations.en,
     ...billingTranslations.en,
     ...crmTranslations.en,
     ...moveInReviewTranslations.en,
@@ -1693,6 +1697,7 @@ export const translations: Record<
     "cookie.deny": "No",
   },
   pl: {
+    ...galleryTranslations.pl,
     ...billingTranslations.pl,
     ...crmTranslations.pl,
     ...moveInReviewTranslations.pl,
