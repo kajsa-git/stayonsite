@@ -26,7 +26,8 @@ import {
   withSignedMoveInContract,
 } from "@/lib/crm/move-checklists";
 import { ownerFollowUpSms } from "@/lib/crm/sms-templates";
-import { crmFetchJson } from "@/lib/crm/fetcher";
+import type { CallbackInput } from "@/lib/crm/reminder-client";
+import { crmFetch, crmFetchJson } from "@/lib/crm/fetcher";
 import { RenewalsPanel, type RenewalRow } from "./RenewalsPanel";
 import { ReplyInbox } from "./ReplyInbox";
 import type { ReplyInbox as ReplyInboxData } from "@/lib/crm/reply-inbox";
@@ -261,27 +262,33 @@ export function MyDayView() {
         toast({ title: "Tillgänglighetskontrollen flyttad" });
         return;
       }
-      const isOwner = item.source === "owner";
-      const id = isOwner ? item.ownerId : item.reminderId;
-      if (!id || !["today", "snooze1", "snooze3", "snooze7", "answered"].includes(action)) return;
+      if (!["today", "snooze1", "snooze3", "snooze7", "answered"].includes(action)) return;
       const date = action === "answered" ? null : action === "today" ? today : plusDays(action === "snooze1" ? 1 : action === "snooze7" ? 7 : 3);
-      // Ändra bara den här återkomsten; ägarens övriga rundor och matchningar
-      // kan avse något helt annat.
-      const res = await fetch(isOwner ? `/api/crm/owners/${id}` : `/api/crm/outreach/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...(isOwner ? { followUpDate: date } : { nextFollowUpDate: date }),
-          manualFollowUp: !!date,
-        }),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      mutate();
-      void mutateGlobal("/api/crm/queue-counts");
-      toast({ title: date ? "Egen återkomst bokad" : "Återkomsten borttagen" });
+      await saveLandlordReminder(item, date);
     } catch {
       toast({ title: "Kunde inte spara", variant: "destructive" });
     }
+  }
+
+  async function saveLandlordReminder(item: ChaseRow, date: string | null, details?: CallbackInput) {
+    // En bostads återkomst gäller bara den aktuella kontaktrundan.
+    const isOwner = item.source === "owner";
+    const id = isOwner ? item.ownerId : item.reminderId;
+    if (!id || item.source === "rentalReview") throw new Error("Hittade inte återkomsten.");
+    await crmFetch(isOwner ? `/api/crm/owners/${id}` : `/api/crm/outreach/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(isOwner ? {
+        followUpDate: date, manualFollowUp: !!date,
+        followUpTime: details?.time, followUpReason: details?.reason,
+      } : {
+        nextFollowUpDate: date, manualFollowUp: !!date,
+        nextFollowUpTime: details?.time, nextFollowUpReason: details?.reason,
+      }),
+    });
+    void mutate();
+    void mutateGlobal("/api/crm/queue-counts");
+    toast({ title: date ? "Egen återkomst bokad" : "Återkomsten borttagen" });
   }
 
   // Uppföljnings-SMS från jaga-kortet: förifylld text som Kajsa kan justera → skickas
@@ -633,7 +640,12 @@ export function MyDayView() {
       {(!error || data) && <DayAgenda key={filter ?? "all"} filter={filter} today={today} queues={queues}
         replies={replies.data?.groups ?? []} moves={moves.data}
         loading={loading}
-        onSchedule={async (item, bringBack) => {
+        onSchedule={async (item, choice) => {
+          if (typeof choice !== "boolean") {
+            if (item.owner) await saveLandlordReminder(item.owner, choice?.date ?? null, choice ?? undefined);
+            return;
+          }
+          const bringBack = choice;
           if (item.owner) await chaseAction(item.owner, bringBack ? "today" : "snooze1");
           else if (item.company && !item.project) await scheduleFollowUp(item.company.id, plusDays(bringBack ? 0 : 1), item.time ?? "");
         }}

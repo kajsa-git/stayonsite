@@ -34,7 +34,7 @@ type Props = {
   filter?: string;
   loading: boolean;
   actions: (item: DayItem) => ReactNode;
-  onSchedule: (item: DayItem, bringBack: boolean) => Promise<void>;
+  onSchedule: (item: DayItem, choice: boolean | CallbackInput | null) => Promise<void>;
 };
 
 function dayLabel(item: DayItem, today: string) {
@@ -76,6 +76,7 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
     setError("");
   }
   async function book(row: DayItem, value: CallbackInput | null) {
+    if (row.owner) return onSchedule(row, value);
     const project = row.project;
     if (!project || busy) return;
     const pos = items.findIndex(i => i.key === row.key);
@@ -197,7 +198,7 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
                 const buttons = document.querySelectorAll("#day-list button");
                 buttons[(index+1)%items.length]?.scrollIntoView?.({block:"nearest"});
               }}>{t("crm.day.next")}<ArrowRight data-icon="inline-end" /></Button>}
-              {r && <Button variant="ghost" disabled={busy} className="min-h-11" onClick={() => setBooking(item)}>{t("crm.day.plan")}</Button>}
+              {(r || (item.owner && item.owner.source !== "rentalReview")) && <Button variant="ghost" disabled={busy} className="min-h-11" onClick={() => setBooking(item)}>{t("crm.day.plan")}</Button>}
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
               {item.href && <Link className="py-2 font-medium underline underline-offset-4" href={item.href}>{t(item.section === "move" ? "crm.day.checklist" : "crm.day.open")}</Link>}
@@ -218,10 +219,11 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
           <Button variant="outline" className="min-h-11" disabled={busy} onClick={restore}><Undo2 data-icon="inline-start" />{t("crm.day.undo")}</Button>
         </div>}
       </div>
-      {booking && <FollowUpModal open scope={booking.name + " · #" + booking.number}
-        initialDate={booking.project?.reminder?.followUpDate} initialTime={booking.project?.reminder?.followUpTime} initialReason={booking.step}
+      {booking && <FollowUpModal open scope={booking.owner ? booking.name : booking.name + " · #" + booking.number}
+        initialDate={booking.owner?.earliestDate ?? booking.project?.reminder?.followUpDate}
+        initialTime={booking.owner?.earliestTime ?? booking.project?.reminder?.followUpTime} initialReason={booking.step}
         onClose={() => setBooking(null)}
-        onClear={booking.project?.reminder ? () => book(booking, null) : undefined}
+        onClear={booking.owner?.earliestDate || booking.project?.reminder ? () => book(booking, null) : undefined}
         onDismiss={booking.section === "openWithoutFollowUp" && isDayTask(booking.project?.status)
           ? () => dismiss(booking) : undefined}
         onSave={(date,reason,time) => book(booking,{date,reason,time:time || null})} />}

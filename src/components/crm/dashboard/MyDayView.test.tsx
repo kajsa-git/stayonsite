@@ -1,3 +1,4 @@
+import { plusDaysStockholm } from "@/lib/crm/date";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SWRConfig } from "swr";
 import { afterEach, expect, it, vi } from "vitest";
@@ -50,4 +51,38 @@ it.each(["move-schedule", "replies"])("behåller text, fokus och valt ärende n�
   expect(screen.getByRole("heading", { name: "Boden · Testbolaget" })).toBeVisible();
   expect(input).toHaveFocus();
   expect(input).toHaveValue("Ett halvskrivet svar");
+});
+
+it.each(["owner", "property"] as const)("bokar datum på rätt uthyrarpost (%s) och behåller val vid fel", async source => {
+  const row = { source, ownerId: "o", reminderId: "round", propertyId: "p", ownerName: "Anna",
+    address: "Testvägen 2", earliestDate: "2020-01-02", earliestTime: "14:30", reason: "Bilder" };
+  const writes: unknown[] = [];
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    if (init?.method === "PATCH") {
+      writes.push([url, JSON.parse(String(init.body))]);
+      if (writes.length === 1) return Response.json({ error: "Försök på nytt" }, { status: 500 });
+      return Response.json({});
+    }
+    if (url === "/api/crm/queues") return Response.json({ ...queues, openWithoutFollowUp: [], chaseLandlords: [row] });
+    if (url === "/api/crm/replies") return Response.json({ groups: [] });
+    if (url === "/api/crm/move-schedule") return Response.json({ moveIns: [], moveOuts: [] });
+    return Response.json([]);
+  });
+  render(<SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}><MyDayView /></SWRConfig>);
+  fireEvent.click(await screen.findByRole("button", { name: "Välj datum" }));
+  expect(screen.getByLabelText("Klockslag")).toHaveValue("14:30");
+  const reason = screen.getByLabelText(/Skäl till återkomsten/);
+  expect(reason).toHaveValue("Bilder");
+  fireEvent.change(reason, { target: { value: "Följ upp köket" } });
+  fireEvent.click(screen.getByRole("button", { name: "I morgon" }));
+  const save = screen.getByRole("button", { name: "Spara återkomst" });
+  fireEvent.click(save);
+  expect(await screen.findByText("Försök på nytt")).toBeVisible();
+  fireEvent.click(save);
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  const date = plusDaysStockholm(1);
+  const expected = source === "owner"
+    ? ["/api/crm/owners/o", { followUpDate: date, followUpTime: "14:30", followUpReason: "Följ upp köket", manualFollowUp: true }]
+    : ["/api/crm/outreach/round", { nextFollowUpDate: date, nextFollowUpTime: "14:30", nextFollowUpReason: "Följ upp köket", manualFollowUp: true }];
+  expect(writes).toEqual([expected, expected]);
 });
