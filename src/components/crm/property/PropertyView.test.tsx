@@ -1,22 +1,44 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PropertyWithOwner } from "@/lib/crm/owners";
+import { AgreementStatusPanel } from "@/components/crm/AgreementStatusPanel";
 import { PropertyEditForm } from "./PropertyEditForm";
 import { PropertyView } from "./PropertyView";
 
-vi.mock("swr", () => ({ default: (key: string | null) => ({ data: key?.endsWith("/intake-follow-up") ? null : [] }) }));
+vi.mock("swr", () => ({ default: (key: string | null) => ({
+  data: key?.startsWith("/api/crm/share-links?") ? { links: [], agreement: null } : key?.endsWith("/intake-follow-up") ? null : [],
+}) }));
 vi.mock("@/components/crm/ProfitCalculatorDialog", () => ({ ProfitCalculatorDialog: () => null }));
 vi.mock("./MatchToRequestModal", () => ({ MatchToRequestModal: () => null }));
 vi.mock("./PropertyContentReview", () => ({ PropertyContentReview: () => null }));
 vi.mock("./PropertyPublicControls", () => ({ PropertyPublicControls: () => null }));
 vi.mock("./PropertyImages", () => ({ PropertyImages: () => null }));
 vi.mock("./PropertyHistory", () => ({ PropertyHistory: () => null }));
-vi.mock("@/components/crm/AgreementStatusPanel", () => ({ AgreementStatusPanel: () => null }));
 vi.mock("@/components/crm/email/EmailThread", () => ({ EmailThread: () => null }));
 vi.mock("@/components/crm/PhoneActions", () => ({ PhoneActions: () => null }));
 vi.mock("../RatingControl", () => ({ RatingControl: () => null }));
 vi.mock("@/components/crm/ReviewRequestSnippet", () => ({ ReviewRequestSnippet: () => null }));
 afterEach(cleanup);
+
+describe("landlord agreement shortcuts", () => {
+  it("uses only the selected home and its owner, and hides the link for an unassigned home", () => {
+    const property = {
+      id: "p&1", ownerId: "owner/1", address: "Testvägen 4", ownerEmail: "owner@example.test", rentIn: 12345,
+    } as PropertyWithOwner;
+    const { rerender } = render(<PropertyView property={property} onUpdate={vi.fn()} />);
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Uthyrare & historik" }), { button: 0 });
+    expect(screen.getByRole("link", { name: "Nytt avtal med uthyraren" }))
+      .toHaveAttribute("href", "/crm/avtal?ownerId=owner%2F1&propertyId=p%261");
+    rerender(<PropertyView property={{ ...property, ownerId: null }} onUpdate={vi.fn()} />);
+    expect(screen.queryByRole("link", { name: "Nytt avtal med uthyraren" })).toBeNull();
+  });
+
+  it("keeps the existing owner shortcut independent of any specific home", () => {
+    render(<AgreementStatusPanel kind="owner" id="owner1" />);
+    expect(screen.getByRole("link", { name: "Nytt avtal med uthyraren" }))
+      .toHaveAttribute("href", "/crm/avtal?ownerId=owner1");
+  });
+});
 
 describe("property editing", () => {
   const property = {

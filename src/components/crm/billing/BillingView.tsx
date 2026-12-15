@@ -86,7 +86,15 @@ export function BillingView({ requestId }: { requestId?: string }) {
                 const state = period?.status ?? (!plan.active ? "paused" : !eligible ? "outside" : "ready");
                 const needsCheck = period && ["creating", "uncertain"].includes(period.status);
                 return <TableRow key={plan.id}>
-                  <TableCell><Link href={`/crm/company/${plan.companyId}`} className="font-medium hover:underline">{plan.companyName}</Link><p className="mt-1 text-muted-foreground">{plan.accommodation}</p></TableCell>
+                  <TableCell>
+                    <Link href={`/crm/company/${plan.companyId}`} className="font-medium hover:underline">{plan.companyName}</Link>
+                    <p className="mt-1 text-muted-foreground">{plan.accommodation}</p>
+                    {plan.active && plan.propertyId && <Link href={"/crm/avtal?planId=" + encodeURIComponent(plan.id)} prefetch={false}
+                      className="mt-1 inline-block text-xs font-medium text-primary underline underline-offset-2">
+                      {t("billing.newCustomerContract")}
+                      <span className="sr-only"> · {plan.companyName} · {plan.accommodation}</span>
+                    </Link>}
+                  </TableCell>
                   <TableCell className="whitespace-nowrap tabular-nums">{billingMoney(plan.monthlyAmountMinor)}<p className="text-xs text-muted-foreground">{plan.vatIncluded ? t("billing.including") : t("billing.excluding")} · {plan.vatRate} %</p></TableCell>
                   <TableCell className="whitespace-nowrap text-xs">{plan.startDate}<br />{plan.endDate ?? t("billing.ongoing")}</TableCell>
                   <TableCell className="max-w-64"><Badge variant={period?.status === "draft" ? "secondary" : "outline"}>{t(stateKeys[state])}</Badge>{period?.invoiceNumber ? <p className="mt-1 text-xs text-muted-foreground">#{period.invoiceNumber}</p> : null}{period?.lastError ? <p className="mt-2 text-xs text-muted-foreground">{period.lastError}</p> : null}</TableCell>

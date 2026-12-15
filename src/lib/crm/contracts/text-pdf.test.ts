@@ -2,6 +2,8 @@ import { decodePDFRawStream, PDFArray, PDFDocument, PDFHexString, PDFRawStream }
 import { describe, expect, it } from "vitest";
 import { validatePdf } from "./pdf";
 import { textPdf } from "./text-pdf";
+import { digest } from "./store";
+import { formatFlags, type FormatSpan } from "./types";
 
 function stream(doc: PDFDocument, page: number) {
   const streams = doc.getPage(page).node.Contents() as PDFArray;
@@ -65,6 +67,59 @@ describe("avtal från egen text", () => {
     const first = await textPdf("Bostad", "Åsa, Örjan och Łukasz", "sv");
     const second = await textPdf("Bostad", "Åsa, Örjan och Łukasz", "sv");
     expect(first).toEqual(second);
+  });
+
+  it("keeps the legacy hash and distinguishes absent, empty and visually equivalent markup", async () => {
+    const text = "Åsa, Örjan och Łukasz";
+    const plain = await textPdf("Bostad", text, "sv");
+    expect(digest(plain)).toBe("9cd2bb2c5c1c0f665f022529dab69b77b40f3f71705458f34d1a44f7c5697f4f");
+    const empty = await textPdf("Bostad", text, "sv", []);
+    expect(digest(empty)).not.toBe(digest(plain));
+    const span = { from: 0, to: text.length, kind: "heading" } as const;
+    const rich = await textPdf("Bostad", text, "sv", [span]);
+    const same = await textPdf("Bostad", text, "sv", [{ kind: "heading", to: text.length, from: 0 }]);
+    expect(rich).toEqual(same);
+    const duplicate = await textPdf("Bostad", text, "sv", [span, span]);
+    expect(digest(duplicate)).not.toBe(digest(rich));
+    expect(stream(await PDFDocument.load(rich), 0)).toEqual(stream(await PDFDocument.load(duplicate), 0));
+  });
+
+  it("draws full-line headings and intersecting bold/italic runs with the original copyable source", async () => {
+    const text = "Rubrik\n• abcdef\n\n  Łukasz\t• Åmål";
+    const spans: FormatSpan[] = [
+      { from: 0, to: 6, kind: "heading" }, { from: 9, to: 13, kind: "bold" }, { from: 11, to: 15, kind: "italic" },
+    ];
+    const pdf = await textPdf("Avtal", text, "sv", spans);
+    await expect(validatePdf(pdf)).resolves.toBeUndefined();
+    const page = stream(await PDFDocument.load(pdf), 0);
+    expect(source(page)).toBe("Avtal" + text);
+    expect(displayLines(page)).toEqual(expect.arrayContaining(["Rubrik", "ab", "cd", "ef"]));
+    expect(page).toMatch(/Helvetica-Bold-\d+ 15 Tf/);
+    expect(page).toMatch(/Helvetica-Bold-\d+ 11 Tf/);
+    expect(page).toMatch(/Helvetica-BoldOblique-\d+ 11 Tf/);
+    expect(page).toMatch(/Helvetica-Oblique-\d+ 11 Tf/);
+    expect([...formatFlags(text, spans).slice(9, 15)]).toEqual([1, 1, 3, 3, 2, 2]);
+  });
+
+  it("wraps marked text over pages with no source loss and enforces the page limit", async () => {
+    const text = "W".repeat(40_000);
+    const doc = await PDFDocument.load(await textPdf("Avtal", text, "sv", [
+      { from: 0, to: 39_999, kind: "bold" }, { from: 20, to: text.length, kind: "italic" },
+    ]));
+    const pages = doc.getPages().map((_, i) => stream(doc, i));
+    expect(pages.length).toBeGreaterThan(1);
+    expect(pages.map(source).join("")).toBe("Avtal" + text);
+    expect(pages.flatMap((page, i) => displayLines(page).slice(i === 0 ? 2 : 1, -1)).join("")).toBe(text);
+    await expect(textPdf("Avtal", "rad\n".repeat(4300), "sv", [])).rejects.toThrow("100 sidor");
+  });
+
+  it("ignores invalid browser ranges while rejecting partial lines on PDF creation", async () => {
+    const invalid: FormatSpan[] = [
+      { from: 0, to: 2, kind: "italic" }, { from: 2, to: 3, kind: "bold" },
+      { from: -1, to: 4, kind: "bold" }, { from: 3, to: 8, kind: "heading" },
+    ];
+    expect([...formatFlags("a😀b", invalid)]).toEqual([0, 0, 0, 0]);
+    await expect(textPdf("Avtal", "A\nB", "sv", [{ from: 0, to: 3, kind: "heading" }])).rejects.toThrow("formateringen");
   });
 
   it.each([

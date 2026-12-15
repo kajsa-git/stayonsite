@@ -1,7 +1,9 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { Editor } from "@tiptap/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SWRConfig } from "swr";
 import type { Contract, Signer } from "@/lib/crm/contracts/types";
+import { leases } from "@/lib/crm/contracts/lease-templates";
 import { ContractsView } from "./ContractsView";
 import { ContractDetail } from "./ContractDetail";
 import { DraftDialog } from "./DraftDialog";
@@ -71,8 +73,11 @@ it("visar alternativet för enstaka ZIP när mappval saknas", async () => {
 });
 
 it.each(["ownerId", "contactId"])("förifyller enbart via %s och stänger utan att spara eller skicka", async key => {
-  const request = vi.fn(async (url: string, _init?: RequestInit) =>
-    Response.json(url.includes("?") ? { person: first } : { contracts: [] }));
+  const party = key === "ownerId" ? "landlord" : "tenant";
+  const option = { party, [key]: "123", name: "Test", person: first, label: "Test" };
+  const request = vi.fn(async (url: string, _init?: RequestInit) => Response.json(
+    url.endsWith("/templates") ? leases : url.includes("?") ? { options: [option] } : { contracts: [] },
+  ));
   vi.stubGlobal("fetch", request);
   const prefill = key === "ownerId" ? { ownerId: "123" } : { contactId: "123" };
   render(<SWRConfig value={{ provider: () => new Map() }}><ContractsView prefill={prefill} /></SWRConfig>);
@@ -80,7 +85,7 @@ it.each(["ownerId", "contactId"])("förifyller enbart via %s och stänger utan a
   expect(screen.getByLabelText("För- och efternamn 1")).toHaveValue(first.name);
   fireEvent.click(screen.getByRole("button", { name: "Avbryt" }));
   expect(router.replace).toHaveBeenCalledWith("/crm/avtal");
-  expect(request.mock.calls.some(([url]) => url === "/api/crm/contracts?" + key + "=123")).toBe(true);
+  expect(request.mock.calls.some(([url]) => url === "/api/crm/contracts?prefill=" + party + "&" + key + "=123")).toBe(true);
   expect(request.mock.calls.every(([, options]) => !options?.method || options.method === "GET")).toBe(true);
 });
 
@@ -93,6 +98,41 @@ it("visar hämtfel för kontakt utan att skapa något avtal", async () => {
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
+it("låter ett tomt mottagarfält för avtalsparten vara kvar när jag också ska signera", () => {
+  render(<DraftDialog user={first} leaseStart={{ party: "landlord", template: leases.landlord, options: [] }}
+    onClose={vi.fn()} onSaved={vi.fn()} />);
+  fireEvent.click(screen.getByText("Fyll i själv"));
+  fireEvent.click(screen.getByText("Lägg till mig"));
+  expect(screen.getByLabelText("E-post 1")).toHaveValue("");
+  expect(screen.getByLabelText("E-post 2")).toHaveValue(first.email);
+  expect(screen.getByText("Lägg till mig")).toBeDisabled();
+});
+
+it("visar fel intill respektive fält och stoppar felaktiga värden innan de sparas", async () => {
+  const request = vi.fn();
+  vi.stubGlobal("fetch", request);
+  render(<DraftDialog person={first} onClose={vi.fn()} onSaved={vi.fn()} />);
+  fireEvent.click(screen.getByText("Skriv eller klistra in"));
+  fireEvent.click(screen.getByRole("checkbox"));
+  const change = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  change("Avtalets namn", "   ");
+  change("E-post 1", "anna@");
+  change("Dagar att signera (1–30)", "31");
+  change("Ämne", " ");
+  change("Mejltext", " ");
+  fireEvent.click(screen.getByText("Spara utkast och granska"));
+  for (const label of ["Avtalets namn", "Avtalstext", "E-post 1", "Dagar att signera (1–30)", "Ämne", "Mejltext"]) {
+    expect(screen.getByLabelText(label)).toHaveAttribute("aria-invalid", "true");
+  }
+  change("E-post 1", first.email);
+  expect(screen.getByLabelText("E-post 1")).toHaveAttribute("aria-invalid", "false");
+  fireEvent.click(screen.getByText("Lägg till mottagare"));
+  change("E-post 2", first.email.toUpperCase());
+  expect(screen.getByLabelText("E-post 2")).toHaveAccessibleDescription("Varje person behöver en egen e-postadress.");
+  expect(screen.getByText("Spara utkast och granska")).toBeDisabled();
+  expect(request).not.toHaveBeenCalled();
+});
+
 it("sparar fritext med radbrytningar och redigerbar mejltext utan PDF-bilaga", async () => {
   const request = vi.fn().mockResolvedValue(Response.json({ contract: draft }));
   vi.stubGlobal("fetch", request);
@@ -100,7 +140,8 @@ it("sparar fritext med radbrytningar och redigerbar mejltext utan PDF-bilaga", a
   render(<DraftDialog person={first} onClose={vi.fn()} onSaved={onSaved} />);
   fireEvent.click(screen.getByText("Skriv eller klistra in"));
   fireEvent.change(screen.getByLabelText("Avtalets namn"), { target: { value: draft.title } });
-  fireEvent.change(screen.getByLabelText("Avtalstext"), { target: { value: "Ett\nTvå" } });
+  const editor = screen.getByLabelText<HTMLElement & { editor: Editor }>("Avtalstext").editor;
+  act(() => { editor.commands.setContent("<h2>Ett</h2><p><strong><em>Två</em></strong></p>"); });
   fireEvent.click(screen.getByRole("checkbox"));
   expect((screen.getByLabelText("Mejltext") as HTMLTextAreaElement).value).toContain("[förnamn]");
   fireEvent.change(screen.getByLabelText("Ämne"), { target: { value: "Vårt avtal" } });
@@ -112,14 +153,18 @@ it("sparar fritext med radbrytningar och redigerbar mejltext utan PDF-bilaga", a
   expect(body.has("file")).toBe(false);
   expect(body.has("message")).toBe(false);
   expect(body.get("content")).toBe("Ett\nTvå");
+  expect(JSON.parse(body.get("format"))).toEqual(expect.arrayContaining([
+    { kind: "heading", from: 0, to: 3 }, { kind: "bold", from: 4, to: 7 }, { kind: "italic", from: 4, to: 7 },
+  ]));
   expect(body.get("subject")).toBe("Vårt avtal");
   expect(body.get("body")).toBe("Hej [förnamn]!");
 });
 
 it("kopierar avtalstexten utan att ta med tidigare mottagare eller mejl", () => {
-  const original = { ...draft, content: "Kopierad text", subject: "Privat", body: "Hej!" };
+  const original = { ...draft, content: "Kopierad text", format: [{ kind: "italic" as const, from: 0, to: 8 }], subject: "Privat", body: "Hej!" };
   render(<DraftDialog copyFrom={original} onClose={vi.fn()} onSaved={vi.fn()} />);
-  expect(screen.getByLabelText("Avtalstext")).toHaveValue(original.content);
+  expect(screen.getByLabelText("Avtalstext")).toHaveTextContent(original.content);
+  expect(screen.getByLabelText("Avtalstext").querySelector("em")).toHaveTextContent("Kopierad");
   expect(screen.getByLabelText("Avtalets namn")).toHaveValue(original.title);
   expect(screen.getByLabelText("E-post 1")).toHaveValue("");
   expect(screen.getByRole("checkbox")).not.toBeChecked();

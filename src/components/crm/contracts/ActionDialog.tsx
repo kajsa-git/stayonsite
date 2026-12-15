@@ -18,7 +18,7 @@ export type Action = { type: "send" | "revoke" | "discard" } | { type: "remind";
 const copy = {
   send: {
     title: "Granska innan du skickar",
-    description: "Alla får samma PDF och en egen länk. När du skickat låses avtalet och mottagarlistan.",
+    description: "Varje mottagare får en personlig länk för att läsa och signera samma avtal på webben. När du skickat låses avtalet och mottagarlistan.",
     button: "Skicka för signering",
     done: "Inbjudningarna har skickats.",
   },

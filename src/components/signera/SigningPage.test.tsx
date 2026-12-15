@@ -145,6 +145,35 @@ describe("personal signing link", () => {
     expect(actions()).toEqual([{ action: "request", token, automatic: true }, { action: "request", token }]);
   });
 
+  it.each([
+    ["sv", 17, "Skicka ny kod", "17 s", "Du behöver en ny engångskod", "Sexsiffrig engångskod"],
+    ["en", 126, "Send new code", "2 min 6 s", "You need a new one-time code", "Six-digit code"],
+  ] as const)("waits for a manual request when no usable code remains (%s)", async (lang, delay, label, clock, help, input) => {
+    request.mockResolvedValueOnce(Response.json({ needsNewCode: true, retryAfter: delay }, { status: 429 }));
+    open(lang);
+    const send = await screen.findByRole("button", { name: label + " (" + clock + ")" });
+    expect(send).toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent(help);
+    expect(screen.queryByLabelText(input)).toBeNull();
+    expect(screen.queryByText(view.title)).toBeNull();
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + delay * 1000);
+    fireEvent(document, new Event("visibilitychange"));
+    expect(send).toBeEnabled();
+    expect(request).toHaveBeenCalledOnce();
+    click(label);
+    expect(await screen.findByLabelText(input)).toBeEnabled();
+    expect(await screen.findByRole("button", { name: label + " (60 s)" })).toBeDisabled();
+    expect(actions()).toEqual([{ action: "request", token, automatic: true }, { action: "request", token }]);
+  });
+
+  it("does not infer code availability from a generic rate limit", async () => {
+    request.mockResolvedValueOnce(Response.json({ error: "Försök senare", retryAfter: 17 }, { status: 429 }));
+    open();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Försök senare");
+    expect(screen.queryByText(/Du behöver en ny engångskod/)).toBeNull();
+    expect(request).toHaveBeenCalledOnce();
+  });
+
   it("allows a manual retry if the automatic email request fails", async () => {
     request.mockRejectedValueOnce(new Error("offline"));
     open();
@@ -208,6 +237,26 @@ describe("personal signing link", () => {
     expect(name).toHaveValue(view.name);
     expect(document.querySelector('iframe, a[target="_blank"]')).toBeNull();
     expect(actions().map(i => i.action)).toEqual(["request", "verify", "file"]);
+  });
+
+  it("keeps the verified formatting after one person signs while other signatures are pending", async () => {
+    const readingText = "Hyra\nBelopp";
+    serve({ readingText, format: [
+      { kind: "heading", from: 0, to: 4 }, { kind: "italic", from: 5, to: 11 }, { kind: "bold", from: 5, to: 11 },
+    ] });
+    await verify();
+    const name = await screen.findByLabelText("Ditt fullständiga namn");
+    const article = screen.getByRole("article");
+    expect(article.textContent).toBe(readingText);
+    expect(article.querySelector("h2")?.textContent).toBe("Hyra");
+    expect(article.querySelector("strong em")?.textContent).toBe("Belopp");
+    fireEvent.change(name, { target: { value: view.name } });
+    fireEvent.click(screen.getByRole("checkbox", { name: acceptanceText("sv") }));
+    click("Signera avtalet");
+    request.mockResolvedValueOnce(Response.json({ ...view, signed: true }));
+    click("Ja, signera avtalet");
+    expect(await screen.findByText("Du har signerat")).toBeVisible();
+    expect(screen.getByRole("article").querySelector("strong em")?.textContent).toBe("Belopp");
   });
 
   it("shows a name error below the consent target without moving it during a tap", async () => {

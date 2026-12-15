@@ -1,4 +1,6 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { Editor } from "@tiptap/react";
+import { editorDocument, readDocument } from "./rich-text";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { terms } from "@/lib/crm/contracts/terms";
 import { hasUnfilledFields, type Contract } from "@/lib/crm/contracts/types";
@@ -17,6 +19,8 @@ const add = "Lägg till och fyll i";
 const save = "Spara utkast och granska";
 
 beforeEach(() => {
+  // jsdom has no layout engine. ProseMirror measures the range on scroll.
+  Object.assign(Range.prototype, { getClientRects: () => [], getBoundingClientRect: () => new DOMRect() });
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 });
 
@@ -29,7 +33,19 @@ function click(label: string) {
   fireEvent.click(screen.getByText(label));
 }
 
+function currentEditor() {
+  return screen.getByLabelText<HTMLElement & { editor: Editor }>("Avtalstext").editor;
+}
+
+function editorText() {
+  return readDocument(currentEditor().getJSON()).text;
+}
+
 function change(label: string, value: string) {
+  if (label === "Avtalstext") {
+    act(() => { currentEditor().commands.setContent(editorDocument(value, [])); });
+    return;
+  }
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
@@ -72,21 +88,21 @@ it("sparar valt engelskt kundvillkor med befintliga radbrytningar och hindrar du
   expect(screen.queryByText("Tillträde och leverans")).toBeNull();
   click(project.title);
   expect(screen.getByText("Textförslag på engelska")).toBeInTheDocument();
-  const editor = screen.getByLabelText<HTMLTextAreaElement>("Avtalstext");
-  expect(editor).toHaveValue(intro);
+  expect(editorText()).toBe(intro);
   click(add);
-  expect(editor).toHaveValue(intro + "\n\n" + project.en);
+  expect(editorText()).toBe(intro + "\n\n" + project.en);
   const answers = ["Test Street 1", "on signature", "1 June at 12", "the agreed deadlines", "credit for re-let days"];
   project.labels.forEach((label, index) => change(label, answers[index]));
   expect(screen.getByText("Alla fält ifyllda")).toBeInTheDocument();
   expect(screen.queryByText("Kvar före utskick")).toBeNull();
   let slot = 0;
   const expected = intro + "\n\n" + project.en.replace(/\[\[.*?\]\]/g, () => answers[slot++]);
-  expect(editor).toHaveValue(expected);
+  expect(editorText()).toBe(expected);
   openSuggestion(project.title);
   expect(screen.queryByText(add)).toBeNull();
   click("Visa i avtalstexten");
-  expect(editor.value.slice(editor.selectionStart, editor.selectionEnd)).toBe("Project period");
+  const { doc, selection } = currentEditor().state;
+  expect(doc.textBetween(selection.from, selection.to)).toBe("Project period");
   expect(request).not.toHaveBeenCalled();
   click(save);
   await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
@@ -112,12 +128,12 @@ it("varnar vid byte av språk eller part utan att byta ut tidigare villkor", () 
   click("Villkorsförslag");
   click("Uthyrare");
   expect(screen.getByText(warning)).toBeInTheDocument();
-  expect(screen.getByLabelText("Avtalstext")).toHaveValue(project.sv);
+  expect(editorText()).toBe(project.sv);
   click("Ladda upp PDF");
   expect(screen.queryByText(warning)).toBeNull();
   expect(screen.queryByText("Kvar före utskick")).toBeNull();
   click("Skriv eller klistra in");
-  expect(screen.getByLabelText("Avtalstext")).toHaveValue(project.sv);
+  expect(editorText()).toBe(project.sv);
 });
 
 it("skiljer på två [[Ansvarig]] även när ett delvis ifyllt utkast öppnas igen", async () => {
@@ -128,9 +144,8 @@ it("skiljer på två [[Ansvarig]] även när ett delvis ifyllt utkast öppnas ig
   const dialog = render(<DraftDialog draft={{ ...draft, content: original }} onClose={vi.fn()} onSaved={onSaved} />);
   change("Vem som ordnar slutstädningen", "Städfirman");
   change("Vem som kontrollerar slutstädningen", "Uthyraren");
-  const editor = screen.getByLabelText<HTMLTextAreaElement>("Avtalstext");
-  expect(editor.value).toContain("Städfirman ordnar slutstädning");
-  expect(editor.value).toContain("Uthyraren kontrollerar resultatet");
+  expect(editorText()).toContain("Städfirman ordnar slutstädning");
+  expect(editorText()).toContain("Uthyraren kontrollerar resultatet");
   change("Vem som kontrollerar slutstädningen", "");
   expect(screen.getByText("Kvar före utskick")).toBeInTheDocument();
   click(save);
@@ -145,7 +160,7 @@ it("skiljer på två [[Ansvarig]] även när ett delvis ifyllt utkast öppnas ig
   render(<DraftDialog draft={{ ...draft, content }} onClose={vi.fn()} onSaved={vi.fn()} />);
   expect(screen.queryByLabelText("Vem som ordnar slutstädningen")).toBeNull();
   change("Vem som kontrollerar slutstädningen", "Besiktningspersonen");
-  expect(screen.getByLabelText("Avtalstext")).toHaveValue(content.replace("[[Ansvarig]]", "Besiktningspersonen"));
+  expect(editorText()).toBe(content.replace("[[Ansvarig]]", "Besiktningspersonen"));
   expect(screen.queryByText("Ta bort villkoret")).toBeNull();
 });
 
@@ -158,10 +173,10 @@ it("tar bort bara det tillagda villkoret och inväntar bekräftelse även efter 
   click(add);
   change(utilities.labels[0], "vatten");
   click("Ta bort villkoret");
-  expect(screen.getByLabelText("Avtalstext")).toHaveValue(intro + "\n\n" + utilities.sv.replace("[[driftsposter]]", "vatten"));
+  expect(editorText()).toBe(intro + "\n\n" + utilities.sv.replace("[[driftsposter]]", "vatten"));
   click("Ta bort villkoret");
   expect(confirm).toHaveBeenCalledTimes(2);
-  expect(screen.getByLabelText("Avtalstext")).toHaveValue(intro);
+  expect(editorText()).toBe(intro);
   expect(screen.queryByText("Uppgifter i avtalet")).toBeNull();
 });
 
@@ -170,11 +185,11 @@ it("räknar med styckebrytningen vid 40 000 tecken och kontrollerar längden ige
   render(<DraftDialog draft={{ ...draft, content: fits + "x" }} onClose={vi.fn()} onSaved={vi.fn()} />);
   openSuggestion(project.title);
   expect(screen.getByText(add)).toBeDisabled();
-  expect(screen.getByLabelText("Avtalstext")).toHaveValue(fits + "x");
+  expect(editorText()).toBe(fits + "x");
   change("Avtalstext", fits);
   expect(screen.getByText(add)).toBeEnabled();
   click(add);
-  expect(screen.getByLabelText("Avtalstext")).toHaveValue(fits + "\n\n" + project.sv);
+  expect(editorText()).toBe(fits + "\n\n" + project.sv);
   expect(screen.getByText(save)).toBeEnabled();
   change(project.labels[0], "x".repeat(100));
   expect(screen.getByText(save)).toBeDisabled();

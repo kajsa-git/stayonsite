@@ -1,4 +1,5 @@
 import { terms } from "@/lib/crm/contracts/terms";
+import { leaseFieldError, leaseLabels, type LeaseKey } from "./lease";
 
 const templates = terms.flatMap(term => (["sv", "en"] as const).map(language => {
   const text = term[language];
@@ -6,7 +7,7 @@ const templates = terms.flatMap(term => (["sv", "en"] as const).map(language => 
 }));
 const marker = /\[\[([^\[\]\n]*)\]\]/g;
 
-// A draft remains plain text. Reconstruct the controls from the markers still
+// Reconstruct the controls from the markers still
 // present after manual edits or reopening, without inferring completed values.
 export function parseBlock(source: string) {
   const template = templates.find(t => source.startsWith(t.heading + "\n"));
@@ -29,7 +30,26 @@ export function parseBlock(source: string) {
 export type TextBlock = ReturnType<typeof parseBlock>;
 
 export function parseText(text: string) {
-  return text.split("\n\n").map(parseBlock);
+  return text.replace(/\r\n?/g, "\n").split("\n\n").map(parseBlock);
+}
+
+export function termErrors(blocks: TextBlock[]) {
+  const errors: Record<string, string> = {};
+  const fields = blocks.flatMap((b, i) => b.fields.map(({ label, value }, j) => {
+    const key = (Object.keys(leaseLabels) as LeaseKey[]).find(k => leaseLabels[k] === label);
+    const id = "term-" + i + "-" + j;
+    const error = value.trim() && !filled(value) ? "Skriv uppgiften utan dubbla hakparenteser."
+      : label === "E-post till avtalsparten" && leaseFieldError("invoice", value) ? "Ange avtalspartens e-postadress."
+      : key && leaseFieldError(key, value);
+    if (error) errors[id] = error;
+    return { key, id, value: value.trim() };
+  }));
+  const start = fields.find(f => f.key === "start");
+  const end = fields.find(f => f.key === "end");
+  if (start?.value && end?.value && !errors[start.id] && !errors[end.id] && end.value < start.value) {
+    errors[end.id] = "Slutdatumet får inte ligga före startdatumet.";
+  }
+  return errors;
 }
 
 export function filled(value: string) {

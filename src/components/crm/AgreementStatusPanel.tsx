@@ -37,10 +37,12 @@ interface PanelData {
 export function AgreementStatusPanel({
   kind,
   id,
+  propertyId,
   contactName,
 }: {
   kind: "owner" | "company";
   id: string;
+  propertyId?: string;
   contactName?: string | null;
 }) {
   const { data, mutate } = useSWR<PanelData>(
@@ -208,7 +210,7 @@ export function AgreementStatusPanel({
       {kind === "owner" && (
         <div className="flex flex-wrap items-center gap-2 border-t pt-3">
           <Button size="sm" variant="outline" asChild>
-            <Link href={"/crm/avtal?ownerId=" + encodeURIComponent(id)}>
+            <Link href={{ pathname: "/crm/avtal", query: propertyId ? { ownerId: id, propertyId } : { ownerId: id } }}>
               <FileSignature /> Nytt avtal med uthyraren
             </Link>
           </Button>

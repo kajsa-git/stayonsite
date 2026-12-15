@@ -116,6 +116,74 @@ describe("Avtal i CRM", () => {
     expect(digest(new Uint8Array(await (await file(fallback)).arrayBuffer()))).toBe(doc.sha256);
   });
 
+  it("binds normalized rich text to the PDF and only gives verified signers the matching spans", async () => {
+    const content = "Inledning\nMin rubrik\n• Första raden.";
+    const format = [
+      { from: 10, to: 20, kind: "heading" }, { from: 23, to: 29, kind: "bold" },
+      { from: 26, to: 34, kind: "italic" },
+    ];
+    const saved = await edit(undefined, { content: content.replace(/\n/g, "\r\n"), format: JSON.stringify(format) });
+    expect(saved.status).toBe(201);
+    const draft = (await saved.json()).contract;
+    expect(draft).toMatchObject({ content, format });
+    const doc = (await (await change(draft, "send")).json()).contract;
+    const first = token(0), second = token(1);
+    expect(await (await automatic(first)).json()).not.toHaveProperty("format");
+    const verified = await (await post({ action: "verify", token: first, code: lastCode() })).json();
+    expect(verified).toMatchObject({ readingText: content, format, sha256: doc.sha256 });
+    for (const [mail] of state.send.mock.calls) {
+      expect(mail).not.toHaveProperty("html");
+      expect(mail).not.toHaveProperty("attachments");
+      expect(mail.text).not.toContain("Första raden");
+    }
+    expect((await sign(verified)).status).toBe(409);
+    expect(digest(new Uint8Array(await (await file(verified)).arrayBuffer()))).toBe(doc.sha256);
+    // A duplicated span renders identically, but must break the web-view binding.
+    await state.db.update(contracts).set({ document: { ...doc, format: [...format, format[1]] } }).where(eq(contracts.id, doc.id));
+    const fallback = await verify(second);
+    expect(fallback).not.toHaveProperty("format");
+    expect(fallback).not.toHaveProperty("readingText");
+    expect(digest(new Uint8Array(await (await file(fallback)).arrayBuffer()))).toBe(doc.sha256);
+  });
+
+  it("preserves explicit empty formatting after edits and signs the actual reviewed PDF", async () => {
+    const r = await edit(undefined, { content: "Före\r\nEfter", format: '[{"from":0,"to":4,"kind":"bold"}]' });
+    const draft = (await r.json()).contract;
+    const updated = (await (await edit(draft, { content: "Före\r\nEfter", format: "[]" })).json()).contract;
+    expect(updated).toMatchObject({ content: "Före\nEfter", format: [] });
+    expect(updated.sha256).not.toBe(draft.sha256);
+    expect((await change(updated, "send")).status).toBe(200);
+    const a = await verify(token(0)), b = await verify(token(1));
+    expect(a).toMatchObject({ readingText: updated.content, format: [] });
+    for (const view of [a, b]) {
+      expect((await file(view)).status).toBe(200);
+      const response = await sign(view);
+      expect(response.status).toBe(200);
+      expect(await response.json()).not.toHaveProperty("format");
+    }
+    expect((await file(b, "signed")).status).toBe(200);
+    advance(61_000);
+    const completed = await verify(token(0));
+    expect(completed).not.toHaveProperty("readingText");
+    expect(completed).not.toHaveProperty("format");
+  });
+
+  it("rejects malformed, oversized or non-text formatting before storing a draft", async () => {
+    const span = { from: 0, to: 1, kind: "italic" };
+    for (const format of [
+      "null", "{", "{}", JSON.stringify([null]), JSON.stringify([{ ...span, url: "https://example.org" }]),
+      JSON.stringify([{ ...span, kind: "html" }]), JSON.stringify([{ ...span, from: -1 }]),
+      JSON.stringify([{ ...span, to: 0 }]), JSON.stringify([{ ...span, to: 1.5 }]),
+      JSON.stringify([{ ...span, to: 41 }]), JSON.stringify([{ ...span, from: "0" }]),
+      JSON.stringify([{ ...span, kind: "heading" }]), JSON.stringify(Array(1001).fill(span)),
+      " ".repeat(65_536) + "[]",
+    ]) {
+      expect((await edit(undefined, { format })).status).toBe(400);
+    }
+    expect(await state.db.select().from(contracts)).toHaveLength(0);
+    expect(state.send).not.toHaveBeenCalled();
+  });
+
   it("uses the same additive schema on fresh and existing databases", () => {
     expect(ddl).toBe(readFileSync("drizzle/0058_contracts.sql", "utf8").trim());
   });
@@ -229,6 +297,7 @@ describe("Avtal i CRM", () => {
   it.each(["used", "locked", "undelivered"] as const)("respects the cooldown instead of reusing a code marked %s", async kind => {
     const doc = await sent();
     const t = token(0);
+    advance(0);
     if (kind === "undelivered") state.send.mockResolvedValueOnce({ error: { statusCode: 422 } });
     expect((await automatic(t)).status).toBe(kind === "undelivered" ? 503 : 200);
     const code = lastCode();
@@ -237,7 +306,11 @@ describe("Avtal i CRM", () => {
       const wrong = code === "999999" ? "999998" : "999999";
       for (let i = 0; i < 5; i++) expect((await post({ action: "verify", token: t, code: wrong })).status).toBe(400);
     }
-    expect((await automatic(t)).status).toBe(429);
+    advance(18_001);
+    const limited = await automatic(t);
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("Retry-After")).toBe("42");
+    expect(await limited.json()).toMatchObject({ retryAfter: 42, needsNewCode: true });
     expect(state.send).toHaveBeenCalledTimes(3);
     advance(61_000);
     expect(await (await automatic(t)).json()).toEqual({ ok: true, reused: false, retryAfter: 60 });
@@ -273,7 +346,9 @@ describe("Avtal i CRM", () => {
     }
     expect(await (await automatic(t)).json()).toEqual({ ok: true, reused: true, retryAfter: 3300 });
     advance(600_000);
-    expect((await automatic(t)).status).toBe(429);
+    const limited = await automatic(t);
+    expect(limited.status).toBe(429);
+    expect(await limited.json()).toMatchObject({ retryAfter: 2700, needsNewCode: true });
     expect(state.send).toHaveBeenCalledTimes(8);
     advance(2_700_000);
     expect(await (await automatic(t)).json()).toEqual({ ok: true, reused: false, retryAfter: 60 });
@@ -332,7 +407,12 @@ describe("Avtal i CRM", () => {
     expect(finalToken).not.toBe(first);
     expect(state.send.mock.calls[completion][0].text).toContain(doc.id);
     expect(state.send.mock.calls[0][0].text).toContain(doc.id);
+    const delivered = state.send.mock.calls.length;
     expect((await post({ action: "request", token: finalToken })).status).toBe(429);
+    const openedEarly = await automatic(finalToken);
+    expect(openedEarly.status).toBe(429);
+    expect(await openedEarly.json()).toMatchObject({ needsNewCode: true, retryAfter: expect.any(Number) });
+    expect(state.send).toHaveBeenCalledTimes(delivered);
     advance(61_000);
     const copy = await verify(finalToken);
     expect(copy).toMatchObject({ signedHash: digest(signed), name: people[0].name, signed: true, completed: true });

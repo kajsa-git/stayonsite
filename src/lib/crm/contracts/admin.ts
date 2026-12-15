@@ -10,7 +10,7 @@ import { textPdf } from "./text-pdf";
 import { ContractError } from "./response";
 import { access, contracts, files } from "./schema";
 import { conflict, current, day, digest, loadPdf, now, owned, record, save, storePdf, type Row } from "./store";
-import { hasUnfilledFields, maxBytes, maxSigners, type Contract, type Signer } from "./types";
+import { hasUnfilledFields, maxBytes, maxSigners, type Contract, type FormatSpan, type Signer } from "./types";
 
 const clean = (length: number) => z.string().trim().min(2).max(length)
   .refine(text => !/[\p{Cc}\p{Cf}\p{Cs}]/u.test(text));
@@ -44,10 +44,13 @@ export async function saveDraft(request: Request, creatorId: string, creatorEmai
   const editing = request.method === "PUT";
   const contractId = editing ? id.parse(form.get("id")) : nanoid();
   const version = editing ? revision.parse(Number(form.get("revision"))) : 1;
+  // Multipart converts line feeds to CRLF. Restore the editor's UTF-16
+  // offsets before checking length and formatting on new submissions only.
+  const content = form.get("content");
   const { signers: people, ...details } = draft.parse({
     title: form.get("title"), days: form.get("days"), language: form.get("language"),
     subject: form.get("subject") ?? undefined, body: form.get("body") ?? undefined,
-    content: form.get("content") ?? undefined,
+    content: typeof content === "string" ? content.replace(/\r\n?/g, "\n") : content ?? undefined,
     party: form.get("party") ?? undefined,
     message: form.get("message") ?? "", signers: JSON.parse(String(form.get("signers"))),
   });
@@ -59,12 +62,23 @@ export async function saveDraft(request: Request, creatorId: string, creatorEmai
     name: p.name, email: p.email, id: nanoid(), sentAt: null, openedAt: null, signedAt: null, failed: false,
   }));
   const file = form.get("file");
+  const fields = form.getAll("format");
+  let format: FormatSpan[] | undefined;
+  if (fields.length) {
+    const field = fields[0];
+    if (!details.content || fields.length !== 1 || typeof field !== "string" || field.length > 65_536) {
+      throw new ContractError(400, "Kontrollera formateringen av avtalstexten.");
+    }
+    const spans: unknown = JSON.parse(field);
+    if (!Array.isArray(spans)) throw new ContractError(400, "Kontrollera formateringen av avtalstexten.");
+    format = spans;
+  }
   let upload: { bytes: Uint8Array; filename: string } | undefined;
   if (details.content) {
     if (file) throw new ContractError(400, "Välj antingen avtalstext eller PDF.");
     const filename = details.title.replace(/[\\/:*?"<>|]/g, "-") + ".pdf";
     try {
-      const bytes = await textPdf(details.title, details.content, details.language);
+      const bytes = await textPdf(details.title, details.content, details.language, format);
       await validatePdf(bytes);
       upload = { bytes, filename };
     } catch (e) {
@@ -91,7 +105,7 @@ export async function saveDraft(request: Request, creatorId: string, creatorEmai
     const createdAt = row?.createdAt ?? now();
     const document: Contract = {
       id: contractId, title: details.title, language: details.language, message: details.message,
-      days: details.days, content: details.content, subject: details.subject, body: details.body, party: details.party,
+      days: details.days, content: details.content, format, subject: details.subject, body: details.body, party: details.party,
       createdAt, signers, revision: version,
       status: "draft", expiresAt: null, completedAt: null, events: row?.document.events ?? [],
       sha256: upload ? digest(upload.bytes) : row!.document.sha256,

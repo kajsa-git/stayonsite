@@ -9,7 +9,7 @@ type SigningAction =
   | { action: "decline"; session: string };
 
 export class SigningError extends Error {
-  constructor(message: string, public readonly status?: number) {
+  constructor(message: string, public readonly status?: number, public readonly retryAfter?: number) {
     super(message);
   }
 }
@@ -27,7 +27,9 @@ export async function post(lang: Language, data: SigningAction, signal?: AbortSi
   });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw new SigningError((lang === "en" ? body?.errorEn : body?.error) || copy[lang].network, response.status);
+    const retryAfter = response.status === 429 && body?.needsNewCode === true &&
+      Number.isInteger(body.retryAfter) && body.retryAfter > 0 && body.retryAfter <= 3600 ? body.retryAfter : undefined;
+    throw new SigningError((lang === "en" ? body?.errorEn : body?.error) || copy[lang].network, response.status, retryAfter);
   }
   return response;
 }

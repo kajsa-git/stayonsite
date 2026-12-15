@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ChevronRight, ExternalLink, FileSignature, FolderDown, FolderOpen, Plus, RefreshCw, Search } from "lucide-react";
+import { ArrowLeft, Building2, ChevronRight, ExternalLink, FolderDown, FolderOpen, Home, RefreshCw, Search } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,12 +9,15 @@ import useSWR from "swr";
 import { toast, Toaster } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { t } from "@/data/crm-translations";
-import type { Contract, ContractState, Person } from "@/lib/crm/contracts/types";
+import type { Contract, ContractState } from "@/lib/crm/contracts/types";
+import type { Party } from "@/lib/crm/contracts/terms";
+import { lookup } from "./LeaseFields";
+import type { LeaseStart } from "./lease";
 import { crmErrorMessage, crmFetchJson, swrFetcher } from "@/lib/crm/fetcher";
 import { ContractDetail } from "./ContractDetail";
 import { BackupDialog } from "./BackupDialog";
@@ -34,25 +37,40 @@ function matches(contract: Contract, query: string) {
     .some(value => value.toLocaleLowerCase("sv").includes(query));
 }
 
-type Props = { id?: string; prefill?: { ownerId: string } | { contactId: string } };
+type Props = { id?: string; prefill?: { ownerId: string; propertyId?: string } | { contactId: string } | { planId: string } };
 
 export function ContractsView({ id, prefill }: Props) {
   const router = useRouter();
   const { data: session } = useSession();
   const [editor, setEditor] = useState<{ draft?: Contract; copyFrom?: Contract } | null>(null);
+  const [selected, setSelected] = useState<Party>();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState(filters[0]);
   const [backup, setBackup] = useState<Pick<Contract, "id" | "title">[] | null>(null);
   const { data, error, mutate, isValidating } = useSWR<{ contracts: Contract[]; archiveUrl?: string }>(
     session?.user?.id ? [endpoint, session.user.id] : null, () => swrFetcher(endpoint),
-    { refreshInterval: editor || prefill ? 0 : 60_000, revalidateOnFocus: !prefill, revalidateOnReconnect: !prefill, shouldRetryOnError: false },
+    { refreshInterval: editor || prefill || selected ? 0 : 60_000, revalidateOnFocus: !prefill, revalidateOnReconnect: !prefill, shouldRetryOnError: false },
   );
-  const source = prefill && !id ? endpoint + "?" + new URLSearchParams(prefill) : null;
-  const recipient = useSWR<{ person: Person }>(
-    source && session?.user?.id ? [source, session.user.id] : null,
-    () => crmFetchJson<{ person: Person }>(source!, { cache: "no-store" }),
-    { revalidateOnFocus: false, revalidateOnReconnect: false, shouldRetryOnError: false, dedupingInterval: 0 },
+  const role = !id && prefill ? ("ownerId" in prefill ? "landlord" : "tenant") : selected;
+  const source = role && [role, new URLSearchParams(prefill).toString()].join("?");
+  const recipient = useSWR<LeaseStart>(
+    source && session?.user?.id ? ["lease", source, session.user.id] : null,
+    async () => {
+      const party = role!;
+      const [templates, options] = await Promise.all([
+        crmFetchJson<Record<Party, string>>(endpoint + "/templates", { cache: "no-store" }),
+        prefill ? lookup(party, prefill) : [],
+      ]);
+      if (prefill && !options.length) throw new Error("Hittade ingen aktuell koppling. Välj motpart från Avtal.");
+      if (!templates[party]) throw new Error("Kunde inte läsa standardmallen.");
+      return { party, template: templates[party], options };
+    },
+    { revalidateOnMount: true, revalidateOnFocus: false, revalidateOnReconnect: false, shouldRetryOnError: false, dedupingInterval: 0 },
   );
+  function closeStart() {
+    setSelected(undefined);
+    if (prefill) router.replace(workspace);
+  }
   const contracts = data?.contracts ?? [];
   const current = contracts.find(c => c.id === id);
   const search = query.trim().toLocaleLowerCase("sv");
@@ -65,7 +83,7 @@ export function ContractsView({ id, prefill }: Props) {
       return { ...previous, contracts: contract ? [contract, ...remaining] : remaining };
     }, { revalidate: false });
     if (!contract) router.replace(workspace);
-    else if (source) router.replace(contractUrl(contract.id));
+    else if (prefill) router.replace(contractUrl(contract.id));
     else if (contract.id !== id) router.push(contractUrl(contract.id));
   }
 
@@ -78,7 +96,6 @@ export function ContractsView({ id, prefill }: Props) {
         ) : (
           <div>
             <h1 className="text-2xl">Avtal &amp; signering</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Förbered avtal, följ underskrifter och hämta signerade PDF:er.</p>
           </div>
         )}
         <div className="flex items-center gap-2">
@@ -86,24 +103,44 @@ export function ContractsView({ id, prefill }: Props) {
             disabled={isValidating} onClick={() => void mutate()}>
             <RefreshCw className={isValidating ? "animate-spin" : ""} />
           </Button>
-          {!id && !source && <Button onClick={() => setEditor({})} disabled={!data || !!error}><Plus />Nytt avtal</Button>}
         </div>
       </div>
+      {!id && !prefill && data && !error && <section aria-label="Nytt avtal" className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-semibold">Nytt avtal</h2>
+          <Button size="sm" variant="link" onClick={() => setEditor({})}>Egen text eller PDF</Button>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(["landlord", "tenant"] as const).map(party => {
+            const owner = party === "landlord";
+            const Icon = owner ? Home : Building2;
+            return <Button key={party} variant="outline" className="h-auto justify-start gap-3 bg-card p-4 text-left"
+              onClick={() => setSelected(party)}>
+              <Icon className="size-5" />
+              <span className="flex flex-1 flex-col gap-1">
+                <span className="text-base font-semibold">{owner ? "Uthyrare" : "Hyresgäst"}</span>
+                <span className="font-normal text-muted-foreground">{owner ? "Vi hyr in en bostad" : "Vi hyr ut till ett företag"}</span>
+              </span>
+              <ChevronRight />
+            </Button>;
+          })}
+        </div>
+      </section>}
       {source ? (
         recipient.error || error ? (
           <Alert variant="destructive">
             <AlertDescription>{crmErrorMessage(recipient.error ?? error)}</AlertDescription>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button variant="outline" size="sm" onClick={() => void (recipient.error ? recipient.mutate() : mutate())}>Försök igen</Button>
-              <Button variant="outline" size="sm" onClick={() => router.replace(workspace)}>Till alla avtal</Button>
+              <Button variant="outline" size="sm" onClick={closeStart}>Till alla avtal</Button>
             </div>
           </Alert>
         ) : !data || !recipient.data || recipient.isValidating ? (
           <Skeleton className="h-52 w-full" aria-label="Hämtar mottagare" />
         ) : (
-          <DraftDialog key={source} person={recipient.data.person} user={session?.user}
-            prefillParty={prefill && "ownerId" in prefill ? "landlord" : "tenant"}
-            onClose={() => router.replace(workspace)} onSaved={contract => {
+          <DraftDialog key={source} leaseStart={recipient.data} user={session?.user}
+            onClose={closeStart} onSaved={contract => {
+              setSelected(undefined);
               update(contract);
               toast.success("Utkastet är sparat. Inget har skickats.");
             }} />
@@ -120,18 +157,7 @@ export function ContractsView({ id, prefill }: Props) {
           onChange={update} refresh={() => void mutate()} />
           : <Alert><AlertDescription>Avtalet finns inte här. Kontrollera att du är inloggad med rätt konto.</AlertDescription></Alert>
       ) : !contracts.length ? (
-        <Empty className="border bg-card">
-          <EmptyHeader>
-            <EmptyMedia variant="icon"><FileSignature /></EmptyMedia>
-            <EmptyTitle>Skriv avtalet här eller ladda upp en PDF</EmptyTitle>
-            <EmptyDescription>
-              Lägg till dem som ska signera, även dig själv om du är part. Du får granska avtalet och varje mejl innan du skickar.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button onClick={() => setEditor({})} variant="outline"><FileSignature />Skapa första utkastet</Button>
-          </EmptyContent>
-        </Empty>
+        <p className="text-sm text-muted-foreground">Dina utkast och skickade avtal visas här.</p>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">

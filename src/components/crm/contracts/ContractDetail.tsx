@@ -171,7 +171,8 @@ function DocumentPreview({ url, original, contract }: { url: string; original: s
           {completed && <Button asChild size="sm" variant="ghost"><a href={original} download><FileText />Hämta original</a></Button>}
         </div>
         {preview ? (
-          <AgreementReader file={preview} language={contract.language} text={completed ? undefined : contract.content} />
+          <AgreementReader file={preview} language={contract.language} text={completed ? undefined : contract.content}
+            format={contract.format} />
         ) : failed ? (
           <Alert variant="destructive"><AlertDescription>Förhandsvisningen kunde inte läsas in. Uppdatera avtalet eller hämta PDF-filen för att granska den.</AlertDescription></Alert>
         ) : <Skeleton className="h-[40dvh] w-full lg:h-[65dvh]" aria-label="Laddar PDF" />}

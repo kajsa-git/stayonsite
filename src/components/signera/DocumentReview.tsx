@@ -47,7 +47,10 @@ function Signature({ view, onSigned, onDeclined }: ReviewProps) {
       if (action === "sign") {
         const response = await post(language, { action, session, sha256, name: name.trim(), accepted: true });
         const next: SigningView = await response.json();
-        if (!next.completed && next.sha256 === sha256) next.readingText = view.readingText;
+        if (!next.completed && next.sha256 === sha256) {
+          next.readingText = view.readingText;
+          next.format = view.format;
+        }
         onSigned(next);
       } else {
         await post(language, { action, session });
@@ -247,7 +250,7 @@ function Review(props: ReviewProps) {
             <div role="status"><p className="mb-3 text-sm text-muted-foreground">{ui.loading}</p><Skeleton className="h-64" /></div>
           ) : (
             <>
-              <AgreementReader language={language} file={blob} text={completed ? undefined : view.readingText}
+              <AgreementReader language={language} file={blob} text={completed ? undefined : view.readingText} format={view.format}
                 controls={!completed && <Button variant="outline" size="sm" asChild>
                   <a href={url} download={download}><Download aria-hidden />{ui.download}</a>
                 </Button>} />

@@ -7,7 +7,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { ClausePreview } from "./TermsGuide";
-import { filled, type TextBlock } from "./term-fields";
+import { filled, termErrors, type TextBlock } from "./term-fields";
 
 type Props = {
   blocks: TextBlock[];
@@ -19,7 +19,10 @@ type Props = {
 export function TermFields({ blocks, active, onActive, onChange }: Props) {
   const fields = blocks.flatMap(b => b.fields);
   if (!fields.length) return null;
-  const remaining = fields.filter(f => !filled(f.value)).length;
+  const errors = termErrors(blocks);
+  const leftIn = (block: TextBlock, i: number) => block.fields.filter((f, j) =>
+    !filled(f.value) || errors["term-" + i + "-" + j]).length;
+  const remaining = blocks.reduce((count, b, i) => count + leftIn(b, i), 0);
 
   function update(index: number, position: number, value: string) {
     onChange(blocks.map((block, i) => i !== index ? block : {
@@ -52,10 +55,12 @@ export function TermFields({ blocks, active, onActive, onChange }: Props) {
       {blocks.map((block, i) => {
         if (!block.fields.length) return null;
         const { template, fields } = block;
-        const left = fields.filter(f => !filled(f.value)).length;
+        const left = leftIn(block, i);
         return <AccordionItem key={i} value={String(i)} className="last:border-0">
           <AccordionTrigger className="min-w-0 gap-2 text-left text-sm">
-            <span className="flex-1">{template?.term.title ?? "Avtalstext, stycke " + (i + 1)}</span>
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{template?.term.title ??
+              (block.source.includes("\n") && !block.source.split("\n")[0].includes("[[")
+                ? block.source.split("\n")[0].slice(0, 80) : "Avtalstext, stycke " + (i + 1))}</span>
             <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
               {!left && <CheckCircle2 className="size-4" />}{fields.length - left} av {fields.length} ifyllda
             </span>
@@ -64,7 +69,7 @@ export function TermFields({ blocks, active, onActive, onChange }: Props) {
             <FieldGroup className="grid min-w-0 gap-3 sm:grid-cols-2">
               {fields.map((field, j) => {
                 const id = "term-" + i + "-" + j;
-                const invalid = !!field.value.trim() && !filled(field.value);
+                const invalid = !!errors[id];
                 return <Field key={id} className="min-w-0 justify-end gap-1.5" data-invalid={invalid}>
                   <FieldLabel htmlFor={id} className="[overflow-wrap:anywhere]">{field.label}</FieldLabel>
                   <Textarea id={id} rows={2} autoComplete="off" maxLength={40000}
@@ -72,7 +77,7 @@ export function TermFields({ blocks, active, onActive, onChange }: Props) {
                     aria-describedby={invalid ? id + "-error" : "term-hint"}
                     placeholder={template?.language === "en" ? "Skriv på engelska" : "Fyll i här"}
                     onChange={event => update(i, j, event.target.value.replace(/\n+/g, " "))} />
-                  {invalid && <FieldError id={id + "-error"}>Skriv uppgiften utan dubbla hakparenteser.</FieldError>}
+                  {invalid && <FieldError id={id + "-error"}>{errors[id]}</FieldError>}
                 </Field>;
               })}
             </FieldGroup>

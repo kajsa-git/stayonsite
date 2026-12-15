@@ -83,6 +83,7 @@ async function reserveCode(token: string, automatic: boolean) {
     const wait = retryAfter(link, issued);
     // Reopening a link must not extend a code's lifetime or reset failed attempts.
     if (automatic && hasActiveCode(link, issued)) return { retryAfter: wait };
+    if (wait > 0 && automatic) return { cooldown: wait };
     if (wait > 0) break;
     const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
     const hash = codeHash(link.linkHash, issued, code);
@@ -102,6 +103,15 @@ async function reserveCode(token: string, automatic: boolean) {
 async function requestCode(token: string, automatic = false) {
   requireMailer();
   const result = await reserveCode(token, automatic);
+  if ("cooldown" in result) {
+    // No code can be used. The same wait applies to the invitation and final link.
+    const response = json({
+      error: "Vänta tills du kan begära en ny engångskod.", errorEn: "Wait before requesting a new one-time code.",
+      needsNewCode: true, retryAfter: result.cooldown,
+    }, 429);
+    response.headers.set("Retry-After", String(result.cooldown));
+    return response;
+  }
   if ("retryAfter" in result) return json({ ok: true, reused: true, retryAfter: result.retryAfter });
   const { signer, language, issued, hash, code } = result;
   try {
@@ -136,16 +146,19 @@ async function verify(token: string, code: string) {
       verifiedAt: now(), viewedAt: null,
     }).where(where).returning({ id: access.signerId });
     if (!claimed) throw wrongCode();
-    return { verified: view(doc, signer, session, row.signedHash), content: doc.content };
+    return { verified: view(doc, signer, session, row.signedHash), content: doc.content, format: doc.format };
   });
   if (!result) throw wrongCode();
-  const { verified, content } = result;
+  const { verified, content, format } = result;
   // Only serve a reading version that reproduces the exact bytes offered for
   // signature. Older templates or a changed renderer fall back to the PDF.
   if (content && !verified.completed) {
     try {
-      const pdf = await textPdf(verified.title, content, verified.language);
-      if (digest(pdf) === verified.sha256) verified.readingText = content;
+      const pdf = await textPdf(verified.title, content, verified.language, format);
+      if (digest(pdf) === verified.sha256) {
+        verified.readingText = content;
+        if (format !== undefined) verified.format = format;
+      }
     } catch { /* The immutable PDF remains available after its own integrity check. */ }
   }
   return json(verified);

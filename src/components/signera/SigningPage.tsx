@@ -23,7 +23,7 @@ function VerifyEmail({ token, lang, expired, onVerified }: {
 }) {
   const ui = copy[lang];
   const text = verificationCopy[lang];
-  const [delivery, setDelivery] = useState<"expired" | "existing" | "sending" | "sent" | "reused" | "failed" | "invalid">(
+  const [delivery, setDelivery] = useState<"expired" | "existing" | "sending" | "sent" | "reused" | "waiting" | "failed" | "invalid">(
     expired ? "expired" : "sending",
   );
   const requested = useRef(false);
@@ -47,6 +47,12 @@ function VerifyEmail({ token, lang, expired, onVerified }: {
       setSeconds(wait);
       setDelivery(reused ? "reused" : "sent");
     } catch (e) {
+      if (automatic && e instanceof SigningError && e.retryAfter !== undefined) {
+        resendAt.current = Date.now() + e.retryAfter * 1000;
+        setSeconds(e.retryAfter);
+        setDelivery("waiting");
+        return;
+      }
       setDelivery(e instanceof SigningError && e.status === 410 ? "invalid" : "failed");
       setError(message(lang, e));
     }
@@ -107,6 +113,23 @@ function VerifyEmail({ token, lang, expired, onVerified }: {
     } finally {
       setVerifying(false);
     }
+  }
+
+  if (delivery === "waiting") {
+    const countdown = seconds > 60 ? Math.floor(seconds / 60) + " min " + seconds % 60 + " s" : seconds + " s";
+    return (
+      <Card className="mx-auto max-w-md">
+        <CardHeader>
+          <h1 className="text-2xl">{ui.verify}</h1>
+          <CardDescription role="status">{coolingDown ? ui.codeWait : ui.codeReady}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button type="button" className="w-full" size="lg" disabled={coolingDown} onClick={resend}>
+            <Mail aria-hidden />{ui.resend}{coolingDown && " (" + countdown + ")"}
+          </Button>
+        </CardContent>
+      </Card>
+    );
   }
 
   if (delivery === "invalid") return (
