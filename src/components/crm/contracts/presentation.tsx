@@ -1,8 +1,9 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import type { Contract, ContractState } from "@/lib/crm/contracts/types";
-import { CheckCircle2, CircleDashed, Clock3, CircleX, Ban, FilePenLine, TriangleAlert } from "lucide-react";
+import { t } from "@/data/crm-translations";
+import type { Contract, ContractState, Signer } from "@/lib/crm/contracts/types";
+import { CheckCircle2, CircleDashed, Clock3, CircleX, Ban, Eye, EyeOff, FilePenLine, TriangleAlert } from "lucide-react";
 
 const statuses = {
   draft: { text: "Utkast", icon: FilePenLine },
@@ -25,6 +26,21 @@ export function dateTime(iso: string) {
 
 export function signatureCount({ signers }: Contract) {
   return signers.filter(s => s.signedAt).length + " av " + signers.length + " har signerat";
+}
+
+export function OpeningStatus({ signers }: { signers: Signer[] }) {
+  const count = signers.filter(s => s.firstOpenedAt || s.openedAt || s.signedAt).length;
+  const Icon = count ? Eye : EyeOff;
+  const at = signers[0]?.firstOpenedAt ?? signers[0]?.openedAt;
+  const label = signers.length > 1
+    ? t("crm.contract.openCount").replace("{count}", String(count)).replace("{total}", String(signers.length))
+    : count ? t("crm.contract.opened") : t("crm.contract.noOpening");
+  return (
+    <span className={count ? "inline-flex items-center gap-1.5 text-xs font-medium text-primary" : "inline-flex items-center gap-1.5 text-xs text-muted-foreground"}>
+      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+      <span>{label}{signers.length === 1 && at && <> <time dateTime={at}>{dateTime(at)}</time></>}</span>
+    </span>
+  );
 }
 
 export function Status({ contract }: { contract: Contract }) {

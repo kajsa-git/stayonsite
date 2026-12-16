@@ -453,6 +453,25 @@ describe("Avtal i CRM", () => {
     expect((await post({ action: "request", token: finalToken })).status).toBe(410);
     expect((await post({ action: "request", token: first })).status).toBe(410);
   });
+  it("keeps the first opening across reminders while tracking the current link separately", async () => {
+    const doc = await sent();
+    const id = doc.signers[0].id;
+    expect((await file(await verify(token(0)))).status).toBe(200);
+    const opened = await latest();
+    const firstOpenedAt = opened.signers[0].openedAt;
+    expect(firstOpenedAt).toEqual(expect.any(String));
+    expect((await change(opened, "remind", id)).status).toBe(200);
+    expect((await latest()).signers[0]).toMatchObject({ firstOpenedAt, openedAt: null });
+
+    const fresh = await verify(token(-1));
+    expect((await sign(fresh)).status).toBe(409);
+    expect((await file(fresh)).status).toBe(200);
+    const reopened = await latest();
+    expect(reopened.signers[0]).toMatchObject({ firstOpenedAt, openedAt: expect.any(String) });
+    expect(reopened.events.filter(e => e.description.includes("öppnade avtalet"))).toHaveLength(2);
+    expect((await change(reopened, "remind", id)).status).toBe(200);
+    expect((await latest()).signers[0]).toMatchObject({ firstOpenedAt, openedAt: null });
+  });
   it("limits retry to the affected party, invalidates the old session and closes all links on withdrawal", async () => {
     state.send.mockResolvedValueOnce({ error: "unavailable" });
     const doc = await sent();

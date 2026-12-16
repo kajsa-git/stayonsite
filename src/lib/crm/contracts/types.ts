@@ -9,6 +9,8 @@ export type Signer = Person & {
   id: string;
   sentAt: string | null;
   openedAt: string | null;
+  /** First known opening preserved when a reminder replaces the current link. */
+  firstOpenedAt?: string | null;
   signedAt: string | null;
   failed: boolean;
 };

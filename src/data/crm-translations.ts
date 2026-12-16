@@ -1,6 +1,10 @@
 // CRM uses the Swedish strings outside the public site language provider.
 export const crmTranslations = {
   sv: {
+    "crm.contract.opened": "Öppnat",
+    "crm.contract.noOpening": "Ingen öppning registrerad",
+    "crm.contract.openCount": "{count} av {total} har öppnat",
+    "crm.contract.openInfo": "Öppnat visas när mottagaren har verifierat sin mejlkod och hämtat avtalet. Tiderna visas i svensk tid.",
     "crm.lease.party": "Avtalspart",
     "crm.lease.identity": "Person- eller organisationsnummer",
     "crm.lease.identityError": "Ange ett personnummer eller organisationsnummer.",
@@ -167,6 +171,10 @@ export const crmTranslations = {
     "crm.day.historyOwner": "Uthyrarens historik kan gälla andra bostäder",
   },
   en: {
+    "crm.contract.opened": "Opened",
+    "crm.contract.noOpening": "No opening recorded",
+    "crm.contract.openCount": "{count} of {total} have opened the agreement",
+    "crm.contract.openInfo": "Opened means the recipient verified their email code and retrieved the agreement. Times are shown in Swedish local time.",
     "crm.lease.party": "Contracting party",
     "crm.lease.identity": "Personal identity or company registration number",
     "crm.lease.identityError": "Enter a personal identity or company registration number.",
@@ -333,6 +341,10 @@ export const crmTranslations = {
     "crm.day.historyOwner": "Landlord history can cover other homes",
   },
   pl: {
+    "crm.contract.opened": "Otwarto",
+    "crm.contract.noOpening": "Nie odnotowano otwarcia",
+    "crm.contract.openCount": "Otwarcia umowy: {count} z {total}",
+    "crm.contract.openInfo": "Otwarcie jest rejestrowane po potwierdzeniu kodu z wiadomości e-mail i pobraniu umowy. Godziny podano według czasu szwedzkiego.",
     "crm.lease.party": "Strona umowy",
     "crm.lease.identity": "Numer identyfikacyjny osoby lub numer rejestracyjny firmy",
     "crm.lease.identityError": "Wpisz numer identyfikacyjny osoby lub numer rejestracyjny firmy.",

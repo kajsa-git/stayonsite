@@ -165,6 +165,7 @@ export async function changeContract(creatorId: string, input: unknown) {
       await tx.insert(access).values({ signerId: signer.id, contractId: doc.id, linkHash: digest(token) });
       signer.failed = true;
       signer.sentAt = null;
+      if (reminder && signer.openedAt) signer.firstOpenedAt ??= signer.openedAt;
       signer.openedAt = null;
       jobs.push({ signer, token });
     }

@@ -7,10 +7,11 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/data/crm-translations";
 import { unfilledSections, type Contract, type Signer } from "@/lib/crm/contracts/types";
 import { crmFetch } from "@/lib/crm/fetcher";
 import { ActionDialog, type Action } from "./ActionDialog";
-import { dateTime, endpoint, signatureCount, Status } from "./presentation";
+import { dateTime, endpoint, OpeningStatus, signatureCount, Status } from "./presentation";
 
 type Props = {
   contract: Contract;
@@ -23,7 +24,6 @@ type Props = {
 function signerStatus(person: Signer) {
   if (person.signedAt) return "Signerat " + dateTime(person.signedAt);
   if (person.failed) return "Utskicket kunde inte bekräftas";
-  if (person.openedAt && (!person.sentAt || person.openedAt > person.sentAt)) return "Öppnat " + dateTime(person.openedAt);
   if (person.sentAt) return "Skickat " + dateTime(person.sentAt);
   return "Ej skickat";
 }
@@ -60,6 +60,7 @@ export function ContractDetail({ contract, onEdit, onCopy, onChange, refresh }: 
               <CardDescription>
                 {contract.language === "sv" ? "Svenska" : "Engelska"} · Personlig länk och engångskod via mejl
                 {draft && " · " + contract.days + (contract.days === 1 ? " dag" : " dagar")}
+                {!draft && <span className="mt-1 block">{t("crm.contract.openInfo")}</span>}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -73,6 +74,7 @@ export function ContractDetail({ contract, onEdit, onCopy, onChange, refresh }: 
                       </p>
                       <p className="break-all">{s.email}</p>
                       {!draft && <p className={s.failed && !s.signedAt ? "text-destructive" : "text-muted-foreground"}>{signerStatus(s)}</p>}
+                        {!draft && <OpeningStatus signers={[s]} />}
                     </div>
                     {pending && !s.signedAt && (
                       <Button size="sm" variant="outline" aria-label={(s.failed ? "Försök igen för " : "Påminn ") + s.name}

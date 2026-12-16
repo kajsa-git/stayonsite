@@ -34,6 +34,50 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+it("visar öppningar direkt i listan utan att ersätta signeringsstatus eller varningar", async () => {
+  const sent = { ...first, sentAt: draft.createdAt };
+  const opened = { ...sent, openedAt: "2026-12-01T10:42:00Z" };
+  const pending = { ...draft, status: "pending" };
+  const contracts = [
+    draft,
+    { ...pending, id: "b", title: "Skickat avtal", signers: [sent] },
+    { ...pending, id: "c", title: "Lästest", signers: [opened] },
+    { ...pending, id: "d", title: "Flera parter", signers: [{ ...opened, signedAt: draft.createdAt }, second] },
+    { ...pending, id: "e", title: "Påminnelse", signers: [{ ...first, failed: true, firstOpenedAt: opened.openedAt }] },
+    { ...pending, id: "f", title: "Äldre", status: "expired", signers: [opened] },
+  ];
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ contracts })));
+  render(<SWRConfig value={{ provider: () => new Map() }}><ContractsView /></SWRConfig>);
+  await screen.findByText("Skickat avtal");
+  const row = (title: string) => within(screen.getByText(title).closest("a")!);
+  expect(row(draft.title).queryByText(/öppn/i)).toBeNull();
+  expect(row("Skickat avtal").getByText("Ingen öppning registrerad")).toBeInTheDocument();
+  expect(row("Lästest").getByText("Öppnat")).toHaveTextContent("11:42");
+  expect(row("Lästest").getByText("Väntar på signering")).toBeInTheDocument();
+  expect(row("Flera parter").getByText("1 av 2 har öppnat")).toBeInTheDocument();
+  expect(row("Flera parter").getByText("1 av 2 har signerat")).toBeInTheDocument();
+  expect(row("Påminnelse").getByText("Kontrollera utskick")).toBeInTheDocument();
+  expect(row("Påminnelse").getByText("Öppnat")).toHaveTextContent("11:42");
+  expect(row("Äldre").getByText("Öppnat")).toHaveTextContent("11:42");
+});
+
+it("visar första öppning i svensk tid per person även efter påminnelse och signering", () => {
+  vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+  const firstOpenedAt = "2026-06-02T11:24:00.000Z";
+  const signers = [
+    { ...first, firstOpenedAt, openedAt: "2026-06-02T12:15:00Z", signedAt: "2026-06-02T12:21:00Z" },
+    { ...second, sentAt: draft.createdAt },
+  ];
+  render(<ContractDetail contract={{ ...draft, status: "pending", signers }} onChange={vi.fn()}
+    onCopy={vi.fn()} onEdit={vi.fn()} refresh={vi.fn()} />);
+  const anna = within(screen.getByText(first.email).closest("li")!);
+  expect(anna.getByText("Öppnat")).toHaveTextContent("13:24");
+  expect(anna.getByText(/Signerat/)).toHaveTextContent("14:21");
+  const kim = within(screen.getByText(second.email).closest("li")!);
+  expect(kim.getByText("Ingen öppning registrerad")).toBeInTheDocument();
+  expect(kim.getByText(/Skickat/)).toBeInTheDocument();
+});
+
 it("visar bara signerade avtal i sökurvalet och väntar på att användaren väljer mapp", async () => {
   const completed = { ...draft, status: "completed", completedAt: draft.createdAt, id: "c".repeat(21), title: "Linden" };
   const other = { ...completed, id: "b".repeat(21), title: "Björken" };

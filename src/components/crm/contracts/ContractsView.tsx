@@ -22,7 +22,7 @@ import { crmErrorMessage, crmFetchJson, swrFetcher } from "@/lib/crm/fetcher";
 import { ContractDetail } from "./ContractDetail";
 import { BackupDialog } from "./BackupDialog";
 import { DraftDialog } from "./DraftDialog";
-import { contractUrl, dateTime, endpoint, signatureCount, Status, workspace } from "./presentation";
+import { contractUrl, dateTime, endpoint, OpeningStatus, signatureCount, Status, workspace } from "./presentation";
 
 const filters: { title: string; states: ContractState[] }[] = [
   { title: "Alla", states: [] },
@@ -203,6 +203,7 @@ export function ContractsView({ id, prefill }: Props) {
                     </div>
                     <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-start">
                       <Status contract={c} />
+                      {c.status !== "draft" && c.status !== "completed" && <OpeningStatus signers={c.signers} />}
                       {c.status === "pending" && <span className="text-xs text-muted-foreground">{signatureCount(c)}</span>}
                     </div>
                     <ChevronRight className="col-start-2 row-start-1 row-end-3 size-5 text-muted-foreground sm:col-start-3 sm:row-end-2" />
