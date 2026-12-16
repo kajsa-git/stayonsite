@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { t } from "@/data/crm-translations";
+import { DraftConfirmation, type Confirmation } from "./DraftConfirmation";
 import { CheckCircle2, CircleDashed, Trash2 } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -17,6 +20,7 @@ type Props = {
 };
 
 export function TermFields({ blocks, active, onActive, onChange }: Props) {
+  const [confirmation, setConfirmation] = useState<Confirmation>();
   const fields = blocks.flatMap(b => b.fields);
   if (!fields.length) return null;
   const errors = termErrors(blocks);
@@ -31,7 +35,6 @@ export function TermFields({ blocks, active, onActive, onChange }: Props) {
   }
 
   function remove(index: number) {
-    if (!window.confirm("Ta bort hela villkoret och de uppgifter du fyllt i från avtalstexten?")) return;
     const updated = blocks.filter((_, i) => i !== index);
     onActive(String(updated.findIndex(b => b.fields.some(f => !filled(f.value)))));
     onChange(updated);
@@ -42,7 +45,7 @@ export function TermFields({ blocks, active, onActive, onChange }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-1">
         <h3 className="text-base font-semibold">Uppgifter i avtalet</h3>
         <span role="status" className="flex items-center gap-1.5 text-sm font-medium">
-          {remaining ? <><CircleDashed className="size-4" />{remaining} kvar före utskick</>
+          {remaining ? <><CircleDashed className="size-4" />{remaining === 1 ? t("crm.draft.oneEmpty") : t("crm.draft.manyEmpty").replace("{count}", String(remaining))}</>
             : <><CheckCircle2 className="size-4" />Alla fält ifyllda</>}
         </span>
       </div>
@@ -86,10 +89,14 @@ export function TermFields({ blocks, active, onActive, onChange }: Props) {
               <ClausePreview block={block} />
             </div>
             {template?.text === block.source && <Button type="button" className="mt-2" variant="outline" size="sm"
-              onClick={() => remove(i)}><Trash2 data-icon="inline-start" />Ta bort villkoret</Button>}
+              onClick={() => setConfirmation({
+                title: t("crm.draft.remove"), description: t("crm.draft.removeInfo"),
+                action: t("crm.draft.removeAction"), onConfirm: () => remove(i),
+              })}><Trash2 data-icon="inline-start" />Ta bort villkoret</Button>}
           </AccordionContent>
         </AccordionItem>;
       })}
     </Accordion>
+    <DraftConfirmation value={confirmation} onClose={() => setConfirmation(undefined)} />
   </section>;
 }

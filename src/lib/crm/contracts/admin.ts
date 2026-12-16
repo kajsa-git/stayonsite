@@ -8,7 +8,8 @@ import { origin, requireMailer, sendMail } from "./mail";
 import { validatePdf } from "./pdf";
 import { textPdf } from "./text-pdf";
 import { ContractError } from "./response";
-import { access, contracts, files } from "./schema";
+import { access, contracts, files, links } from "./schema";
+import { isReminderDue } from "./reminder-policy";
 import { conflict, current, day, digest, loadPdf, now, owned, record, save, storePdf, type Row } from "./store";
 import { hasUnfilledFields, maxBytes, maxSigners, type Contract, type FormatSpan, type Signer } from "./types";
 
@@ -32,7 +33,8 @@ const draft = z.object({
 const id = z.string().min(1).max(64);
 const revision = z.number().int().positive();
 const command = z.object({
-  id, revision, action: z.enum(["send", "remind", "revoke", "discard"]), signerId: id.optional(),
+  id, revision, action: z.enum(["send", "remind", "revoke", "discard", "renew", "copy_link", "open_self"]),
+  signerId: id.optional(), autoRemind: z.boolean().optional(),
 }).strict();
 
 export async function saveDraft(request: Request, creatorId: string, creatorEmail: string) {
@@ -123,16 +125,53 @@ export async function saveDraft(request: Request, creatorId: string, creatorEmai
   });
 }
 
-// Commit the exact reviewed version and invalidate stale links before calling
-// the mail service. If delivery is interrupted, each affected signer can be
-// retried individually. A retry never reopens a completed or withdrawn contract.
 export async function changeContract(creatorId: string, input: unknown) {
-  const cmd = command.parse(input);
+  return applyCommand(creatorId, command.parse(input), false);
+}
+
+// Only the scheduled job may load the latest version without an interactive
+// review. Re-check eligibility inside the transaction that claims this signer.
+export async function remindAutomatically(creatorId: string, contract: Contract, signerId: string): Promise<void> {
+  const result = await applyCommand(creatorId, { action: "remind", id: contract.id, revision: contract.revision, signerId }, true);
+  if (result.warning) throw new Error("Automatic reminder delivery not confirmed");
+}
+
+function signingUrl(doc: Contract, token: string) {
+  return `${origin}/signera?lang=${doc.language}#${token}`;
+}
+
+async function applyCommand(creatorId: string, cmd: z.infer<typeof command>, automatic: boolean) {
   const reminder = cmd.action === "remind";
+  const self = cmd.action === "open_self";
+  const copyLink = cmd.action === "copy_link" || self;
+  if ((reminder || copyLink) !== !!cmd.signerId || (cmd.action !== "send" && cmd.autoRemind !== undefined)) throw conflict();
+  let urlForCopy: string | undefined;
   const jobs: { signer: Signer; token: string }[] = [];
   const contract = await db.transaction(async tx => {
-    const row = await owned(tx, creatorId, cmd.id, cmd.revision);
+    const row = await owned(tx, creatorId, cmd.id, automatic ? undefined : cmd.revision);
     const doc = row.document;
+    if (cmd.action === "renew") {
+      if (doc.status !== "expired" && doc.status !== "revoked") throw conflict();
+      const bytes = await loadPdf(tx, row, "original");
+      const createdAt = now();
+      // Copy the exact original, never a signed PDF, credentials or audit data.
+      const next: Contract = {
+        id: nanoid(), title: doc.title, filename: doc.filename, sha256: doc.sha256,
+        content: doc.content, format: doc.format, party: doc.party, language: doc.language,
+        days: doc.days, message: doc.message, subject: doc.subject, body: doc.body,
+        createdAt, revision: 1, status: "draft", expiresAt: null, completedAt: null, events: [],
+        signers: doc.signers.map(({ name, email }) => ({
+          name, email, id: nanoid(), failed: false, openedAt: null, signedAt: null, sentAt: null,
+        })),
+      };
+      record(next, "Nytt utkast med samma original och mottagare");
+      await tx.insert(contracts).values({ id: next.id, creatorId, creatorEmail: row.creatorEmail,
+        createdAt, document: next, revision: 1 });
+      await storePdf(tx, next.id, "original", bytes);
+      record(doc, "Kopierat till ett nytt utkast för granskning");
+      await save(tx, row);
+      return next;
+    }
     if (cmd.action === "discard") {
       if (doc.status !== "draft") throw conflict();
       await tx.delete(files).where(eq(files.contractId, row.id));
@@ -148,58 +187,75 @@ export async function changeContract(creatorId: string, input: unknown) {
       record(doc, "Signeringen återkallad. Alla länkar är spärrade.");
       return save(tx, row);
     }
-    if (doc.status !== (reminder ? "pending" : "draft")) throw conflict();
-    if (hasUnfilledFields(doc)) throw new ContractError(409, "Fyll i alla markerade fält i utkastet först.");
-    const targets = reminder ? doc.signers.filter(s => s.id === cmd.signerId && !s.signedAt) : doc.signers;
-    if (!targets.length || (!reminder && cmd.signerId)) throw conflict();
+    const existing = reminder || copyLink;
+    if (doc.status !== (existing ? "pending" : "draft")) throw conflict();
+    if (hasUnfilledFields(doc)) throw new ContractError(409, "Fyll i eller ta bort tomma fält i utkastet först.");
+    const targets = existing ? doc.signers.filter(s => s.id === cmd.signerId && !s.signedAt) : doc.signers;
+    if (!targets.length) throw conflict();
+    if (self && row.creatorEmail.toLowerCase() !== targets[0].email.toLowerCase()) throw conflict();
+    if (automatic && !isReminderDue(doc, targets[0])) return doc;
     requireMailer();
-    if (!reminder) {
+    if (!existing) {
       await loadPdf(tx, row, "original");
+      doc.autoRemind = cmd.autoRemind === true;
       doc.expiresAt = new Date(Date.now() + doc.days * day).toISOString();
       doc.status = "pending";
       record(doc, "Avtal och mottagare låsta för signering");
     }
     for (const signer of targets) {
       const token = randomBytes(32).toString("base64url");
-      if (reminder) await tx.delete(access).where(eq(access.signerId, signer.id));
-      await tx.insert(access).values({ signerId: signer.id, contractId: doc.id, linkHash: digest(token) });
+      if (existing) {
+        const [parent] = await tx.select({ id: access.signerId }).from(access)
+          .where(and(eq(access.signerId, signer.id), eq(access.contractId, doc.id)));
+        if (!parent) throw conflict();
+        await tx.insert(links).values({ signerId: signer.id, linkHash: digest(token) });
+        if (copyLink) {
+          urlForCopy = signingUrl(doc, token);
+          record(doc, (self ? "Egen signeringslänk skapad för " : "Personlig SMS-länk skapad för ") + signer.name);
+          continue;
+        }
+      } else {
+        await tx.insert(access).values({ signerId: signer.id, contractId: doc.id, linkHash: digest(token) });
+      }
+      if (automatic) signer.autoRemindedAt = now();
+      // Suppress retries of superseded deliveries without invalidating the
+      // recipient's prior invitation, code, session or opening history.
+      signer.inviteRevision = row.revision + 1;
       signer.failed = true;
       signer.sentAt = null;
-      if (reminder && signer.openedAt) signer.firstOpenedAt ??= signer.openedAt;
-      signer.openedAt = null;
       jobs.push({ signer, token });
     }
     return save(tx, row);
   });
-  if (!contract || !jobs.length) return { contract };
+  if (!contract || !jobs.length) return { contract, signingUrl: urlForCopy };
   const deliveries = await Promise.all(jobs.map(async ({ signer, token }) => {
-    const url = `${origin}/signera?lang=${contract.language}#${token}`;
+    const url = signingUrl(contract, token);
     const mail = invitation(contract, signer, url, reminder);
     try {
       await sendMail(signer.email, mail, `invite-${signer.id}-${contract.revision}`, async () => {
         const [live] = await db.select({ doc: contracts.document }).from(contracts)
           .innerJoin(access, eq(contracts.id, access.contractId))
-          .where(and(eq(contracts.id, contract.id), eq(access.signerId, signer.id), eq(access.linkHash, digest(token))));
+          .where(and(eq(contracts.id, contract.id), eq(access.signerId, signer.id)));
         if (!live || current(live.doc).status !== "pending" ||
-            !live.doc.signers.some(s => s.id === signer.id && !s.signedAt)) throw conflict();
+            !live.doc.signers.some(s => s.id === signer.id && !s.signedAt && s.inviteRevision === contract.revision)) throw conflict();
       });
-      return { signer, token, sent: true };
+      return { signer, sent: true };
     } catch {
-      return { signer, token, sent: false };
+      return { signer, sent: false };
     }
   }));
   const updated = await db.transaction(async tx => {
     const row: Row = await owned(tx, creatorId, cmd.id);
     if (row.document.status !== "pending") throw conflict();
     let applied = false;
-    for (const { signer, token, sent } of deliveries) {
-      const [link] = await tx.select({ hash: access.linkHash }).from(access).where(eq(access.signerId, signer.id));
+    for (const { signer, sent } of deliveries) {
       const target = row.document.signers.find(s => s.id === signer.id);
-      if (link?.hash !== digest(token) || !target || target.signedAt) continue;
+      if (!target || target.signedAt || target.inviteRevision !== contract.revision) continue;
       applied = true;
       target.failed = !sent;
       if (sent) target.sentAt = now();
-      record(row.document, (sent ? reminder ? "Ny länk skickad till " : "Inbjudan skickad till " : "Utskick ej bekräftat till ") + target.email);
+      const label = automatic ? "Automatisk påminnelse" : reminder ? "Påminnelse" : "Inbjudan";
+      record(row.document, label + (sent ? " skickad till " : " kunde inte bekräftas till ") + target.email);
     }
     if (!applied) throw conflict();
     return save(tx, row);

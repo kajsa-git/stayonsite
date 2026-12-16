@@ -2,18 +2,27 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
-import { ArrowRight, CircleCheck, LoaderCircle, LockKeyhole, Mail, MailCheck, Unlink } from "lucide-react";
+import { ArrowRight, CircleCheck, Clock, LoaderCircle, LockKeyhole, Mail, MailCheck, Phone, Unlink, type LucideIcon } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Skeleton } from "@/components/ui/skeleton";
+import { COMPANY_FACTS } from "@/data/constants";
 import type { Language, SigningView } from "@/lib/crm/contracts/types";
-import { copy } from "./copy";
+import { copy, signingEmail } from "./copy";
 import { message, post, SigningError } from "./request";
 import { verificationCopy } from "./verification-copy";
 import { DocumentReview } from "./DocumentReview";
+
+function StepIcon({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-secondary text-primary" aria-hidden>
+      <Icon />
+    </div>
+  );
+}
 
 function VerifyEmail({ token, lang, expired, onVerified }: {
   token: string;
@@ -120,6 +129,7 @@ function VerifyEmail({ token, lang, expired, onVerified }: {
     return (
       <Card className="mx-auto max-w-md">
         <CardHeader>
+          <StepIcon icon={Clock} />
           <h1 className="text-2xl">{ui.verify}</h1>
           <CardDescription role="status">{coolingDown ? ui.codeWait : ui.codeReady}</CardDescription>
         </CardHeader>
@@ -135,7 +145,7 @@ function VerifyEmail({ token, lang, expired, onVerified }: {
   if (delivery === "invalid") return (
     <Card className="mx-auto max-w-md" role="alert">
       <CardHeader>
-        <Unlink aria-hidden />
+        <StepIcon icon={Unlink} />
         <h1 className="text-2xl">{text.invalid}</h1>
         <CardDescription>{text.newLink}</CardDescription>
       </CardHeader>
@@ -145,9 +155,7 @@ function VerifyEmail({ token, lang, expired, onVerified }: {
   return (
     <Card className="mx-auto max-w-md">
       <CardHeader>
-        <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-secondary text-primary" aria-hidden>
-          {entering ? <MailCheck /> : <LockKeyhole />}
-        </div>
+        <StepIcon icon={entering ? MailCheck : LockKeyhole} />
         <h1 className="text-2xl">{entering ? ui.enter : ui.verify}</h1>
         <CardDescription role="status">{delivery === "expired" ? ui.session : text[delivery]}</CardDescription>
       </CardHeader>
@@ -196,8 +204,8 @@ function VerifyEmail({ token, lang, expired, onVerified }: {
 function SigningFlow({ token, language }: { token: string; language: Language }) {
   const [view, setView] = useState<SigningView | null>(null);
   const [expired, setExpired] = useState(false);
-  const [declined, setDeclined] = useState(false);
-  const lang = view?.language ?? language;
+  const [declined, setDeclined] = useState<Language>();
+  const lang = view?.language ?? declined ?? language;
   const ui = copy[lang];
 
   useEffect(() => {
@@ -233,19 +241,30 @@ function SigningFlow({ token, language }: { token: string; language: Language })
       {!/^[A-Za-z0-9_-]{43}$/.test(token) || declined ? (
         <Card className="mx-auto max-w-md" role="status">
           <CardHeader>
-            {declined ? <CircleCheck aria-hidden /> : <Unlink aria-hidden />}
+            <StepIcon icon={declined ? CircleCheck : Unlink} />
             <h1 className="text-2xl">{declined ? ui.declined : ui.invalid}</h1>
             <CardDescription>{declined ? ui.declinedInfo : ui.invalidHelp}</CardDescription>
           </CardHeader>
         </Card>
       ) : view ? (
-        <DocumentReview view={view} onSigned={setView} onDeclined={() => { setView(null); setDeclined(true); }} />
+        <DocumentReview view={view} onSigned={next => setView(current => current?.session === view.session ? next : current)}
+          onDeclined={() => { setView(null); setDeclined(lang); }} />
       ) : (
         <div className="sm:pt-[6vh]">
           <VerifyEmail token={token} lang={lang} expired={expired} onVerified={setView} />
         </div>
       )}
-      <footer className="text-center text-sm text-muted-foreground">{ui.help}</footer>
+      <footer className="flex flex-col items-center gap-2 text-center text-sm text-muted-foreground">
+        <p>{ui.help}</p>
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+          <a className="flex items-center gap-1.5 underline underline-offset-2" href={COMPANY_FACTS.phoneHref}>
+            <Phone className="size-4" aria-hidden />{COMPANY_FACTS.phoneDisplay}
+          </a>
+          <a className="flex items-center gap-1.5 underline underline-offset-2" href={"mailto:" + signingEmail}>
+            <Mail className="size-4" aria-hidden />{signingEmail}
+          </a>
+        </div>
+      </footer>
     </main>
   );
 }

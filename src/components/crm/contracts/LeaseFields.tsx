@@ -115,7 +115,8 @@ function prefilledKeys(lease: Lease) {
   return leaseKeys(lease).filter(k => !["name", "identity", "hasDeposit", "deposit"].includes(k) && !!lease.answers[k]);
 }
 
-export function LeaseFields({ lease, options, onChange, onChoose, selecting, onManual, manual = [], markers = 0 }: {
+export function LeaseFields({ lease, options, onChange, onChoose, selecting, onManual, manual = [], markers = 0, showFields = true }: {
+  showFields?: boolean;
   markers?: number;
   manual?: LeaseKey[];
   selecting: boolean;
@@ -123,32 +124,30 @@ export function LeaseFields({ lease, options, onChange, onChoose, selecting, onM
   lease: Lease;
   options: PrefillOption[];
   onChange: (next: Lease) => void;
-  onChoose: (next: Lease, homeOnly: boolean) => boolean;
+  onChoose: (next: Lease, homeOnly: boolean) => void;
 }) {
   const { party, answers, source } = lease;
   const landlord = party === "landlord";
   const [search, setSearch] = useState<"person" | "home" | null>(source ? null : "person");
-  const [prefilled, setPrefilled] = useState(() => prefilledKeys(lease));
+  const [prefilled] = useState(() => prefilledKeys(lease));
   const details = useRef<HTMLDetailsElement>(null);
   const keys = leaseKeys(lease).filter(k => !manual.includes(k));
   const missing = keys.filter(k => !answers[k]?.trim());
   const included = keys.filter(k => prefilled.includes(k));
   const errors = leaseErrors(lease, manual);
   const invalid = Object.keys(errors).length;
-  const remaining = Math.max(missing.length, markers) + invalid;
+  const remaining = Math.max(missing.length, markers);
   const needsReview = included.some(key => errors[key] || missing.includes(key));
   const period = answers.start && !errors.start && !errors.end ? answers.start + (
     answers.duration === "open" ? " – tills vidare" : keys.includes("end") && answers.end ? " – " + answers.end : ""
   ) : "";
   useEffect(() => {
     if (needsReview && details.current) details.current.open = true;
-  }, [needsReview, selecting, source]);
+  }, [needsReview, selecting, source, showFields]);
   const suggested = options.filter(o => !source || (o.planId && o.planId !== source.planId && o.contactId === source.contactId));
   function pick(row: PrefillOption, homeOnly: boolean) {
     const next = homeOnly ? chooseHome(lease, row) : startLease(party, row);
-    if (!onChoose(next, homeOnly)) return;
-    setPrefilled(prefilledKeys(next));
-    setSearch(null);
+    onChoose(next, homeOnly);
   }
   function input(key: LeaseKey): React.ReactNode {
     const items = leaseChoices(key, landlord);
@@ -242,12 +241,13 @@ export function LeaseFields({ lease, options, onChange, onChoose, selecting, onM
         {search === "person" ? "Fyll i själv" : "Sök motpart i CRM"}
       </Button>}
     </div>
-    {!selecting && <>
+    {!selecting && showFields && <>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h3 className="font-semibold">Uppgifter för avtalet</h3>
       <span className="text-sm text-muted-foreground" role="status">
-        {remaining ? remaining + " kvar före utskick" : "Alla avtalsfält ifyllda"}
-        {invalid > 0 && <span className="text-destructive"> · {invalid} att rätta</span>}
+        {remaining === 1 ? t("crm.draft.oneEmpty") : remaining > 1
+          ? t("crm.draft.manyEmpty").replace("{count}", String(remaining)) : invalid === 0 && "Alla avtalsfält ifyllda"}
+        {invalid > 0 && <span className="text-destructive">{remaining > 0 && " · "}{invalid} att rätta</span>}
       </span>
     </div>
     {!!manual.length && <FieldDescription>

@@ -144,6 +144,49 @@ it("visar hämtfel för kontakt utan att skapa något avtal", async () => {
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
+function go(label: "Mottagare" | "Avtal" | "Granska och skicka") {
+  const button = within(screen.getByRole("navigation", { name: "Steg för avtalet" })).getByRole("button", { name: label });
+  fireEvent.click(button);
+  expect(button).toHaveAttribute("aria-current", "step");
+}
+
+it("leder tillbaka till en saknad mottagare och behåller utskicket när utkastet sparas där", async () => {
+  const request = vi.fn().mockResolvedValue(Response.json({ contract: draft }));
+  vi.stubGlobal("fetch", request);
+  const onSaved = vi.fn();
+  render(<DraftDialog copyFrom={{ ...draft, content: "Hyra [[belopp]]" }} onClose={vi.fn()} onSaved={onSaved} />);
+  fireEvent.change(screen.getByLabelText("För- och efternamn 1"), { target: { value: first.name } });
+  go("Granska och skicka");
+  fireEvent.change(screen.getByLabelText(/Dagar att signera/), { target: { value: "9" } });
+  fireEvent.change(screen.getByLabelText(/Personligt meddelande/), { target: { value: "Tack för idag." } });
+  fireEvent.click(screen.getByRole("button", { name: "Spara och granska utskick" }));
+  await waitFor(() => expect(screen.getByLabelText("E-post 1")).toHaveFocus());
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText("E-post 1"), { target: { value: first.email } });
+  fireEvent.click(screen.getByRole("button", { name: "Spara utkast" }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+  expect(onSaved).toHaveBeenCalledWith(draft);
+  expect(request).toHaveBeenCalledOnce();
+  const [, { method, body }] = request.mock.calls[0];
+  expect(method).toBe("POST");
+  expect(body.get("days")).toBe("9");
+  expect(body.get("message")).toBe("Tack för idag.");
+  expect(body.get("content")).toBe("Hyra [[belopp]]");
+});
+
+it("behåller uppgifterna tills användaren bekräftar att utkastet ska stängas", () => {
+  const onClose = vi.fn();
+  render(<DraftDialog onClose={onClose} onSaved={vi.fn()} />);
+  fireEvent.change(screen.getByLabelText("E-post 1"), { target: { value: first.email } });
+  fireEvent.click(screen.getByRole("button", { name: "Avbryt" }));
+  fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Avbryt" }));
+  expect(onClose).not.toHaveBeenCalled();
+  expect(screen.getByLabelText("E-post 1")).toHaveValue(first.email);
+  fireEvent.click(screen.getByRole("button", { name: "Avbryt" }));
+  fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Stäng utan att spara" }));
+  expect(onClose).toHaveBeenCalledOnce();
+});
+
 it("låter ett tomt mottagarfält för avtalsparten vara kvar när jag också ska signera", () => {
   render(<DraftDialog user={first} leaseStart={{ party: "landlord", template: leases.landlord, options: [] }}
     onClose={vi.fn()} onSaved={vi.fn()} />);
@@ -165,6 +208,7 @@ it.each(["landlord", "tenant"] as const)("redigerar %s direkt i dokumentet och s
   expect(screen.getByText("Hyresobjekt", { selector: "dt" }).nextElementSibling).toHaveTextContent(option.address);
   expect(screen.getByText(party === "landlord" ? "Uthyrare" : "Hyresgäst", { selector: "dt" }).nextElementSibling)
     .toHaveTextContent(option.name);
+  go("Avtal");
   expect(screen.getByLabelText("Avtalspart")).toHaveValue(option.name);
   expect(screen.getByLabelText("Person- eller organisationsnummer")).toHaveValue(option.orgNr);
   expect(screen.getByLabelText("Motpartens postadress")).toHaveValue(option.postalAddress);
@@ -199,7 +243,9 @@ it.each(["landlord", "tenant"] as const)("redigerar %s direkt i dokumentet och s
   fireEvent.click(yes);
   expect(screen.getByLabelText("Deposition i SEK")).toHaveValue("");
   change("Deposition i SEK", "5200");
+  go("Mottagare");
   change("E-post 1", "mottagare@example.test");
+  go("Avtal");
   const shown = readDocument(editor.getJSON());
   const keyRows = (element: HTMLElement) => Array.from(element.querySelectorAll("[data-agreement-key]"), row => row.textContent);
   const highlights = keyRows(editor.view.dom);
@@ -213,9 +259,15 @@ it.each(["landlord", "tenant"] as const)("redigerar %s direkt i dokumentet och s
   expect(shown.text).toContain("Månadshyra i SEK • 15000");
   expect(shown.text).toContain("Deposition i SEK • 5200");
   expect(shown.text).toContain("mottagare@example.test");
+  go("Granska och skicka");
+  expect(screen.getByRole("article").textContent).toBe(shown.text);
+  expect(keyRows(screen.getByRole("article"))).toEqual(highlights);
+  expect(screen.getByRole("article").querySelector("strong")).toHaveTextContent(extra);
+  expect(screen.getByText("Tomma fält")).toBeVisible();
   expect(request).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Spara utkast och granska" }));
+  fireEvent.click(screen.getByRole("button", { name: "Spara och granska utskick" }));
   await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+  expect(onSaved).toHaveBeenCalledWith(draft, true);
   const [, { method, body }] = request.mock.calls[0];
   expect(method).toBe("POST");
   expect(request).toHaveBeenCalledOnce();
@@ -235,24 +287,33 @@ it("visar fel intill respektive fält och stoppar felaktiga värden innan de spa
   const request = vi.fn();
   vi.stubGlobal("fetch", request);
   render(<DraftDialog person={first} onClose={vi.fn()} onSaved={vi.fn()} />);
+  go("Avtal");
   fireEvent.click(screen.getByText("Skriv eller klistra in"));
-  fireEvent.click(screen.getByRole("checkbox"));
   const change = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
   change("Avtalets namn", "   ");
+  go("Mottagare");
   change("E-post 1", "anna@");
+  go("Granska och skicka");
+  fireEvent.click(screen.getByRole("checkbox"));
   change("Dagar att signera (1–30)", "31");
   change("Ämne", " ");
   change("Mejltext", " ");
-  fireEvent.click(screen.getByText("Spara utkast och granska"));
-  for (const label of ["Avtalets namn", "Avtalstext", "E-post 1", "Dagar att signera (1–30)", "Ämne", "Mejltext"]) {
+  fireEvent.click(screen.getByText("Spara och granska utskick"));
+  for (const label of ["Dagar att signera (1–30)", "Ämne", "Mejltext"]) {
     expect(screen.getByLabelText(label)).toHaveAttribute("aria-invalid", "true");
   }
+  go("Avtal");
+  for (const label of ["Avtalets namn", "Avtalstext"]) {
+    expect(screen.getByLabelText(label)).toHaveAttribute("aria-invalid", "true");
+  }
+  go("Mottagare");
+  expect(screen.getByLabelText("E-post 1")).toHaveAttribute("aria-invalid", "true");
   change("E-post 1", first.email);
   expect(screen.getByLabelText("E-post 1")).toHaveAttribute("aria-invalid", "false");
   fireEvent.click(screen.getByText("Lägg till mottagare"));
   change("E-post 2", first.email.toUpperCase());
   expect(screen.getByLabelText("E-post 2")).toHaveAccessibleDescription("Varje person behöver en egen e-postadress.");
-  expect(screen.getByText("Spara utkast och granska")).toBeDisabled();
+  expect(screen.getByText("Spara utkast")).toBeDisabled();
   expect(request).not.toHaveBeenCalled();
 });
 
@@ -261,16 +322,18 @@ it("sparar fritext med radbrytningar och redigerbar mejltext utan PDF-bilaga", a
   vi.stubGlobal("fetch", request);
   const onSaved = vi.fn();
   render(<DraftDialog person={first} onClose={vi.fn()} onSaved={onSaved} />);
+  go("Avtal");
   fireEvent.click(screen.getByText("Skriv eller klistra in"));
   fireEvent.change(screen.getByLabelText("Avtalets namn"), { target: { value: draft.title } });
   const editor = screen.getByLabelText<HTMLElement & { editor: Editor }>("Avtalstext").editor;
   act(() => { editor.commands.setContent("<h2>Ett</h2><p><strong><em>Två</em></strong></p>"); });
+  go("Granska och skicka");
   fireEvent.click(screen.getByRole("checkbox"));
   expect((screen.getByLabelText("Mejltext") as HTMLTextAreaElement).value).toContain("[förnamn]");
   fireEvent.change(screen.getByLabelText("Ämne"), { target: { value: "Vårt avtal" } });
   fireEvent.change(screen.getByLabelText("Mejltext"), { target: { value: "Hej [förnamn]!" } });
-  fireEvent.click(screen.getByRole("button", { name: "Spara utkast och granska" }));
-  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  fireEvent.click(screen.getByRole("button", { name: "Spara och granska utskick" }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalledWith(draft, true));
   const [, { method, body }] = request.mock.calls[0];
   expect(method).toBe("POST");
   expect(body.has("file")).toBe(false);
@@ -286,12 +349,15 @@ it("sparar fritext med radbrytningar och redigerbar mejltext utan PDF-bilaga", a
 it("kopierar avtalstexten utan att ta med tidigare mottagare eller mejl", () => {
   const original = { ...draft, content: "Kopierad text", format: [{ kind: "italic" as const, from: 0, to: 8 }], subject: "Privat", body: "Hej!" };
   render(<DraftDialog copyFrom={original} onClose={vi.fn()} onSaved={vi.fn()} />);
+  expect(screen.getByLabelText("E-post 1")).toHaveValue("");
+  go("Avtal");
   expect(screen.getByLabelText("Avtalstext")).toHaveTextContent(original.content);
   expect(screen.getByLabelText("Avtalstext").querySelector("em")).toHaveTextContent("Kopierad");
   expect(screen.getByLabelText("Avtalets namn")).toHaveValue(original.title);
-  expect(screen.getByLabelText("E-post 1")).toHaveValue("");
+  go("Granska och skicka");
   expect(screen.getByRole("checkbox")).not.toBeChecked();
   expect(screen.getByLabelText(/Personligt meddelande/)).toHaveValue("");
+  go("Avtal");
   fireEvent.click(screen.getByText("Ladda upp PDF"));
   expect(screen.getByLabelText("Avtal som PDF")).toBeRequired();
   expect(screen.queryByLabelText("Avtalstext")).toBeNull();
@@ -340,13 +406,15 @@ it("lägger till användaren, stoppar dubbla adresser och sparar enbart ett utka
   vi.stubGlobal("fetch", request);
   const onSaved = vi.fn();
   render(<DraftDialog user={second} onClose={vi.fn()} onSaved={onSaved} />);
+  go("Avtal");
   const file = new File(["%PDF"], "Testavtal.pdf", { type: "application/pdf" });
   fireEvent.change(screen.getByLabelText("Avtal som PDF"), { target: { files: [file] } });
+  go("Mottagare");
   fireEvent.change(screen.getByLabelText("För- och efternamn 1"), { target: { value: first.name } });
   fireEvent.change(screen.getByLabelText("E-post 1"), { target: { value: first.email } });
   fireEvent.click(screen.getByRole("button", { name: "Lägg till mig" }));
   expect(screen.getByLabelText("E-post 2")).toHaveValue(second.email);
-  const save = screen.getByRole("button", { name: "Spara utkast och granska" });
+  const save = screen.getByRole("button", { name: "Spara utkast" });
   fireEvent.change(screen.getByLabelText("E-post 1"), { target: { value: second.email.toUpperCase() } });
   expect(save).toBeDisabled();
   expect(request).not.toHaveBeenCalled();
@@ -368,8 +436,8 @@ it("behåller PDF vid redigering och skickar med utkastets revision", async () =
   vi.stubGlobal("fetch", request);
   const onSaved = vi.fn();
   render(<DraftDialog draft={draft} onClose={vi.fn()} onSaved={onSaved} />);
-  fireEvent.click(screen.getByRole("button", { name: "Spara utkast och granska" }));
-  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  fireEvent.click(screen.getByRole("button", { name: "Spara utkast" }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalledWith(draft));
   const [, { method, body }] = request.mock.calls[0];
   expect(method).toBe("PUT");
   expect(body.has("file")).toBe(false);
@@ -383,15 +451,15 @@ it("visar varje mejl och inväntar ett uttryckligt godkännande av utskicket", a
   render(<ActionDialog contract={draft} action={{ type: "send" }} onChange={onChange} refresh={vi.fn()} onClose={vi.fn()} />);
   expect(screen.getByText(first.email)).toBeInTheDocument();
   expect(screen.getByText(second.email)).toBeInTheDocument();
-  expect(screen.getByText(/Hej Anna!/)).toHaveTextContent(draft.message);
-  expect(screen.getByText(/Hej Kim!/)).toHaveTextContent(draft.message);
+  expect(screen.getByText(/Hej Anna,/)).toHaveTextContent(draft.message);
+  expect(screen.getByText(/Hej Kim,/)).toHaveTextContent(draft.message);
   const send = screen.getByRole("button", { name: "Skicka för signering" });
   expect(send).toBeDisabled();
   expect(request).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("checkbox"));
   fireEvent.click(send);
   await waitFor(() => expect(onChange).toHaveBeenCalled());
-  expect(JSON.parse(request.mock.calls[0][1].body)).toEqual({ id: "a1", revision: 3, action: "send" });
+  expect(JSON.parse(request.mock.calls[0][1].body)).toEqual({ id: "a1", revision: 3, action: "send", autoRemind: true });
 });
 
 it("påminner bara den valda mottagaren och behåller den granskade versionen vid en ny serverläsning", async () => {
@@ -405,10 +473,10 @@ it("påminner bara den valda mottagaren och behåller den granskade versionen vi
   fireEvent.click(screen.getByRole("button", { name: /Försök igen för Kim/ }));
   const review = within(screen.getByRole("alertdialog"));
   expect(review.queryByText(first.email)).toBeNull();
-  expect(review.getByText(/Hej Kim!/)).toHaveTextContent("ny personlig länk");
+  expect(review.getByText(/Hej Kim,/)).toHaveTextContent("Avtalet väntar på din underskrift");
   rerender(<ContractDetail contract={{ ...contract, revision: 4 }} {...handlers} />);
   fireEvent.click(review.getByRole("checkbox"));
-  fireEvent.click(review.getByRole("button", { name: "Skicka ny länk" }));
+  fireEvent.click(review.getByRole("button", { name: "Skicka påminnelse" }));
   await waitFor(() => expect(handlers.refresh).toHaveBeenCalled());
   expect(handlers.onChange).not.toHaveBeenCalled();
   expect(review.getByRole("alert")).toHaveTextContent("Avtalet har uppdaterats");

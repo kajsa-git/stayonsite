@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/data/crm-translations";
+import { daysToDeadline } from "@/lib/crm/contracts/reminder-policy";
 import type { Contract, ContractState, Signer } from "@/lib/crm/contracts/types";
 import { CheckCircle2, CircleDashed, Clock3, CircleX, Ban, Eye, EyeOff, FilePenLine, TriangleAlert } from "lucide-react";
 
@@ -43,13 +44,36 @@ export function OpeningStatus({ signers }: { signers: Signer[] }) {
   );
 }
 
+export function WaitingFor({ signers }: { signers: Signer[] }) {
+  const waiting = signers.filter(s => !s.signedAt);
+  if (!waiting.length) return null;
+  const names = new Intl.ListFormat("sv").format(waiting.map(s => s.name));
+  const latest = waiting.length === 1 && (waiting[0].openedAt ?? waiting[0].firstOpenedAt);
+  const ago = latest && daysToDeadline({ expiresAt: latest });
+  return (
+    <p className="break-words">
+      {t("crm.contract.waiting").replace("{names}", () => names)}
+      {latest && <time className="text-muted-foreground" dateTime={latest} title={dateTime(latest)}> · {ago === 0
+        ? t("crm.contract.today") : ago === -1 ? t("crm.contract.yesterday")
+        : t("crm.contract.openedOn").replace("{date}", new Date(latest).toLocaleDateString("sv-SE",
+          { timeZone: "Europe/Stockholm", day: "numeric", month: "short" }))}</time>}
+    </p>
+  );
+}
+
 export function Status({ contract }: { contract: Contract }) {
   const state: ContractState = contract.status;
   const failed = state === "pending" && contract.signers.some(s => s.failed && !s.signedAt);
   const { text, icon: Icon } = failed ? { text: "Kontrollera utskick", icon: TriangleAlert } : statuses[state];
+  const days = state === "pending" ? daysToDeadline(contract) : null;
+  const soon = days !== null && days >= 0 && days <= 3;
+  const tone = failed ? "" : state === "completed"
+    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+    : state === "pending" ? "border-amber-200 bg-amber-50 text-amber-900" : "";
   return (
-    <Badge variant={failed ? "destructive" : state === "completed" ? "default" : state === "pending" ? "secondary" : "outline"} className="w-fit gap-1">
+    <Badge variant={failed ? "destructive" : "outline"} className={`w-fit gap-1 ${tone}`}>
       <Icon className="size-3.5" />{text}
+      {soon && <span className="font-bold"> · {days === 0 ? t("crm.contract.endsToday") : t("crm.contract.soon")}</span>}
     </Badge>
   );
 }

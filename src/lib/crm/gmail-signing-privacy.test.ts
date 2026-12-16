@@ -22,7 +22,7 @@ function message(text: string, html: string, subject = "", snippet = "") {
 describe("signeringsuppgifter i Gmail-synken", () => {
   it.each(["sv", "en"] as const)("döljer personliga länkar och engångskoder även i citerade svar (%s)", language => {
     const url = `${origin}/signera?lang=${language}#${token}`;
-    const invite = invitation({ id: "demo", language, title: "Test", message: "", days: 7 },
+    const invite = invitation({ id: "demo", language, title: "Test", message: "", days: 7, expiresAt: null },
       { name: "Exempel", email: "signer@example.com" }, url, false);
     const otp = codeMail(code, language);
     const line = otp.text.split("\n")[0];
@@ -40,6 +40,11 @@ describe("signeringsuppgifter i Gmail-synken", () => {
     }
     expect(parsed.text).toContain("Tack!");
     expect(parsed.html).toContain("<p>Tack!</p>");
+    const quoted = message("", `<blockquote>${invite.html}${otp.html}</blockquote>`);
+    expect(quoted.html).not.toContain(code);
+    expect(quoted.html).not.toContain(token);
+    expect(quoted.html).toContain("[kod dold]");
+    expect(quoted.html).toContain("[signeringslänk dold]");
   });
 
   it("tar bort länkfragment även vid radbrytning, HTML-kodning och länkomskrivning", () => {

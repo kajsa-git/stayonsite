@@ -6,7 +6,7 @@ type SigningAction =
   | { action: "verify"; token: string; code: string }
   | { action: "file"; session: string; file: "original" | "signed" }
   | { action: "sign"; session: string; name: string; sha256: string; accepted: true }
-  | { action: "decline"; session: string };
+  | { action: "decline"; session: string; reason?: string };
 
 export class SigningError extends Error {
   constructor(message: string, public readonly status?: number, public readonly retryAfter?: number) {

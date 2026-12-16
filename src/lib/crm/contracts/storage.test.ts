@@ -10,8 +10,8 @@ import { PDFDocument } from "pdf-lib";
 import { expect, it, vi } from "vitest";
 import * as schema from "../schema";
 import type { TestDB } from "../test-db";
-import { saveDraft } from "./admin";
-import { ensureContracts, files } from "./schema";
+import { changeContract, saveDraft } from "./admin";
+import { contracts, ensureContracts, files } from "./schema";
 import { loadPdf, owned } from "./store";
 
 const state = vi.hoisted(() => ({ db: null as unknown as TestDB }));
@@ -31,7 +31,7 @@ it("initializes contracts on an existing database twice and preserves every part
     expect(await tables()).toEqual([]);
     await ensureContracts(db);
     expect((await tables()).map(t => t.name)).toEqual([
-      "crm_contract_access", "crm_contract_files", "crm_contract_signatures", "crm_contracts",
+      "crm_contract_access", "crm_contract_files", "crm_contract_links", "crm_contract_signatures", "crm_contracts",
     ]);
 
     const pdf = await PDFDocument.create();
@@ -64,6 +64,13 @@ it("initializes contracts on an existing database twice and preserves every part
     const original = await loadPdf(db, row, "original");
     expect(createHash("sha256").update(original).digest("hex")).toBe(expected);
     expect((await PDFDocument.load(original)).getPageCount()).toBe(1);
+
+    await db.update(contracts).set({ document: { ...draft, status: "revoked" } }).where(eq(contracts.id, draft.id));
+    const result = await changeContract("staff", { action: "renew", id: draft.id, revision: draft.revision });
+    const newRow = await owned(db, "staff", result.contract!.id);
+    expect(newRow.document).toMatchObject({ status: "draft", filename: "agreement.pdf", sha256: expected });
+    expect(newRow.document.signers[0].email).toBe(draft.signers[0].email);
+    expect(createHash("sha256").update(await loadPdf(db, newRow, "original")).digest("hex")).toBe(expected);
 
     await db.delete(files).where(eq(files.part, 1));
     await expect(loadPdf(db, row, "original")).rejects.toMatchObject({ status: 409 });

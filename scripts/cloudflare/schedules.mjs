@@ -7,6 +7,7 @@ export const jobs = [
   { path: "/api/cron/landlord-sms-replies", schedule: "*/5 * * * *" },
   { path: "/api/cron/landlord-images", schedule: "*/5 * * * *" },
   { path: "/api/cron/agreement-reminders", schedule: "0 7 * * *" },
+  { path: "/api/cron/contract-reminders", schedule: "0 7 * * *" },
   { path: "/api/cron/fortnox-keepalive", schedule: "0 8 * * MON" },
   { path: "/api/cron/property-review", schedule: "0 6 * * *" },
   { path: "/api/cron/owner-dedupe", schedule: "30 5 * * *" },

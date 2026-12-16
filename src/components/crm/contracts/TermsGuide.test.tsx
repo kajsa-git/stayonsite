@@ -16,7 +16,7 @@ const draft: Contract = {
   signers: [{ id: "s1", name: "Kim Test", email: "kim@example.test", sentAt: null, openedAt: null, signedAt: null, failed: false }],
 };
 const add = "Lägg till och fyll i";
-const save = "Spara utkast och granska";
+const save = "Spara utkast";
 
 beforeEach(() => {
   // jsdom has no layout engine. ProseMirror measures the range on scroll.
@@ -57,6 +57,7 @@ function openSuggestion(title: string, group = "Grundvillkor") {
 
 it("visar gemensamma villkor och rätt motparts villkor i PDF-läget utan att erbjuda infogning", () => {
   render(<DraftDialog prefillParty="landlord" onClose={vi.fn()} onSaved={vi.fn()} />);
+  click("Avtal");
   click("Villkor att kontrollera");
   expect(screen.getByText("Hyrestid och uppsägning")).toBeInTheDocument();
   expect(screen.queryByText(project.title)).toBeNull();
@@ -77,11 +78,14 @@ it("sparar valt engelskt kundvillkor med befintliga radbrytningar och hindrar du
   vi.stubGlobal("fetch", request);
   const onSaved = vi.fn();
   render(<DraftDialog person={draft.signers[0]} onClose={vi.fn()} onSaved={onSaved} />);
+  click("Avtal");
   click("Skriv eller klistra in");
   change("Avtalets namn", draft.title);
   const intro = "Project agreement\nExisting terms\n\nSee Project period";
   change("Avtalstext", intro);
+  click("Granska och skicka");
   click("Engelska");
+  click("Avtal");
   click("Villkorsförslag");
   expect(screen.queryByText(project.title)).toBeNull();
   click("Kund (hyresgäst)");
@@ -94,7 +98,7 @@ it("sparar valt engelskt kundvillkor med befintliga radbrytningar och hindrar du
   const answers = ["Test Street 1", "on signature", "1 June at 12", "the agreed deadlines", "credit for re-let days"];
   project.labels.forEach((label, index) => change(label, answers[index]));
   expect(screen.getByText("Alla fält ifyllda")).toBeInTheDocument();
-  expect(screen.queryByText("Kvar före utskick")).toBeNull();
+  expect(screen.queryByText("Tomma fält")).toBeNull();
   let slot = 0;
   const expected = intro + "\n\n" + project.en.replace(/\[\[.*?\]\]/g, () => answers[slot++]);
   expect(editorText()).toBe(expected);
@@ -121,9 +125,13 @@ it("varnar vid byte av språk eller part utan att byta ut tidigare villkor", () 
   render(<DraftDialog draft={{ ...draft, content: project.sv }} onClose={vi.fn()} onSaved={vi.fn()} />);
   const warning = /en annan motpart eller på ett annat språk/;
   expect(screen.queryByText(warning)).toBeNull();
+  click("Granska och skicka");
   click("Engelska");
+  click("Avtal");
   expect(screen.getByText(warning)).toBeInTheDocument();
+  click("Granska och skicka");
   click("Svenska");
+  click("Avtal");
   expect(screen.queryByText(warning)).toBeNull();
   click("Villkorsförslag");
   click("Uthyrare");
@@ -131,7 +139,7 @@ it("varnar vid byte av språk eller part utan att byta ut tidigare villkor", () 
   expect(editorText()).toBe(project.sv);
   click("Ladda upp PDF");
   expect(screen.queryByText(warning)).toBeNull();
-  expect(screen.queryByText("Kvar före utskick")).toBeNull();
+  expect(screen.queryByText("Tomma fält")).toBeNull();
   click("Skriv eller klistra in");
   expect(editorText()).toBe(project.sv);
 });
@@ -147,7 +155,7 @@ it("skiljer på två [[Ansvarig]] även när ett delvis ifyllt utkast öppnas ig
   expect(editorText()).toContain("Städfirman ordnar slutstädning");
   expect(editorText()).toContain("Uthyraren kontrollerar resultatet");
   change("Vem som kontrollerar slutstädningen", "");
-  expect(screen.getByText("Kvar före utskick")).toBeInTheDocument();
+  expect(screen.getByText("Tomma fält")).toBeInTheDocument();
   click(save);
   await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
   const [, { method, body }] = request.mock.calls[0];
@@ -165,17 +173,16 @@ it("skiljer på två [[Ansvarig]] även när ett delvis ifyllt utkast öppnas ig
 });
 
 it("tar bort bara det tillagda villkoret och inväntar bekräftelse även efter ifyllning", () => {
-  const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
-  vi.stubGlobal("confirm", confirm);
   const intro = "Fritext\nEgen rad\n\nEget stycke";
   render(<DraftDialog draft={{ ...draft, content: intro }} onClose={vi.fn()} onSaved={vi.fn()} />);
   openSuggestion(utilities.title, "Bostaden");
   click(add);
   change(utilities.labels[0], "vatten");
   click("Ta bort villkoret");
+  fireEvent.click(within(screen.getByRole("alertdialog")).getByText("Avbryt"));
   expect(editorText()).toBe(intro + "\n\n" + utilities.sv.replace("[[driftsposter]]", "vatten"));
   click("Ta bort villkoret");
-  expect(confirm).toHaveBeenCalledTimes(2);
+  fireEvent.click(within(screen.getByRole("alertdialog")).getByText("Ta bort"));
   expect(editorText()).toBe(intro);
   expect(screen.queryByText("Uppgifter i avtalet")).toBeNull();
 });
@@ -201,17 +208,17 @@ it("varnar för dubbla hakparenteser i fälten och lös markering i fritext men 
   render(<DraftDialog draft={{ ...draft, content: "Kontakt [[namn]]" }} onClose={vi.fn()} onSaved={vi.fn()} />);
   change("namn", "[[nytt namn]]");
   expect(screen.getByLabelText("namn")).toHaveAttribute("aria-invalid", "true");
-  expect(screen.getByText("1 kvar före utskick")).toBeInTheDocument();
+  expect(screen.getByText("1 tomt fält")).toBeInTheDocument();
   change("namn", "Kim [kontaktperson]");
   expect(screen.getByText("Alla fält ifyllda")).toBeInTheDocument();
-  expect(screen.queryByText("Kvar före utskick")).toBeNull();
+  expect(screen.queryByText("Tomma fält")).toBeNull();
   for (const content of ["Kontakt [[namn", "Kontakt namn]]"]) {
     change("Avtalstext", content);
-    expect(screen.getByText(/Rätta ofullständiga markeringar/)).toBeInTheDocument();
-    expect(screen.getByText("Kvar före utskick")).toBeInTheDocument();
+    expect(screen.getByText(/Kontrollera tomma fält i avtalstexten/)).toBeInTheDocument();
+    expect(screen.getByText("Tomma fält")).toBeInTheDocument();
     expect(screen.getByText(save)).toBeEnabled();
   }
   change("Avtalstext", "Kontakt Kim [kontaktperson]");
-  expect(screen.queryByText("Kvar före utskick")).toBeNull();
-  expect(screen.queryByText(/Rätta ofullständiga markeringar/)).toBeNull();
+  expect(screen.queryByText("Tomma fält")).toBeNull();
+  expect(screen.queryByText(/Kontrollera tomma fält i avtalstexten/)).toBeNull();
 });

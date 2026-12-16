@@ -9,8 +9,10 @@ export type Signer = Person & {
   id: string;
   sentAt: string | null;
   openedAt: string | null;
-  /** First known opening preserved when a reminder replaces the current link. */
+  /** First verified opening, including openings before a reminder. */
   firstOpenedAt?: string | null;
+  autoRemindedAt?: string;
+  inviteRevision?: number;
   signedAt: string | null;
   failed: boolean;
 };
@@ -28,6 +30,9 @@ export type Contract = {
   format?: FormatSpan[];
   party?: Party;
   days: number;
+  autoRemind?: boolean;
+  expiryNoticeAt?: string;
+  expiredNoticeAt?: string;
   status: ContractState;
   createdAt: string;
   revision: number;
@@ -69,6 +74,7 @@ export type SigningView = {
   expiresAt: string;
   signedHash?: string;
   signed: boolean;
+  participants?: { name: string; signed: boolean }[];
   completed: boolean;
 };
 export function acceptanceText(language: Language) {

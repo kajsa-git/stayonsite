@@ -5,6 +5,7 @@ import { BookOpen, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatFlags, type FormatSpan, type Language } from "@/lib/crm/contracts/types";
 import { agreementTextStyle, isKeyHeading, keyLineStyle } from "./AgreementPaper";
+import { copy } from "./copy";
 import { PdfPages } from "./PdfPages";
 
 // Older text agreements had no explicit styles. Keep their paragraph layout.
@@ -71,31 +72,39 @@ export function ReadingText({ text, language, format }: {
   );
 }
 
-export function AgreementReader({ file, language, text, format, controls }: {
+export function AgreementReader({ file, language, text, format, controls, startCollapsed = false }: {
   file: Blob;
   language: Language;
   text?: string;
   format?: FormatSpan[];
   controls?: React.ReactNode;
+  startCollapsed?: boolean;
 }) {
-  const [pdf, setPdf] = useState(false);
+  const ui = copy[language];
+  const [mode, setMode] = useState<"web" | "pdf" | "closed">(startCollapsed ? "closed" : text ? "web" : "pdf");
   const reader = useRef<HTMLDivElement>(null);
-  const sv = language === "sv";
-  const web = !!text && !pdf;
+  const pdf = mode === "pdf";
+  const web = mode === "web" && !!text;
   return (
     <div ref={reader} className="flex min-w-0 scroll-mt-20 flex-col gap-5">
-      {web && <ReadingText text={text} language={language} format={format} />}
-      {(controls || text) && <div className="flex flex-wrap items-center gap-2">
-        {text && <Button type="button" variant="outline" size="sm" onClick={() => {
-          setPdf(!pdf);
+      {(controls || text || startCollapsed) && <div className="flex flex-wrap items-center gap-2">
+        {startCollapsed && text && (
+          <Button type="button" variant="outline" size="sm" aria-expanded={web}
+            onClick={() => setMode(web ? "closed" : "web")}>
+            <BookOpen data-icon="inline-start" />{web ? ui.hideAgreement : ui.showAgreement}
+          </Button>
+        )}
+        <Button type="button" variant="outline" size="sm" aria-expanded={pdf} onClick={() => {
+          setMode(!pdf ? "pdf" : text && !startCollapsed ? "web" : "closed");
           requestAnimationFrame(() => reader.current?.scrollIntoView?.({ block: "start" }));
         }}>
-          {pdf ? <BookOpen data-icon="inline-start" /> : <FileText data-icon="inline-start" />}
-          {pdf ? (sv ? "Läs som webbsida" : "Read as web page") : (sv ? "Visa PDF" : "View PDF")}
-        </Button>}
+          {pdf && text && !startCollapsed ? <BookOpen data-icon="inline-start" /> : <FileText data-icon="inline-start" />}
+          {!pdf ? ui.showPdf : text && !startCollapsed ? ui.readWeb : ui.hidePdf}
+        </Button>
         {controls}
       </div>}
-      {!web && <PdfPages file={file} language={language} />}
+      {web && <ReadingText text={text} language={language} format={format} />}
+      {pdf && <PdfPages file={file} language={language} />}
     </div>
   );
 }

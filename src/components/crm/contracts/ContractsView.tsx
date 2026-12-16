@@ -14,15 +14,16 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { t } from "@/data/crm-translations";
-import type { Contract, ContractState } from "@/lib/crm/contracts/types";
+import { hasUnfilledFields, type Contract, type ContractState } from "@/lib/crm/contracts/types";
 import type { Party } from "@/lib/crm/contracts/terms";
 import { lookup } from "./LeaseFields";
 import type { LeaseStart } from "./lease";
 import { crmErrorMessage, crmFetchJson, swrFetcher } from "@/lib/crm/fetcher";
 import { ContractDetail } from "./ContractDetail";
+import { ActionDialog } from "./ActionDialog";
 import { BackupDialog } from "./BackupDialog";
 import { DraftDialog } from "./DraftDialog";
-import { contractUrl, dateTime, endpoint, OpeningStatus, signatureCount, Status, workspace } from "./presentation";
+import { contractUrl, dateTime, endpoint, OpeningStatus, signatureCount, Status, WaitingFor, workspace } from "./presentation";
 
 const filters: { title: string; states: ContractState[] }[] = [
   { title: "Alla", states: [] },
@@ -43,6 +44,7 @@ export function ContractsView({ id, prefill }: Props) {
   const router = useRouter();
   const { data: session } = useSession();
   const [editor, setEditor] = useState<{ draft?: Contract; copyFrom?: Contract } | null>(null);
+  const [review, setReview] = useState<Contract>();
   const [selected, setSelected] = useState<Party>();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState(filters[0]);
@@ -87,6 +89,24 @@ export function ContractsView({ id, prefill }: Props) {
     else if (contract.id !== id) router.push(contractUrl(contract.id));
   }
 
+  function saved(contract: Contract, reviewNow = false) {
+    setSelected(undefined);
+    setEditor(null);
+    // Review the saved revision directly. An incomplete draft still opens
+    // in the details view, which identifies the fields that block sending.
+    if (reviewNow && !hasUnfilledFields(contract)) {
+      setReview(contract);
+    } else {
+      update(contract);
+      toast.success("Utkastet är sparat. Inget har skickats.");
+    }
+  }
+
+  function finishReview(contract: Contract | null) {
+    setReview(undefined);
+    update(contract);
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-8 md:py-8">
       <Toaster richColors />
@@ -126,7 +146,10 @@ export function ContractsView({ id, prefill }: Props) {
           })}
         </div>
       </section>}
-      {source ? (
+      {review ? (
+        <ActionDialog contract={review} action={{ type: "send" }} onChange={finishReview}
+          onClose={() => { finishReview(review); void mutate(); }} refresh={() => void mutate()} />
+      ) : source ? (
         recipient.error || error ? (
           <Alert variant="destructive">
             <AlertDescription>{crmErrorMessage(recipient.error ?? error)}</AlertDescription>
@@ -139,11 +162,7 @@ export function ContractsView({ id, prefill }: Props) {
           <Skeleton className="h-52 w-full" aria-label="Hämtar mottagare" />
         ) : (
           <DraftDialog key={source} leaseStart={recipient.data} user={session?.user}
-            onClose={closeStart} onSaved={contract => {
-              setSelected(undefined);
-              update(contract);
-              toast.success("Utkastet är sparat. Inget har skickats.");
-            }} />
+            onClose={closeStart} onSaved={saved} />
         )
       ) : error ? (
         <Alert variant="destructive"><AlertDescription>{crmErrorMessage(error)}</AlertDescription>
@@ -152,7 +171,7 @@ export function ContractsView({ id, prefill }: Props) {
       ) : !data ? (
         <Skeleton className="h-52 w-full" aria-label="Hämtar avtal" />
       ) : id ? (
-        current ? <ContractDetail key={current.id} contract={current} onEdit={() => setEditor({ draft: current })}
+        current ? <ContractDetail key={current.id} contract={current} userEmail={session?.user?.email} onEdit={() => setEditor({ draft: current })}
           onCopy={() => setEditor({ copyFrom: current })}
           onChange={update} refresh={() => void mutate()} />
           : <Alert><AlertDescription>Avtalet finns inte här. Kontrollera att du är inloggad med rätt konto.</AlertDescription></Alert>
@@ -194,7 +213,8 @@ export function ContractsView({ id, prefill }: Props) {
                   <Link href={contractUrl(c.id)} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 p-4 text-sm hover:bg-muted sm:grid-cols-[minmax(0,1fr)_13rem_auto] sm:gap-5 sm:p-5">
                     <div className="flex min-w-0 flex-col gap-1">
                       <h2 className="truncate text-base">{c.title}</h2>
-                      <p className="truncate">{c.signers.map(s => s.name).join(", ")}</p>
+                      {c.status === "pending" ? <WaitingFor signers={c.signers} />
+                        : <p className="truncate">{c.signers.map(s => s.name).join(", ")}</p>}
                       <p className="text-xs text-muted-foreground">
                         {c.completedAt ? "Färdigt " + dateTime(c.completedAt)
                           : c.status === "pending" && c.expiresAt ? "Signera senast " + dateTime(c.expiresAt)
@@ -222,11 +242,7 @@ export function ContractsView({ id, prefill }: Props) {
       )}
       {backup && <BackupDialog items={backup} onClose={() => setBackup(null)} />}
       {editor && <DraftDialog draft={editor.draft} copyFrom={editor.copyFrom} user={session?.user} onClose={() => setEditor(null)}
-        onSaved={contract => {
-          setEditor(null);
-          update(contract);
-          toast.success("Utkastet är sparat. Inget har skickats.");
-        }} />}
+        onSaved={saved} />}
     </div>
   );
 }

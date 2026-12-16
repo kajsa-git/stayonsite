@@ -17,7 +17,7 @@ test("Cloudflare is the only scheduler for CRM jobs", () => {
   }
 });
 
-test("the 12 jobs have the right UTC days, triggers and authorization", async () => {
+test("the 13 jobs have the right UTC days, triggers and authorization", async () => {
   const seen = new Set();
   for (const cron of triggers) {
     await executeSchedule(cron, env, { fetch: async (url, init) => {
@@ -26,6 +26,7 @@ test("the 12 jobs have the right UTC days, triggers and authorization", async ()
       assert.ok(pathname.startsWith("/api/cron/"));
       assert.ok(!seen.has(pathname));
       seen.add(pathname);
+      if (pathname.endsWith("contract-reminders")) assert.equal(cron, "0 7 * * *");
       if (pathname.endsWith("fortnox-keepalive")) assert.equal(cron, "0 8 * * MON");
       if (pathname.endsWith("qualification-replies")) assert.equal(cron, "*/15 6-16 * * MON-FRI");
       const sync = /\/(reply-engine|qualification-replies)$/.test(pathname);
@@ -33,7 +34,8 @@ test("the 12 jobs have the right UTC days, triggers and authorization", async ()
       return Response.json({ok:true});
     }});
   }
-  assert.equal(seen.size, 12);
+  assert.equal(seen.size, 13);
+  assert.ok(seen.has("/api/cron/contract-reminders"));
   if (config.vars.JOBS_ENABLED === "true") assert.deepEqual(config.triggers.crons.sort(),triggers.sort());
 });
 

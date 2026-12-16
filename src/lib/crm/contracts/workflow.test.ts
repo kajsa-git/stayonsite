@@ -5,7 +5,8 @@ import { PDFDocument } from "pdf-lib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { companies, contacts, owners } from "../schema";
 import { createTestDb, type TestDB } from "../test-db";
-import { access, contracts, ddl, files, signatures } from "./schema";
+import { access, contracts, ddl, files, links, linksDdl, signatures } from "./schema";
+import { remindAutomatically } from "./admin";
 import { day, digest } from "./store";
 import { acceptanceText, type Contract, type SigningView } from "./types";
 import { terms } from "./terms";
@@ -54,10 +55,10 @@ function edit(doc?: Contract, fields: Record<string, string> = {}) {
   request.formData = async () => form;
   return doc ? PUT(request) : POST(request);
 }
-function change(doc: Contract, action: string, signerId?: string) {
+function change(doc: Contract, action: string, signerId?: string, autoRemind?: boolean) {
   return PATCH(new Request(path, {
     method: "PATCH", headers: { "content-type": "application/json", origin: url },
-    body: JSON.stringify({ id: doc.id, revision: doc.revision, action, signerId }),
+    body: JSON.stringify({ id: doc.id, revision: doc.revision, action, signerId, autoRemind }),
   }));
 }
 function post(payload: Record<string, unknown>, origin = url) {
@@ -132,7 +133,8 @@ describe("Avtal i CRM", () => {
     const verified = await (await post({ action: "verify", token: first, code: lastCode() })).json();
     expect(verified).toMatchObject({ readingText: content, format, sha256: doc.sha256 });
     for (const [mail] of state.send.mock.calls) {
-      expect(mail).not.toHaveProperty("html");
+      expect(mail.html).toContain("<!doctype html>");
+      expect(mail.html).not.toContain("Första raden");
       expect(mail).not.toHaveProperty("attachments");
       expect(mail.text).not.toContain("Första raden");
     }
@@ -186,6 +188,7 @@ describe("Avtal i CRM", () => {
 
   it("uses the same additive schema on fresh and existing databases", () => {
     expect(ddl).toBe(readFileSync("drizzle/0058_contracts.sql", "utf8").trim());
+    expect(linksDdl).toBe(readFileSync("drizzle/0061_contract_links.sql", "utf8").trim());
   });
   it("isolates drafts and original files per approved creator and blocks cross-origin posts", async () => {
     const doc = await create();
@@ -318,18 +321,20 @@ describe("Avtal i CRM", () => {
     expect((await automatic(t)).status).toBe(410);
     expect(state.send).toHaveBeenCalledTimes(4);
   });
-  it("refuses a replaced link and stops automatic requests at the exact deadline even with a valid code", async () => {
+  it("shares one code across invitations and reminders and stops both at the exact deadline", async () => {
     const doc = await sent();
     const original = token(0);
     await request(original);
     expect((await change(doc, "remind", doc.signers[0].id)).status).toBe(200);
     const fresh = token(-1);
-    expect((await automatic(original)).status).toBe(410);
+    expect(await (await automatic(original)).json()).toMatchObject({ reused: true });
+    expect(await (await automatic(fresh)).json()).toMatchObject({ reused: true });
     vi.spyOn(Date, "now").mockReturnValue(Date.parse(doc.expiresAt!) - 1);
     expect((await automatic(fresh)).status).toBe(200);
     const before = await state.db.select().from(access);
     advance(1);
     expect((await automatic(fresh)).status).toBe(410);
+    expect((await automatic(original)).status).toBe(410);
     expect((await post({ action: "verify", token: fresh, code: lastCode() })).status).toBe(410);
     expect(await state.db.select().from(access)).toEqual(before);
     expect(state.send).toHaveBeenCalledTimes(5);
@@ -382,7 +387,8 @@ describe("Avtal i CRM", () => {
     const first = token(0), second = token(1);
     expect(first).not.toBe(second);
     const a = await verify(first);
-    expect(JSON.stringify(a)).not.toContain("Bo Lind");
+    expect(a.participants).toEqual([{ name: "Bo Lind", signed: false }]);
+    expect(JSON.stringify(a)).not.toContain(people[1].email);
     expect((await sign(a)).status).toBe(409);
     expect((await file(a)).status).toBe(200);
     expect((await file(a, "signed")).status).toBe(409);
@@ -390,9 +396,14 @@ describe("Avtal i CRM", () => {
     expect((await sign(a, { accepted: false })).status).toBe(400);
     expect((await sign(a, { sha256: "0".repeat(64) })).status).toBe(409);
     expect((await (await sign(a)).json()).completed).toBe(false);
+    expect(state.send.mock.calls.at(-1)![0]).toMatchObject({
+      to: "kajsa@stayonsite.se", subject: expect.stringContaining("Åsa Andersson har signerat"),
+      text: expect.stringContaining("Väntar på Bo Lind"),
+    });
     expect((await sign(a)).status).toBe(409);
     expect((await change(await latest(), "remind", doc.signers[0].id)).status).toBe(409);
     const b = await verify(second);
+    expect(b.participants).toEqual([{ name: "Åsa Andersson", signed: true }]);
     await file(b);
     expect((await (await sign(b)).json()).completed).toBe(true);
     expect((await latest()).status).toBe("completed");
@@ -453,7 +464,7 @@ describe("Avtal i CRM", () => {
     expect((await post({ action: "request", token: finalToken })).status).toBe(410);
     expect((await post({ action: "request", token: first })).status).toBe(410);
   });
-  it("keeps the first opening across reminders while tracking the current link separately", async () => {
+  it("keeps the first opening across reminders while tracking the latest verified opening", async () => {
     const doc = await sent();
     const id = doc.signers[0].id;
     expect((await file(await verify(token(0)))).status).toBe(200);
@@ -461,8 +472,9 @@ describe("Avtal i CRM", () => {
     const firstOpenedAt = opened.signers[0].openedAt;
     expect(firstOpenedAt).toEqual(expect.any(String));
     expect((await change(opened, "remind", id)).status).toBe(200);
-    expect((await latest()).signers[0]).toMatchObject({ firstOpenedAt, openedAt: null });
+    expect((await latest()).signers[0]).toMatchObject({ firstOpenedAt, openedAt: firstOpenedAt });
 
+    advance(61_000);
     const fresh = await verify(token(-1));
     expect((await sign(fresh)).status).toBe(409);
     expect((await file(fresh)).status).toBe(200);
@@ -470,9 +482,9 @@ describe("Avtal i CRM", () => {
     expect(reopened.signers[0]).toMatchObject({ firstOpenedAt, openedAt: expect.any(String) });
     expect(reopened.events.filter(e => e.description.includes("öppnade avtalet"))).toHaveLength(2);
     expect((await change(reopened, "remind", id)).status).toBe(200);
-    expect((await latest()).signers[0]).toMatchObject({ firstOpenedAt, openedAt: null });
+    expect((await latest()).signers[0]).toMatchObject({ firstOpenedAt, openedAt: reopened.signers[0].openedAt });
   });
-  it("limits retry to the affected party, invalidates the old session and closes all links on withdrawal", async () => {
+  it("limits retry to the affected party, preserves their session and closes all links on withdrawal", async () => {
     state.send.mockResolvedValueOnce({ error: "unavailable" });
     const doc = await sent();
     expect(doc.signers.map(s => s.failed)).toEqual([true, false]);
@@ -483,11 +495,12 @@ describe("Avtal i CRM", () => {
     expect(r.status).toBe(200);
     const fresh = token(-1);
     expect(fresh).not.toBe(old);
-    expect((await file(a)).status).toBe(401);
-    expect((await post({ action: "request", token: old })).status).toBe(410);
+    expect((await file(a)).status).toBe(200);
+    expect((await automatic(old)).status).toBe(429);
     const b = await verify(other);
     expect((await change(await latest(), "revoke")).status).toBe(200);
     expect((await file(b)).status).toBe(401);
+    expect((await automatic(old)).status).toBe(410);
     expect((await post({ action: "request", token: fresh })).status).toBe(410);
   });
   it("retries a still valid invitation and code without changing credentials or duplicating other invitations", async () => {
@@ -526,8 +539,10 @@ describe("Avtal i CRM", () => {
     expect([409, 410]).toContain(response.status);
     expect((await latest()).revision).toBe(newer?.revision);
     expect(state.send.mock.calls.filter(([mail]) => mail.to === person.email)).toHaveLength(kind === "reminder" ? 2 : 1);
-    expect((await post({ action: "request", token: originalLink ?? token(0) })).status).toBe(410);
-    if (kind === "reminder") expect((await verify(token(1))).name).toBe(person.name);
+    if (kind === "reminder") {
+      expect((await verify(token(1))).name).toBe(person.name);
+      expect((await automatic(token(0))).status).toBe(429);
+    } else expect((await automatic(originalLink ?? token(0))).status).toBe(410);
   });
   it("refuses expired access and refuses to sign a changed file", async () => {
     const doc = await sent();
@@ -540,6 +555,90 @@ describe("Avtal i CRM", () => {
     expect((await latest()).status).toBe("expired");
     expect((await post({ action: "request", token: token(1) })).status).toBe(410);
     expect((await change(await latest(), "remind", doc.signers[1].id)).status).toBe(409);
+  });
+  it("opens the creator's own part through the same email verification as the original link", async () => {
+    const self = { name: "Test User", email: "kajsa@stayonsite.se" };
+    const draft = (await (await edit(undefined, { signers: JSON.stringify([self, people[0]]) })).json()).contract;
+    const doc = (await (await change(draft, "send")).json()).contract;
+    expect((await change(doc, "open_self", doc.signers[1].id)).status).toBe(409);
+    const result = await (await change(doc, "open_self", doc.signers[0].id)).json();
+    expect(state.send).toHaveBeenCalledTimes(2);
+    expect(result.contract.signers[0].openedAt).toBeNull();
+    const view = await verify(new URL(result.signingUrl).hash.slice(1));
+    expect(view.name).toBe(self.name);
+    expect(state.send.mock.calls.at(-1)![0].to).toBe(self.email);
+    expect((await sign(view)).status).toBe(409);
+  });
+  it("creates an SMS link only for the chosen pending signer and never stores or mails the secret", async () => {
+    const doc = await sent();
+    const id = doc.signers[0].id;
+    state.user = "other";
+    expect((await change(doc, "copy_link", id)).status).toBe(404);
+    state.user = "kajsa";
+    expect((await change(doc, "copy_link", "someone")).status).toBe(409);
+    const result = await (await change(doc, "copy_link", id)).json();
+    expect(state.send).toHaveBeenCalledTimes(2);
+    const secret = new URL(result.signingUrl).hash.slice(1);
+    expect(secret).toHaveLength(43);
+    expect(JSON.stringify(result.contract)).not.toContain(secret);
+    expect(await state.db.select().from(links)).toEqual([{ signerId: id, linkHash: digest(secret) }]);
+    const code = await request(token(0));
+    expect(await (await automatic(secret)).json()).toMatchObject({ reused: true });
+    const view = await (await post({ action: "verify", token: secret, code })).json();
+    expect(view.name).toBe(people[0].name);
+    expect((await file(view)).status).toBe(200);
+    expect((await sign(view)).status).toBe(200);
+    expect((await change(await latest(), "copy_link", id)).status).toBe(409);
+    expect((await change(await latest(), "revoke")).status).toBe(200);
+    expect((await automatic(secret)).status).toBe(410);
+  });
+  it.each(["expired", "revoked"])("reissues %s agreements as separate drafts with no credentials, signatures or delivery", async status => {
+    const doc = await sent();
+    const a = await verify(token(0));
+    await file(a);
+    await sign(a);
+    expect((await change(await latest(), "renew")).status).toBe(409);
+    if (status === "revoked") await change(await latest(), "revoke");
+    else advance(8 * day);
+    const prior = await latest();
+    state.send.mockClear();
+    const copy = (await (await change(prior, "renew")).json()).contract as Contract;
+    expect(copy).toMatchObject({ status: "draft", expiresAt: null, revision: 1, content: doc.content, sha256: doc.sha256,
+      signers: people.map(p => ({ ...p, sentAt: null, signedAt: null, openedAt: null, failed: false })) });
+    expect(copy.id).not.toBe(doc.id);
+    expect(copy.signers[0].id).not.toBe(doc.signers[0].id);
+    const pdf = await get("?file=original&id=" + copy.id);
+    expect(digest(new Uint8Array(await pdf.arrayBuffer()))).toBe(doc.sha256);
+    expect((await change(prior, "renew")).status).toBe(409);
+    expect(state.send).not.toHaveBeenCalled();
+    const saved = (await (await get()).json()).contracts.find((c: Contract) => c.id === doc.id);
+    expect(saved.status).toBe(status);
+    expect(saved.signers[0].signedAt).toBeTruthy();
+  });
+  it.each([undefined, false, true])("checks eligibility on each fresh signer before automatic reminders (opt-in %s)", async opted => {
+    const doc = (await (await change(await create(), "send", undefined, opted)).json()).contract as Contract;
+    const old = token(0);
+    state.send.mockClear();
+    advance(4 * day);
+    for (const { id } of doc.signers) {
+      await remindAutomatically(state.user, doc, id);
+      await remindAutomatically(state.user, doc, id);
+    }
+    expect(state.send).toHaveBeenCalledTimes(opted ? 2 : 0);
+    expect((await verify(old)).name).toBe(people[0].name);
+  });
+  it("sends a named decline and private optional message to the creator only", async () => {
+    await sent();
+    const a = await verify(token(0));
+    state.send.mockClear();
+    const decline = (reason: string) => post({ action: "decline", session: a.session, reason });
+    expect((await decline("x".repeat(501))).status).toBe(400);
+    expect((await decline("  Fel <datum>  ")).status).toBe(200);
+    expect(state.send).toHaveBeenCalledOnce();
+    expect(state.send.mock.calls[0][0]).toMatchObject({ to: "kajsa@stayonsite.se",
+      subject: expect.stringContaining(people[0].name), text: expect.stringContaining("Fel <datum>"),
+      html: expect.stringContaining("Fel &lt;datum&gt;") });
+    expect((await latest()).events.at(-1)?.description).toContain("Fel <datum>");
   });
   it("stops a declined signing for both recipients and reports failed notifications", async () => {
     await sent();

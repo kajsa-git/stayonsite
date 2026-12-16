@@ -6,7 +6,7 @@ export const verificationCopy = {
     reused: "Din senaste engångskod gäller fortfarande. Använd den för att bekräfta att du har tillgång till mejladressen.",
     failed: "Har du redan fått en kod i ett separat mejl? Ange den här eller begär en ny kod.",
     invalid: "Länken går inte att använda",
-    newLink: "Öppna länken i det senaste avtalsmejlet. Behöver du en ny länk kan du svara på det mejlet.",
+    newLink: "Kontrollera att du öppnat hela länken i mejlet eller SMS:et. Behöver du en ny länk? Kontakta Kajsa via mejl eller telefon nedan.",
     help: "Koden gäller i 10 minuter från utskicket. Du har fem försök. Kolla skräpposten om mejlet saknas.",
   },
   en: {
@@ -16,7 +16,7 @@ export const verificationCopy = {
     reused: "The code in your latest verification email is still valid. Enter it to confirm you have access to that inbox.",
     failed: "Already received a code in a separate email? Enter it here or request a new one.",
     invalid: "This link is no longer valid",
-    newLink: "Open the link in your latest agreement email. If you need a new link, reply to that email.",
+    newLink: "Check that you opened the full link in your email or text message. If you need a new link, call or email Kajsa using the details below.",
     help: "The code is valid for 10 minutes from the time it was sent. You have five attempts. Check your spam folder if the email is missing.",
   },
 };

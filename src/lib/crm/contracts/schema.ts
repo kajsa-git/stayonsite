@@ -36,6 +36,13 @@ export const access = sqliteTable("crm_contract_access", {
   requests: integer("requests").default(0).notNull(),
 });
 
+// Additional personal links share the original signer's code, attempt budget
+// and session. Revoking the parent also revokes every additional link.
+export const links = sqliteTable("crm_contract_links", {
+  linkHash: text("link_hash").primaryKey(),
+  signerId: text("signer_id").notNull().references(() => access.signerId, { onDelete: "cascade" }),
+});
+
 export const signatures = sqliteTable("crm_contract_signatures", {
   signerId: text("signer_id").primaryKey(),
   contractId: text("contract_id").notNull(),
@@ -95,8 +102,14 @@ CREATE TABLE IF NOT EXISTS crm_contract_signatures (
   signed_at TEXT NOT NULL
 );`;
 
+export const linksDdl = `CREATE TABLE IF NOT EXISTS crm_contract_links (
+  link_hash TEXT PRIMARY KEY NOT NULL,
+  signer_id TEXT NOT NULL REFERENCES crm_contract_access(signer_id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS crm_contract_links_signer ON crm_contract_links(signer_id);`;
+
 export async function ensureContracts(database: Pick<typeof db, "run">) {
-  for (const statement of ddl.split(";").filter(Boolean)) {
+  for (const statement of (ddl + linksDdl).split(";").filter(Boolean)) {
     await database.run(sql.raw(statement.trim()));
   }
 }

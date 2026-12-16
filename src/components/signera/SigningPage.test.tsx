@@ -1,6 +1,6 @@
 import { createHash, webcrypto } from "node:crypto";
 import { StrictMode } from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { acceptanceText, type SigningView } from "@/lib/crm/contracts/types";
 import { SigningPage } from "./SigningPage";
@@ -90,6 +90,10 @@ describe("personal signing link", () => {
     expect(screen.getByRole("button", { name: "Open agreement" })).toBeDisabled();
     expect(location.hash).toBe("");
     expect(screen.queryByText(view.title)).toBeNull();
+    expect(screen.queryByText(view.name)).toBeNull();
+    expect(screen.getByText(/Save the email with your personal link/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "+46 76-249 84 86" })).toHaveAttribute("href", "tel:+46762498486");
+    expect(screen.getByRole("link", { name: "kajsa@stayonsite.se" })).toHaveAttribute("href", "mailto:kajsa@stayonsite.se");
     fireEvent(document, new Event("visibilitychange"));
     expect(request).toHaveBeenCalledOnce();
     expect(request).toHaveBeenCalledWith("/api/signera", expect.objectContaining({
@@ -127,7 +131,7 @@ describe("personal signing link", () => {
     expect(screen.getByRole("button", { name: "Skicka ny kod" })).toBeEnabled();
     expect(request).toHaveBeenCalledOnce();
     click("Öppna avtalet");
-    await screen.findByLabelText("Ditt fullständiga namn");
+    await screen.findByRole("region", { name: "Din underskrift" });
     expect(actions()[1]).toEqual({ action: "verify", token, code: "000012" });
   });
 
@@ -220,11 +224,15 @@ describe("personal signing link", () => {
     const readingText = "Parter\nLina och StayOnSite\n\nHyrestid\nMars till maj\n\nHyra\nBelopp enligt bilaga";
     serve({ readingText });
     await verify();
-    const name = await screen.findByLabelText("Ditt fullständiga namn");
+    await screen.findByRole("region", { name: "Din underskrift" });
     const article = screen.getByRole("article");
+    expect(screen.getByText("Avtal till Åsa Andersson från Kajsa på StayOnSite")).toBeVisible();
+    expect(screen.getByText("1 jan").parentElement).toHaveTextContent("Signera senast 1 jan");
+    for (const control of [screen.getByRole("button", { name: "Visa PDF" }), screen.getByRole("link", { name: "Hämta PDF" })]) {
+      expect(control.compareDocumentPosition(article) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
     expect(article.querySelectorAll("section")).toHaveLength(3);
     expect(screen.getByText("Mars till maj")).toBeVisible();
-    fireEvent.change(name, { target: { value: view.name } });
     expect(screen.queryByText("Hitta i avtalet")).toBeNull();
     expect(screen.getByRole("heading", { name: "Hyrestid" })).toBeVisible();
     click("Visa PDF");
@@ -232,7 +240,7 @@ describe("personal signing link", () => {
     expect(screen.queryByRole("article")).toBeNull();
     click("Läs som webbsida");
     expect(screen.getByText("Belopp enligt bilaga")).toBeVisible();
-    expect(name).toHaveValue(view.name);
+    expect(screen.getByText(view.name)).toBeVisible();
     expect(document.querySelector('iframe, a[target="_blank"]')).toBeNull();
     expect(actions().map(i => i.action)).toEqual(["request", "verify", "file"]);
   });
@@ -243,57 +251,70 @@ describe("personal signing link", () => {
       { kind: "heading", from: 0, to: 4 }, { kind: "italic", from: 5, to: 11 }, { kind: "bold", from: 5, to: 11 },
     ] });
     await verify();
-    const name = await screen.findByLabelText("Ditt fullständiga namn");
+    await screen.findByRole("region", { name: "Din underskrift" });
     const article = screen.getByRole("article");
     expect(article.textContent).toBe(readingText);
     expect(article.querySelector("h2")?.textContent).toBe("Hyra");
     expect(article.querySelector("strong em")?.textContent).toBe("Belopp");
-    fireEvent.change(name, { target: { value: view.name } });
     fireEvent.click(screen.getByRole("checkbox", { name: acceptanceText("sv") }));
-    click("Signera avtalet");
     request.mockResolvedValueOnce(Response.json({ ...view, signed: true }));
-    click("Ja, signera avtalet");
+    click("Signera avtalet");
     expect(await screen.findByText("Du har signerat")).toBeVisible();
+    expect(screen.getByText("Det här händer nu")).toBeVisible();
+    expect(screen.queryByRole("article")).toBeNull();
+    click("Visa avtalet");
     expect(screen.getByRole("article").querySelector("strong em")?.textContent).toBe("Belopp");
   });
 
-  it("shows a name error below the consent target without moving it during a tap", async () => {
+  it("shows only verified names and signing status with a safe way to report mistakes", async () => {
+    serve({ participants: [{ name: "Bo Lind", signed: true }, { name: "Lina Lund", signed: false }] });
     await verify();
-    const name = await screen.findByLabelText("Ditt fullständiga namn");
-    const consent = screen.getByRole("checkbox", { name: acceptanceText("sv") });
-    fireEvent.change(name, { target: { value: "Fel namn" } });
-    fireEvent.blur(name);
-    const error = screen.getByRole("alert");
-    expect(consent.compareDocumentPosition(error) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(name.getAttribute("aria-describedby")?.split(" ")).toContain(error.id);
-    fireEvent.click(consent);
-    expect(consent).toBeChecked();
-    expect(screen.getByRole("button", { name: "Signera avtalet" })).toBeDisabled();
-    fireEvent.change(name, { target: { value: view.name } });
-    expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.getByRole("button", { name: "Signera avtalet" })).toBeEnabled();
+    const card = within(await screen.findByRole("region", { name: "Din underskrift" }));
+    expect(card.getByText(view.name)).toBeVisible();
+    expect(card.queryByRole("textbox")).toBeNull();
+    expect(card.getByRole("link", { name: /Mejla Kajsa/ })).toHaveAttribute("href", "mailto:kajsa@stayonsite.se");
+    const others = screen.getByRole("list", { name: "Övriga undertecknare" });
+    expect(within(others).getByText("Bo Lind").closest("li")).toHaveTextContent("Signerat");
+    expect(within(others).getByText("Lina Lund").closest("li")).toHaveTextContent("Väntar på underskrift");
+    expect(card.getByText(/När alla har signerat/)).toBeVisible();
+    click("Gå till underskrift");
+    expect(screen.getByRole("region", { name: "Din underskrift" })).toHaveFocus();
+    expect(location.hash).toBe("");
+    expect(actions().map(i => i.action)).toEqual(["request", "verify", "file"]);
   });
 
-  it("requires a matching name, checkbox, and final confirmation before signing the verified PDF", async () => {
+  it("signs exactly once with the verified name and consent without a second dialog", async () => {
     await verify();
-    const name = await screen.findByLabelText("Ditt fullständiga namn");
-    const sign = screen.getByRole("button", { name: "Signera avtalet" });
-    fireEvent.change(name, { target: { value: "Åsa Annan" } });
-    fireEvent.click(screen.getByRole("checkbox", { name: acceptanceText("sv") }));
-    expect(sign).toBeDisabled();
-    fireEvent.change(name, { target: { value: "åsa  Andersson" } });
+    const sign = await screen.findByRole("button", { name: "Signera avtalet" });
+    expect(sign).toBeEnabled();
+    const consent = screen.getByRole("checkbox", { name: acceptanceText("sv") });
     fireEvent.click(sign);
-    expect(screen.getByRole("alertdialog")).toHaveTextContent("Testavtal");
+    expect(consent).toHaveFocus();
+    expect(consent).toHaveAccessibleDescription(/Kryssa i rutan/);
+    expect(screen.getByRole("alert")).toBeVisible();
+    fireEvent.click(consent);
+    expect(consent).toHaveAttribute("aria-invalid", "false");
+    expect(screen.queryByRole("alert")).toBeNull();
     expect(actions().find(item => item.action === "sign")).toBeUndefined();
-    click("Ja, signera avtalet");
+    fireEvent.click(sign);
+    fireEvent.click(sign);
+    expect(sign).toBeDisabled();
+    expect(sign).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
     const link = await screen.findByRole("link", { name: "Hämta signerat avtal" }, { timeout: 8000 });
     expect(link).toHaveAttribute("download", "original-signerat.pdf");
-    expect(screen.getByText(signedHash)).toBeInTheDocument();
-    expect(screen.getByText(view.sha256)).toBeInTheDocument();
+    expect(screen.queryByTestId("pages")).toBeNull();
+    click("Visa PDF");
+    expect(screen.getByTestId("pages")).toBeVisible();
+    const technical = screen.getByText("Teknisk information");
+    expect(technical.closest("details")).not.toHaveAttribute("open");
+    fireEvent.click(technical);
+    expect(within(technical.closest("details")!).getByText(signedHash)).toBeVisible();
+    expect(within(technical.closest("details")!).getByText(view.sha256)).toBeVisible();
     expect(screen.getByText("Alla har signerat")).toBeVisible();
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(actions().filter(item => item.action === "sign")).toEqual([{
-      action: "sign", session: view.session, name: "åsa  Andersson", accepted: true, sha256: view.sha256,
+      action: "sign", session: view.session, name: view.name, accepted: true, sha256: view.sha256,
     }]);
     expect(actions().at(-1)).toEqual({ action: "file", file: "signed", session: view.session });
     expect(revoke).toHaveBeenCalledWith("blob:testing");
@@ -304,7 +325,8 @@ describe("personal signing link", () => {
     await verify();
     expect(await screen.findByRole("alert")).toHaveTextContent("Filen stämmer inte");
     expect(screen.queryByText("Ska aldrig visas")).toBeNull();
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Gå till underskrift" })).toBeNull();
+    expect(document.querySelector("a[download]")).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(create).not.toHaveBeenCalled();
     const calls = request.mock.calls.length;
@@ -316,6 +338,9 @@ describe("personal signing link", () => {
     serve({ signed: true, language: "en" });
     await verify();
     expect(await screen.findByText("You have signed")).toBeVisible();
+    expect(screen.getByText("What happens next")).toBeVisible();
+    expect(screen.getByText(/Save the email so you can download/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Go to signature" })).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(await screen.findByRole("link", { name: "Download PDF" })).toHaveAttribute("download", "original.pdf");
   });
@@ -345,6 +370,7 @@ describe("personal signing link", () => {
     click("Hämta original");
     expect(await screen.findByRole("alert")).toHaveTextContent("Filen stämmer inte");
     expect(screen.queryByText("Ska aldrig visas")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Gå till underskrift" })).toBeNull();
     expect(download).not.toHaveBeenCalled();
     expect(screen.queryByRole("link", { name: "Hämta original" })).toBeNull();
   });
@@ -358,14 +384,14 @@ describe("personal signing link", () => {
     serve({ signed: true, completed: true, signedHash: digest }, bytes);
     await verify();
     expect(await screen.findByRole("alert")).toHaveTextContent("Det signerade avtalet kunde inte verifieras");
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(document.querySelector("a[download]")).toBeNull();
     expect(screen.queryByTitle(view.title)).toBeNull();
     expect(create).not.toHaveBeenCalled();
   });
 
   it("clears the PDF and asks for a fresh code when a suspended tab returns after 20 minutes", async () => {
     await verify();
-    await screen.findByLabelText("Ditt fullständiga namn");
+    await screen.findByRole("region", { name: "Din underskrift" });
     const calls = request.mock.calls.length;
     vi.spyOn(Date, "now").mockReturnValue(Date.now() + 21 * 60_000);
     fireEvent(document, new Event("visibilitychange"));
@@ -379,13 +405,35 @@ describe("personal signing link", () => {
     expect(actions().at(-1)).toEqual({ action: "request", token });
   });
 
+  it("shows the English decline warning and sends an optional reason only after confirmation", async () => {
+    serve({ language: "en", participants: [{ name: "Bo Lind", signed: true }] });
+    await verify();
+    await screen.findByRole("region", { name: "Your signature" });
+    expect(screen.getByText("Agreement for Åsa Andersson from Kajsa at StayOnSite")).toBeVisible();
+    expect(screen.getByRole("list", { name: "Other signers" })).toHaveTextContent("Signed");
+    click("Decline to sign");
+    const modal = screen.getByRole("alertdialog");
+    expect(modal).toHaveTextContent("for all parties");
+    const input = within(modal).getByRole("textbox", { name: /optional/ });
+    expect(input).toHaveAttribute("maxlength", "500");
+    fireEvent.change(input, { target: { value: "  Please correct the date.  " } });
+    expect(actions().find(item => item.action === "decline")).toBeUndefined();
+    click("Yes, decline");
+    expect(await screen.findByText("You declined to sign")).toBeVisible();
+    expect(actions().at(-1)).toEqual({ action: "decline", session: view.session, reason: "Please correct the date." });
+    expect(screen.queryByText("Bo Lind")).toBeNull();
+  });
+
   it("requires an explicit decline and then removes the PDF", async () => {
     await verify();
-    await screen.findByLabelText("Ditt fullständiga namn");
+    await screen.findByRole("region", { name: "Din underskrift" });
     click("Avstå från att signera");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("för alla parter");
+    fireEvent.change(screen.getByRole("textbox", { name: /valfritt/ }), { target: { value: "Inte nu" } });
     click("Gå tillbaka");
     expect(actions().find(item => item.action === "decline")).toBeUndefined();
     click("Avstå från att signera");
+    expect(screen.getByRole("textbox", { name: /valfritt/ })).toHaveValue("");
     click("Ja, avstå");
     expect(await screen.findByText("Du har avstått från att signera")).toBeVisible();
     expect(screen.queryByText(view.title)).toBeNull();

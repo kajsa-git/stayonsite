@@ -3,10 +3,11 @@ import { and, eq, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "../db";
 import { codeMail, completedMail, origin, requireMailer, sendMail } from "./mail";
+import { contractMail } from "./mail-text";
 import { signedPdf } from "./pdf";
 import { textPdf } from "./text-pdf";
 import { ContractError, json } from "./response";
-import { access, contracts, signatures } from "./schema";
+import { access, contracts, links, signatures } from "./schema";
 import {
   conflict, current, day, digest, download, loadPdf, now, record, save, storePdf, type Row, type Writer,
 } from "./store";
@@ -17,17 +18,17 @@ const inputSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("request"), token: credential, automatic: z.boolean().optional() }).strict(),
   z.object({ action: z.literal("verify"), token: credential, code: z.string().regex(/^\d{6}$/) }).strict(),
   z.object({ action: z.literal("file"), session: credential, file: z.enum(["original", "signed"]) }).strict(),
-  z.object({ action: z.literal("decline"), session: credential }).strict(),
+  z.object({ action: z.literal("decline"), session: credential, reason: z.string().trim().max(500).optional() }).strict(),
   z.object({
     action: z.literal("sign"), session: credential, name: z.string().trim().min(2).max(100),
     accepted: z.literal(true), sha256: z.string().regex(/^[a-f0-9]{64}$/),
   }).strict(),
 ]);
 const minute = 60_000;
-const invalid = () => new ContractError(410, "Länken är inte längre giltig. Kontrollera att du använder det senaste mejlet.",
-  "This link is no longer valid. Check that you are using the latest email.");
-const expiredSession = () => new ContractError(401, "Sessionen har gått ut. Öppna den senaste länken och begär en ny kod.",
-  "Your session has expired. Reopen the latest link and request a new code.");
+const invalid = () => new ContractError(410, "Länken är inte längre giltig. Kontakta Kajsa om du behöver en ny länk.",
+  "This link is no longer valid. Contact Kajsa if you need a new link.");
+const expiredSession = () => new ContractError(401, "Sessionen har gått ut. Öppna länken igen och begär en ny kod.",
+  "Your session has expired. Reopen your link and request a new code.");
 const wrongCode = () => new ContractError(400, "Koden är felaktig eller har gått ut. Kontrollera koden eller begär en ny.",
   "The code is incorrect or expired. Check your code or request a new one.");
 
@@ -37,8 +38,12 @@ function deadline(doc: Contract) {
 
 async function resolveSigner(tx: Writer, secret: string, session: boolean) {
   const hash = digest(secret);
-  const [link] = await tx.select().from(access).where(session ? eq(access.sessionHash, hash)
+  let [link] = await tx.select().from(access).where(session ? eq(access.sessionHash, hash)
     : or(eq(access.linkHash, hash), eq(access.finalLinkHash, hash)));
+  if (!link && !session) {
+    const [alias] = await tx.select({ signerId: links.signerId }).from(links).where(eq(links.linkHash, hash));
+    if (alias) [link] = await tx.select().from(access).where(eq(access.signerId, alias.signerId));
+  }
   if (!link) throw session ? expiredSession() : invalid();
   const [row] = await tx.select().from(contracts).where(eq(contracts.id, link.contractId));
   if (!row) throw invalid();
@@ -53,6 +58,7 @@ function view(doc: Contract, signer: Signer, session: string, signedHash: string
   return {
     signedHash: doc.status === "completed" ? signedHash ?? undefined : undefined,
     session, title: doc.title, name: signer.name, language: doc.language, filename: doc.filename, sha256: doc.sha256,
+    participants: doc.signers.filter(s => s.id !== signer.id).map(s => ({ name: s.name, signed: !!s.signedAt })),
     expiresAt: new Date(deadline(doc)).toISOString(), signed: !!signer.signedAt, completed: doc.status === "completed",
   };
 }
@@ -168,35 +174,36 @@ function normalized(name: string) {
   return name.trim().replace(/\s+/g, " ").normalize("NFC").toLowerCase();
 }
 
-async function notify(row: Row, finalLinks: Map<string, string>) {
+async function notify({ row, signer, reason }: { row: Row; signer: Signer; reason?: string }, finalLinks: Map<string, string>) {
   const doc = row.document;
   const recipients = doc.status === "completed"
-    ? doc.signers.map(s => ({ email: s.email, id: s.id, mail: completedMail(doc, finalLinks.get(s.id)!) })) : [];
+    ? doc.signers.map(s => ({ email: s.email, id: s.id, mail: completedMail(doc, finalLinks.get(s.id)!, s, row.signedHash!) })) : [];
   if (!recipients.some(r => r.email === row.creatorEmail.toLowerCase())) {
-    const summary = doc.status === "completed" ? "Alla har signerat" : "En mottagare har avstått från att signera";
+    const summary = doc.status === "completed" ? "Alla har signerat"
+      : doc.status === "declined" ? signer.name + " har avstått från att signera" : signer.name + " har signerat";
+    const detail = doc.status === "pending"
+      ? "Väntar på " + new Intl.ListFormat("sv").format(doc.signers.filter(s => !s.signedAt).map(s => s.name)) + "."
+      : doc.status === "declined" ? "Signeringen är avslutad för alla." + (reason ? "\n\nMeddelande från " + signer.name + "\n" + reason : "")
+      : "Du kan hämta det signerade avtalet i CRM.";
     recipients.push({
-      email: row.creatorEmail, id: "creator", mail: {
-        subject: `${summary} – ${doc.title}`,
-        text: `${summary}. Du kan se detaljer i CRM.\n\n${origin}/crm/avtal?avtal=${doc.id}`,
-      },
+      email: row.creatorEmail, id: "creator", mail: contractMail({
+        language: "sv", subject: `${summary} – ${doc.title}`, opening: `${summary}. ${detail}`,
+        action: { label: "Se avtalet i CRM", url: `${origin}/crm/avtal?avtal=${doc.id}` },
+        checksum: row.signedHash, reference: doc.id,
+      }),
     });
   }
   const failures = await Promise.all(recipients.map(async recipient => {
     try {
-      if (row.signedHash) {
-        const label = recipient.id === "creator" || doc.language === "sv"
-          ? "Kontrollsumma för den färdiga PDF-filen med signeringsintyg"
-          : "Checksum of the completed PDF including the signing record";
-        recipient.mail.text += `\n\n${label} (SHA-256)\n${row.signedHash}`;
-      }
-      await sendMail(recipient.email, recipient.mail, `result-${doc.id}-${recipient.id}`);
+      const key = doc.status === "pending" ? "partial-" + signer.id : `result-${doc.id}-${recipient.id}`;
+      await sendMail(recipient.email, recipient.mail, key);
       return null;
     } catch { return recipient.email; }
   }));
   if (failures.some(Boolean)) {
     await db.transaction(async tx => {
       const [fresh] = await tx.select().from(contracts).where(eq(contracts.id, doc.id));
-      for (const email of failures) if (email) record(fresh.document, "Slutbeskedet kunde inte skickas till " + email);
+      for (const email of failures) if (email) record(fresh.document, "Beskedet kunde inte skickas till " + email);
       await save(tx, fresh);
     });
   }
@@ -214,7 +221,8 @@ export async function signingAction(input: unknown) {
       if (data.file === "original" && !link.viewedAt) {
         const viewedAt = now();
         await tx.update(access).set({ viewedAt }).where(eq(access.sessionHash, link.sessionHash!));
-        if (!signer.openedAt) {
+        if (!signer.signedAt && doc.status === "pending") {
+          signer.firstOpenedAt ??= signer.openedAt ?? viewedAt;
           signer.openedAt = viewedAt;
           record(doc, `${signer.name} öppnade avtalet efter verifiering med mejlkod`);
           await save(tx, row);
@@ -226,9 +234,10 @@ export async function signingAction(input: unknown) {
     if (data.action === "decline") {
       doc.status = "declined";
       record(doc, `${signer.name} avstod från att signera. Alla länkar är spärrade.`);
+      if (data.reason) record(doc, `Meddelande från ${signer.name}\n${data.reason}`);
       await tx.delete(access).where(eq(access.contractId, doc.id));
       await save(tx, row);
-      return { response: json({ ok: true }), notice: row };
+      return { response: json({ ok: true }), notice: { row, signer, reason: data.reason } };
     }
     if (!link.viewedAt || doc.sha256 !== data.sha256) {
       throw new ContractError(409, "Öppna och läs den aktuella PDF-filen först.", "Open and read the current PDF first.");
@@ -262,7 +271,7 @@ export async function signingAction(input: unknown) {
       record(doc, "Alla har signerat. Kopia med signeringsintyg sparad.");
     }
     await save(tx, row);
-    return { response: json(view(doc, signer, data.session, row.signedHash)), notice: complete ? row : null };
+    return { response: json(view(doc, signer, data.session, row.signedHash)), notice: { row, signer } };
   });
   // An email failure must never undo a signature or invite a second signature.
   if (notice) await notify(notice, finalLinks).catch(() => console.error("Contract notification status unavailable"));
