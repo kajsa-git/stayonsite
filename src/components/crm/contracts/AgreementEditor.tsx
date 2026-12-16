@@ -1,10 +1,11 @@
 "use client";
 
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
+import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import StarterKit from "@tiptap/starter-kit";
 import { Bold, Heading2, Italic, List, ListOrdered, Redo2, Undo2 } from "lucide-react";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from "react";
-import { AgreementPaper, agreementTextStyle } from "@/components/signera/AgreementPaper";
+import { AgreementPaper, agreementTextStyle, isKeyHeading, keyLineStyle } from "@/components/signera/AgreementPaper";
 import { Button } from "@/components/ui/button";
 import type { FormatSpan } from "@/lib/crm/contracts/types";
 import { cn } from "@/lib/utils";
@@ -35,11 +36,24 @@ export const AgreementEditor = forwardRef<EditorHandle, Props>(function Agreemen
     immediatelyRender: false,
     extensions,
     content: initial,
-    editorProps: { attributes: {
-      id: "agreement-content", role: "textbox", "aria-label": "Avtalstext",
-      "aria-multiline": "true", "aria-required": "true", "aria-describedby": "content-hint content-error",
-      class: cn(agreementTextStyle, "min-h-36 outline-none [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6"),
-    } },
+    editorProps: {
+      attributes: {
+        id: "agreement-content", role: "textbox", "aria-label": "Avtalstext",
+        "aria-multiline": "true", "aria-required": "true", "aria-describedby": "content-hint content-error",
+        class: cn(agreementTextStyle, "min-h-36 outline-none [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6"),
+      },
+      decorations({ doc }) {
+        const lines: Decoration[] = [];
+        let highlight = false;
+        doc.forEach((node, pos) => {
+          if (highlight && node.type.name === "paragraph" && node.textContent.trim()) {
+            lines.push(Decoration.node(pos, pos + node.nodeSize, { class: keyLineStyle, "data-agreement-key": "" }));
+          }
+          highlight = node.type.name === "heading" && isKeyHeading(node.textContent);
+        });
+        return DecorationSet.create(doc, lines);
+      },
+    },
     onUpdate({ editor }) {
       const next = readDocument(editor.getJSON());
       last.current = next;

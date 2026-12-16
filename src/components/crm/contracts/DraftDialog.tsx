@@ -335,15 +335,18 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, leaseStart,
             : "contents"}>
           <div className={split ? "flex min-w-0 flex-col gap-5 p-4 sm:p-6 lg:overflow-y-auto lg:border-r" : "contents"}
             onFocus={event => {
-              const id = event.target.id;
-              if (!leaseDoc || (!id.startsWith("lease-") && id !== "sign-email-0")) return;
+              const id = event.target.closest("[id^='lease-'], #sign-email-0")?.id;
+              if (!leaseDoc || !id) return;
               const range = leaseDoc.ranges.find(({ key }) => id === "sign-email-0"
                 ? key === "email" : manualFields([key]).some(field => id === "lease-" + field));
               if (range) editor.current?.reveal(range.from);
             }}>
           {leaseDoc && leaseStart && <LeaseFields lease={leaseDoc.lease} options={leaseStart.options} manual={manual}
             markers={content.match(/\[\[[^\[\]\n]*\]\]/g)?.length || Number(looseMarker)}
-            onChange={next => setLeaseDoc(updateLeaseFields(leaseDoc, next))}
+            onChange={next => {
+              setDirty(true);
+              setLeaseDoc(updateLeaseFields(leaseDoc, next));
+            }}
             selecting={selecting} onManual={() => setSelecting(false)} onChoose={choose} />}
           {!selecting && <>
           {lease?.party === "landlord" && <p className="text-sm text-muted-foreground">

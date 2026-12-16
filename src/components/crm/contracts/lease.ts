@@ -22,6 +22,8 @@ export const leaseLabels = {
   start: "Startdatum",
   end: "Slutdatum",
   rent: "Månadshyra i SEK",
+  hasDeposit: t("crm.lease.hasDeposit"),
+  depositChoice: t("crm.lease.depositChoice"),
   deposit: "Deposition i SEK",
   utilities: "El, vatten, sophämtning och internet",
   excluded: "Kostnader som tillkommer och hur de beräknas",
@@ -62,7 +64,7 @@ export function startLease(party: Party, source?: PrefillOption): Lease {
   };
   if (party === "landlord") {
     // These are preselected in the owner's standard, except when the home disagrees.
-    a.deposit = "0";
+    a.hasDeposit = "no";
     if (source?.allIncluded === undefined) a.utilities = "included";
     if (source?.linensIncluded !== false) a.linen = "included";
     if (source?.furnished === undefined) a.furniture = "full";
@@ -102,16 +104,20 @@ export function leaseKeys(lease: Lease) {
   const a = lease.answers;
   const keys: LeaseKey[] = ["name", "identity", "postal", "phone", "address", "duration", "start"];
   if (a.duration === "fixed" || a.duration === "project") keys.push("end");
-  keys.push("rent", "deposit", "utilities");
+  keys.push("rent");
+  if (a.linen === "paid" || (lease.party === "landlord" && a.linen === "included")) keys.push("residents");
+  keys.push("hasDeposit");
+  if (a.hasDeposit === "yes") keys.push("deposit");
+  keys.push("utilities");
   if (a.utilities === "extra") keys.push("excluded");
   keys.push("furniture", "linen");
-  if (a.linen === "paid" || (lease.party === "landlord" && a.linen === "included")) keys.push("residents");
   if (lease.party === "tenant") keys.push("contact", "invoice");
   return keys;
 }
 
 export function leaseChoices(key: LeaseKey, landlord: boolean): Record<string, string> | undefined {
   switch (key) {
+    case "hasDeposit": return { no: t("crm.lease.no"), yes: t("crm.lease.yes") };
     case "duration": return {
       fixed: "Fast period",
       ...(landlord ? { project: "Fast period med projektvillkor" } : {}),
@@ -138,7 +144,7 @@ function validAmount(value: string, rent: boolean) {
   if (!match) return false;
   const [, whole, decimals = "", suffix] = match;
   const minor = Number(whole.replace(/ /g, "") + decimals.padEnd(2, "0"));
-  if (!Number.isSafeInteger(minor) || (rent && minor <= 0)) return false;
+  if (!Number.isSafeInteger(minor) || minor <= 0) return false;
   return !suffix || (rent && /^(?:inkl(?:usive)?\.?|exkl(?:usive)?\.?|\+)\s*(?:\d{1,2}(?:[,.]\d{1,2})?\s*%\s*)?moms$/i.test(suffix));
 }
 
@@ -168,8 +174,13 @@ export function leaseFieldError(key: LeaseKey, value: string): string | undefine
     case "rent":
       if (!validAmount(input, true)) return "Ange en hyra över 0 kr, till exempel 25 900 exkl. 12 % moms.";
       break;
+    case "depositChoice":
+      if (!/^(?:nej|ingen deposition(?: tas ut)?)\.?$/i.test(input) && !validAmount(input, false)) {
+        return t("crm.lease.depositError");
+      }
+      break;
     case "deposit":
-      if (!validAmount(input, false)) return "Ange depositionen i kronor eller 0 om ingen deposition tas ut.";
+      if (!validAmount(input, false)) return t("crm.lease.depositError");
       break;
     case "residents":
       if (!/^[1-9]\d*$/.test(input) || !Number.isSafeInteger(Number(input))) return "Ange ett heltal på minst 1.";
@@ -219,10 +230,27 @@ export function leaseTitle({ party, answers }: Lease) {
   return (prefix + " – " + suffix).slice(0, 140);
 }
 
-export function leaseValues(lease: Lease, recipient: Person) {
+// The tenant's security terms belong to the deposit, while the landlord's
+// inspection terms stay in the agreement even when no deposit is collected.
+export function depositSection(template: string, party: Party) {
+  const line = leaseLabels.deposit + " • {{deposit}}";
+  const from = template.indexOf(line);
+  if (from < 0) return "{{deposit}}";
+  if (party === "landlord") return line;
+  const to = template.indexOf("\n\n", from);
+  return template.slice(from, to < 0 ? undefined : to);
+}
+
+export function leaseValues(lease: Lease, recipient: Person, section: string) {
   const a = lease.answers;
   const landlord = lease.party === "landlord";
   const get = (key: LeaseKey) => a[key]?.trim() || "[[" + leaseLabels[key] + "]]";
+  // Reopened drafts only have the saved text. Retain the tenant terms
+  // conditionally until the editor chooses an amount or no deposit.
+  const [, depositTerms] = section.split("{{deposit}}");
+  const deposit = a.hasDeposit === "yes" ? section.replace("{{deposit}}", () => get("deposit"))
+    : a.hasDeposit === "no" ? t("crm.lease.noDeposit")
+    : "[[" + leaseLabels.depositChoice + "]]" + (depositTerms ? "\n" + t("crm.lease.depositConditional") + depositTerms : "");
   const start = "Från och med " + get("start");
   const fixed = start + " till och med " + get("end") + ".";
   const period = a.duration === "open"
@@ -239,7 +267,7 @@ export function leaseValues(lease: Lease, recipient: Person) {
       : a.linen === "none" ? "Sängkläder och handdukar ingår inte." : "[[Sängkläder och handdukar]]";
   return {
     name: get("name"), identity: get("identity"), postal: get("postal"), phone: get("phone"), address: get("address"),
-    email: recipient.email.trim() || "[[E-post till avtalsparten]]", period, rent: get("rent"), deposit: get("deposit"),
+    email: recipient.email.trim() || "[[E-post till avtalsparten]]", period, rent: get("rent"), deposit,
     invoice: get("invoice"), contact: get("contact"), linen,
     furniture: a.furniture === "full" ? furniture : get("furniture"),
     utilities: a.utilities === "included" ? utilities : a.utilities === "extra"
@@ -251,10 +279,12 @@ export function leaseValues(lease: Lease, recipient: Person) {
 export type LeaseSlot = keyof ReturnType<typeof leaseValues>;
 export type LeaseRange = { key: LeaseSlot; from: number; to: number };
 
-export function leaseText(template: string, lease: Lease, recipient: Person, ranges?: LeaseRange[]) {
-  const values = leaseValues(lease, recipient);
+export function leaseText(template: string, lease: Lease, recipient: Person, ranges?: LeaseRange[],
+  section = depositSection(template, lease.party)) {
+  const values = leaseValues(lease, recipient, section);
   let delta = 0;
-  return template.replace(/\{\{(\w+)\}\}/g, (marker, key: LeaseSlot, offset: number) => {
+  const source = template.replace(section, "{{deposit}}");
+  return source.replace(/\{\{(\w+)\}\}/g, (marker, key: LeaseSlot, offset: number) => {
     const known = Object.hasOwn(values, key);
     const value = known ? values[key] : "[[Uppgift]]";
     const from = offset + delta;

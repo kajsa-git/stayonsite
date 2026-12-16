@@ -5,7 +5,8 @@ import { leases } from "@/lib/crm/contracts/lease-templates";
 import type { PrefillOption } from "@/lib/crm/contracts/prefill";
 import { hasUnfilledFields } from "@/lib/crm/contracts/types";
 import { LeaseFields } from "./LeaseFields";
-import { chooseHome, leaseErrors, leaseFieldError, leaseKeys, leaseText, leaseTitle, startLease, type LeaseKey } from "./lease";
+import { chooseHome, leaseChoices, leaseErrors, leaseFieldError, leaseKeys, leaseText, leaseTitle, startLease, type LeaseKey } from "./lease";
+import { documentText, parseText, termErrors } from "./term-fields";
 
 const person = { name: "Åsa Test", email: "asa@example.test" };
 const tenant: PrefillOption = {
@@ -64,7 +65,7 @@ describe("lease prices and source data", () => {
   it("does not copy plan prices or dates into a landlord agreement", () => {
     expect(() => startLease("landlord", tenant)).toThrow(/motpart/);
     const owner = startLease("landlord", { ...tenant, party: "landlord", allIncluded: false, furnished: false, linensIncluded: false });
-    expect(owner.answers).toMatchObject({ deposit: "0", utilities: "extra", furniture: "Omöblerat", linen: "" });
+    expect(owner.answers).toMatchObject({ hasDeposit: "no", utilities: "extra", furniture: "Omöblerat", linen: "" });
     expect(owner.answers.rent).toBeUndefined();
     expect(owner.answers.start).toBeUndefined();
     const text = leaseText(leases.landlord, owner, person);
@@ -74,13 +75,14 @@ describe("lease prices and source data", () => {
 
   it("discards property-specific terms when switching homes and leaves the customer intact", () => {
     const lease = startLease("tenant", tenant);
-    Object.assign(lease.answers, { identity: "PL1234567890", deposit: "12000", linen: "paid", residents: "3", excluded: "El" });
+    Object.assign(lease.answers, { identity: "PL1234567890", hasDeposit: "yes", deposit: "12000", linen: "paid", residents: "3", excluded: "El" });
     const next = chooseHome(lease, { ...tenant, propertyId: "p2", address: "Gatan 2", planId: "r2", monthlyAmountMinor: 1500000 });
     expect(next.answers).toMatchObject({ name: tenant.name, identity: "PL1234567890", address: "Hus · Gatan 2", invoice: tenant.invoiceEmail });
     expect(next.source?.contactId).toBe(tenant.contactId);
     expect(next.source?.planId).toBeUndefined();
     expect(next.source?.monthlyAmountMinor).toBeUndefined();
     expect(next.answers.rent).toBeUndefined();
+    expect(next.answers.hasDeposit).toBeUndefined();
     expect(next.answers.deposit).toBeUndefined();
     expect(next.answers.duration).toBeUndefined();
     expect(leaseText(leases.tenant, next, person)).not.toMatch(/Gatan 1|25 900|15 000|2027-01/);
@@ -89,6 +91,43 @@ describe("lease prices and source data", () => {
 });
 
 describe("lease terms and validation", () => {
+  it.each(["tenant", "landlord"] as const)("only requires a positive deposit when selected for the %s", party => {
+    const lease = startLease(party);
+    const text = () => leaseText(leases[party], lease, person);
+    expect(lease.answers.hasDeposit).toBe(party === "landlord" ? "no" : undefined);
+    expect(leaseKeys(lease)).toContain("hasDeposit");
+    expect(leaseChoices("hasDeposit", party === "landlord")).toEqual({ no: "Nej", yes: "Ja" });
+    expect(leaseKeys(lease)).not.toContain("deposit");
+    lease.answers.hasDeposit = "yes";
+    expect(leaseKeys(lease)).toContain("deposit");
+    expect(leaseErrors(lease)).toEqual({});
+    expect(text()).toContain("Deposition i SEK • [[Deposition i SEK]]");
+    lease.answers.deposit = "0,00";
+    expect(leaseErrors(lease).deposit).toMatch(/över 0/);
+    lease.answers.deposit = "5 000";
+    expect(leaseErrors(lease)).toEqual({});
+    expect(text()).toContain("Deposition i SEK • 5 000");
+    if (party === "tenant") expect(text()).toContain("Depositionen utgör säkerhet");
+    lease.answers.hasDeposit = "no";
+    expect(text()).toContain("Ingen deposition tas ut.");
+    expect(text()).not.toMatch(/5 000|Deposition i SEK •|Depositionen utgör säkerhet/);
+    if (party === "landlord") expect(text()).toContain("Hyresvärden ska genomföra inspektion");
+  });
+
+  it("keeps an unanswered tenant choice descriptive and rejects a bare yes in reopened fields", () => {
+    const text = leaseText(leases.tenant, startLease("tenant"), person);
+    expect(text).toContain("[[Ingen deposition eller belopp i SEK]]\nOm deposition tas ut gäller följande.\nDepositionen utgör säkerhet");
+    const [block] = parseText(text).filter(b => b.source.startsWith("Deposition\n"));
+    block.fields[0].value = "Ja";
+    expect(termErrors([block])["term-0-0"]).toBeTruthy();
+    for (const value of ["Ingen deposition", "Ingen deposition tas ut.", "2500 SEK"]) {
+      block.fields[0].value = value;
+      expect(termErrors([block])).toEqual({});
+      expect(documentText([block])).toContain(value + "\nOm deposition tas ut gäller följande.\nDepositionen utgör säkerhet");
+      expect(documentText([block])).not.toContain("[[");
+    }
+  });
+
   it("retains blank placeholders and only validates active fields", () => {
     const lease = startLease("tenant");
     expect(leaseErrors(lease)).toEqual({});
@@ -131,7 +170,7 @@ describe("lease terms and validation", () => {
   const examples: [LeaseKey, string[], string[]][] = [
     ["start", ["2028-02-29"], ["2027-02-29", "i mars", "0000-01-01"]],
     ["rent", ["25 900 exkl. 12 % moms", "12\u00a0000,50 SEK inkl. moms", "0,01", "4500 kr"], ["0", "-1", "25 90", "12 EUR", "5.323", "gratis"]],
-    ["deposit", ["0", "0 kr", "15 000 SEK"], ["-1", "nej", "0-200"]],
+    ["deposit", ["0,01", "15 000 SEK"], ["0", "0 kr", "-1", "nej", "0-200", "12 000 exkl. moms"]],
     ["phone", ["070-123 45 67", "+46 (0)70 123 45 67"], ["123", "ring mig", "0000000000"]],
     ["contact", ["Åsa Test, 070-123 45 67", "John +44 20 1234 5678"], ["Åsa Test", "0701234567", "Åsa, 123"]],
     ["residents", ["1", "12"], ["0", "-2", "1.5", "1e2"]],

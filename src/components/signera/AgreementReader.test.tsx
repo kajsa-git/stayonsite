@@ -5,6 +5,21 @@ import { ReadingText } from "./AgreementReader";
 
 afterEach(cleanup);
 
+it("emphasizes just the first line of a key section without duplicating text or changing markup", () => {
+  const title = "Hyresobjekt";
+  const address = "Testgatan 1, Gävle";
+  const text = title + "\r\n" + address + "\r\nEgen rad.\n\nHyrestid\nOmfattas inte av en markerad rubrik.";
+  const from = text.indexOf(address);
+  render(<ReadingText text={text} language="sv" format={[
+    { kind: "heading", from: 0, to: title.length }, { kind: "bold", from, to: from + 9 },
+  ]} />);
+  const paper = screen.getByRole("article");
+  expect(paper.textContent).toBe(text);
+  expect(paper.querySelectorAll("[data-agreement-key]")).toHaveLength(1);
+  expect(paper.querySelector("[data-agreement-key]")?.textContent).toBe(address);
+  expect(paper.querySelector("[data-agreement-key] strong")?.textContent).toBe("Testgatan");
+});
+
 it("keeps literal text, UTF-16 offsets, list bullets, HTML-like strings and line breaks across overlapping marks", () => {
   const text = "🏠 Ängen\r\n\r\n•  ABCDEF\n• <img src=x>\n\n";
   const from = text.indexOf("ABCDEF");

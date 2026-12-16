@@ -7,7 +7,7 @@ import { adjustFormat, clauseHeadings } from "./rich-text";
 function draft() {
   const lease = startLease("landlord");
   lease.answers = { ...lease.answers, identity: "556016-0680", name: "Test AB", duration: "fixed",
-    rent: "12000", deposit: "12000", address: "Exempelvägen 4" };
+    rent: "12000", hasDeposit: "yes", deposit: "12000", address: "Exempelvägen 4" };
   return createLeaseDocument(leases.landlord, lease, { name: "Test", email: "contact@example.test" });
 }
 
@@ -39,6 +39,34 @@ it("preserves a manually written clause through later field changes and reconnec
   const undo = edit(edited, "Uppsägning i förtid", "Ingen uppsägning i förtid");
   expect(undo.manual).toEqual([]);
   expect(fill(undo, { start: "2027-01-02" }).text).toContain("Från och med 2027-01-02");
+});
+
+it.each(["tenant", "landlord"] as const)("keeps %s deposit choices, direct edits and surrounding clauses in sync", party => {
+  let doc = createLeaseDocument(leases[party], startLease(party), { name: "Test", email: "test@example.test" });
+  doc = fill(doc, { hasDeposit: "yes", deposit: "5000" });
+  doc = edit(doc, "5000", "3750");
+  expect(doc.lease.answers.deposit).toBe("3750");
+  expect(doc.manual).toEqual([]);
+  doc = edit(doc, "3750", "");
+  expect(doc.lease.answers.deposit).toBe("");
+  doc = fill(doc, {});
+  expect(doc.text).toContain("Deposition i SEK • [[Deposition i SEK]]");
+  doc = fill(doc, { hasDeposit: "no", deposit: "", start: "2027-01-03" });
+  expect(doc.text).toContain("Ingen deposition tas ut.");
+  expect(doc.text).not.toMatch(/Depositionen utgör säkerhet|3750|\[\[Deposition i SEK\]\]/);
+  expect(doc.text).toContain("Från och med 2027-01-03");
+  doc = fill(doc, { hasDeposit: "yes", deposit: "3000", linen: "none" });
+  expect(doc.text).toContain("Deposition i SEK • 3000");
+  expect(doc.text).toContain("Sängkläder och handdukar ingår inte.");
+  expect(doc.format).toEqual(clauseHeadings(doc.text));
+  if (party === "tenant") {
+    expect(doc.text.match(/Depositionen utgör säkerhet/g)).toHaveLength(1);
+    const custom = edit(doc, "sju (7) dagar", "fem (5) dagar");
+    expect(custom.manual).toContain("deposit");
+    expect(fill(custom, { rent: "15000" }).text).toContain("fem (5) dagar");
+  } else {
+    expect(doc.text.match(/Hyresvärden ska genomföra inspektion/g)).toHaveLength(1);
+  }
 });
 
 it("keeps the mailing recipient independent from any address written into the contract", () => {

@@ -4,7 +4,7 @@ import { Fragment, useRef, useState, type ReactNode } from "react";
 import { BookOpen, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatFlags, type FormatSpan, type Language } from "@/lib/crm/contracts/types";
-import { agreementTextStyle } from "./AgreementPaper";
+import { agreementTextStyle, isKeyHeading, keyLineStyle } from "./AgreementPaper";
 import { PdfPages } from "./PdfPages";
 
 // Older text agreements had no explicit styles. Keep their paragraph layout.
@@ -31,24 +31,30 @@ function formattedDocument(text: string, format: FormatSpan[]) {
   const parts: ReactNode[] = [];
   // Use the PDF renderer's UTF-16 offsets directly. Never parse markup or
   // reconstruct whitespace, including line endings and literal bullet points.
-  let start = 0;
-  while (start < text.length) {
-    const heading = flags[start] & 4;
+  let highlight = false;
+  for (const match of text.matchAll(/([^\r\n\u2028\u2029]*)(\r\n|[\r\n\u2028\u2029]|$)/g)) {
+    const [, line, separator] = match;
+    if (!match[0]) break;
+    const start = match.index;
+    const heading = !!(flags[start] & 4);
     const runs: ReactNode[] = [];
     let end = start;
-    do {
+    while (end < start + line.length) {
       const from = end;
       const style = flags[from];
-      while (end < text.length && flags[end] === style) end++;
+      while (end < start + line.length && flags[end] === style) end++;
       const value = text.slice(from, end);
       const run = style & 2 ? <em>{value}</em> : value;
       runs.push(style & 1 ? <strong key={from}>{run}</strong> : <Fragment key={from}>{run}</Fragment>);
-    } while (end < text.length && (flags[end] & 4) === heading);
+    }
 
     parts.push(heading
       ? <h2 key={start} className="inline-block max-w-full align-top">{runs}</h2>
+      : highlight && line.trim()
+      ? <span key={start} data-agreement-key="" className={"inline-block w-full align-top " + keyLineStyle}>{runs}</span>
       : <Fragment key={start}>{runs}</Fragment>);
-    start = end;
+    if (separator) parts.push(separator);
+    highlight = heading && isKeyHeading(line);
   }
   return parts;
 }

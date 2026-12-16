@@ -178,14 +178,40 @@ it.each(["landlord", "tenant"] as const)("redigerar %s direkt i dokumentet och s
   const extra = "Egen formulering.";
   act(() => { editor.commands.setContent(editorDocument(original.text + "\n" + extra,
     [...original.format, { kind: "bold", from: original.text.length + 1, to: original.text.length + 1 + extra.length }])); });
-  change("Hyrestid och uppsägning", "fixed");
+  fireEvent.keyDown(screen.getByLabelText("Hyrestid och uppsägning"), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("option", { name: "Fast period" }));
   change("Startdatum", "2027-01-03");
   change("Slutdatum", "2027-02-28");
   change("Månadshyra i SEK", "15000");
+  const no = screen.getByRole("radio", { name: "Nej" });
+  const yes = screen.getByRole("radio", { name: "Ja" });
+  expect(no).toHaveAttribute("aria-checked", String(party === "landlord"));
+  expect(screen.queryByLabelText("Deposition i SEK")).toBeNull();
+  fireEvent.click(yes);
+  change("Deposition i SEK", "0");
+  expect(screen.getByLabelText("Deposition i SEK")).toHaveAttribute("aria-invalid", "true");
+  change("Deposition i SEK", "3500");
+  expect(readDocument(editor.getJSON()).text).toContain("Deposition i SEK • 3500");
+  fireEvent.click(no);
+  expect(screen.queryByLabelText("Deposition i SEK")).toBeNull();
+  expect(readDocument(editor.getJSON()).text).toContain("Ingen deposition tas ut.");
+  expect(readDocument(editor.getJSON()).text).not.toContain("3500");
+  fireEvent.click(yes);
+  expect(screen.getByLabelText("Deposition i SEK")).toHaveValue("");
+  change("Deposition i SEK", "5200");
   change("E-post 1", "mottagare@example.test");
   const shown = readDocument(editor.getJSON());
+  const keyRows = (element: HTMLElement) => Array.from(element.querySelectorAll("[data-agreement-key]"), row => row.textContent);
+  const highlights = keyRows(editor.view.dom);
+  expect(highlights).toEqual([
+    option.address,
+    "Från och med 2027-01-03 till och med 2027-02-28.",
+    "Månadshyra i SEK • 15000",
+    "Deposition i SEK • 5200",
+  ]);
   expect(shown.text).toContain("2027-01-03 till och med 2027-02-28");
   expect(shown.text).toContain("Månadshyra i SEK • 15000");
+  expect(shown.text).toContain("Deposition i SEK • 5200");
   expect(shown.text).toContain("mottagare@example.test");
   expect(request).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Spara utkast och granska" }));
@@ -200,6 +226,7 @@ it.each(["landlord", "tenant"] as const)("redigerar %s direkt i dokumentet och s
   unmount();
   render(<ReadingText language="sv" text={body.get("content")} format={JSON.parse(body.get("format"))} />);
   expect(screen.getByRole("article").textContent).toBe(shown.text);
+  expect(keyRows(screen.getByRole("article"))).toEqual(highlights);
   expect(screen.getByRole("article").querySelector("strong")).toHaveTextContent(extra);
   expect(screen.getByRole("heading", { name: "Hyresobjekt" })).toBeVisible();
 });

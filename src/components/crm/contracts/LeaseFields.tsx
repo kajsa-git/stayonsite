@@ -3,14 +3,17 @@
 import { AlertCircle, Building2, CheckCircle2, Home, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldError } from "@/components/ui/field";
+import { Field, FieldDescription, FieldGroup, FieldLabel, FieldError, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { t } from "@/data/crm-translations";
 import type { PrefillOption } from "@/lib/crm/contracts/prefill";
 import type { Party } from "@/lib/crm/contracts/terms";
 import { crmErrorMessage, crmFetchJson } from "@/lib/crm/fetcher";
 import { cn } from "@/lib/utils";
 import { endpoint } from "./presentation";
+import { LeaseDatePicker } from "./LeaseDatePicker";
 import { chooseHome, leaseChoices, leaseErrors, leaseKeys, leaseLabels, startLease, type Lease, type LeaseKey } from "./lease";
 
 export async function lookup(party: Party, params: Record<string, string>, signal?: AbortSignal) {
@@ -109,7 +112,7 @@ function leaseHint(key: LeaseKey, value: string, landlord: boolean) {
 }
 
 function prefilledKeys(lease: Lease) {
-  return leaseKeys(lease).filter(k => k !== "name" && k !== "identity" && !!lease.answers[k]);
+  return leaseKeys(lease).filter(k => !["name", "identity", "hasDeposit", "deposit"].includes(k) && !!lease.answers[k]);
 }
 
 export function LeaseFields({ lease, options, onChange, onChoose, selecting, onManual, manual = [], markers = 0 }: {
@@ -147,28 +150,59 @@ export function LeaseFields({ lease, options, onChange, onChoose, selecting, onM
     setPrefilled(prefilledKeys(next));
     setSearch(null);
   }
-  function input(key: LeaseKey) {
+  function input(key: LeaseKey): React.ReactNode {
     const items = leaseChoices(key, landlord);
     const value = answers[key] ?? "";
     const id = "lease-" + key;
-    const update = (v: string) => onChange({ ...lease, answers: { ...answers, [key]: v } });
-    const kind = key === "start" || key === "end" ? "date" : key === "invoice" ? "email" : key === "phone" ? "tel" : "text";
+    const update = (v: string) => {
+      const next = { ...answers, [key]: v };
+      if (key === "hasDeposit" && v !== "yes") delete next.deposit;
+      onChange({ ...lease, answers: next });
+    };
+    const kind = key === "invoice" ? "email" : key === "phone" ? "tel" : "text";
     const error = errors[key];
     const hint = leaseHint(key, value, landlord);
     const describedBy = error ? id + "-error" : hint ? id + "-hint" : undefined;
+    if (key === "hasDeposit" && items) {
+      return <FieldGroup key={key} className="grid min-w-0 grid-cols-2 items-start gap-3 sm:col-span-2">
+        <FieldSet className="min-w-0 gap-0">
+          <FieldLegend variant="label" id={id + "-label"} className="mb-1.5">{leaseLabels[key]}</FieldLegend>
+          <ToggleGroup type="single" id={id} aria-labelledby={id + "-label"} value={value}
+            className="h-11 rounded-md border bg-muted/50 p-1" onValueChange={v => { if (v) update(v); }}>
+            {Object.entries(items).map(([v, label]) => (
+              <ToggleGroupItem key={v} value={v} className="h-full min-w-0 flex-1 px-2 text-muted-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                {label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </FieldSet>
+        {keys.includes("deposit") && input("deposit")}
+      </FieldGroup>;
+    }
     return <Field key={key} data-invalid={!!error}
       className={cn("min-w-0 gap-1.5", (key === "name" || key === "identity") && "justify-end", ["duration", "excluded", "address", "postal"].includes(key) && "sm:col-span-2")}>
       <FieldLabel htmlFor={id}>{leaseLabels[key]}</FieldLabel>
-      {items ? <select id={id} aria-invalid={!!error} aria-describedby={describedBy}
-        className="h-10 w-full min-w-0 truncate rounded-md border border-input bg-background px-2 text-sm aria-invalid:border-destructive"
-        value={value} onChange={e => update(e.target.value)}>
-        <option value="">Välj …</option>
-        {Object.entries(items).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-      </select> : <Input id={id} value={value} autoComplete="off" type={kind} maxLength={key === "excluded" ? 800 : 300}
+      {key === "start" || key === "end" ? (
+        <LeaseDatePicker id={id} label={leaseLabels[key]} value={value} onChange={update} invalid={!!error}
+          min={key === "end" ? answers.start : undefined} describedBy={describedBy}
+          calendarLabel={t("crm.day.plan")} clearLabel={t("crm.lease.clearDate")} />
+      ) : items ? <Select value={value} onValueChange={v => update(v === "clear" ? "" : v)}>
+        <SelectTrigger id={id} aria-invalid={!!error} aria-describedby={describedBy}
+          className="h-11 min-w-0 gap-2 text-left data-[placeholder]:text-muted-foreground aria-invalid:border-destructive [&>svg]:shrink-0">
+          <SelectValue placeholder={t("crm.lease.choose")} />
+        </SelectTrigger>
+        <SelectContent align="start" collisionPadding={12}
+          className="max-h-[var(--radix-select-content-available-height)] w-[var(--radix-select-trigger-width)]">
+          <SelectGroup>
+            {Object.entries(items).map(([v, label]) => <SelectItem key={v} value={v} className="min-h-10 cursor-pointer data-[state=checked]:font-medium">{label}</SelectItem>)}
+            {value && <><SelectSeparator /><SelectItem value="clear" className="min-h-10 cursor-pointer text-muted-foreground">{t("crm.lease.clearChoice")}</SelectItem></>}
+          </SelectGroup>
+        </SelectContent>
+      </Select> : <Input id={id} value={value} autoComplete="off" type={kind} maxLength={key === "excluded" ? 800 : 300}
         inputMode={key === "residents" ? "numeric" : key === "deposit" ? "decimal" : undefined}
-        min={key === "end" ? answers.start : undefined} aria-invalid={!!error} aria-describedby={describedBy}
+        aria-invalid={!!error} aria-describedby={describedBy}
         onChange={e => update(e.target.value)}
-        placeholder={key === "deposit" ? "0 om ingen deposition" : key === "rent" && !landlord ? "Kundens pris och eventuell moms" : undefined} />}
+        placeholder={key === "rent" && !landlord ? "Kundens pris och eventuell moms" : undefined} />}
       {error ? <FieldError id={id + "-error"}>{error}</FieldError>
         : hint && <FieldDescription id={id + "-hint"}>{hint}</FieldDescription>}
     </Field>;
@@ -219,7 +253,7 @@ export function LeaseFields({ lease, options, onChange, onChoose, selecting, onM
     {!!manual.length && <FieldDescription>
       {t("crm.lease.direct")} · {manual.filter(k => leaseKeys(lease).includes(k)).map(key => leaseLabels[key]).join(", ")}
     </FieldDescription>}
-    <FieldGroup className="grid min-w-0 gap-3 sm:grid-cols-2">{keys.filter(k => !prefilled.includes(k)).map(input)}</FieldGroup>
+    <FieldGroup className="grid min-w-0 gap-3 sm:grid-cols-2">{keys.filter(k => !prefilled.includes(k) && k !== "deposit").map(input)}</FieldGroup>
     {!!included.length && <details ref={details} className="min-w-0 rounded-lg border p-3">
       <summary className="cursor-pointer text-sm font-medium">
         {needsReview ? <AlertCircle aria-hidden className="mr-1 inline size-4 text-destructive" />
