@@ -8,9 +8,13 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const session = await requireApprovedSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const verify = new URL(req.url).searchParams.get("verify");
+  if (verify === "accounting" && session.user?.email?.toLowerCase() !== "kajsa@stayonsite.se") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const status = await getFortnoxConnectionStatus();
-  if (status.connected && new URL(req.url).searchParams.get("verify") === "1") {
-    return NextResponse.json({ ...status, access: await verifyFortnoxAccess() }, {
+  if (status.connected && (verify === "1" || verify === "accounting")) {
+    return NextResponse.json({ ...status, access: await verifyFortnoxAccess(undefined, verify === "accounting") }, {
       headers: { "Cache-Control": "private, no-store" },
     });
   }

@@ -106,20 +106,29 @@ export async function getFortnoxConnectionStatus(db: DB = defaultDb) {
 
 // On-demand only. Report access without returning any customer, invoice or
 // Fortnox error details. Run sequentially to avoid competing token refreshes.
-export async function verifyFortnoxAccess(db: DB = defaultDb) {
-  async function check(resource: "Customers" | "Invoices") {
+export async function verifyFortnoxAccess(db: DB = defaultDb, accounting = false) {
+  const resources = ["Customers", "Invoices"];
+  if (accounting) resources.push(
+    "FinancialYears", "Projects", "CostCenters", "Suppliers", "SupplierInvoices",
+    "InvoicePayments", "CompanyInformation", "Currencies",
+  );
+  const access: Record<string, boolean> = {};
+  for (const resource of resources) {
+    const key = resource.toLowerCase();
+    const single = resource === "CompanyInformation";
     try {
       const body = await fortnoxRequest<Record<string, unknown>>(
-        `/${resource.toLowerCase()}?limit=1`,
+        `/${key}${single ? "" : "?limit=1"}`,
         { method: "GET", cache: "no-store", signal: AbortSignal.timeout(10000) },
         db,
       );
-      return Array.isArray(body?.[resource]);
+      const value = body?.[resource];
+      access[key] = single ? !!value && typeof value === "object" : Array.isArray(value);
     } catch {
-      return false;
+      access[key] = false;
     }
   }
-  return { customers: await check("Customers"), invoices: await check("Invoices") };
+  return access;
 }
 
 async function requestToken(body: URLSearchParams): Promise<TokenResponse> {

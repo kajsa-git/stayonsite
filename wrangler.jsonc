@@ -47,6 +47,7 @@
   },
   "vars": {
     "CRM_GENERATION": "final-20261212-02",
+    "FORTNOX_SCOPES": "customer invoice bookkeeping project costcenter supplier supplierinvoice payment companyinformation currency",
     "FORTNOX_INVOICE_ACCOUNT_0": "3004",
     "FORTNOX_INVOICE_ACCOUNT_6": "3003",
     "FORTNOX_INVOICE_ACCOUNT_12": "3002",

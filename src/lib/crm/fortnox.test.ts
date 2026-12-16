@@ -55,6 +55,21 @@ describe("refreshFortnoxKeepAlive", () => {
     }
   });
 
+  it("provar ekonomibehörigheter med enbart GET och visar bara ja eller nej", async () => {
+    await db.insert(integrations).values({
+      provider: "fortnox", accessToken: "test", refreshToken: "test-refresh", expiresAt: new Date(Date.now() + 3600000),
+    });
+    const keys = ["Customers", "Invoices", "FinancialYears", "Projects", "CostCenters", "Suppliers",
+      "SupplierInvoices", "InvoicePayments", "CompanyInformation", "Currencies"];
+    for (const key of keys) {
+      vi.mocked(fetch).mockResolvedValueOnce(Response.json({
+        [key]: key === "CompanyInformation" ? { Name: "private" } : [],
+      }));
+    }
+    expect(await verifyFortnoxAccess(db, true)).toEqual(Object.fromEntries(keys.map(k => [k.toLowerCase(), true])));
+    expect(vi.mocked(fetch).mock.calls.every(([, options]) => options?.method === "GET")).toBe(true);
+  });
+
   it("hoppar över en oanvänd koppling utan att kontakta Fortnox", async () => {
     expect(await refreshFortnoxKeepAlive(db)).toEqual({ skipped: "not_connected" });
     expect(fetch).not.toHaveBeenCalled();
