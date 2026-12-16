@@ -1,4 +1,5 @@
 import { plusDaysStockholm } from "@/lib/crm/date";
+import { useCompany } from "@/hooks/crm/useCompany";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SWRConfig } from "swr";
 import { afterEach, expect, it, vi } from "vitest";
@@ -18,6 +19,70 @@ const queues: QueueData = {
 };
 
 afterEach(() => vi.unstubAllGlobals());
+
+function CustomerDates() {
+  const { company } = useCompany("c");
+  return company && <p>{company.followUpDate} / {company.requests[0].reminder?.followUpDate}</p>;
+}
+
+it.each(["företag", "förfrågan"])("flyttar bara vald återkomst till Planerat och uppdaterar kundkortet innan återbesök (%s)", async scope => {
+  const project = scope === "förfrågan";
+  const today = plusDaysStockholm(0), tomorrow = plusDaysStockholm(1);
+  const company = { id: "c", name: "Testbolaget", followUpDate: today, followUpTime: "09:00", followUpReason: "Ring företaget" };
+  const reminder = { requestId: "r", followUpDate: today, followUpTime: "14:30", followUpReason: "Kolla parkering", revision: "v1", source: "manual" };
+  const request = { ...queues.openWithoutFollowUp[0].openRequests[0], reminder };
+  const writes: unknown[] = [];
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    if (init?.method === "PATCH") {
+      const body = JSON.parse(String(init.body));
+      writes.push([url, body]);
+      if (url === "/api/crm/requests/r/follow-up") {
+        Object.assign(reminder, { followUpDate: body.reminder.date, revision: "v2" });
+        return Response.json({ companyId: "c", reminder });
+      }
+      return Response.json(Object.assign(company, body));
+    }
+    if (url === "/api/crm/companies/c") return Response.json({ ...company, requests: [request] });
+    if (url === "/api/crm/queues") {
+      const rows = [{ ...company, openRequests: [] }, { ...company, ...reminder, openRequests: [request] }];
+      return Response.json({ ...queues, openWithoutFollowUp: [],
+        followUps: rows.filter(row => row.followUpDate === today), planned: rows.filter(row => row.followUpDate > today) });
+    }
+    if (url === "/api/crm/replies") return Response.json({ groups: [] });
+    if (url === "/api/crm/move-schedule") return Response.json({ moveIns: [], moveOuts: [] });
+    return Response.json([]);
+  });
+  const { rerender } = render(<CustomerDates />, {
+    wrapper: ({ children }) => <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>{children}</SWRConfig>,
+  });
+  await screen.findByText(`${today} / ${today}`);
+  rerender(<MyDayView />);
+  const list = await screen.findByRole("navigation", { name: "Arbetslista" });
+  const planned = screen.getByText("Planerat").closest("button")!;
+  if (project) {
+    fireEvent.click(screen.getByText(/#1 · Boden/));
+    fireEvent.click(screen.getByText("Följ upp i morgon"));
+  } else {
+    fireEvent.click(screen.getByText("Välj datum"));
+    expect(screen.getByLabelText("Klockslag")).toHaveValue("09:00");
+    fireEvent.click(screen.getByText("I morgon"));
+    fireEvent.click(screen.getByText("Spara återkomst"));
+  }
+  await waitFor(() => {
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(planned).toHaveTextContent(/Planerat\s*1/);
+    expect(planned).toBeEnabled();
+  });
+  expect(writes).toEqual(project
+    ? [["/api/crm/requests/r/follow-up", { reminder: { date: tomorrow, time: "14:30", reason: "Kolla parkering" }, revision: "v1" }]]
+    : [["/api/crm/companies/c", { followUpDate: tomorrow, followUpTime: "09:00", followUpReason: "Ring företaget" }]]);
+  expect(list).toHaveTextContent(project ? "I dag 09:00" : "I dag 14:30");
+  fireEvent.click(planned);
+  expect(list).toHaveTextContent(project ? "I morgon 14:30" : "I morgon 09:00");
+  // Synchronous assertion: a fresh GET after remount must not mask a stale first render.
+  rerender(<CustomerDates />);
+  expect(screen.getByText(project ? `${today} / ${tomorrow}` : `${tomorrow} / ${today}`)).toBeVisible();
+});
 
 it.each(["move-schedule", "replies"])("behåller text, fokus och valt ärende när %s hämtas igen efter fel", async endpoint => {
   const retry = Promise.withResolvers<Response>();

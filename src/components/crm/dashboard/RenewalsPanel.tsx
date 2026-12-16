@@ -3,7 +3,7 @@
 // Förlängningsradarn: vunna/fakturerade affärer vars slutdatum är inom −7…+30
 // dagar. Härifrån: förläng-SMS som UTKAST, öppna företaget eller boka återkomst
 // (+7 d döljer kortet — kontakten är då schemalagd i "Återkomster").
-import { saveReminder } from "@/lib/crm/reminder-client";
+import { useReminderActions } from "@/lib/crm/reminder-client";
 import type { RequestFollowUp } from "@/lib/crm/request-follow-ups";
 import { toast } from "@/components/ui/use-toast";
 import { plusDaysStockholm, todayStockholm } from "@/lib/crm/date";
@@ -29,6 +29,7 @@ export interface RenewalRow {
 
 export function RenewalsPanel({ renewals, onChanged }: { renewals: RenewalRow[]; onChanged: () => void }) {
   const router = useRouter();
+  const { saveReminder } = useReminderActions();
   const today = todayStockholm();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [editorFor, setEditorFor] = useState<string | null>(null);

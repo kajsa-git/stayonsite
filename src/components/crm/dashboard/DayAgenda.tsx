@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { addDaysYmd } from "@/lib/crm/date";
 import { crmErrorMessage } from "@/lib/crm/fetcher";
 import { normalizePhoneE164 } from "@/lib/crm/phone-links";
-import { asInput, changeDayTask, isDayTask, saveReminder, type CallbackInput } from "@/lib/crm/reminder-client";
+import { asInput, isDayTask, useReminderActions, type CallbackInput } from "@/lib/crm/reminder-client";
 import type { RequestFollowUp } from "@/lib/crm/request-follow-ups";
 import type { ReplyGroup } from "@/lib/crm/reply-inbox";
 import type { QueueData } from "./MyDayView";
@@ -46,6 +46,7 @@ function dayLabel(item: DayItem, today: string) {
 
 export function DayAgenda({ today, queues, replies, moves, filter, loading, actions, onSchedule }: Props) {
   const router = useRouter();
+  const { changeDayTask, saveReminder } = useReminderActions();
   const day = buildDay(queues, replies, moves, today);
   const [later, setLater] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -76,7 +77,7 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
     setError("");
   }
   async function book(row: DayItem, value: CallbackInput | null) {
-    if (row.owner) return onSchedule(row, value);
+    if (row.owner || (row.company && !row.project)) return onSchedule(row, value);
     const project = row.project;
     if (!project || busy) return;
     const pos = items.findIndex(i => i.key === row.key);
@@ -190,7 +191,10 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
               }).catch(e => setError(crmErrorMessage(e)))}><CalendarPlus data-icon="inline-start" />{t(later ? "crm.day.bringBack" : "crm.day.tomorrow")}</Button>}
               {((item.owner && item.owner.source !== "rentalReview") || (item.company && !r)) && <Button disabled={busy} className="min-h-11" onClick={async () => {
                 setBusy(true);
-                try { await onSchedule(item, later); } finally { setBusy(false); }
+                setError("");
+                try { await onSchedule(item, later); }
+                catch (e) { setError(crmErrorMessage(e)); }
+                finally { setBusy(false); }
               }}><CalendarPlus data-icon="inline-start" />{t(later ? "crm.day.bringBack" : "crm.day.tomorrow")}</Button>}
               {items.length > 1 && <Button variant="outline" className="min-h-11" disabled={busy} onClick={() => {
                 const next = items[(index+1)%items.length];
@@ -198,7 +202,7 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
                 const buttons = document.querySelectorAll("#day-list button");
                 buttons[(index+1)%items.length]?.scrollIntoView?.({block:"nearest"});
               }}>{t("crm.day.next")}<ArrowRight data-icon="inline-end" /></Button>}
-              {(r || (item.owner && item.owner.source !== "rentalReview")) && <Button variant="ghost" disabled={busy} className="min-h-11" onClick={() => setBooking(item)}>{t("crm.day.plan")}</Button>}
+              {(item.company || (item.owner && item.owner.source !== "rentalReview")) && <Button variant="ghost" disabled={busy} className="min-h-11" onClick={() => setBooking(item)}>{t("crm.day.plan")}</Button>}
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
               {item.href && <Link className="py-2 font-medium underline underline-offset-4" href={item.href}>{t(item.section === "move" ? "crm.day.checklist" : "crm.day.open")}</Link>}
@@ -219,11 +223,12 @@ export function DayAgenda({ today, queues, replies, moves, filter, loading, acti
           <Button variant="outline" className="min-h-11" disabled={busy} onClick={restore}><Undo2 data-icon="inline-start" />{t("crm.day.undo")}</Button>
         </div>}
       </div>
-      {booking && <FollowUpModal open scope={booking.owner ? booking.name : booking.name + " · #" + booking.number}
-        initialDate={booking.owner?.earliestDate ?? booking.project?.reminder?.followUpDate}
-        initialTime={booking.owner?.earliestTime ?? booking.project?.reminder?.followUpTime} initialReason={booking.step}
+      {booking && <FollowUpModal open scope={booking.project ? booking.name + " · #" + booking.number
+          : booking.company ? booking.name + " · " + t("crm.day.companyCall") : booking.name}
+        initialDate={booking.date}
+        initialTime={booking.time} initialReason={booking.step}
         onClose={() => setBooking(null)}
-        onClear={booking.owner?.earliestDate || booking.project?.reminder ? () => book(booking, null) : undefined}
+        onClear={booking.date ? () => book(booking, null) : undefined}
         onDismiss={booking.section === "openWithoutFollowUp" && isDayTask(booking.project?.status)
           ? () => dismiss(booking) : undefined}
         onSave={(date,reason,time) => book(booking,{date,reason,time:time || null})} />}

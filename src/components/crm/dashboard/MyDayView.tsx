@@ -6,7 +6,7 @@ import useSWR, { mutate as mutateGlobal } from "swr";
 import { useRouter, useSearchParams } from "next/navigation";
 import { t } from "@/data/crm-translations";
 import { DayAgenda } from "./DayAgenda";
-import { saveReminder } from "@/lib/crm/reminder-client";
+import { useReminderActions, type CallbackInput } from "@/lib/crm/reminder-client";
 import type { RequestFollowUp } from "@/lib/crm/request-follow-ups";
 import type { MoveData } from "./MoveScheduleView";
 import { useEffect, useRef, useState } from "react";
@@ -26,7 +26,6 @@ import {
   withSignedMoveInContract,
 } from "@/lib/crm/move-checklists";
 import { ownerFollowUpSms } from "@/lib/crm/sms-templates";
-import type { CallbackInput } from "@/lib/crm/reminder-client";
 import { crmFetch, crmFetchJson } from "@/lib/crm/fetcher";
 import { RenewalsPanel, type RenewalRow } from "./RenewalsPanel";
 import { ReplyInbox } from "./ReplyInbox";
@@ -192,6 +191,7 @@ export interface QueueData {
 const fetcher = swrFetcher;
 
 export function MyDayView() {
+  const { saveCompanyReminder, saveReminder } = useReminderActions();
   // Keep the thread open when a sent reply leaves the waiting list.
   const { openSms, smsDialog } = useSmsDialog();
   const router = useRouter();
@@ -313,14 +313,7 @@ export function MyDayView() {
 
   async function clearFollowUp(companyId: string) {
     try {
-      const res = await fetch(`/api/crm/companies/${companyId}`, {
-        method: "PATCH",
-        keepalive: true,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ followUpDate: null, followUpTime: null, followUpReason: null }),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      mutate();
+      await saveCompanyReminder(companyId, { followUpDate: null, followUpTime: null, followUpReason: null });
       toast({ title: "Återkomst borttagen" });
     } catch {
       toast({ title: "Kunde inte ta bort", variant: "destructive" });
@@ -329,14 +322,7 @@ export function MyDayView() {
 
   async function snoozeFollowUp(companyId: string, days: number) {
     try {
-      const res = await fetch(`/api/crm/companies/${companyId}`, {
-        method: "PATCH",
-        keepalive: true,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ followUpDate: plusDays(days) }),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      mutate();
+      await saveCompanyReminder(companyId, { followUpDate: plusDays(days) });
       toast({ title: days === 1 ? "Flyttad till imorgon" : `Flyttad fram ${days} dagar` });
     } catch {
       toast({ title: "Kunde inte flytta fram", variant: "destructive" });
@@ -346,15 +332,7 @@ export function MyDayView() {
   async function scheduleFollowUp(companyId: string, date: string, time: string) {
     if (!date) return;
     try {
-      const res = await fetch(`/api/crm/companies/${companyId}`, {
-        method: "PATCH",
-        keepalive: true,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ followUpDate: date, followUpTime: time || null }),
-      });
-      if (!res.ok) throw new Error(String(res.status));
-      mutate();
-      void mutateGlobal("/api/crm/queue-counts");
+      await saveCompanyReminder(companyId, { followUpDate: date, followUpTime: time || null });
       toast({ title: `Återkomst bokad ${date}${time ? ` kl. ${time}` : ""}` });
     } catch {
       toast({ title: "Kunde inte boka", variant: "destructive" });
@@ -549,12 +527,7 @@ export function MyDayView() {
     const r = projects.find(p => p.id === requestId);
     if (!data || (!r && (projects.length || requestId))) throw new Error(t("crm.day.choose"));
     if (r) await saveReminder(r.id, r.reminder, { date: plusDays(days), time: r.reminder?.followUpTime, reason: r.reminder?.followUpReason || t("crm.day.replyWait") });
-    else await crmFetchJson(`/api/crm/companies/${companyId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ followUpDate: plusDays(days) }),
-    });
-    mutate();
+    else await saveCompanyReminder(companyId, { followUpDate: plusDays(days) });
     toast({ title: days === 1 ? "Återkomst imorgon" : `Återkomst om ${days} dagar` });
   }
 
@@ -568,8 +541,12 @@ export function MyDayView() {
     toast({ title: "Förfrågan skapad — ligger i Öppna uppdrag" });
   }
 
+  function cardKey(item: CompanyCard, variant: CardVariant) {
+    return `${variant}:${item.id}:${item.openRequests[0]?.id ?? ""}`;
+  }
+
   function actionsFor(item: CompanyCard, variant: CardVariant) {
-    const key = `${variant}:${item.id}:${item.openRequests[0]?.id ?? ""}`;
+    const key = cardKey(item, variant);
     return {
       onSnooze: (days: number) =>
         defer(key, days === 1 ? "Ny återkomst imorgon" : `Ny återkomst om ${days} dagar`, () => snoozeFollowUp(item.id, days)),
@@ -588,7 +565,7 @@ export function MyDayView() {
   }
 
   function dayCard(item: CompanyCard, variant: CardVariant, onOpen: () => void) {
-    const key = `${variant}:${item.id}:${item.openRequests[0]?.id ?? ""}`;
+    const key = cardKey(item, variant);
     if (pending[key]) return <PendingStrip key={key} label={pending[key]} name={item.name} onUndo={() => undo(key)} />;
     const a = actionsFor(item, variant);
     return (
@@ -641,13 +618,22 @@ export function MyDayView() {
         replies={replies.data?.groups ?? []} moves={moves.data}
         loading={loading}
         onSchedule={async (item, choice) => {
+          if (item.company && !item.project) {
+            // A newer choice supersedes a deferred company edit under Fler åtgärder.
+            const key = cardKey(item.company, "followup");
+            if (pendingRef.current.has(key)) undo(key);
+            await saveCompanyReminder(item.company.id, typeof choice === "boolean"
+              ? { followUpDate: plusDays(choice ? 0 : 1) }
+              : { followUpDate: choice?.date ?? null, followUpTime: choice?.time ?? null, followUpReason: choice?.reason ?? null });
+            toast({ title: choice === null ? t("crm.day.cleared") : "Återkomst sparad" });
+            return;
+          }
           if (typeof choice !== "boolean") {
             if (item.owner) await saveLandlordReminder(item.owner, choice?.date ?? null, choice ?? undefined);
             return;
           }
           const bringBack = choice;
           if (item.owner) await chaseAction(item.owner, bringBack ? "today" : "snooze1");
-          else if (item.company && !item.project) await scheduleFollowUp(item.company.id, plusDays(bringBack ? 0 : 1), item.time ?? "");
         }}
         actions={item => {
           if (item.sms) {
@@ -979,7 +965,11 @@ export function CompanyDayCard({
 
       {/* Snabbvals-rad */}
       <div className="flex flex-wrap items-center gap-1 px-2.5 pb-2 pt-1.5 border-t border-dashed">
-        {!hideSchedule && <QBtn variant="primary" onClick={() => setAction(action === "återkomst" ? null : "återkomst")}>
+        {!hideSchedule && <QBtn variant="primary" onClick={() => {
+          setDate(item.followUpDate ?? today);
+          setTime(item.followUpTime ?? "");
+          setAction(action === "återkomst" ? null : "återkomst");
+        }}>
           <CalendarClock className="h-3 w-3" />
           Återkomst
         </QBtn>}

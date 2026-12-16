@@ -1,5 +1,5 @@
 "use client";
-import { changeDayTask, isDayTask, saveReminder, type CallbackInput } from "@/lib/crm/reminder-client";
+import { isDayTask, useReminderActions, type CallbackInput } from "@/lib/crm/reminder-client";
 import { AgreementStatusPanel } from "@/components/crm/AgreementStatusPanel";
 import { CompanyHeader } from "./CompanyHeader";
 import { CompanyStickyBar, DealProgress, dealNextStep, dealRequests } from "./DealProgress";
@@ -59,6 +59,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
   const { t } = useTranslation();
   const router = useRouter();
   const { company, mutate } = useCompany(companyId);
+  const { changeDayTask, saveCompanyReminder, saveReminder } = useReminderActions();
   const queue = useQueue();
   usePageTrail(
     company
@@ -92,12 +93,17 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
   const openRequestOptions = (company?.requests ?? []).filter((r) => ["incoming", "matching", "won"].includes(r.status));
   const selectedRequestId = selectedId ?? activeRequestId ?? (queue?.queue !== "followups" && openRequestOptions.length === 1 ? openRequestOptions[0].id : null);
 
-  const [wholeCompany, setWholeCompany] = useState(!!companyScope);
+  const [scopeOverride, setWholeCompany] = useState<boolean | null>(null);
+  // An unscoped customer link should open the existing company booking even
+  // when the only open request is selected automatically for the case details.
+  const wholeCompany = scopeOverride ?? (companyScope || (!activeRequestId && (!!company?.followUpDate || queue?.queue === "followups")));
   const selectedProject = company?.requests.find(r => r.id === selectedRequestId && !["lost", "archived"].includes(r.status));
   const project = wholeCompany ? null : selectedProject;
   const refreshNotes = useRefreshNotes();
   const noteRecord = { kind: "company", id: companyId, requestId: project?.id } as const;
   const callback = project ? project.reminder : company;
+  const otherBookings = (company?.requests ?? []).filter(r => r.id !== project?.id
+    && !["lost", "archived"].includes(r.status) && (r.reminder || r.id === selectedProject?.id));
   const [target, setTarget] = useState<typeof project>(null);
   const targetReminder = target ? target.reminder : company;
   function openCallback(onCompany = false) {
@@ -240,16 +246,11 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
   async function updateFollowUp(forProject: typeof project, value: CallbackInput | null) {
     try {
       if (forProject) await saveReminder(forProject.id, forProject.reminder, value);
-      else await crmFetch(`/api/crm/companies/${companyId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          followUpDate: value?.date ?? null,
-          followUpReason: value?.reason ?? null,
-          followUpTime: value?.time ?? null,
-        }),
+      else await saveCompanyReminder(companyId, {
+        followUpDate: value?.date ?? null,
+        followUpReason: value?.reason ?? null,
+        followUpTime: value?.time ?? null,
       });
-      mutate();
       router.refresh(); // re-fetch server-rendered queue list in work mode
       toast({ title: value ? "Återkomst sparad" : t("crm.day.cleared") });
     } catch (e) {
@@ -409,13 +410,11 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
     ? company.contacts?.find(c => c.id === project.contactId) ?? null
     : company.contacts?.find(c => c.isPrimary) ?? company.contacts?.[0] ?? null;
 
-  const hasActiveRequests = (company.requests ?? []).some(
-    (r) => r.status === "incoming" || r.status === "matching"
-  );
-  const hasOpenRequests = (company.requests ?? []).some((r) =>
-    ["incoming", "matching", "won"].includes(r.status)
-  );
-  const hasSeveralOpenRequests = (company.requests ?? []).filter((r) => ["incoming", "matching", "won"].includes(r.status)).length > 1;
+  // An invoiced project can still have a reminder. Its actions must never
+  // close a different, open project at the same company.
+  const hasOpenRequests = project?.status !== "invoiced" && openRequestOptions.length > 0;
+  const hasActiveRequests = hasOpenRequests && openRequestOptions.some(r => r.status !== "won");
+  const hasSeveralOpenRequests = openRequestOptions.length > 1;
   function chooseRequest() {
     setShowRequestChoices(true);
     requestsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -471,9 +470,13 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
           <div className="-mx-4 mb-2.5 border-t border-dashed border-nordic-200" />
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <strong>{project ? `${t("crm.day.request")} #${project.requestNumber ?? ""} · ${project.city ?? ""}` : t("crm.day.companyCall")}</strong>
-            {selectedProject && <Button variant="link" size="sm" onClick={() => setWholeCompany(!wholeCompany)}>
-              {wholeCompany ? `${t("crm.day.request")} #${selectedProject.requestNumber}` : t("crm.day.companyOnly")}
+            {project && <Button variant="link" size="sm" className="h-auto whitespace-normal" onClick={() => setWholeCompany(true)}>
+              {[t("crm.day.companyOnly"), company.followUpDate, company.followUpTime].filter(Boolean).join(" · ")}
             </Button>}
+            {otherBookings.map(r => <Button key={r.id} variant="link" size="sm" className="h-auto whitespace-normal"
+              onClick={() => { setSelectedId(r.id); setWholeCompany(false); setShowRequestChoices(false); }}>
+              {[`${t("crm.day.request")} #${r.requestNumber}`, r.city, r.reminder?.followUpDate, r.reminder?.followUpTime].filter(Boolean).join(" · ")}
+            </Button>)}
           </div>
           {callback?.followUpDate ? (
             <div className="text-sm">
@@ -537,7 +540,7 @@ function CompanyCardContent({ companyId, activeRequestId, workMode, companyScope
           </div>
 
           {/* Nej — inline anledningsval */}
-          {quickAction === "nej" && (
+          {quickAction === "nej" && hasOpenRequests && !hasSeveralOpenRequests && (
             <div className="mt-2 pt-2 border-t border-amber-200 space-y-1.5">
               <p className="text-[11px] font-medium text-red-800">Varför stängs förfrågan?</p>
               <div className="flex flex-wrap gap-1">

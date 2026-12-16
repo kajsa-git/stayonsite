@@ -6,6 +6,7 @@ import { Sidebar } from "@/components/crm/layout/Sidebar";
 import { TopBar } from "@/components/crm/layout/TopBar";
 import { GlobalSearchProvider } from "@/components/crm/search/GlobalSearch";
 import { auth } from "@/lib/crm/auth";
+import { ReminderSync } from "@/lib/crm/reminder-client";
 import { SessionProvider } from "next-auth/react";
 import { redirect } from "next/navigation";
 
@@ -19,6 +20,7 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
 
   return (
     <SessionProvider session={session}>
+      <ReminderSync />
       <CrmMotion>
         <GlobalSearchProvider>
           <PageTrailProvider>
