@@ -1,18 +1,22 @@
 "use client";
 
-import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Bold, Heading2, Italic, List, ListOrdered, Redo2, Undo2 } from "lucide-react";
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from "react";
+import { AgreementPaper, agreementTextStyle } from "@/components/signera/AgreementPaper";
 import { Button } from "@/components/ui/button";
 import type { FormatSpan } from "@/lib/crm/contracts/types";
+import { cn } from "@/lib/utils";
 import { editorDocument, readDocument } from "./rich-text";
 
-export type EditorHandle = { focus: (offset?: number) => void };
+export type EditorHandle = { focus: (offset?: number) => void; reveal: (offset: number) => void };
 type Props = {
   text: string;
   format: FormatSpan[];
   expanded: boolean;
+  fill?: boolean;
+  header: ReactNode;
   invalid: boolean;
   onChange: (text: string, format: FormatSpan[]) => void;
 };
@@ -23,7 +27,7 @@ const extensions = [StarterKit.configure({
 })];
 
 export const AgreementEditor = forwardRef<EditorHandle, Props>(function AgreementEditor(
-  { text, format, expanded, invalid, onChange }, ref,
+  { text, format, expanded, fill, header, invalid, onChange }, ref,
 ) {
   const last = useRef({ text, format });
   const [initial] = useState(() => editorDocument(text, format));
@@ -34,7 +38,7 @@ export const AgreementEditor = forwardRef<EditorHandle, Props>(function Agreemen
     editorProps: { attributes: {
       id: "agreement-content", role: "textbox", "aria-label": "Avtalstext",
       "aria-multiline": "true", "aria-required": "true", "aria-describedby": "content-hint content-error",
-      class: "h-full overflow-y-auto whitespace-pre-wrap p-4 text-base leading-7 outline-none [overflow-wrap:anywhere] [&_h2]:text-lg [&_h2]:font-semibold [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6",
+      class: cn(agreementTextStyle, "min-h-36 outline-none [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6"),
     } },
     onUpdate({ editor }) {
       const next = readDocument(editor.getJSON());
@@ -42,24 +46,35 @@ export const AgreementEditor = forwardRef<EditorHandle, Props>(function Agreemen
       onChange(next.text, next.format);
     },
   });
-  const state = useEditorState({
-    editor,
-    selector: ({ editor: e }) => e && ({
-      heading: e.isActive("heading"), bold: e.isActive("bold"), italic: e.isActive("italic"),
-      list: e.isActive("bulletList"), numbered: e.isActive("orderedList"),
-      undo: e.can().undo(), redo: e.can().redo(),
-    }),
-  });
   useEffect(() => {
     if (!editor || (text === last.current.text && format === last.current.format)) return;
-    // Changes via the field controls must not move the cursor on every keystroke.
+    // Keep unrelated edits undoable. Undo in the editor must never roll back
+    // a later change made in a form control.
     last.current = { text, format };
-    editor.commands.setContent(editorDocument(text, format), { emitUpdate: false });
+    const { doc, tr } = editor.state;
+    const next = editor.schema.nodeFromJSON(editorDocument(text, format));
+    const from = doc.content.findDiffStart(next.content);
+    const end = doc.content.findDiffEnd(next.content);
+    if (from === null || !end) return;
+    const overlap = Math.max(0, from - Math.min(end.a, end.b));
+    tr.replaceRange(from, end.a + overlap, next.slice(from, end.b + overlap));
+    if (!tr.doc.eq(next)) {
+      editor.chain().setMeta("addToHistory", false).setContent(next, { emitUpdate: false }).run();
+      return;
+    }
+    editor.view.dispatch(tr.setMeta("addToHistory", false).setMeta("preventUpdate", true));
   }, [text, format, editor]);
   useEffect(() => {
     editor?.view.dom.setAttribute("aria-invalid", String(invalid));
   }, [invalid, editor]);
   useImperativeHandle(ref, () => ({
+    reveal(offset) {
+      // Scroll just the paper when the matching form field gets focus.
+      // Keep mobile's single column and the user's caret untouched.
+      if (!editor || !window.matchMedia?.("(min-width: 1024px)").matches) return;
+      const line = text.slice(0, offset).split("\n").length - 1;
+      editor.view.dom.querySelectorAll("p, h2")[line]?.scrollIntoView?.({ block: "nearest" });
+    },
     focus(offset) {
       if (!editor) return;
       editor.view.dom.focus();
@@ -82,9 +97,31 @@ export const AgreementEditor = forwardRef<EditorHandle, Props>(function Agreemen
     },
   }), [editor, text]);
 
-  return <div className="min-w-0 overflow-hidden rounded-lg border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
-    <div role="group" aria-label="Formatera avtalstext" className="flex flex-wrap items-center gap-0.5 border-b bg-muted/40 p-1">
-      {editor && state && ([
+  return <div className={cn("flex min-w-0 flex-col overflow-hidden rounded-lg bg-muted/40",
+    fill ? "h-[68dvh] lg:h-auto lg:min-h-0 lg:flex-1" : expanded ? "h-[75dvh]" : "h-[55dvh]")}>
+    <div role="group" aria-label="Formatera avtalstext" className="flex min-h-11 flex-wrap items-center gap-0.5 pb-1">
+      {editor && <Formatting editor={editor} />}
+    </div>
+    <div className="min-h-0 flex-1 overflow-y-auto rounded-2xl [--font-montserrat:var(--agreement-headings)] [font-family:var(--agreement-body)] focus-within:ring-1 focus-within:ring-ring">
+      <AgreementPaper header={header}>
+        <EditorContent editor={editor} />
+      </AgreementPaper>
+    </div>
+  </div>;
+});
+
+function Formatting({ editor }: { editor: Editor }) {
+  const state = useEditorState({
+    editor,
+    selector: ({ editor: e }) => ({
+      heading: e.isActive("heading"), bold: e.isActive("bold"), italic: e.isActive("italic"),
+      list: e.isActive("bulletList"), numbered: e.isActive("orderedList"),
+      undo: e.can().undo(), redo: e.can().redo(),
+    }),
+  });
+  return (
+    <>
+      {([
         ["Rubrik", Heading2, state.heading, () => editor.chain().focus().toggleHeading({ level: 2 }).run()],
         ["Fetstil", Bold, state.bold, () => editor.chain().focus().toggleBold().run()],
         ["Kursiv", Italic, state.italic, () => editor.chain().focus().toggleItalic().run()],
@@ -96,7 +133,6 @@ export const AgreementEditor = forwardRef<EditorHandle, Props>(function Agreemen
         <Button type="button" key={label} size="icon" className="size-8 sm:size-9" variant={pressed ? "default" : "ghost"}
           aria-label={label} title={label} aria-pressed={pressed} disabled={disabled}
           onMouseDown={e => e.preventDefault()} onClick={run}><Icon /></Button>)}
-    </div>
-    <EditorContent editor={editor} className={expanded ? "h-[60dvh]" : "h-64"} />
-  </div>;
-});
+    </>
+  );
+}

@@ -216,7 +216,7 @@ describe("personal signing link", () => {
     expect(actions()).toEqual([{ action: "request", token, automatic: true }, { action: "verify", token, code: "000001" }]);
   });
 
-  it("reads the complete text, navigates and checks the original without leaving the signing page", async () => {
+  it("reads the complete text and checks the original without leaving the signing page", async () => {
     const readingText = "Parter\nLina och StayOnSite\n\nHyrestid\nMars till maj\n\nHyra\nBelopp enligt bilaga";
     serve({ readingText });
     await verify();
@@ -225,10 +225,8 @@ describe("personal signing link", () => {
     expect(article.querySelectorAll("section")).toHaveLength(3);
     expect(screen.getByText("Mars till maj")).toBeVisible();
     fireEvent.change(name, { target: { value: view.name } });
-    fireEvent.click(screen.getByText("Hitta i avtalet"));
-    click("Hyrestid");
-    expect(document.activeElement).toHaveTextContent("Mars till maj");
-    expect(location.hash).toBe("");
+    expect(screen.queryByText("Hitta i avtalet")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Hyrestid" })).toBeVisible();
     click("Visa PDF");
     expect(screen.getByTestId("pages")).toHaveTextContent("application/pdf");
     expect(screen.queryByRole("article")).toBeNull();

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { t } from "@/data/crm-translations";
 import { isValidPhoneNumber } from "@/lib/contact";
 import { isBillingDate } from "@/lib/crm/billing-calendar";
 import type { PrefillOption } from "@/lib/crm/contracts/prefill";
@@ -12,7 +13,8 @@ export type LeaseStart = {
 };
 
 export const leaseLabels = {
-  name: "Avtalspart och ev. organisationsnummer",
+  name: t("crm.lease.party"),
+  identity: t("crm.lease.identity"),
   address: "Bostadens adress och typ",
   postal: "Motpartens postadress",
   phone: "Telefon",
@@ -55,7 +57,7 @@ export function startLease(party: Party, source?: PrefillOption): Lease {
   const home = homeFields(source);
   const a: Answers = {
     ...home,
-    name: [source?.name, source?.orgNr].filter(Boolean).join(", "),
+    name: source?.name ?? "", identity: source?.orgNr ?? "",
     phone: source?.phone ?? "", postal: source?.postalAddress ?? "",
   };
   if (party === "landlord") {
@@ -91,13 +93,14 @@ export function chooseHome(lease: Lease, home: PrefillOption): Lease {
   });
   const a = lease.answers;
   return { ...clean, answers: {
-    ...homeFields(home), name: a.name, postal: a.postal, phone: a.phone, invoice: a.invoice, contact: a.contact,
+    ...homeFields(home), name: a.name, identity: a.identity, postal: a.postal, phone: a.phone,
+    invoice: a.invoice, contact: a.contact,
   } };
 }
 
 export function leaseKeys(lease: Lease) {
   const a = lease.answers;
-  const keys: LeaseKey[] = ["name", "postal", "phone", "address", "duration", "start"];
+  const keys: LeaseKey[] = ["name", "identity", "postal", "phone", "address", "duration", "start"];
   if (a.duration === "fixed" || a.duration === "project") keys.push("end");
   keys.push("rent", "deposit", "utilities");
   if (a.utilities === "extra") keys.push("excluded");
@@ -150,6 +153,14 @@ export function leaseFieldError(key: LeaseKey, value: string): string | undefine
   if (/\[\[|\]\]|\{\{|\}\}/.test(input)) return "Ta bort markeringarna eller lämna fältet tomt.";
   if (input.length > (key === "excluded" ? 800 : 300)) return "Korta ner texten i fältet.";
   switch (key) {
+    case "identity": {
+      // Preserve leading zeros, century digits and foreign registration prefixes.
+      const compact = input.replace(/[ .+/\u00a0\u2010\u2011-]/g, "");
+      if (!/^[\p{L}\d]{6,32}$/u.test(compact) || compact.replace(/\D/g, "").length < 4 || !/[1-9]/.test(compact)) {
+        return t("crm.lease.identityError");
+      }
+      break;
+    }
     case "start":
     case "end":
       if (!isBillingDate(input) || input.startsWith("0000")) return "Ange ett giltigt datum i formatet ÅÅÅÅ-MM-DD.";
@@ -179,9 +190,9 @@ export function leaseFieldError(key: LeaseKey, value: string): string | undefine
   }
 }
 
-export function leaseErrors(lease: Lease): Partial<Record<LeaseKey, string>> {
+export function leaseErrors(lease: Lease, manual: LeaseKey[] = []): Partial<Record<LeaseKey, string>> {
   const errors: Partial<Record<LeaseKey, string>> = {};
-  const keys = leaseKeys(lease);
+  const keys = leaseKeys(lease).filter(key => !manual.includes(key));
   for (const key of keys) {
     const value = lease.answers[key]?.trim();
     if (!value) continue;
@@ -200,10 +211,15 @@ export function leaseErrors(lease: Lease): Partial<Record<LeaseKey, string>> {
 
 export function leaseTitle({ party, answers }: Lease) {
   const prefix = party === "landlord" ? "Hyresavtal med uthyrare" : "Hyresavtal med hyresgäst";
-  return [prefix, answers.address?.trim() || answers.name?.trim()].filter(Boolean).join(" – ").slice(0, 140);
+  // The title is also used in email subjects. Avoid copying identifiers,
+  // payment terms or entry instructions from an edited address or party line.
+  const suffix = answers.address?.trim() || answers.name?.trim();
+  if (!suffix || /\[\[|\]\]|\b(?:\w*kod|code|pin|lösenord|nyckelbox|personnummer|sek|kr)\b/i.test(suffix)
+    || /\d{10}/.test(suffix.replace(/[ .+/-]/g, ""))) return prefix;
+  return (prefix + " – " + suffix).slice(0, 140);
 }
 
-export function leaseText(template: string, lease: Lease, recipient: Person) {
+export function leaseValues(lease: Lease, recipient: Person) {
   const a = lease.answers;
   const landlord = lease.party === "landlord";
   const get = (key: LeaseKey) => a[key]?.trim() || "[[" + leaseLabels[key] + "]]";
@@ -221,8 +237,8 @@ export function leaseText(template: string, lease: Lease, recipient: Person) {
     : a.linen === "paid" && !landlord
       ? "Tillval av sängkläder och handdukar för 600 SEK exkl. moms per person. Antal personer är " + get("residents") + "."
       : a.linen === "none" ? "Sängkläder och handdukar ingår inte." : "[[Sängkläder och handdukar]]";
-  const values: Record<string, string> = {
-    name: get("name"), postal: get("postal"), phone: get("phone"), address: get("address"),
+  return {
+    name: get("name"), identity: get("identity"), postal: get("postal"), phone: get("phone"), address: get("address"),
     email: recipient.email.trim() || "[[E-post till avtalsparten]]", period, rent: get("rent"), deposit: get("deposit"),
     invoice: get("invoice"), contact: get("contact"), linen,
     furniture: a.furniture === "full" ? furniture : get("furniture"),
@@ -230,5 +246,20 @@ export function leaseText(template: string, lease: Lease, recipient: Person) {
       ? "Följande kostnader ingår inte i hyran och faktureras separat. " + get("excluded")
       : "[[El, vatten, sophämtning och internet]]",
   };
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] || "[[Uppgift]]");
+}
+
+export type LeaseSlot = keyof ReturnType<typeof leaseValues>;
+export type LeaseRange = { key: LeaseSlot; from: number; to: number };
+
+export function leaseText(template: string, lease: Lease, recipient: Person, ranges?: LeaseRange[]) {
+  const values = leaseValues(lease, recipient);
+  let delta = 0;
+  return template.replace(/\{\{(\w+)\}\}/g, (marker, key: LeaseSlot, offset: number) => {
+    const known = Object.hasOwn(values, key);
+    const value = known ? values[key] : "[[Uppgift]]";
+    const from = offset + delta;
+    if (known) ranges?.push({ key, from, to: from + value.length });
+    delta += value.length - marker.length;
+    return value;
+  });
 }

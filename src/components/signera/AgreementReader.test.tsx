@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import type { FormatSpan } from "@/lib/crm/contracts/types";
 import { ReadingText } from "./AgreementReader";
@@ -21,7 +21,7 @@ it("keeps literal text, UTF-16 offsets, list bullets, HTML-like strings and line
   expect(Array.from(article.querySelectorAll("em"), el => el.textContent).join("")).toBe("CDEF");
 });
 
-it("keeps one heading per marked line, even with other styles, and navigates within the current preview", () => {
+it("keeps one heading per marked line, even with other styles, without a second list of headings", () => {
   const text = "Rent.\n• First\nPeriod!\n• Second\nOther\n• Third";
   const format: FormatSpan[] = ["Rent.", "Period!", "Other"].map(title => ({
     kind: "heading", from: text.indexOf(title), to: text.indexOf(title) + title.length,
@@ -33,10 +33,8 @@ it("keeps one heading per marked line, even with other styles, and navigates wit
   const headings = second.getAllByRole("heading", { level: 2 });
   expect(headings.map(h => h.textContent)).toEqual(["Rent.", "Period!", "Other"]);
   expect(headings[0].querySelector("em")?.textContent).toBe("Rent");
-  fireEvent.click(second.getByText("In this agreement"));
-  fireEvent.click(second.getByRole("button", { name: "Period!" }));
-  expect(headings[1]).toHaveFocus();
-  expect(location.hash).toBe("");
+  expect(second.queryByRole("button")).toBeNull();
+  expect(screen.getAllByRole("article")[1].textContent).toBe(text);
 });
 
 it("does not infer headings from bullets or apply invalid or partial styles", () => {

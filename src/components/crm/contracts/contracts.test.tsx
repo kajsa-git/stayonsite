@@ -4,6 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SWRConfig } from "swr";
 import type { Contract, Signer } from "@/lib/crm/contracts/types";
 import { leases } from "@/lib/crm/contracts/lease-templates";
+import { ReadingText } from "@/components/signera/AgreementReader";
+import { editorDocument, readDocument } from "./rich-text";
 import { ContractsView } from "./ContractsView";
 import { ContractDetail } from "./ContractDetail";
 import { DraftDialog } from "./DraftDialog";
@@ -106,6 +108,56 @@ it("låter ett tomt mottagarfält för avtalsparten vara kvar när jag också sk
   expect(screen.getByLabelText("E-post 1")).toHaveValue("");
   expect(screen.getByLabelText("E-post 2")).toHaveValue(first.email);
   expect(screen.getByText("Lägg till mig")).toBeDisabled();
+});
+
+it.each(["landlord", "tenant"] as const)("redigerar %s direkt i dokumentet och sparar den text som mottagaren läser", async party => {
+  const request = vi.fn().mockResolvedValue(Response.json({ contract: draft }));
+  vi.stubGlobal("fetch", request);
+  const onSaved = vi.fn();
+  const option = { party, name: "Testbolaget AB", orgNr: "556016-0680", person: first, label: "Testbolaget AB",
+    address: "Gatan 1, Gävle", postalAddress: "Box 2, Umeå", propertyId: "home" };
+  const { unmount } = render(<DraftDialog leaseStart={{ party, template: leases[party], options: [option] }}
+    onClose={vi.fn()} onSaved={onSaved} />);
+  expect(screen.getByText("Hyresobjekt", { selector: "dt" }).nextElementSibling).toHaveTextContent(option.address);
+  expect(screen.getByText(party === "landlord" ? "Uthyrare" : "Hyresgäst", { selector: "dt" }).nextElementSibling)
+    .toHaveTextContent(option.name);
+  expect(screen.getByLabelText("Avtalspart")).toHaveValue(option.name);
+  expect(screen.getByLabelText("Person- eller organisationsnummer")).toHaveValue(option.orgNr);
+  expect(screen.getByLabelText("Motpartens postadress")).toHaveValue(option.postalAddress);
+  expect(screen.queryByText(/Hitta i avtalet|Öppna texteditorn|Visa eller ändra avtalstexten/)).toBeNull();
+  const editor = screen.getByLabelText<HTMLElement & { editor: Editor }>("Avtalstext").editor;
+  const change = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  change("Avtalets namn", "Avtal för Gatan 1");
+  change("Person- eller organisationsnummer", "19800101-1234");
+  const original = readDocument(editor.getJSON());
+  expect(original.text).toContain("Testbolaget AB\n19800101-1234\nBox 2, Umeå");
+  const extra = "Egen formulering.";
+  act(() => { editor.commands.setContent(editorDocument(original.text + "\n" + extra,
+    [...original.format, { kind: "bold", from: original.text.length + 1, to: original.text.length + 1 + extra.length }])); });
+  change("Hyrestid och uppsägning", "fixed");
+  change("Startdatum", "2027-01-03");
+  change("Slutdatum", "2027-02-28");
+  change("Månadshyra i SEK", "15000");
+  change("E-post 1", "mottagare@example.test");
+  const shown = readDocument(editor.getJSON());
+  expect(shown.text).toContain("2027-01-03 till och med 2027-02-28");
+  expect(shown.text).toContain("Månadshyra i SEK • 15000");
+  expect(shown.text).toContain("mottagare@example.test");
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Spara utkast och granska" }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
+  const [, { method, body }] = request.mock.calls[0];
+  expect(method).toBe("POST");
+  expect(request).toHaveBeenCalledOnce();
+  expect(body.get("title")).toBe("Avtal för Gatan 1");
+  expect(body.get("content")).toBe(shown.text);
+  expect(JSON.parse(body.get("format"))).toEqual(shown.format);
+  expect(JSON.parse(body.get("signers"))).toEqual([{ name: first.name, email: "mottagare@example.test" }]);
+  unmount();
+  render(<ReadingText language="sv" text={body.get("content")} format={JSON.parse(body.get("format"))} />);
+  expect(screen.getByRole("article").textContent).toBe(shown.text);
+  expect(screen.getByRole("article").querySelector("strong")).toHaveTextContent(extra);
+  expect(screen.getByRole("heading", { name: "Hyresobjekt" })).toBeVisible();
 });
 
 it("visar fel intill respektive fält och stoppar felaktiga värden innan de sparas", async () => {

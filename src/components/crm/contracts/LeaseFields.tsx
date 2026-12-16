@@ -3,11 +3,13 @@
 import { AlertCircle, Building2, CheckCircle2, Home, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldLabel, FieldError } from "@/components/ui/field";
+import { Field, FieldDescription, FieldGroup, FieldLabel, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { t } from "@/data/crm-translations";
 import type { PrefillOption } from "@/lib/crm/contracts/prefill";
 import type { Party } from "@/lib/crm/contracts/terms";
 import { crmErrorMessage, crmFetchJson } from "@/lib/crm/fetcher";
+import { cn } from "@/lib/utils";
 import { endpoint } from "./presentation";
 import { chooseHome, leaseChoices, leaseErrors, leaseKeys, leaseLabels, startLease, type Lease, type LeaseKey } from "./lease";
 
@@ -106,7 +108,13 @@ function leaseHint(key: LeaseKey, value: string, landlord: boolean) {
   }
 }
 
-export function LeaseFields({ lease, options, onChange, onChoose, selecting, onManual }: {
+function prefilledKeys(lease: Lease) {
+  return leaseKeys(lease).filter(k => k !== "name" && k !== "identity" && !!lease.answers[k]);
+}
+
+export function LeaseFields({ lease, options, onChange, onChoose, selecting, onManual, manual = [], markers = 0 }: {
+  markers?: number;
+  manual?: LeaseKey[];
   selecting: boolean;
   onManual: () => void;
   lease: Lease;
@@ -117,14 +125,14 @@ export function LeaseFields({ lease, options, onChange, onChoose, selecting, onM
   const { party, answers, source } = lease;
   const landlord = party === "landlord";
   const [search, setSearch] = useState<"person" | "home" | null>(source ? null : "person");
-  const [prefilled, setPrefilled] = useState(() => leaseKeys(lease).filter(k => !!answers[k]));
+  const [prefilled, setPrefilled] = useState(() => prefilledKeys(lease));
   const details = useRef<HTMLDetailsElement>(null);
-  const keys = leaseKeys(lease);
+  const keys = leaseKeys(lease).filter(k => !manual.includes(k));
   const missing = keys.filter(k => !answers[k]?.trim());
   const included = keys.filter(k => prefilled.includes(k));
-  const errors = leaseErrors(lease);
+  const errors = leaseErrors(lease, manual);
   const invalid = Object.keys(errors).length;
-  const remaining = missing.length + invalid;
+  const remaining = Math.max(missing.length, markers) + invalid;
   const needsReview = included.some(key => errors[key] || missing.includes(key));
   const period = answers.start && !errors.start && !errors.end ? answers.start + (
     answers.duration === "open" ? " – tills vidare" : keys.includes("end") && answers.end ? " – " + answers.end : ""
@@ -136,7 +144,7 @@ export function LeaseFields({ lease, options, onChange, onChoose, selecting, onM
   function pick(row: PrefillOption, homeOnly: boolean) {
     const next = homeOnly ? chooseHome(lease, row) : startLease(party, row);
     if (!onChoose(next, homeOnly)) return;
-    setPrefilled(leaseKeys(next).filter(k => !!next.answers[k]));
+    setPrefilled(prefilledKeys(next));
     setSearch(null);
   }
   function input(key: LeaseKey) {
@@ -149,7 +157,7 @@ export function LeaseFields({ lease, options, onChange, onChoose, selecting, onM
     const hint = leaseHint(key, value, landlord);
     const describedBy = error ? id + "-error" : hint ? id + "-hint" : undefined;
     return <Field key={key} data-invalid={!!error}
-      className={"min-w-0 gap-1.5" + (key === "duration" || key === "excluded" ? " sm:col-span-2" : "")}>
+      className={cn("min-w-0 gap-1.5", (key === "name" || key === "identity") && "justify-end", ["duration", "excluded", "address", "postal"].includes(key) && "sm:col-span-2")}>
       <FieldLabel htmlFor={id}>{leaseLabels[key]}</FieldLabel>
       {items ? <select id={id} aria-invalid={!!error} aria-describedby={describedBy}
         className="h-10 w-full min-w-0 truncate rounded-md border border-input bg-background px-2 text-sm aria-invalid:border-destructive"
@@ -167,17 +175,24 @@ export function LeaseFields({ lease, options, onChange, onChoose, selecting, onM
   }
   return <div className="flex min-w-0 flex-col gap-4">
     <div className="flex min-w-0 flex-col gap-2 rounded-lg border bg-muted/30 p-3">
-      {source && <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="min-w-0 flex-1 text-sm font-medium [overflow-wrap:anywhere]">
-          {[...new Set([source.name, source.person.name || source.person.email, answers.address].filter(Boolean))].join(" · ") || source.label}
-        </p>
+      {source && <div className="flex items-start justify-between gap-3">
+        <dl className="grid min-w-0 flex-1 gap-2 text-sm [overflow-wrap:anywhere]">
+          <div>
+            <dt className="text-xs text-muted-foreground">{landlord ? t("crm.lease.owner") : t("crm.lease.tenant")}</dt>
+            <dd className="font-medium">{manual.includes("name") ? t("crm.lease.direct") : answers.name?.trim() || t("crm.lease.noName")}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">{t("crm.lease.home")}</dt>
+            <dd className="font-medium">{manual.includes("address") ? t("crm.lease.direct") : answers.address?.trim() || t("crm.lease.noAddress")}</dd>
+          </div>
+        </dl>
         <Button type="button" size="sm" variant="outline" onClick={() => setSearch(search === "person" ? null : "person")}>
           {search === "person" ? "Stäng sökningen" : "Byt"}
         </Button>
       </div>}
       {!landlord && source?.planId && !selecting && <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm [overflow-wrap:anywhere]">
-        {period && <span>Hyrestid <strong>{period}</strong></span>}
-        {answers.rent && !errors.rent && <span>Månadshyra i SEK <strong>{answers.rent}</strong></span>}
+        {period && !manual.includes("duration") && <span>Hyrestid <strong>{period}</strong></span>}
+        {answers.rent && !errors.rent && !manual.includes("rent") && <span>Månadshyra i SEK <strong>{answers.rent}</strong></span>}
       </div>}
       {search === "person" && <SearchCRM key="person" party={party} options={source ? [] : suggested} onPick={row => pick(row, false)} />}
       {!landlord && search !== "person" && <>
@@ -201,14 +216,17 @@ export function LeaseFields({ lease, options, onChange, onChoose, selecting, onM
         {invalid > 0 && <span className="text-destructive"> · {invalid} att rätta</span>}
       </span>
     </div>
-    <div className="grid min-w-0 gap-3 sm:grid-cols-2">{keys.filter(k => !prefilled.includes(k)).map(input)}</div>
+    {!!manual.length && <FieldDescription>
+      {t("crm.lease.direct")} · {manual.filter(k => leaseKeys(lease).includes(k)).map(key => leaseLabels[key]).join(", ")}
+    </FieldDescription>}
+    <FieldGroup className="grid min-w-0 gap-3 sm:grid-cols-2">{keys.filter(k => !prefilled.includes(k)).map(input)}</FieldGroup>
     {!!included.length && <details ref={details} className="min-w-0 rounded-lg border p-3">
       <summary className="cursor-pointer text-sm font-medium">
         {needsReview ? <AlertCircle aria-hidden className="mr-1 inline size-4 text-destructive" />
           : <CheckCircle2 aria-hidden className="mr-1 inline size-4" />}
         Förifyllt · kontrollera eller ändra ({included.length})
       </summary>
-      <div className="mt-3 grid min-w-0 gap-3 sm:grid-cols-2">{included.map(input)}</div>
+      <FieldGroup className="mt-3 grid min-w-0 gap-3 sm:grid-cols-2">{included.map(input)}</FieldGroup>
     </details>}
     </>}
   </div>;

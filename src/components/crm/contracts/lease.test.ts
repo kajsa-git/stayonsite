@@ -3,8 +3,9 @@ import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { leases } from "@/lib/crm/contracts/lease-templates";
 import type { PrefillOption } from "@/lib/crm/contracts/prefill";
+import { hasUnfilledFields } from "@/lib/crm/contracts/types";
 import { LeaseFields } from "./LeaseFields";
-import { chooseHome, leaseErrors, leaseFieldError, leaseKeys, leaseText, startLease, type LeaseKey } from "./lease";
+import { chooseHome, leaseErrors, leaseFieldError, leaseKeys, leaseText, leaseTitle, startLease, type LeaseKey } from "./lease";
 
 const person = { name: "Åsa Test", email: "asa@example.test" };
 const tenant: PrefillOption = {
@@ -20,6 +21,30 @@ afterEach(() => {
 });
 
 describe("lease prices and source data", () => {
+  it.each(["landlord", "tenant"] as const)("separates the %s's name, number and signer", party => {
+    const lease = startLease(party, { ...tenant, party, orgNr: "556016-0680", address: undefined });
+    expect(lease.answers).toMatchObject({ name: "Test AB", identity: "556016-0680" });
+    expect(leaseKeys(lease)).toContain("identity");
+    expect(leaseText(leases[party], lease, person)).toContain("\nTest AB\n556016-0680\nBox 1, Gävle\n");
+    lease.answers.identity = "19800101-1234";
+    const text = leaseText(leases[party], lease, person);
+    expect(text).toContain("\nTest AB\n19800101-1234\n");
+    expect(text).not.toContain("556016-0680");
+    expect(leaseTitle(lease)).toMatch(/ – Test AB$/);
+    expect(lease.source?.person.name).toBe("Åsa Test");
+  });
+
+  it("keeps a missing identifier as an editable draft placeholder before sending", () => {
+    const lease = startLease("landlord", { ...tenant, party: "landlord" });
+    Object.assign(lease.answers, { rent: "10000", duration: "open", start: "2027-01-01", residents: "1" });
+    const draft = () => ({ title: leaseTitle(lease), content: leaseText(leases.landlord, lease, person), message: "" });
+    expect(leaseErrors(lease)).toEqual({});
+    expect(draft().content).toContain("\n[[Person- eller organisationsnummer]]\n");
+    expect(hasUnfilledFields(draft())).toBe(true);
+    lease.answers.identity = "001001-1234";
+    expect(hasUnfilledFields(draft())).toBe(false);
+  });
+
   it("only copies the chosen customer plan's period and VAT-labelled amount", () => {
     const lease = startLease("tenant", tenant);
     expect(lease.answers).toMatchObject({
@@ -49,9 +74,9 @@ describe("lease prices and source data", () => {
 
   it("discards property-specific terms when switching homes and leaves the customer intact", () => {
     const lease = startLease("tenant", tenant);
-    Object.assign(lease.answers, { deposit: "12000", linen: "paid", residents: "3", excluded: "El" });
+    Object.assign(lease.answers, { identity: "PL1234567890", deposit: "12000", linen: "paid", residents: "3", excluded: "El" });
     const next = chooseHome(lease, { ...tenant, propertyId: "p2", address: "Gatan 2", planId: "r2", monthlyAmountMinor: 1500000 });
-    expect(next.answers).toMatchObject({ name: tenant.name, address: "Hus · Gatan 2", invoice: tenant.invoiceEmail });
+    expect(next.answers).toMatchObject({ name: tenant.name, identity: "PL1234567890", address: "Hus · Gatan 2", invoice: tenant.invoiceEmail });
     expect(next.source?.contactId).toBe(tenant.contactId);
     expect(next.source?.planId).toBeUndefined();
     expect(next.source?.monthlyAmountMinor).toBeUndefined();
@@ -113,6 +138,8 @@ describe("lease terms and validation", () => {
     ["invoice", ["billing@example.test"], ["saknas", "a@b", "a@@b.se"]],
     ["address", ["Östra vägen 1"], ["[[Adress]]", "???", "{{name}}"]],
     ["name", ["Åsa Test"], ["...", "123", "Test]]"]],
+    ["identity", ["800101-1234", "198001011234", "240101+1234", "556016-0680", "PL1234567890", "1234567-8", "BE 0123.456.789"],
+      ["okänt", "123", "0000000000", "[[nummer]]", "Namn, 800101-1234"]],
   ];
   it.each(examples)("validates %s without blocking an empty draft", (key, valid, invalid) => {
     for (const value of ["", "  ", ...valid]) expect(leaseFieldError(key, value), value).toBeUndefined();

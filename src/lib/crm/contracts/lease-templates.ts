@@ -17,6 +17,7 @@ const landlord = `${coordinator}
 
 Hyresvärd
 {{name}}
+{{identity}}
 {{postal}}
 {{email}} · {{phone}}
 
@@ -87,6 +88,7 @@ const tenant = `${coordinator}
 
 Hyresgäst
 {{name}}
+{{identity}}
 {{postal}}
 {{email}} · {{phone}}
 

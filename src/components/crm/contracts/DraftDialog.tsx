@@ -3,7 +3,8 @@
 import { Expand, Loader2, Minimize2, Plus, Trash2, Upload, UserRoundPlus } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
-import { ReadingText } from "@/components/signera/AgreementReader";
+import { agreementTitleStyle } from "@/components/signera/AgreementPaper";
+import { t } from "@/data/crm-translations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -16,6 +17,7 @@ import { defaultBody, defaultSubject } from "@/lib/crm/contracts/mail-text";
 import type { Party } from "@/lib/crm/contracts/terms";
 import { maxBytes, maxSigners, unfilledSections, type Contract, type FormatSpan, type Person } from "@/lib/crm/contracts/types";
 import { crmErrorMessage, crmFetchJson } from "@/lib/crm/fetcher";
+import { cn } from "@/lib/utils";
 import { endpoint } from "./presentation";
 import { TermsGuide } from "./TermsGuide";
 import { TermFields } from "./TermFields";
@@ -23,7 +25,8 @@ import { documentText, parseBlock, parseText, termErrors } from "./term-fields";
 import { AgreementEditor, type EditorHandle } from "./AgreementEditor";
 import { adjustFormat, clauseHeadings } from "./rich-text";
 import { LeaseFields } from "./LeaseFields";
-import { leaseErrors, leaseText, leaseTitle, startLease, type Lease, type LeaseStart } from "./lease";
+import { leaseErrors, leaseTitle, startLease, type Lease, type LeaseStart } from "./lease";
+import { createLeaseDocument, editLeaseDocument, manualFields, updateLeaseFields } from "./lease-document";
 
 type Props = {
   leaseStart?: LeaseStart;
@@ -54,25 +57,30 @@ function showField(id: string) {
 }
 
 export function DraftDialog({ draft, copyFrom, person, prefillParty, leaseStart, user, onClose, onSaved }: Props) {
-  const [lease, setLease] = useState(() => {
+  const [leaseDoc, setLeaseDoc] = useState(() => {
     if (!leaseStart) return;
     const { party, options } = leaseStart;
     // Only the explicit contact can be chosen automatically. A plan or a second
     // home requires a deliberate selection even when the recipient is the same.
     const single = options.length === 1 ? options[0] : undefined;
     const contact = options.filter(o => !o.planId && o.contactId);
-    return startLease(party, single ?? (contact.length === 1 ? contact[0] : undefined));
+    const lease = startLease(party, single ?? (contact.length === 1 ? contact[0] : undefined));
+    return createLeaseDocument(leaseStart.template, lease, lease.source?.person ?? person ?? emptyPerson);
   });
+  const lease = leaseDoc?.lease;
+  const manual = manualFields(leaseDoc?.manual ?? []);
+  const [edition, setEdition] = useState(0);
   const [selecting, setSelecting] = useState(!!lease && !lease.source);
+  const split = !!lease && !selecting;
   const [file, setFile] = useState<File>();
   const [customTitle, setTitle] = useState(draft?.title ?? copyFrom?.title);
   const title = customTitle ?? (lease ? leaseTitle(lease) : "");
   const [blocks, setBlocks] = useState(() => parseText(draft?.content ?? copyFrom?.content ?? ""));
   const [people, setPeople] = useState<Person[]>(draft?.signers.map(({ name, email }) => ({ name, email })) ??
     [lease?.source?.person ?? person ?? emptyPerson]);
-  const content = lease && leaseStart ? leaseText(leaseStart.template, lease, people[0]) : documentText(blocks);
+  const content = leaseDoc?.text ?? documentText(blocks);
   const [storedFormat, setFormat] = useState<FormatSpan[]>(draft?.format ?? copyFrom?.format ?? []);
-  const format = lease ? clauseHeadings(content) : storedFormat;
+  const format = leaseDoc?.format ?? storedFormat;
   const [active, setActive] = useState(() => String(blocks.findIndex(b => b.fields.length)));
   const [party, setParty] = useState(draft?.party ?? copyFrom?.party ?? leaseStart?.party ?? prefillParty);
   const editor = useRef<EditorHandle>(null);
@@ -98,7 +106,7 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, leaseStart,
   const mailSubject = subject ?? defaultSubject(language, title);
   const mailBody = body ?? [defaultBody(language, Number(days) || 14), message].filter(Boolean).join("\n\n");
   const issues: Record<string, string> = {};
-  const leaseIssues = lease ? leaseErrors(lease) : {};
+  const leaseIssues = lease ? leaseErrors(lease, manual) : {};
   for (const [key, why] of Object.entries(leaseIssues)) if (why) issues["lease-" + key] = why;
   if (!cleanLabel(title, 140)) issues["contract-title"] = "Ange ett avtalsnamn med 2–140 tecken.";
   if (textMode) {
@@ -158,14 +166,20 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, leaseStart,
   }
 
   function updatePerson(index: number, patch: Partial<Person>) {
+    if (leaseDoc && index === 0 && patch.email !== undefined) {
+      setLeaseDoc(updateLeaseFields(leaseDoc, leaseDoc.lease, { ...people[0], ...patch }));
+    }
     setPeople(people.map((p, i) => i === index ? { ...p, ...patch } : p));
   }
 
   function choose(next: Lease, homeOnly: boolean) {
-    if (dirty && !window.confirm(homeOnly
+    if (!leaseStart) return false;
+    if (dirty && !window.confirm((homeOnly
       ? "Byta bostad och nollställa hyrestid, belopp och bostadsvillkor?"
-      : "Byta till den här CRM-posten? Det ersätter uppgifterna, mottagarna och mejltexten i utkastet.")) return false;
-    setLease(next);
+      : "Byta till den här CRM-posten? Det ersätter uppgifterna, mottagarna och mejltexten i utkastet.") + " " + t("crm.lease.reset"))) return false;
+    setLeaseDoc(createLeaseDocument(leaseStart.template, next, homeOnly ? people[0] : next.source?.person ?? emptyPerson));
+    // Discard the previous counterparty's editor undo history as well.
+    setEdition(n => n + 1);
     setSelecting(false);
     setSubmitted(false);
     setTouched(new Set());
@@ -181,16 +195,16 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, leaseStart,
     return true;
   }
 
-  function editText() {
-    const bad = Object.keys(leaseIssues)[0];
-    if (bad) return showField("lease-" + bad);
-    const parsed = parseText(content);
-    setFormat(format);
-    setTitle(title);
+  function editText(text: string, nextFormat: FormatSpan[]) {
+    setDirty(true);
+    if (leaseDoc) {
+      setLeaseDoc(editLeaseDocument(leaseDoc, text, nextFormat));
+      return;
+    }
+    const parsed = parseText(text);
+    setFormat(nextFormat);
     setBlocks(parsed);
     setActive(String(parsed.findIndex(b => b.fields.length)));
-    setLease(undefined);
-    requestAnimationFrame(() => editor.current?.focus());
   }
 
   function addMe() {
@@ -234,8 +248,9 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, leaseStart,
     form.set("language", language);
     if (party) form.set("party", party);
     if (textMode) {
-      form.set("content", content);
-      form.set("format", JSON.stringify(format));
+      const current = leaseDoc && updateLeaseFields(leaseDoc, leaseDoc.lease);
+      form.set("content", current?.text ?? content);
+      form.set("format", JSON.stringify(current?.format ?? format));
     }
     else if (file) form.set("file", file);
     if (draft) {
@@ -253,42 +268,88 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, leaseStart,
     }
   }
 
+  const titleField = (
+    <Field className="min-w-0 gap-1.5" data-invalid={!!issue("contract-title")}>
+      <FieldLabel className={requiredLabel} htmlFor="contract-title">Avtalets namn</FieldLabel>
+      <Input id="contract-title" minLength={2} maxLength={140} required value={title} {...validation("contract-title")}
+        onChange={event => setTitle(event.target.value)} placeholder="Till exempel Hyresavtal, Storgatan 4" />
+      {feedback("contract-title")}
+    </Field>
+  );
+  const documentHeading = (
+    <Field data-invalid={!!issue("contract-title")}>
+      <FieldLabel className="sr-only" htmlFor="contract-title">Avtalets namn</FieldLabel>
+      <div className={cn(agreementTitleStyle, "relative grid min-w-0")}>
+        <span className="invisible whitespace-pre-wrap [overflow-wrap:anywhere]" aria-hidden>{title || "Avtalets namn"}</span>
+        <Textarea id="contract-title" rows={1} required minLength={2} maxLength={140} value={title}
+          className="absolute inset-0 h-full min-h-0 resize-none overflow-hidden border-0 p-0 [font:inherit] [overflow-wrap:anywhere] md:[font:inherit]"
+          placeholder="Avtalets namn" {...validation("contract-title")}
+          onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); }}
+          onChange={event => setTitle(event.target.value.replace(/[\r\n]+/g, " "))} />
+      </div>
+      {feedback("contract-title")}
+    </Field>
+  );
+  const textEditor = (
+    <Field className={cn("min-w-0", split && "min-h-0 flex-1 gap-2")} data-invalid={!!issue("agreement-content")}>
+      <div className={split ? "sr-only" : "flex flex-wrap items-center justify-between gap-2"}>
+        <FieldLabel className={requiredLabel} htmlFor="agreement-content">Avtalstext</FieldLabel>
+        {!split && <Button type="button" size="sm" variant="outline" onClick={() => setExpanded(!expanded)}>
+          {expanded ? <><Minimize2 />Minska textytan</> : <><Expand />Utöka textytan</>}
+        </Button>}
+      </div>
+      {copyFrom && <Alert><AlertDescription>Granska namn, adresser, datum och belopp i kopian. Mottagare och mejl har nollställts.</AlertDescription></Alert>}
+      <AgreementEditor key={edition} header={documentHeading} ref={editor} text={content} format={format} expanded={expanded} fill={split}
+        invalid={!!issue("agreement-content")} onChange={editText} />
+      <FieldDescription id="content-hint">
+        {split ? t("crm.lease.hint") : "Mottagaren läser och signerar på webben."} {content.length.toLocaleString("sv-SE")} av 40 000 tecken.
+      </FieldDescription>
+      {looseMarker && <FieldError>Rätta ofullständiga markeringar med [[ eller ]] i avtalstexten före utskick.</FieldError>}
+      <FieldError id="content-error">{issue("agreement-content")}</FieldError>
+    </Field>
+  );
+
   return (
     <Dialog open onOpenChange={open => { if (!open) close(); }}>
-      <DialogContent closeLabel="Stäng" className="max-h-[94dvh] w-[calc(100%-1rem)] max-w-3xl overflow-y-auto rounded-lg p-4 sm:p-6"
+      <DialogContent closeLabel="Stäng" className={cn("max-h-[94dvh] w-[calc(100%-1rem)] rounded-lg",
+        split ? "h-[94dvh] max-w-[94rem] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:w-[calc(100%-3rem)]"
+          : "max-w-5xl overflow-y-auto p-4 sm:p-6")}
         onInteractOutside={event => event.preventDefault()}>
-        <DialogHeader>
+        <DialogHeader className={cn("pr-6", split && "border-b py-4 pl-4 pr-10 sm:pl-6")}>
           <DialogTitle>{lease ? lease.party === "landlord" ? "Avtal med uthyrare" : "Avtal med hyresgäst"
             : draft ? "Redigera utkast" : copyFrom ? "Nytt avtal från kopia" : "Nytt avtal"}</DialogTitle>
           <DialogDescription>{selecting ? "Välj i CRM så fylls standardmallen i."
             : "Fält med * krävs för att spara utkastet. Inget skickas när du sparar."}</DialogDescription>
         </DialogHeader>
-        <form noValidate className="flex min-w-0 flex-col gap-5" onSubmit={save} onBlur={event => {
+        <form noValidate className={cn("flex min-h-0 min-w-0 flex-col", !split && "gap-5")} onSubmit={save} onBlur={event => {
           const id = event.target.id;
+          if (id === "agreement-content" && leaseDoc) {
+            setLeaseDoc(updateLeaseFields(leaseDoc, leaseDoc.lease));
+          }
           if (id && !touched.has(id)) setTouched(prev => new Set(prev).add(id));
         }} onChange={event => {
           if (!(event.target instanceof HTMLInputElement && event.target.type === "search")) setDirty(true);
         }}>
-          {lease && leaseStart && <LeaseFields lease={lease} options={leaseStart.options} onChange={setLease}
+          <div className={split
+            ? "min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(25rem,38%)_minmax(0,1fr)] lg:grid-rows-1 lg:overflow-hidden"
+            : "contents"}>
+          <div className={split ? "flex min-w-0 flex-col gap-5 p-4 sm:p-6 lg:overflow-y-auto lg:border-r" : "contents"}
+            onFocus={event => {
+              const id = event.target.id;
+              if (!leaseDoc || (!id.startsWith("lease-") && id !== "sign-email-0")) return;
+              const range = leaseDoc.ranges.find(({ key }) => id === "sign-email-0"
+                ? key === "email" : manualFields([key]).some(field => id === "lease-" + field));
+              if (range) editor.current?.reveal(range.from);
+            }}>
+          {leaseDoc && leaseStart && <LeaseFields lease={leaseDoc.lease} options={leaseStart.options} manual={manual}
+            markers={content.match(/\[\[[^\[\]\n]*\]\]/g)?.length || Number(looseMarker)}
+            onChange={next => setLeaseDoc(updateLeaseFields(leaseDoc, next))}
             selecting={selecting} onManual={() => setSelecting(false)} onChoose={choose} />}
           {!selecting && <>
           {lease?.party === "landlord" && <p className="text-sm text-muted-foreground">
             Inflyttningschecklistan som nämns i mallen behöver du skicka separat.
           </p>}
-          {lease ? <details className="min-w-0 rounded-lg border p-3">
-            <summary className="cursor-pointer text-sm font-medium">Visa eller ändra avtalstexten</summary>
-            <div className="mt-4 flex flex-col gap-3">
-              <Field>
-                <FieldLabel htmlFor="contract-title">Avtalets namn</FieldLabel>
-                <Input id="contract-title" minLength={2} maxLength={140} required value={title} {...validation("contract-title")}
-                  onChange={event => setTitle(event.target.value)} />
-                {feedback("contract-title")}
-              </Field>
-              <Button type="button" className="self-start" size="sm" variant="outline" onClick={editText}>Öppna texteditorn</Button>
-              <p className="text-sm text-muted-foreground">Det du fyllt i följer med. Därefter ändrar du uppgifterna direkt i texten.</p>
-              <ReadingText text={content} language="sv" format={format} />
-            </div>
-          </details> : <FieldGroup className="gap-4">
+          {!lease && <FieldGroup className="gap-4">
             <ToggleGroup type="single" variant="outline" aria-label="Dokumenttyp" className="flex-wrap justify-start"
               value={textMode ? "text" : "pdf"} onValueChange={value => {
                 if (!value) return;
@@ -314,34 +375,7 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, leaseStart,
               </FieldLabel>
               {feedback("agreement-file")}
             </Field>}
-            <Field>
-              <FieldLabel className={requiredLabel} htmlFor="contract-title">Avtalets namn</FieldLabel>
-              <Input id="contract-title" minLength={2} maxLength={140} required value={title} {...validation("contract-title")}
-                onChange={event => setTitle(event.target.value)} placeholder="Till exempel Hyresavtal, Storgatan 4" />
-              {feedback("contract-title")}
-            </Field>
-            {textMode && <Field>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <FieldLabel className={requiredLabel} htmlFor="agreement-content">Avtalstext</FieldLabel>
-                <Button type="button" size="sm" variant="outline" onClick={() => setExpanded(!expanded)}>
-                  {expanded ? <><Minimize2 />Minska textytan</> : <><Expand />Utöka textytan</>}
-                </Button>
-              </div>
-              {copyFrom && <Alert><AlertDescription>Granska namn, adresser, datum och belopp i kopian. Mottagare och mejl har nollställts.</AlertDescription></Alert>}
-              <AgreementEditor ref={editor} text={content} format={format} expanded={expanded}
-                invalid={!!issue("agreement-content")} onChange={(text, nextFormat) => {
-                  setDirty(true);
-                  setFormat(nextFormat);
-                  const parsed = parseText(text);
-                  setBlocks(parsed);
-                  setActive(String(parsed.findIndex(b => b.fields.length)));
-                }} />
-              <FieldDescription id="content-hint">
-                Mottagaren läser och signerar på webben. {content.length.toLocaleString("sv-SE")} av 40 000 tecken.
-              </FieldDescription>
-              {looseMarker && <FieldError>Rätta ofullständiga markeringar med [[ eller ]] i avtalstexten före utskick.</FieldError>}
-              <FieldError id="content-error">{issue("agreement-content")}</FieldError>
-            </Field>}
+            {textMode ? textEditor : titleField}
             {mismatch && <Alert><AlertDescription>Det finns villkor för en annan motpart eller på ett annat språk. Granska avtalstexten. Dina val ändrar bara nya förslag.</AlertDescription></Alert>}
             {textMode && <TermFields blocks={blocks} active={active} onActive={setActive}
               onChange={updated => {
@@ -354,6 +388,7 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, leaseStart,
           </FieldGroup>}
           <FieldSet className="min-w-0 gap-3">
             <FieldLegend>Vem ska signera?</FieldLegend>
+            {leaseDoc?.manual.includes("email") && <Alert><AlertDescription>{t("crm.lease.emailEdited")}</AlertDescription></Alert>}
             {person && <FieldDescription>Kontrollera namnet och adressen från CRM. Ändringar här gäller bara avtalet.</FieldDescription>}
             {people.map((person, i) => (
               <FieldGroup key={i} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_auto]">
@@ -437,9 +472,14 @@ export function DraftDialog({ draft, copyFrom, person, prefillParty, leaseStart,
           {!lease && unfinished.length > 0 && <Alert role="status"><AlertDescription>
             <strong>Kvar före utskick</strong> · {unfinished.join(", ")}. Fyll i eller ta bort markeringarna. Du kan spara utkastet nu.
           </AlertDescription></Alert>}
-          {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
           </>}
-          <DialogFooter className="gap-2">
+          </div>
+          {split && <FieldGroup className="min-h-0 min-w-0 gap-4 border-t bg-muted/50 px-3 py-3 sm:px-4 lg:border-t-0">
+            {textEditor}
+          </FieldGroup>}
+          </div>
+          {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+          <DialogFooter className={cn("gap-2", split && "flex-row flex-wrap justify-end gap-1 border-t px-2 py-3 sm:gap-2 sm:px-6")}>
             <Button type="button" variant="outline" onClick={close} disabled={saving}>Avbryt</Button>
             {!selecting && <Button type="submit" disabled={saving || tooLong || duplicate || !!fileError}>
               {saving && <Loader2 className="animate-spin" />}Spara utkast och granska

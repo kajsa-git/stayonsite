@@ -14,6 +14,7 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { acceptanceText, type SigningView } from "@/lib/crm/contracts/types";
+import { AgreementPaper, agreementTitleStyle } from "./AgreementPaper";
 import { AgreementReader } from "./AgreementReader";
 import { copy } from "./copy";
 import { message, post, SigningError } from "./request";
@@ -231,16 +232,14 @@ function Review(props: ReviewProps) {
           )}
         </Card>
       )}
-      <Card className="min-w-0 overflow-hidden rounded-2xl border-t-4 border-t-accent">
-        <CardHeader className="gap-1.5 border-b p-5 sm:px-9 sm:py-7">
+      <AgreementPaper header={<>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <ShieldCheck className="size-4 shrink-0" aria-hidden /><span className="break-words">{ui.verified} · {view.name}</span>
           </div>
           {signed ? <h2 className="break-words text-xl">{title}</h2> :
-            <h1 ref={heading} tabIndex={-1} className="break-words text-2xl leading-tight outline-none sm:text-3xl">{title}</h1>}
+            <h1 ref={heading} tabIndex={-1} className={agreementTitleStyle}>{title}</h1>}
           {!signed && <CardDescription className="leading-relaxed">{ui.reviewHelp}</CardDescription>}
-        </CardHeader>
-        <CardContent className="flex min-w-0 flex-col gap-5 p-5 sm:px-9 sm:py-7">
+      </>}>
           {error ? (
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
@@ -266,8 +265,7 @@ function Review(props: ReviewProps) {
               </details>
             </>
           )}
-        </CardContent>
-      </Card>
+      </AgreementPaper>
       {!signed && url && blob && <Signature {...props} />}
     </div>
   );

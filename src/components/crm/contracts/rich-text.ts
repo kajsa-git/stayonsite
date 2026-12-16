@@ -81,14 +81,19 @@ export function clauseHeadings(text: string): FormatSpan[] {
   });
 }
 
-// A field control changes one continuous part of the text at a time.
-export function adjustFormat(before: string, after: string, format: FormatSpan[]): FormatSpan[] {
-  if (before === after || !format.length) return format;
+export function changedRange(before: string, after: string) {
   let start = 0;
   while (start < before.length && before[start] === after[start]) start++;
   const delta = after.length - before.length;
   let end = before.length;
   while (end > start && end + delta > start && before[end - 1] === after[end + delta - 1]) end--;
+  return { start, end, delta };
+}
+
+// A field control changes one continuous part of the text at a time.
+export function adjustFormat(before: string, after: string, format: FormatSpan[]): FormatSpan[] {
+  if (before === after || !format.length) return format;
+  const { start, end, delta } = changedRange(before, after);
   return format.map(span => {
     if (span.to <= start) return span;
     const from = span.from >= end ? span.from + delta : Math.min(start, span.from);
