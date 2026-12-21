@@ -6,7 +6,7 @@ import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { db } from "./db";
 import { workerStorage } from "./cloudflare-sqlite";
-import { isSwedishCountry } from "./owners";
+import { formatSwedishPostal, isSwedishCountry } from "./owners";
 import { R2_BUCKET, r2 } from "./r2";
 import { galleryOrder, publicPropertyImagePath } from "./public-images";
 import { properties, propertyImages, type Property } from "./schema";
@@ -87,11 +87,17 @@ export function buildAreaGeocodeQueries(
   return queries;
 }
 
-async function geocodeArea(
+export async function geocodeArea(
   postalCode?: string | null,
   city?: string | null,
   country?: string | null,
 ): Promise<{ lat: number; lng: number } | null> {
+  // Nominatims mittpunkt för 531 32 ligger i Vänern. Använd Limtorget i
+  // Gamla staden som områdescentrum även om den gamla träffen finns i cachen.
+  if (isSwedishCountry(country) && formatSwedishPostal(postalCode) === "531 32") {
+    return { lat: 58.503, lng: 13.166 };
+  }
+
   const headers = { "User-Agent": "StayOnSite/1.0 (kajsa@stayonsite.se)" };
   for (const params of buildAreaGeocodeQueries(postalCode, city, country)) {
     try {
