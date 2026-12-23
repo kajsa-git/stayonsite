@@ -2641,6 +2641,106 @@ export const blogPosts: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: 'hyra-ut-hus-till-foretag-oskarshamn-2027',
+    title: {
+      sv: 'Hyra ut hus till företag i Oskarshamn 2027: kortare toppar eller längre avtal?',
+      en: 'Renting Your House to Companies in Oskarshamn 2027: Short Peaks or Longer Contracts?',
+      pl: 'Wynajem domu firmom w Oskarshamn 2027: krótkie szczyty czy dłuższe umowy?',
+    },
+    description: {
+      sv: 'Husägare i Oskarshamn: så väljer du mellan korta uthyrningar under revisionsperioder och längre företagsavtal 2027, med avtal, skatt och förberedelser.',
+      en: 'Oskarshamn homeowners: how to choose between short lets during maintenance outages and longer corporate contracts in 2027, plus contracts and tax.',
+      pl: 'Właściciele domów w Oskarshamn: krótki wynajem w okresach przeglądów czy dłuższe umowy z firmami w 2027? Umowy, podatki i przygotowanie domu.',
+    },
+    author: 'Kajsa Sihlén',
+    publishedDate: '2026-12-23',
+    category: 'Guide',
+    tags: ['hyra ut hus till företag', 'Oskarshamn', 'husägare', 'företagsbostäder', 'projektboende', 'privatuthyrningslagen'],
+    readingTime: 8,
+    audience: 'husagare',
+    keyTakeaways: [
+      'Revisionen av Oskarshamn 3 är anmäld till 10 april–3 maj 2027, alltså 23 dygn, enligt meddelanden till Nord Pool.',
+      'Över 850 personer deltog i revisionen av Oskarshamn 3 år 2025, varav 650 var externa specialister som behöver boende under några veckor.',
+      'I Boverkets bostadsmarknadsenkät 2026 svarade Oskarshamns kommun att bostadsmarknaden totalt sett är i balans.',
+      'Byggebos genomsnittliga uthyrningsgrad var 98,33 procent 2025 mot 99,07 procent året innan; vid årsskiftet 2025/2026 stod 47 lägenheter lediga.',
+      'Privatuthyrningslagen (2026:772) trädde i kraft 1 juli 2026 och ersatte lagen (2012:978) om uthyrning av egen bostad.',
+    ],
+    faq: [
+      {
+        q: 'Hinner jag hyra ut huset till revisionen 2027?',
+        a: 'Ja, om huset är klart under vintern. Revisionen är anmäld till 10 april–3 maj 2027, och leverantörer planerar boende för sin personal i god tid. Räkna med att datumen kan flytta.',
+      },
+      {
+        q: 'Lönar sig korta toppar eller ett längre avtal bäst?',
+        a: 'Det beror på om du själv använder huset. Står det tomt året runt ger ett längre avtal oftast jämnare intäkt. Använder du det på sommaren passar en vårtopp kring revisionen ofta bättre.',
+      },
+      {
+        q: 'Vilket läge vill företagen helst ha?',
+        a: 'För arbete på Simpevarp är kort bilresa viktigast, och där ligger Figeholm och norra Oskarshamn bra till. Vid längre uppdrag väger service i tätorten också tungt.',
+      },
+      {
+        q: 'Måste jag ändra min hemförsäkring?',
+        a: 'Kontakta ditt försäkringsbolag innan du hyr ut. Försäkringen kan ha begränsningar när huset hyrs ut till företag.',
+      },
+    ],
+    sources: [
+      {
+        title: 'Newsworthy – Så utvecklades bostadsmarknaden i Oskarshamn under mandatperioden',
+        publisher: 'newsworthy.se',
+        url: 'https://www.newsworthy.se/artikel/437129/s%C3%A5-utvecklades-bostadsmarknaden-i-oskarshamn-under-mandatperioden',
+        checkedDate: '2026-12-23',
+      },
+      {
+        title: 'Boverket – Läget på bostadsmarknaden i riket, BME 2026',
+        publisher: 'Boverket',
+        url: 'https://www.boverket.se/sv/samhallsplanering/bostadsmarknad/bostadsmarknaden/bostadsmarknadsenkaten/region-kommun/riket/',
+        checkedDate: '2026-12-23',
+      },
+      {
+        title: 'Oskarshamns-Nytt – Fler lediga lägenheter hos Byggebo',
+        publisher: 'oskarshamns-nytt.se',
+        url: 'https://www.oskarshamns-nytt.se/fler-lediga-lagenheter-hos-byggebo-samtidigt-planeras-200-nya/',
+        checkedDate: '2026-12-23',
+      },
+      {
+        title: 'Nordisk kärnkraft – Revisioner i kärnkraften 2027',
+        publisher: 'nordiskkarnkraft.se',
+        url: 'https://www.nordiskkarnkraft.se/sv/revisioner/2027',
+        checkedDate: '2026-12-23',
+      },
+      {
+        title: 'Energinyheter – Oskarshamn 3 pausas för årlig revision',
+        publisher: 'energinyheter.se',
+        url: 'https://www.energinyheter.se/20250331/32975/oskarshamn-3-pausas-arlig-revision-efter-325-dagars-drift',
+        checkedDate: '2026-12-23',
+      },
+      {
+        title: 'OKG – Uppdaterad tidplan för återstart av Oskarshamn 3',
+        publisher: 'mynewsdesk.com',
+        url: 'https://www.mynewsdesk.com/se/okg/news/uppdaterad-tidplan-foer-aaterstart-av-oskarshamn-3-510515',
+        checkedDate: '2026-12-23',
+      },
+      {
+        title: 'SKB – Inkapslingsanläggning',
+        publisher: 'skb.se',
+        url: 'https://skb.se/projekt-for-framtiden/inkapslingsanlaggning/',
+        checkedDate: '2026-12-23',
+      },
+      {
+        title: 'Riksdagen – Privatuthyrningslag (2026:772)',
+        publisher: 'Sveriges riksdag',
+        url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/privatuthyrningslag-2026772_sfs-2026-772/',
+        checkedDate: '2026-12-23',
+      },
+      {
+        title: 'Riksdagen – Proposition 2025/26:187 En mer flexibel hyresmarknad',
+        publisher: 'Sveriges riksdag',
+        url: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/proposition/en-mer-flexibel-hyresmarknad_hd03187/html/',
+        checkedDate: '2026-12-23',
+      },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {
